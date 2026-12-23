@@ -1,0 +1,51 @@
+pc_address	name	why
+00419bb0	sgVector3Sub	name ours; sg_bone.c
+00419be0	sgVector3Lerp	name ours; sg_bone.c
+00419f70	sgBoneGetAbsTrans	the prototype's name; code and place in sg_bone.c fit
+00419ff0	sgBoneGetAbsRot	the prototype's name; code and place in sg_bone.c fit
+0041a060	sgBoneGetAbsMatrix	the prototype's name; code and place in sg_bone.c fit
+0041a150	sgBoneCalcAbsoluteCoordinate	the prototype's name; code and place in sg_bone.c fit
+0041a2b0	sgBoneCalcLocalCoordinate	the prototype's name; code and place in sg_bone.c fit
+0041a420	sgBoneAnimeMixerRatio	the prototype's name; code and place in sg_bone.c fit
+0041a450	sgBoneLocalLerp	the prototype's name; code and place in sg_bone.c fit
+0041a8c0	sgBoneAbsLerp	the prototype's name; code and place in sg_bone.c fit
+0041aa80	sgBoneDestruct	the prototype's name; code and place in sg_bone.c fit
+0041ab40	sgVectorAdd	name ours; sg_ik2bsolver.c
+0041ab70	sgVector3Cross	name ours; sg_ik2bsolver.c
+0041abc0	sgVector3Dot	name ours; sg_ik2bsolver.c
+0041abe0	sgVector3Length	name ours; sg_ik2bsolver.c
+0041ac30	sgVector3Normalize	name ours; sg_ik2bsolver.c
+00401000	sfPrintfEXT	an empty function, one for many after the linker merged them; the prototype calls sfPrintfEXT at the same places
+004192f0	sgAnmDataTotalTime	code and place in sg_animedata.c fit
+004192f0	sgAnmNBoneConnects	sg_animedata.c: the linker merged it with the identical sgAnmDataTotalTime
+004192f0	sgAnmKeysNKeys	sg_animedata.c: the linker merged it with the identical sgAnmDataTotalTime
+00419300	sgAnmDataIsLoop	code and place in sg_animedata.c fit
+00419300	sgAnmNIKBoneConnects	sg_animedata.c: the linker merged it with the identical sgAnmDataIsLoop
+004193b0	sgAnmKeysType	code and place in sg_animedata.c fit
+004194a0	sgAnimeMixerConstruct	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+004194b0	sgAnimeMixerSetBase	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+004194c0	sgAnimeMixerSetTarget	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+004194d0	sgAnimeMixerSetOutput	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+004194e0	sgAnimeMixerSetRatio	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+004194f0	sgAnimeMixerRatio	sg_animemixer.c, in the prototype's order; EnemyAnimeSet calls them in the same places
+0041b530	sgVector3Add	name ours; sg_interp.c
+0041b560	sgVectorScale	name ours; stands among the inline copies of sg_interp.c
+0041b590	sgVector3Scale	name ours; sg_interp.c
+0041c240	sgInterpFloatLinear	sg_interp.c, in the prototype's order; the animation's table of key types uses it as such
+0041c310	sgInterpQuatSquad	sg_interp.c; called by sgAnimeRotQuatSquadInterp as in the prototype
+0041c340	sgInterpQuatBoehm	sg_interp.c; called by sgAnimeRotQuatBoehmInterp as in the prototype
+0041c370	sgInterpQuatLinear	sg_interp.c; called by sgAnimeRotQuatLinearInterp as in the prototype
+0041c380	sgInterpQuatS15Squad	sg_interp.c, the code fits; the guess GetPlaneFromVertices was wrong
+0041c520	sgInterpQuatS15Boehm	sg_interp.c, the code fits; the guess sgCameraMakeZoomProjectionMatrix was wrong
+0041c6c0	sgInterpQuatS15Linear	sg_interp.c; called by sgAnimeRotQuatS15LinearInterp as in the prototype
+004fe160	sgAnmDataTypeId	one function for several after the linker merged them; sg_anime.c calls it where the prototype calls sgAnmDataTypeId
+00418510	sgAnimeBoneMapper	sg_anime.c; the animation's table of key types leads to it
+00418530	sgAnimeClusterMapper	sg_anime.c; the animation's table of key types leads to it
+00418550	sgAnimeTexAnimeMapper	sg_anime.c; the animation's table of key types leads to it
+00418af0	sgAnimeRotQuatS15BoehmInterp	sg_anime.c; the animation's table of key types leads to it
+00418c00	sgAnimeFloatCardinalInterp	sg_anime.c; the animation's table of key types leads to it
+00418c30	sgAnimeFloatLinearInterp	sg_anime.c; the animation's table of key types leads to it
+00418c60	sgAnimeFloatVectorStepInterp	sg_anime.c; the animation's table of key types leads to it
+00417df0	sgAnimeStateSetFramePerSec	sg_anime.c; sgAnimeInit calls it with 30, as in the prototype
+00421a10	sgInterpVectorStep	sg_interp.c: the linker merged it with the identical sgQuatCopy
+00401010	sgAnimeNoneMapper	one function for all that return 0, after the linker merged them; first entry of the table of key types

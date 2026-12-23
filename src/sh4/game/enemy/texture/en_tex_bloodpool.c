@@ -1,0 +1,15 @@
+/* sh4/game/enemy/texture/en_tex_bloodpool.c: the pool of blood under a dead enemy or a pinned ghost (effect/en_effect_bloodpool.c) */
+#define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
+#include "en_texture.h"
+
+// PC 0x004c1ec0
+void *EnemyTexBloodPoolTexData(void)
+{
+    return EnemyTexDataAddress(0xf002f020, 0);
+}
+
+// PC 0x004c1ed0
+void *EnemyTexBloodPoolClutData(void)
+{
+    return EnemyTexClutDataAddress(0xf002f020, 0);
+}

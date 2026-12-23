@@ -1,0 +1,28 @@
+pc_address	name	why
+0x005395c0	PlayerBattleAxNormalAttack	only a jump to PlayerBattlePickNormalAttack, as in the prototype; missing from the lists
+0x0053ade0	PlayerBattleCutterGetTime	gives the cutter's counted time; PlayerWeaponAttack calls it where the prototype does
+0x0053f860	PlayerBattleHolyItemCandleObj	given to sfObjConstruct by PlayerBattleHolyItemCandleSet
+0x0053fac0	PlayerBattleHolyItemCandleRender	given to GameObjSetRenderFunc there
+0x0053fd10	PlayerBattleHolyItemCandleDestruct	given to GameObjSetDestructor there
+0x0053fd30	PlayerBattleHolyItemCharacterDestruct	same code as the prototype's
+0x0053fd50	PlayerBattleHolyItemProceedBG	same code as the prototype's
+0x00540110	set_candle	called by PlayerBattleHolyItemMain for the candle
+0x005402e0	PlayerBattleHolyItemCharacterDraw	same code as the prototype's
+0x00540320	PlayerBattleHolyItemMain	same code as the prototype's
+0x00540920	PlayerBattleChainVibration	only a jump to chain_vibration, as in the prototype; missing from the lists
+0x00542870	spear_stabend	called by PlayerSpearMain in case 6
+0x005428c0	spear_cantpull	called by PlayerSpearMain in case 7
+0x00543050	PlayerSwordSetTarget	same code as the prototype's
+0x00543060	set_angle	called where the prototype's PlayerSwordStatMain calls it
+0x005430e0	PlayerSwordCheckGhostFinish	same code as the prototype's
+0x00543200	PlayerSwordRemoveByID	same code as the prototype's
+0x005432b0	PlayerSwordObjSet	same code as the prototype's; called by PlayerSwordSetScene and PlayerSwordAdd
+0x00543430	PlayerSwordAdd	called where the prototype's PlayerSwordStatMain calls it
+0x00543510	PlayerSwordSetScene	same code as the prototype's
+0x005439e0	PlayerWeaponGetStartTime	called from other files, so not the static get_start_time, whose code it has inline
+0x00543a10	PlayerWeaponGetEndTime	called from other files, so not the static get_end_time
+0x00543a40	PlayerWeaponGetCancelTime	corrected: the guess was get_cancel_time, which is static; other files call this one
+0x005450d0	PlayerWeaponSet	same code as the prototype's
+0x005450e0	weapon_reduce	corrected: the guess was PlayerWeaponSetByForce, which the PC does not have; same code as the prototype's weapon_reduce
+0x004a7360	EnemyKillerBodyStabSpear	called where the prototype's PlayerSpearFinishOne (inline in spear_stab) calls it
+0x004ce050	EvGetUndergroundKey	called where the prototype's PlayerSwordStatMain calls it

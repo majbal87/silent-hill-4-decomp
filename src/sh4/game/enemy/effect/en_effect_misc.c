@@ -1,0 +1,30 @@
+/* sh4/game/enemy/effect/en_effect_misc.c: an invisible effect, the "territory": a mark that dogs could smell. Nothing in the game makes one */
+#include "en_hit_effect.h"
+
+// PC 0x00477fd0
+void EnemyEffectTerritoryConstruct(sfObj *obj)
+{
+    sgVec4 pos;
+
+    EnemyEffectObjEntry(obj, ENEMY_EFFECT_TERRITORY, 1 << ENEMY_EFAT_TERRITORY);
+    EnemyEffectObjGetFirstPos(obj, pos);
+    EnemyEffectObjSetPos(obj, pos);
+    GameObjSetRenderOrder(obj, 2);
+}
+
+// PC 0x00478010
+void EnemyEffectGeneralDestruct(sfObj *obj)
+{
+    EnemyEffectObjRemove(obj);
+    EnemySubObjDestruct(obj);
+}
+
+// PC 0x00401000
+void EnemyEffectDummyHandle(sfObj *obj)
+{
+}
+
+// PC 0x00401000
+void EnemyEffectDummyDraw(sfObj *obj)
+{
+}

@@ -1,0 +1,79 @@
+# Start here
+
+One page for whoever opens this project for the first time and wants to do something with it. `README.md`, "Build it", says how to build it, `docs/proof.md` what is proven.
+
+## What this is
+- The program of Silent Hill 4: The Room for the PC (Konami, 2004), written back as C and C++. Compiled with the compiler Konami used, these sources give the game's bytes.
+  The whole file comes out equal with our own link tool, which tells Konami's linker which of several identical functions the game kept, and takes 0.9% of the file from your copy of the game: `docs/proof.md`.
+- It is the program only: how everything behaves. What the program itself holds as tables is here as source: what stands where in each scene, doors, damage, the cameras' areas, the parts and marks of the maps, sounds by number, 217 shaders. Models, pictures, sounds, films and texts are data files of the game. They are not here; you bring your own copy. Comments quote
+  single lines of the game's English texts, to say which one is meant; what Eileen says on her way is there nearly whole (not the diary she reads in the forest).
+- 634 source files, about 215,000 lines; 32 of the files hold nothing but `#include` lines: a few numbers from a header are all the program has of them. Folders, file names and most names of functions are
+  the developers' own. Not theirs: the comments, the names in `docs/our-names.tsv`, and the names of nearly all files in `src/pc/`, of the `..._lost` files and of some files of tables (`scene_obj_data_...`,
+  `scene_door_...` and others; the same list has them). The list leaves out parameters and other local variables; `python3 -I tools/our_names.py` checks the rest (it needs the PS2 prototype: `docs/setting-up.md`).
+
+## What you need from the second repository
+**To build or check anything: `README.md`, "Build it"; five lines.** For reading alone you need none of it. What its last line, `python3 -I tools/setup.py --fetch ...`, does:
+- **It brings** what the tools need, and what the game needs to start, and is not ours, so it lies in a repository of its own, [silent-hill-4-needed](https://github.com/majbal87/silent-hill-4-needed) (the tool reads its address from
+  `tools/needed.txt`): Microsoft's compilers of 2002 and 2003, the parts of Microsoft's libraries and headers that are used, and the files GOG laid beside the game. 403 files, 82 MB, all into `toolchain/`. Each is used only if size
+  and SHA-256 are right. Then the same command sets the project up and says what is still missing.
+- **It does not bring** the game and its data, which are in neither repository: you need your own copy, GOG's version "1.0 GOG v7 (87116)". Nor wibo, which runs the compiler: the two lines before it in "Build it" bring that.
+- GOG's files go to `toolchain/gog/`. No tool reads them. They belong beside the game's program, or beside one that you built, when you start it; in a copy of the game from GOG they are there already.
+- It serves `package/` too, where Konami's five small programs beside the game are written back. The same command copies them from your game to `work/package/`; then `python3 -I package/tools/check.py` builds and compares them.
+- **If the second repository is gone:** the command says so. Take the compiler from the place in `docs/setting-up.md`, the libraries from the places in `docs/libraries.md`, GOG's files from your own copy of the game, and run the
+  command without `--fetch`. What `package/` needs beyond that: `docs/libraries.md`, "For the small programs". For the game itself only a program with your own change in it needs the libraries; the three checks run without them.
+
+## What do you want to do?
+
+| You want to | Read | Then |
+|---|---|---|
+| **understand something** | `docs/reading-the-game.md`: from the start of the program to one room, and a table "Where is ...?" | open the file it names; its first comment says what it is for |
+| **find a mistake of the original game** | `docs/faults.md`: more than 300, with what a player notices and how sure it is | search the source for `BUG (original)` |
+| **change something and build it** | `docs/changing-the-game.md` | `python3 -I tools/link/own.py`: it says by name what differs from the original |
+| **stay with the proven version** | `docs/style.md`, "The bytes" | after every change `python3 -I tools/match.py <file>`; before you share it the whole `match.py` and `python3 -I tools/link/final.py` |
+| **move the game to another system** | [docs/porting.md](docs/porting.md); in short "Moving it", below | `python3 -I tools/porting_places.py` lists the places |
+
+## How the game is put together
+- `src/sh4/` is the game, `src/sglib/` its drawing and maths library, `src/pc/` what only the PC has: window, Direct3D, DirectSound, input, films, save file.
+- **30 steps a second.** `WinMain` (`src/pc/main.c`) calls `MainStep` (`src/sh4/common/step.c`); in the game that leads to `GamePlay` (`src/sh4/game/gamemain/game.c`), whose lists `game_play_flow`,
+  `game_demo_flow` and `game_pause_flow` name everything that runs in one frame, in order.
+- **A stage is a world, a scene is one place in it.** What stands in a scene is a list in `src/sh4/game/objs/scene_obj_data_<stage>.c`.
+- One unit of length is 5 mm (`METER()`), y points down, angles are radians (`RAD()`). 3LDK is room 302, Henry's flat.
+
+## The characters
+Whoever decides something by itself has a folder. Whoever only follows a script has none. The folders carry the developers' working names; `docs/who-is-who.md` lists each with the name players know.
+
+| Who | Where |
+|---|---|
+| Henry | `src/sh4/game/player/`, his fighting in `player/battle/` |
+| Eileen | `src/sh4/game/eileen/` |
+| Walter; the ghosts of Cynthia, Jasper, Andrew and Richard | `src/sh4/game/enemy/`: `killer`; `pickgirl`, `flames`, `fat`, `scratch` |
+| the ordinary ghosts; the hospital's patients | `multi`; `scratch` too |
+| Twin Victims, Gumheads, dogs, Wall Men, wheelchairs, Buzzes, leeches, worms | `twins`, `jinmen`, `hyena`, `kabe`, `wheel`, `buzz`, `hil`, `mm` |
+| people in scenes of the story | no folder: `src/sh4/game/gamemain/demo/` plays finished animations; `src/sh4/game/event/<stage>/` begins the scenes |
+
+An enemy's line in a scene's list, for example `ENEMY(TWINS)`, is what connects everything: the kind gives the model (`en_modeldata.c`) and the code (`enemy/twins/`). What all enemies share stands beside
+the folders in `en_*.c`: how much health each has in `enemy_parameter.c`, how it is hurt in `en_battle.c`, finding a way in `en_search.c`, seeing and hearing in `en_sense.c`. What a new kind needs is listed at the top of `include/enemy.h`.
+How somebody looks is never code: `sfCharacterConstruct(character, model, texture)` puts a model file and a texture file together.
+
+## Moving it
+Not done here. **[docs/porting.md](docs/porting.md) is the page for it:** every kind of place with counts, what must keep its size, what need not be ported, an order of work. `python3 -I tools/porting_places.py` lists the places; its part `doors` stays empty until `match.py` has run once. In short:
+- **Direct3D 8 is the largest part, and it is not in one place.** 55 different calls stand at about 230 places in `src/pc/` and at about 520 in 21 files of `src/sglib/` and `src/sh4/`. The states too are set
+  everywhere, only a third in `src/pc/gs_state.c`. Much is drawn without a pixel shader, by the old texture stages. The shaders are compiled tables in `src/pc/shaders/`, with their meaning in the comments.
+- **Behind few doors:** sound in `src/pc/sound/` (`include/pc_sound.h`), input in `src/pc/input.cpp`, films in `src/pc/movie*.cpp`, saving in `src/pc/save_file.cpp`, the window and the clock in `src/pc/main.c`. Reading files is in
+  `src/sh4/sys/sound/adx_file.c`.
+- **It is a 32-bit program.** With 64-bit pointers a third of all structures get another size. That matters for a few only: five that lie in the game's files with a place for a pointer (`include/pc_preload.h`), and three in the saved
+  game. The larger work are addresses kept as numbers, about 970 of them in tables of events and texts, and the lists of the scenes.
+- **It is written for Microsoft C of 2002:** `__declspec(align(16))`, `__forceinline`, Structured Exception Handling twice in `src/pc/main.c`, inline assembly in 8 source files **and in `include/sh4.h` and `include/sg_math.h`** (`ftoi`,
+  square root, sine and others), which nearly every file includes. The lists of the scenes (`include/scene_obj_data.h`) also need its linker: another compiler leaves them out without a word.
+- **Time is counted in frames.** 30 a second is not a limit that can simply be lifted.
+- To see whether a new version still behaves the same, single functions can be run today: `tools/tests/`. These four programs also run as 64-bit programs on a Mac, once the assembly in the two headers is replaced.
+
+## What to leave alone unless you know why
+- The line `// PC 0x...` above a function: the tools find the function by it. Nothing may stand between the two.
+- `// TIE:`, `// PC-EDITED`, `// FLAGS`, `MATCH:`, `ORDER:` and `STAND-IN`: `include/sh4.h` and `docs/style.md` say what they mean. A line that looks odd there is odd for a reason.
+- Names and order of static and global variables, and new declarations in headers: they can move things in memory. `#define`, comments and empty lines are free.
+
+## What nobody knows
+- Whether a program built with a change in it runs: none has been started yet. The unchanged one is the same file as the game's.
+- What the four functions called ties hang on (`docs/open-functions.md`), and what stood in 53 places of memory that nothing uses, most of them a few bytes, the largest 8,476 (`docs/final-link.md`, "The rooms").
+- Comments say what the code shows. No tool can prove them. If you find a wrong one, the code is right.

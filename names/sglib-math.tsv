@@ -1,0 +1,41 @@
+pc_address	name	why
+004017f0	sceVu0InversMatrix	Sony's name; recognised by what it does
+00402180	sceVu0RotMatrixZ	Sony's name; recognised by what it does
+004021f0	sceVu0RotMatrixX	Sony's name; recognised by what it does
+00402260	sceVu0RotMatrixY	Sony's name; recognised by what it does
+004022d0	sceVu0RotMatrix	Sony's name; recognised by what it does
+004214c0	sgMathAngleRegulateV	was guessed sg_atan_asm; the prototype's name; code and place in sg_math_custom.c fit
+00421710	sgMatrixCopy	name ours; sg_matrix.c
+00421720	sgMatrixTranspose	name ours; sg_matrix.c
+00421730	sgMatrixMul	name ours; sg_matrix.c
+00421740	sgMatrixMulVector	name ours; sg_matrix.c
+00421750	sgMatrixRotVector3	name ours; sg_matrix.c
+004217b0	sgMatrixRotTransVector3	name ours; sg_matrix.c
+00421820	sgMatrixRotTransPers	name ours; sg_matrix.c
+004218f0	sgMatrixInverse	the prototype's name; code and place in sg_matrix.c fit
+004219c0	sgQuatLerp	name ours; sg_quat.c
+00421a30	sgQuatMul	the prototype's name; code and place in sg_quat.c fit
+00421a70	sgQuatMulVector	the prototype's name; code and place in sg_quat.c fit
+00421ad0	sgQuatNormalize	the prototype's name; code and place in sg_quat.c fit
+00421b10	sgQuatFromMatrix	the prototype's name; code and place in sg_quat.c fit
+00421b20	sgMatrixFromQuat	the prototype's name; code and place in sg_quat.c fit
+00421b90	sgQuatFromEulerZYX	the prototype's name; code and place in sg_quat.c fit
+00421ba0	sgQuatFromEulerZXY	the prototype's name; code and place in sg_quat.c fit
+00421ef0	sgQuatSquad	the prototype's name; code and place in sg_quat.c fit
+00421f00	sgQuatTransFromMatrix	the prototype's name; code and place in sg_quattrans.c fit
+00421f10	sgQuatTransMul	the prototype's name; code and place in sg_quattrans.c fit
+00421f20	sgQuatTransMulVector	the prototype's name; code and place in sg_quattrans.c fit
+00421f80	sgQuatTransInverse	the prototype's name; code and place in sg_quattrans.c fit
+00421fb0	sgVu0VoidMicroCode	the prototype's name; code and place in sg_vu0_micro.c fit
+005741d0	ktVu0MulQuat	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574300	ktVu0ApplyQuat	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574470	ktVu0QuatNormalize	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574530	ktVu0QuatToMat	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574620	ktVu0MatToQuat	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574860	ktVu0RotQuatZYX	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574960	ktVu0RotQuatZXY	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574bb0	ktVu0QuatSquad	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574c20	ktVu0MatToQuatVector	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574c50	ktVu0CompQuatVector	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574cb0	ktVu0QuatVectorRotTrans	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it
+00574d30	ktVu0InverseQuatVector	in the prototype's symbol table; sg_quat.c or sg_quattrans.c calls it

@@ -1,0 +1,93 @@
+/* sh4/game/event/building0/ev_building0_demo.c: the demos of the building world, and a film. bd18 is scene 18. val[0] of an event is the demo or the
+   film. The last two belong to Henry's second visit (EVENT_BD_SECOND_VISIT). */
+#include "ev_building0.h"
+#include "sf_filter.h"
+#include "enemy.h"
+#include "game_misc_map.h"
+
+/* Henry comes into this world for the first time. (f265, jin.bin, is loaded too, but the demo has no character from it.) */
+static int ev_building0_bd18_111_end(sfObj *obj);
+static unsigned int ev_building0_bd18_111_file[] = { DEMO_FILE_HENRY, 0xf000f265, 0xf000f28b, EVENT_FILE_END };
+_EventDriver ev_building0_bd18_111 = {
+    111, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd18_111_end, ev_building0_bd18_111_file, { 34 }
+};
+
+// PC 0x004db3d0
+static int ev_building0_bd18_111_end(sfObj *obj)
+{
+    DemoModeExit();
+    sfFilterAutoFadeSetCurrent(128);
+    GameCommonMapDrawOn();
+    GameSetContinue();
+    return ev_demo_end(obj);
+}
+
+/* Henry meets Richard Braintree from room 207, who has also fallen into this world. */
+static unsigned int ev_building0_bd01_035_file[] = { DEMO_FILE_HENRY, DEMO_FILE_RICHARD, 0xf000f270, EVENT_FILE_END };
+_EventDriver ev_building0_bd01_035 = {
+    35, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_building0_bd01_035_file, { 35 }
+};
+
+/* The first ride of the lift: Henry and Richard meet the child there. The demo ends on the lowest floor, and from then on the lift can be used
+   (ev_building0_text.c). */
+static int ev_building0_bd12_036_end(sfObj *obj);
+static unsigned int ev_building0_bd12_036_file[] = {
+    DEMO_FILE_HENRY, DEMO_FILE_RICHARD, DEMO_FILE_CHILD, 0xf000f270, 0xf000f11b, 0xf000f11d, EVENT_FILE_END
+};
+_EventDriver ev_building0_bd12_036 = {
+    36, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd12_036_end, ev_building0_bd12_036_file, { 36 }
+};
+
+// PC 0x004db400
+static int ev_building0_bd12_036_end(sfObj *obj)
+{
+    ev_building0_bd12_elv_set_floor(1, 0);
+    miscMapRecordBdElevator();
+    return ev_demo_end(obj);
+}
+
+/* The last demo of the first visit: Richard dies on the electric chair, the number 19121 is seen; then back to the flat. */
+static int ev_building0_bd15_037_end(sfObj *obj);
+static unsigned int ev_building0_bd15_037_file[] = { DEMO_FILE_HENRY, 0xf000f25b, DEMO_FILE_CHILD, 0xf000f11e, EVENT_FILE_END };
+_EventDriver ev_building0_bd15_037 = {
+    37, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd15_037_end, ev_building0_bd15_037_file, { 37 }
+};
+
+// PC 0x004db420
+static int ev_building0_bd15_037_end(sfObj *obj)
+{
+    DemoModeExit();
+    sfFilterAutoFadeSetCurrent(128);
+    GameCommonMapDrawOn();
+    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    EnemyManageStageEnemyDestroy(GAME_STAGE_BUILDING);
+    return 1;
+}
+
+/* The child Walter meets the grown Walter, who takes him along to "Mother". Afterwards Henry stands in another place. */
+static int ev_building0_bd04_048_end(sfObj *obj);
+static unsigned int ev_building0_bd04_048_file[] = { 0xf000f26a, DEMO_FILE_CHILD, EVENT_FILE_END };
+_EventDriver ev_building0_bd04_048 = {
+    48, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd04_048_end, ev_building0_bd04_048_file, { 39 }
+};
+
+// PC 0x004db450
+static int ev_building0_bd04_048_end(sfObj *obj)
+{
+    sgVec4 pos = { -287.0f, 0.0f, 486.0f, 0.0f };
+    PlayerSetLocalPos(pos, 0);
+    PlayerSetAngleY(-0.506f, 0);
+    return ev_demo_end(obj);
+}
+
+/* film 13, when he comes into scene 3 */
+static int ev_building0_bd03_2703_end(sfObj *obj);
+_EventDriver ev_building0_bd03_2703 = { 2703, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_building0_bd03_2703_end, 0, { 13 } };
+
+// PC 0x004db4b0
+static int ev_building0_bd03_2703_end(sfObj *obj)
+{
+    ev_movie_end(obj);
+    GameSetContinue();
+    return 1;
+}

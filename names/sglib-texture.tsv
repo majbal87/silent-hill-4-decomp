@@ -1,0 +1,28 @@
+pc_address	name	why
+0042aa60	sgStaticTextureInit	proven in sg_statictexture.c: clears the 20 places as the prototype's does; stands before sg_texarc.c, as the alphabet wants
+0042aaa0	sgStaticClutInit	proven in sg_statictexture.c, the same for the 32 colour tables
+0042aac0	pcTexDataTexture	PC only, name ours; proven in sg_texarc.c: the Direct3D texture of a picture, made when first asked for
+0042ab80	pcTexArcTexture	PC only, name ours; proven in sg_texarc.c
+0042aba0	pcTexSet	PC only, name ours; proven in sg_texarc.c: gives a picture to Direct3D
+0042abd0	sgTexArcGetClut	proven in sg_texarc.c
+0042abf0	pcTexArcClutTexture	PC only, name ours; proven in sg_texarc.c (it is not sgClutDataLoadImage)
+0042acd0	pcTexSetClut	PC only, name ours; proven in sg_texarc.c: gives a colour table to Direct3D
+0042adb0	sgTexManageTexDataConfirm	proven in sg_texarc.c: same steps as the prototype's
+0042ae20	pcTexGetSize	PC only, name ours; proven in sg_texarc.c: width and height of a picture
+00419330	sgTexArcGetTexture	the linker made it one with the identical sgAnmDataNth
+004f3d20	sgTexArcNClut	the linker made it one with an identical function of game_get_item.c; sgEMRenderTextureSetup calls it where the prototype calls this name
+00453ca0	sgClutDataNPalettes	made one with an identical function (returns the second word); sgEMRenderTextureSetup calls it where the prototype calls this name
+0042aea0	sgTexManageTextureReset	proven in sg_texmanage.c: empties the list and makes one free entry for the whole memory, as the prototype's; takes no parameters, unlike sgTexManageFixAllocate
+0042b160	sgTextureManageSearch	proven in sg_texmanage.c: same steps as the prototype's, sgTexManageTexDataConfirm calls it at the same place
+0042b1d0	sgTexManageSync	proven in sg_texmanage.c: one jump to sgTextureLoadImageVif1Wait, as in the prototype
+0042b1e0	sgTexManageTextureCreate	proven in sg_texmanage.c: called at the prototype's place, hands pixel_depth on twice
+0042b200	sgTexManageTextureCreateVaryPSM	proven in sg_texmanage.c: one jump to sgTextureManageEntry, as in the prototype
+0042b210	sgTexManageTexture	proven in sg_texmanage.c: called at the prototype's places, gives the texture inside the entry
+0042b220	sgTexManageInit	proven in sg_texmanage.c: clears the manager and links its lists, as the prototype's (it is not sgTexManageGetSecuredBuffer)
+0042b340	sgTextureConstruct	proven in sg_texture.c; TexLog2 is inside it, twice
+0042b4a0	sgTextureTEX02	proven in sg_texture.c: six parameters put together as TEX0 (it is not sgTextureFRAME)
+0042b550	getTextureDataSize	proven in sg_textureload.c
+0042b8d0	sgTextureLoadImageVif1Wait	proven in sg_textureload.c: calls the empty sgDmaWait with 1, as in the prototype
+00401000	sgDmaSend	empty on the PC; sgTextureLoadImageVif1 calls it where the prototype calls this name
+00401000	sgDmaWait	empty on the PC; sgTextureLoadImageVif1Wait calls it where the prototype calls this name
+00401000	sgDmaDrawPathWait	empty on the PC; sgTextureLoadImageVif1 calls it where the prototype calls this name

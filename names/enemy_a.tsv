@@ -1,0 +1,129 @@
+pc_address	name	why
+0x0044dbb0	sgMathMaxF	name ours: the larger of two numbers; EnemyAnimeSet calls it where the prototype has the instruction max.s
+0x0044dbd0	sgMathEqualF	name ours: 1 if two numbers differ by less than 1/65536; inlined in set_all_scale
+0x0044e0f0	EnemyAnimeSetFootStepsData	matching source; sets EnemyAnimeWork.footsteps; place in the file fits
+0x0044e110	EnemyAnimeStop	matching source; sets the flag ENEMY_FLAG_ANIME_STOP
+0x0044e120	EnemyAnimeStart	matching source; clears that flag
+0x0044e200	EnemyAnimeSetSpeed	matching source; place in the file fits
+0x0044e250	EnemyAnimeNowSpeed	matching source; place in the file fits
+0x0044e540	EnemyAnimeIsStop	matching source; asks that flag
+0x0044f250	EnemyAnimeSetInterWithTime	matching source; same calls as the prototype
+0x00463f80	EnemyManageHilSize	matching source; place in the file fits
+0x00463fc0	EnemyManageItemData	matching source; place in the file fits
+0x00463fe0	EnemyManageAdditionalSceneNumber	matching source; place in the file fits
+0x00464e60	EnemyGhostRemoveSword	matching source; place in the file fits
+0x004acef0	EnemyMushConstruct	handed to EnemyMakeNewObj by EnemyManageSceneSet where the prototype hands over this name
+0x004ad030	EnemyMushHandle	the same
+0x004ad0d0	EnemyMushDestruct	the same
+0x00401000	EnemyMushDraw	the same; an empty function
+0x004ad140	EnemyMushSprout	called by EnemyManageSceneSet where the prototype calls it
+0x0046f530	EnemyNowScene	called by EnemyManageSceneInit and others where the prototype calls it
+0x00468250	EnemyPacketWorkDiscard	the guess was EnemyPacketWorkFix; that one is inlined in EnemyDrawPre, this one hands 0 to sfOtPacketBufferFix as the prototype's Discard does
+0x004683e0	EnemyCalcFog	matching source; place in the file fits
+0x0042cb00	sgSotSetGiftag	called by EnemyDrawPre where the prototype calls it
+0x00401010	EnemyTexTEX0	returns 0, many merged; called by EnemyDrawPost where the prototype calls it
+0x00401000	sgDmaDrawPathWait	an empty function, many merged; called by EnemyDrawPost where the prototype calls it
+0x00401000	sgDmaSend	the same
+0x004c5560	EnemyTexWait	called by EnemyDrawPost where the prototype calls it
+0x004635c0	EnemyRobItem	matching source; the guess was EnemyCanRobItem, which is inlined here. 0x004635d6 is the middle of this function, not one of its own
+0x004637f0	EnemyItemObjConstruct	matching source; same calls as the prototype
+0x00462f50	check_free	matching source; place in the file fits
+0x00516d10	miscItemmenuGetEquipWeaponKind	called by EnemyRobItem where the prototype calls it
+0x004f5a70	GameItemPossessionKind	called by EnemyRobItem where the prototype calls it
+0x004c1ae0	EnemyStageSubwayGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c16b0	EnemyStageForestGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c1c80	EnemyStageWaterGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c1350	EnemyStageBuildingGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c18b0	EnemyStageHomeGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c1940	EnemyStageHospitalGetFloorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c1b10	EnemyStageSubwayGetPartitionInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c13f0	EnemyStageBuildingGetPartitionInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1b60	EnemyStageSubwayGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1740	EnemyStageForestGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1ce0	EnemyStageWaterGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1430	EnemyStageBuildingGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1910	EnemyStageHomeGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1990	EnemyStageHospitalGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1910	EnemyStagePastHomeGetBottomHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1b60	EnemyStageSubwayGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c17c0	EnemyStageForestGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1d00	EnemyStageWaterGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c14c0	EnemyStageBuildingGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1910	EnemyStageHomeGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1990	EnemyStageHospitalGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1910	EnemyStagePastHomeGetAbyssHeightInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStage3ldkCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageSubwayCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageForestCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageWaterCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageBuildingCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageHomeCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageHospitalCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0044bdd0	EnemyStageLastCheckInMovableRangeInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1b80	EnemyStageSubwayDoNotEnterArea	called by en_stage.c for this stage where the prototype calls it
+0x004c14d0	EnemyStageBuildingDoNotEnterArea	called by en_stage.c for this stage where the prototype calls it
+0x004c19c0	EnemyStageHospitalDoNotEnterArea	called by en_stage.c for this stage where the prototype calls it
+0x004c1ac0	EnemyStagePastHomeDoNotEnterArea	called by en_stage.c for this stage where the prototype calls it
+0x004c1d40	EnemyStageWaterMayBalloon	called by en_stage.c for this stage where the prototype calls it
+0x0044bdd0	EnemyStageSubwayMayShowShadowInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1d60	EnemyStageWaterMayShowShadowInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1560	EnemyStageBuildingMayShowShadowInScene	called by en_stage.c for this stage where the prototype calls it
+0x0044bdd0	EnemyStageWaterCanSproutInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1dc0	EnemyStageWaterGetGhostWaitTime	called by en_stage.c for this stage where the prototype calls it
+0x004c1580	EnemyStageBuildingGetGhostWaitTime	called by en_stage.c for this stage where the prototype calls it
+0x00401010	EnemyStageSubwayCheckGhostTrap	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1c10	EnemyStageSubwayGetWallThickness	called by en_stage.c for this stage where the prototype calls it
+0x004c15d0	EnemyStageForestGetWallThickness	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c15d0	EnemyStageWaterGetWallThickness	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c15d0	EnemyStageBuildingGetWallThickness	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c15d0	EnemyStageHomeGetWallThickness	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c15d0	EnemyStageHospitalGetWallThickness	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1e40	EnemyStageWaterGetCylinderCenterPos	called by en_stage.c for this stage where the prototype calls it
+0x004c1a00	EnemyStageHospitalGetDoorNumber	called by en_stage.c for this stage where the prototype calls it
+0x004c1a20	EnemyStageHospitalDoorOpen	called by en_stage.c for this stage where the prototype calls it
+0x004c1a40	EnemyStageHospitalDoorClose	called by en_stage.c for this stage where the prototype calls it
+0x004c1a60	EnemyStageHospitalIsDoorOpen	called by en_stage.c for this stage where the prototype calls it
+0x004c1a80	EnemyStageHospitalIsDoorClose	called by en_stage.c for this stage where the prototype calls it
+0x004c17d0	EnemyStageForestGetPlayerAppearDoorPosAndRot	called by en_stage.c for this stage where the prototype calls it
+0x004c1e00	EnemyStageWaterGetPlayerAppearDoorPosAndRot	called by en_stage.c for this stage where the prototype calls it
+0x004c15e0	EnemyStageBuildingGetLostItemPosNum	called by en_stage.c for this stage where the prototype calls it
+0x004c1600	EnemyStageBuildingGetLostItemPos	called by en_stage.c for this stage where the prototype calls it
+0x00401010	EnemyStage3ldkCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x004c1c30	EnemyStageSubwayCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1870	EnemyStageForestCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1e80	EnemyStageWaterCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1660	EnemyStageBuildingCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1920	EnemyStageHomeCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x004c1aa0	EnemyStageHospitalCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it
+0x00401010	EnemyStageLastCheckUseTexInScene	called by en_stage.c for this stage where the prototype calls it (one copy for several names)
+0x0046e9b0	EnemySoundADXStop	hands 7 to sfSdStop as in the prototype
+0x0046e9c0	EnemySoundADXStopSudden	hands 4 to sfSdStop as in the prototype
+0x0046ef40	control_handle	called by EnemySoundHandle where the prototype calls it
+0x0046f4e0	EnemySoundTypeEntry	matching source; place in the file fits
+0x00454bd0	EnemyClGetLastHitPolygon	called by EnemySoundCallFootStep where the prototype calls it
+0x004546a0	EnemyClCheckInWall	called by EnemyCheckInMovableRange where the prototype calls it
+0x0042bc20	sgQsortEasy	called by sort_data where the prototype calls it
+0x004742f0	EnemyBuzzConstruct	place 3 in enemy_kind_tbl (en_table.c)
+0x00470b60	EnemyBuzzDestruct	place 3 in enemy_kind_tbl (en_table.c)
+0x004700d0	EnemyBuzzDraw	place 3 in enemy_kind_tbl (en_table.c)
+0x00401000	EnemyWheelDraw	place 6 in enemy_kind_tbl (en_table.c) ; an empty function
+0x0049bae0	EnemyJinmenHandle	place 7 in enemy_kind_tbl (en_table.c)
+0x00401000	EnemyJinmenDraw	place 7 in enemy_kind_tbl (en_table.c) ; an empty function
+0x00401000	EnemyTwinsDraw	place 8 in enemy_kind_tbl (en_table.c) ; an empty function
+0x00401000	EnemyHyenaDraw	place 10 in enemy_kind_tbl (en_table.c) ; an empty function
+0x00482320	EnemyFlamesHandle	place 13 in enemy_kind_tbl (en_table.c)
+0x0047dba0	EnemyFatHandle	place 14 in enemy_kind_tbl (en_table.c)
+0x004ad280	EnemyFatDraw	place 14 in enemy_kind_tbl (en_table.c)
+0x004c1260	EnemyScratchHandle	place 15 in enemy_kind_tbl (en_table.c)
+0x004ad280	EnemyScratchDraw	place 15 in enemy_kind_tbl (en_table.c)
+0x004c1340	EnemyNurseHandle	place 17 in enemy_kind_tbl (en_table.c)
+0x004ad280	EnemyNurseDraw	place 17 in enemy_kind_tbl (en_table.c)
+0x004771e0	EnemyEffectBloodPoolDestruct	place 19 in enemy_kind_tbl (en_table.c)
+0x00401000	EnemyEffectDummyHandle	place 20 in enemy_kind_tbl (en_table.c) ; an empty function
+0x00401000	EnemyEffectDummyDraw	place 20 in enemy_kind_tbl (en_table.c) ; an empty function
+0x00477be0	EnemyEffectToachDestruct	place 23 in enemy_kind_tbl (en_table.c)
+0x00477cc0	EnemyEffectToachDraw	place 23 in enemy_kind_tbl (en_table.c)
+0x0046d060	EnemySearchPathReset	matching source; place in the file fits
+0x0046d930	EnemySearchAppearPointNumber	matching source; place in the file fits
+0x0046db60	EnemySearchWarpPointNumber	matching source; place in the file fits
+0x0046dd40	EnemySearchPointDataReset	matching source; place in the file fits

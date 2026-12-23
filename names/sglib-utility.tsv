@@ -1,0 +1,14 @@
+pc_address	name	why
+0042b8e0	sgDmaInit	sg_dma.c; the code fits the prototype's
+0042b9e0	sgDmaBufferGet	sg_dmabuffer.c; the code fits the prototype's, and it is called at the same places
+0042ba30	sgDmaBufferFix	sg_dmabuffer.c; called where the prototype calls sgDmaBufferFix, with one parameter more (the guess was sgDmaBufferFullAllocateFix)
+0042bab0	sgDmaQueueInit	sg_dmaqueue.c; the code fits the prototype's (the guess dump_error_channel was wrong)
+0042bb90	sgQzero	clears memory; the prototype's sgAnimeConstruct and many others call sgQzero at the same places
+0042bbb0	sgQcopy	copies memory; the prototype's EnemyManageDataLoad calls sgQcopy at the same place
+0042bbe0	sgLog2	the code fits the prototype's, and it stands in its place (the guess RemoveTask was wrong)
+0042bc00	sgMalloc	stands in its place, allocates; the prototype's EnemyTexEarthwormMove calls sgMalloc at the same place
+0042bc10	sgFree	stands in its place, frees
+0042bc20	sgQsortEasy	the code fits the prototype's
+0042be00	sgPacketSetCurrent	sg_packet.c; the code fits the prototype's
+0042be10	sgPacketGetCurrent	sg_packet.c; the code fits the prototype's
+0042beb0	sgPacketGifTagOpenPacked	sg_packet.c; the tag it writes is not all zero; sf2dAddOT calls it as in the prototype (the guess was sgPacketGifTagOpen)

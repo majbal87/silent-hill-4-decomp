@@ -1,0 +1,23 @@
+/* sglib/renderer/TErender/sg_temodel_tanm.c: does a model have animated textures, and how many. */
+#include "sg_renderer.h"
+
+// PC 0x00429d80
+int sgModel3HasAnimateTexture(Model *model) { return model->tanmparams != 0; }
+
+/* the table at tanmparams has one entry per texture position; an entry that is not 0 is animated */
+// PC 0x00429d90
+int sgModel3NAnimateTextures(Model *model)
+{
+    int i;
+    int n_textures;
+    int n_tanms = 0;
+    int *tanm_id;
+
+    if (model->tanmparams == 0) return 0;
+    n_textures = model->n_text_poses;
+    tanm_id = (int *)((char *)model + model->tanmparams);
+    for (i = 0; i < n_textures; i++, tanm_id++) {
+        if (*tanm_id) n_tanms++;
+    }
+    return n_tanms;
+}

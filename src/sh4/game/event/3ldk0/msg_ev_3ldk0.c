@@ -1,0 +1,518 @@
+/* sh4/game/event/3ldk0/msg_ev_3ldk0.c: the message programs of Henry's flat: what is shown when he looks at something, takes something or is asked
+   something. The events that use them are in the other files of this folder.
+
+   A program is a list of commands, MCD_..., each followed by what it needs; they are explained in game_message.h. MSG_TEXT (one text) and MSG_GET_ITEM
+   (a question, then the item) in game_event.h are the two commonest programs. MCD_FUNC_PACK says from which pack the texts are: 4 the flat's
+   (data/message_room0_...), 2 those of the memos, 1 those of the items. The first number after MCD_MSG_... is the text in that pack, -2: none.
+   The number in a program's name is the event's, or the text's own: Msg_1303_05 is text 5 of the group 1303. A program with "_off" is for a player who
+   wants no subtitles: the same times, but without what is spoken.
+   Nobody uses Msg3ldk0_166_first, the three Msg3ldk0_plate_... (their texts are about the dirty stone and the channeling stone), Msg_1324_02 to 04 and
+   Msg_1338_09. */
+#include "ev_3ldk0.h"
+
+unsigned int Msg3ldk0_007[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 39, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_069[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 33, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 34, 9, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 35, MCD_FUNC_GET_ITEM, ITEM_FIRST_LETTER, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+
+// PC 0x004db1a0
+static void Msg3ldk0_006_func(void) { sfSeCallEx(0xc354, 1.0f, 0.0f, 0, 1); }
+unsigned int Msg3ldk0_006[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 37, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncSetIgetSound, MCD_ANSWER_0, MCD_GO_NEXT,
+    MCD_ANSWER_1, MCD_GO_END,
+    MCD_MSG_SUBTITLES, 38, MCD_FUNC_GET_ITEM, ITEM_IRON_PIPE, MCD_FUNC_CALL, (unsigned int)Msg3ldk0_006_func, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_070[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 36, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 37, 10, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 38, MCD_FUNC_GET_ITEM, ITEM_SCRAP_OF_BOOK, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_012[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 45, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_012_yes[] = MSG_TEXT(4, 46);
+unsigned int Msg3ldk0_078[] = MSG_GET_ITEM(4, 124, 125, ITEM_HANDGUN);
+unsigned int Msg3ldk0_077[] = MSG_TEXT(4, 123);
+unsigned int Msg3ldk0_065[] = MSG_TEXT(4, 0);
+unsigned int Msg3ldk0_072[] = MSG_TEXT(4, 122);
+unsigned int Msg3ldk0_093[] = MSG_GET_ITEM(4, 127, 128, ITEM_CHOCOLATE_MILK);
+unsigned int Msg3ldk0_088[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 39, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 40, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 41, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0408, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_089[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 126, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_108[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 42, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 43, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 44, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0404, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_109[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 53, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 54, 12, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 55, MCD_FUNC_GET_ITEM, ITEM_SUPERINTENDANTS_MEMO,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_099[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 129, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_110[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 130, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_014[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_BLUR_IN, -2, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 49, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 50, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 51, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_BLUR_OUT, -2, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_014_off[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_BLUR_IN, -2, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 30, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_BLUR_OUT, -2, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_039[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 107, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3073[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 71, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 72, 18, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 73, MCD_FUNC_GET_ITEM, ITEM_MIKES_LOVELETTER, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3071[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 60, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 67, 13, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 68, MCD_FUNC_GET_ITEM, ITEM_SCRAP_OF_RED_DIARY,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3072[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 60, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 69, 14, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 70, MCD_FUNC_GET_ITEM, ITEM_SCRAP_OF_RED_DIARY_2,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_142[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 59, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 61, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 62, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0502, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3069[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 59, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 63, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 64, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0514, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3070[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 59, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 65, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 66, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0520, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_143[] = MSG_GET_ITEM(4, 139, 140, ITEM_KEY_WITH_DOLL);
+
+// PC 0x004db1c0
+static void Msg3ldk0_138_func(void)
+{
+    MessageCtrlDtCancelEnable(0);
+    sfSdCallEx(SD_CASSETTE, SD_TRACK_AUTO, 1.0f, 0, SD_VOL_FIXED, SD_STOP_NEVER);
+}
+unsigned int Msg3ldk0_138[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 131, MCD_FUNC_CALL, (unsigned int)Msg3ldk0_138_func, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 132, 180, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 133, 150, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 134, 40, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 135, 90, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 136, 60, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 137, 90, MCD_GO_NEXT,
+    MCD_MSG_DEMO_TIME, 138, 135, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 360, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_138_off[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 131, MCD_FUNC_CALL, (unsigned int)Msg3ldk0_138_func, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 180, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 150, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 40, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 60, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 90, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 135, MCD_GO_NEXT,
+    MCD_MSG_WAIT_TIME, -2, 360, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_147[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 74, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 75, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 76, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0713, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_147_card[] = MSG_GET_ITEM(2, 77, 78, ITEM_CHARM_OF_SUCCUBUS);
+unsigned int Msg3ldk0_149[] = MSG_TEXT(4, 141);
+unsigned int Msg3ldk0_150[] = MSG_TEXT(4, 142);
+unsigned int Msg3ldk0_152[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 144, MCD_GO_NEXT, MCD_MSG_SUBTITLES, 145, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_152_2[] = MSG_TEXT(4, 145);
+unsigned int Msg3ldk0_166_first[] = MSG_GET_ITEM(1, 25, 26, ITEM_LOADS_PRAYER);
+unsigned int Msg3ldk0_166[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 79, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 80, 19, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 81, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0720, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 82, MCD_FUNC_GET_ITEM, ITEM_SMALL_KEY, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_167[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 91, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 92, 20, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 93, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0611, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3088[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_MEMO_PICT, 94, 20, MCD_GO_NEXT, MCD_MSG_SUBTITLES, 95, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0614,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_3089[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_MEMO_PICT, 96, 20, MCD_GO_NEXT, MCD_MSG_SUBTITLES, 97, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_SOMETIMEAGO,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_169[] = MSG_TEXT(4, 147);
+unsigned int Msg3ldk0_196[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 98, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 99, 15, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 100, MCD_FUNC_GET_ITEM, ITEM_JOSEPHS_LETTER, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_FindLiberationKey[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 148, MCD_ANSWER_0, MCD_GO_NEXT, MCD_ANSWER_1, MCD_GO_END,
+    MCD_MSG_SUBTITLES, 149, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_199[] = MSG_GET_ITEM(4, 150, 151, ITEM_KEY_OF_LIBERATION);
+unsigned int Msg3ldk0_UseLiberationKey[] = MSG_TEXT(4, 152);
+unsigned int Msg3ldk0_151[] = MSG_TEXT(4, 143);
+unsigned int Msg_1304_02[] = MSG_TEXT(4, 175);
+unsigned int Msg_1324_02[] = MSG_TEXT(4, 234);
+unsigned int Msg_1324_03[] = MSG_TEXT(4, 235);
+unsigned int Msg_1324_04[] = MSG_TEXT(4, 236);
+unsigned int Msg_1324_05[] = MSG_TEXT(4, 237);
+unsigned int Msg3ldk0_2211[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 134, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 135, 23, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 136, MCD_FUNC_GET_ITEM, ITEM_CHILD_LETTER, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 137, MCD_FUNC_GET_ITEM, ITEM_TOY_KEY, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_2212_WASH[] = MSG_TEXT(1, 266);
+unsigned int Msg3ldk0_2212_GET[] = {
+    MCD_FUNC_PACK, 1, MCD_MSG_SUBTITLES, 269, MCD_FUNC_GET_ITEM, ITEM_1SS_COIN,
+    MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_2216[] = MSG_TEXT(4, 212);
+
+// PC 0x004db1f0
+static void Msg3ldk0_2217_func(void)
+{
+    if (MessageCtrlDtDispTimer() == 0) sfSeCallEx(0xc6d6, 1.0f, 0.0f, 0, 1);
+}
+unsigned int Msg3ldk0_2217[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 131, MCD_FUNC_CALL_DISP, (unsigned int)Msg3ldk0_2217_func, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 132, 6, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 133, MCD_FUNC_GET_ITEM, ITEM_BLOODY_SHIRT, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_2310[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 145, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 146, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 147, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0717, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_2219[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 148, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 149, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 150, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0718, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_2320[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 163, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 164, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 165, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0723, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_1335[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 210, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 211, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 212, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0728, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_1336[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 213, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 214, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 215, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0729, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_1333[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 204, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 205, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 206, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0807, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg3ldk0_1334[] = MSG_TEXT(4, 396);
+unsigned int Msg3ldk0_PlateOfDesire[] = MSG_TEXT(1, 341);
+unsigned int Msg3ldk0_PlateOfOrigin[] = MSG_TEXT(1, 346);
+unsigned int Msg3ldk0_PlateOfObservation[] = MSG_TEXT(1, 351);
+unsigned int Msg3ldk0_PlateOfChaos[] = MSG_TEXT(1, 356);
+unsigned int Msg3ldk0_plate_361[] = MSG_TEXT(1, 361);
+unsigned int Msg3ldk0_plate_364[] = {
+    MCD_FUNC_PACK, 1, MCD_MSG_SUBTITLES, 364, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END,
+    MCD_LIST_END
+};
+unsigned int Msg3ldk0_plate_365[] = MSG_TEXT(1, 365);
+unsigned int Msg3ldk0_CloseHole[] = MSG_TEXT(4, 262);
+unsigned int Msg_1330_02[] = MSG_TEXT(4, 250);
+unsigned int Msg_1330_03[] = MSG_TEXT(4, 251);
+unsigned int Msg_1330_09[] = MSG_TEXT(4, 257);
+unsigned int Msg_1330_11[] = MSG_TEXT(4, 259);
+unsigned int Msg_1330_10[] = MSG_TEXT(4, 258);
+unsigned int Msg_1330_19[] = MSG_TEXT(4, 267);
+unsigned int Msg_1330_12[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 260, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1330_16[] = MSG_TEXT(4, 264);
+unsigned int Msg3ldk0_1331[] = {
+    MCD_FUNC_PACK, 2, MCD_MSG_SUBTITLES, 188, MCD_GO_NEXT,
+    MCD_MSG_MEMO_PICT, 189, 11, MCD_GO_NEXT,
+    MCD_MSG_SUBTITLES, 190, MCD_FUNC_GET_ITEM, ITEM_RED_DIARY_0725, MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound,
+    MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_first5_1[] = MSG_TEXT(4, 347);
+unsigned int Msg_first5_2[] = MSG_TEXT(4, 348);
+unsigned int Msg_first5_3[] = MSG_TEXT(4, 349);
+unsigned int Msg_first5_4[] = MSG_TEXT(4, 350);
+unsigned int Msg_first5_5[] = MSG_TEXT(4, 351);
+unsigned int Msg_1320_01[] = MSG_TEXT(4, 213);
+unsigned int Msg_1302_01[] = MSG_TEXT(4, 157);
+unsigned int Msg_1330_85[] = MSG_TEXT(4, 332);
+unsigned int Msg_1330_86[] = MSG_TEXT(4, 333);
+unsigned int Msg_1330_87[] = MSG_TEXT(4, 334);
+unsigned int Msg_1330_88[] = MSG_TEXT(4, 335);
+unsigned int Msg_1320_02[] = MSG_TEXT(4, 214);
+unsigned int Msg_1302_02[] = MSG_TEXT(4, 158);
+unsigned int Msg_1330_81[] = MSG_TEXT(4, 328);
+unsigned int Msg_1330_82[] = MSG_TEXT(4, 329);
+unsigned int Msg_1330_83[] = MSG_TEXT(4, 330);
+unsigned int Msg_1330_84[] = MSG_TEXT(4, 331);
+unsigned int Msg_1320_03[] = MSG_TEXT(4, 215);
+unsigned int Msg_1302_03[] = MSG_TEXT(4, 159);
+unsigned int Msg_1330_89[] = MSG_TEXT(4, 336);
+unsigned int Msg_1330_90[] = MSG_TEXT(4, 337);
+unsigned int Msg_1330_91[] = MSG_TEXT(4, 338);
+unsigned int Msg_1330_92[] = MSG_TEXT(4, 339);
+unsigned int Msg_1320_04[] = MSG_TEXT(4, 216);
+unsigned int Msg_1302_04[] = MSG_TEXT(4, 160);
+unsigned int Msg_1330_93[] = MSG_TEXT(4, 340);
+unsigned int Msg_1330_94[] = MSG_TEXT(4, 341);
+unsigned int Msg_1330_95[] = MSG_TEXT(4, 342);
+unsigned int Msg_1330_96[] = MSG_TEXT(4, 343);
+unsigned int Msg_1323_01[] = MSG_TEXT(4, 231);
+unsigned int Msg_1305_01[] = MSG_TEXT(4, 180);
+unsigned int Msg_1330_97[] = MSG_TEXT(4, 344);
+unsigned int Msg_1330_98[] = MSG_TEXT(4, 345);
+unsigned int Msg_1330_99[] = MSG_TEXT(4, 346);
+unsigned int Msg_1332_01[] = MSG_TEXT(4, 352);
+unsigned int Msg_1332_02[] = MSG_TEXT(4, 353);
+unsigned int Msg_1323_02[] = MSG_TEXT(4, 232);
+unsigned int Msg_1305_02[] = MSG_TEXT(4, 181);
+unsigned int Msg_1332_03[] = MSG_TEXT(4, 354);
+unsigned int Msg_1332_04[] = MSG_TEXT(4, 355);
+unsigned int Msg_1332_05[] = MSG_TEXT(4, 356);
+unsigned int Msg_1332_06[] = MSG_TEXT(4, 357);
+
+// PC 0x004db210
+static void msg_callse_window(void)
+{
+    if (MessageCtrlDtDispTimer() == 0) sfSeCallEx(0xc358, 1.0f, 0.0f, 0, 1);
+}
+unsigned int Msg_1321_06[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 222, MCD_FUNC_CALL_DISP, (unsigned int)msg_callse_window, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1303_06[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 166, MCD_FUNC_CALL_DISP, (unsigned int)msg_callse_window, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1321_01[] = MSG_TEXT(4, 217);
+unsigned int Msg_1303_01[] = MSG_TEXT(4, 161);
+unsigned int Msg_1330_43[] = MSG_TEXT(4, 290);
+unsigned int Msg_1330_44[] = MSG_TEXT(4, 291);
+unsigned int Msg_1330_45[] = MSG_TEXT(4, 292);
+unsigned int Msg_1330_46[] = MSG_TEXT(4, 293);
+unsigned int Msg_1330_47[] = MSG_TEXT(4, 294);
+unsigned int Msg_1321_12[] = MSG_TEXT(4, 228);
+unsigned int Msg_1303_03[] = MSG_TEXT(4, 163);
+unsigned int Msg_1330_34[] = MSG_TEXT(4, 282);
+unsigned int Msg_1330_35[] = MSG_TEXT(4, 283);
+unsigned int Msg_1330_36[] = MSG_TEXT(4, 284);
+unsigned int Msg_1330_37[] = MSG_TEXT(4, 285);
+unsigned int Msg_1321_07[] = MSG_TEXT(4, 223);
+unsigned int Msg_1303_07[] = MSG_TEXT(4, 167);
+unsigned int Msg_1330_26[] = MSG_TEXT(4, 274);
+unsigned int Msg_1330_69[] = MSG_TEXT(4, 316);
+unsigned int Msg_1330_70[] = MSG_TEXT(4, 317);
+unsigned int Msg_1330_71[] = MSG_TEXT(4, 318);
+unsigned int Msg_1330_72[] = MSG_TEXT(4, 319);
+unsigned int Msg_1321_08[] = MSG_TEXT(4, 224);
+unsigned int Msg_1303_08[] = MSG_TEXT(4, 168);
+unsigned int Msg_1330_60[] = MSG_TEXT(4, 307);
+unsigned int Msg_1330_61[] = MSG_TEXT(4, 308);
+unsigned int Msg_1330_62[] = MSG_TEXT(4, 309);
+unsigned int Msg_1330_63[] = MSG_TEXT(4, 310);
+unsigned int Msg_1330_64[] = MSG_TEXT(4, 311);
+unsigned int Msg_1321_09[] = MSG_TEXT(4, 225);
+unsigned int Msg_1303_09[] = MSG_TEXT(4, 169);
+unsigned int Msg_1330_48[] = MSG_TEXT(4, 295);
+unsigned int Msg_1330_49[] = MSG_TEXT(4, 296);
+unsigned int Msg_1330_50[] = MSG_TEXT(4, 297);
+unsigned int Msg_1330_51[] = MSG_TEXT(4, 298);
+unsigned int Msg_1321_10[] = MSG_TEXT(4, 226);
+unsigned int Msg_1303_10[] = MSG_TEXT(4, 170);
+unsigned int Msg_1330_52[] = MSG_TEXT(4, 299);
+unsigned int Msg_1330_53[] = MSG_TEXT(4, 300);
+unsigned int Msg_1330_54[] = MSG_TEXT(4, 301);
+unsigned int Msg_1330_55[] = MSG_TEXT(4, 302);
+unsigned int Msg_1321_11[] = MSG_TEXT(4, 227);
+unsigned int Msg_1303_11[] = MSG_TEXT(4, 171);
+unsigned int Msg_1330_38[] = MSG_TEXT(4, 286);
+unsigned int Msg_1330_39[] = MSG_TEXT(4, 287);
+unsigned int Msg_1330_40[] = MSG_TEXT(4, 288);
+unsigned int Msg_1330_41[] = MSG_TEXT(4, 289);
+unsigned int Msg_1321_03[] = MSG_TEXT(4, 219);
+unsigned int Msg_1303_12[] = MSG_TEXT(4, 172);
+unsigned int Msg_1330_56[] = MSG_TEXT(4, 303);
+unsigned int Msg_1330_57[] = MSG_TEXT(4, 304);
+unsigned int Msg_1330_58[] = MSG_TEXT(4, 305);
+unsigned int Msg_1330_59[] = MSG_TEXT(4, 306);
+unsigned int Msg_1330_20[] = MSG_TEXT(4, 268);
+unsigned int Msg_1321_13[] = MSG_TEXT(4, 229);
+unsigned int Msg_1303_13[] = MSG_TEXT(4, 173);
+unsigned int Msg_1330_73[] = MSG_TEXT(4, 320);
+unsigned int Msg_1330_74[] = MSG_TEXT(4, 321);
+unsigned int Msg_1330_75[] = MSG_TEXT(4, 322);
+unsigned int Msg_1330_76[] = MSG_TEXT(4, 323);
+unsigned int Msg_1324_01[] = MSG_TEXT(4, 233);
+unsigned int Msg_1322_01[] = MSG_TEXT(4, 230);
+unsigned int Msg_1304_01[] = MSG_TEXT(4, 174);
+unsigned int Msg_1304_03[] = MSG_TEXT(4, 176);
+unsigned int Msg_1304_04[] = MSG_TEXT(4, 177);
+unsigned int Msg_1304_05[] = MSG_TEXT(4, 178);
+unsigned int Msg_1304_06[] = MSG_TEXT(4, 179);
+unsigned int Msg_1303_05[] = MSG_TEXT(4, 165);
+unsigned int Msg_1330_18[] = MSG_TEXT(4, 266);
+unsigned int Msg_1330_77[] = MSG_TEXT(4, 324);
+unsigned int Msg_1330_78[] = MSG_TEXT(4, 325);
+unsigned int Msg_1330_79[] = MSG_TEXT(4, 326);
+unsigned int Msg_1330_80[] = MSG_TEXT(4, 327);
+unsigned int Msg_1321_04[] = MSG_TEXT(4, 220);
+unsigned int Msg_1303_04[] = MSG_TEXT(4, 164);
+
+/* the first look at the television that has come on by itself; afterwards Msg_1330_13 is shown */
+// PC 0x004db230
+static void Msg_1312_01_func(void) { EVENT_FLAG_ON(EVENT_TV_LOOKED_AT); }
+unsigned int Msg_1312_01[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 205, MCD_FUNC_CALL, (unsigned int)Msg_1312_01_func, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1330_13[] = MSG_TEXT(4, 261);
+unsigned int Msg_1330_65[] = MSG_TEXT(4, 312);
+unsigned int Msg_1330_66[] = MSG_TEXT(4, 313);
+unsigned int Msg_1330_67[] = MSG_TEXT(4, 314);
+unsigned int Msg_1330_68[] = MSG_TEXT(4, 315);
+unsigned int Msg_1325_03[] = MSG_TEXT(4, 240);
+unsigned int Msg_1325_02[] = MSG_TEXT(4, 239);
+unsigned int Msg_1306_01[] = MSG_TEXT(4, 182);
+unsigned int Msg_1307_03[] = MSG_TEXT(4, 189);
+unsigned int Msg_1332_07[] = MSG_TEXT(4, 358);
+unsigned int Msg_1332_08[] = MSG_TEXT(4, 359);
+unsigned int Msg_1332_09[] = MSG_TEXT(4, 360);
+unsigned int Msg_1332_10[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 361, MCD_ANSWER_0, MCD_GO_NEXT, MCD_ANSWER_1, MCD_GO_END,
+    MCD_MSG_SUBTITLES, 362, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1332_12[] = MSG_TEXT(4, 363);
+unsigned int Msg_1306_02[] = MSG_TEXT(4, 183);
+unsigned int Msg_1307_06[] = MSG_TEXT(4, 192);
+unsigned int Msg_1312_02[] = MSG_TEXT(4, 206);
+unsigned int Msg_1312_04[] = MSG_TEXT(4, 208);
+unsigned int Msg_1306_03[] = MSG_TEXT(4, 184);
+unsigned int Msg_1307_04[] = MSG_TEXT(4, 190);
+unsigned int Msg_1312_03[] = MSG_TEXT(4, 207);
+unsigned int Msg_1306_04[] = MSG_TEXT(4, 185);
+unsigned int Msg_1307_01[] = MSG_TEXT(4, 187);
+unsigned int Msg_1308_01[] = MSG_TEXT(4, 193);
+unsigned int Msg_1332_17[] = MSG_TEXT(4, 368);
+unsigned int Msg_1332_18[] = MSG_TEXT(4, 369);
+unsigned int Msg_1332_19[] = MSG_TEXT(4, 370);
+unsigned int Msg_1332_20[] = MSG_TEXT(4, 371);
+unsigned int Msg_1306_05[] = MSG_TEXT(4, 186);
+unsigned int Msg_1307_05[] = MSG_TEXT(4, 191);
+unsigned int Msg_1307_02[] = MSG_TEXT(4, 188);
+unsigned int Msg_1308_02[] = MSG_TEXT(4, 194);
+unsigned int Msg_1332_13[] = MSG_TEXT(4, 364);
+unsigned int Msg_1332_14[] = MSG_TEXT(4, 365);
+unsigned int Msg_1332_15[] = MSG_TEXT(4, 366);
+unsigned int Msg_1332_16[] = MSG_TEXT(4, 367);
+unsigned int Msg_1309_01[] = MSG_TEXT(4, 195);
+
+/* the first look at the dryer after it has sprayed blood; afterwards Msg_1314_02 is shown */
+// PC 0x004db240
+static void Msg_1314_First_func(void) { EVENT_FLAG_ON(EVENT_DRYER_LOOKED_AT); }
+unsigned int Msg_1314_First[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SUBTITLES, 210, MCD_FUNC_CALL, (unsigned int)Msg_1314_First_func, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1314_02[] = MSG_TEXT(4, 211);
+unsigned int Msg_1309_02[] = MSG_TEXT(4, 196);
+unsigned int Msg_1309_03[] = MSG_TEXT(4, 197);
+unsigned int Msg_1309_06[] = MSG_TEXT(4, 200);
+unsigned int Msg_1303_02[] = MSG_TEXT(4, 162);
+unsigned int Msg_1309_04[] = MSG_TEXT(4, 198);
+unsigned int Msg_1309_05[] = MSG_TEXT(4, 199);
+unsigned int Msg3ldk0_1330_01[] = MSG_TEXT(4, 249);
+unsigned int Msg3ldk0_PlateOfOrigin_Exp[] = MSG_TEXT(4, 254);
+unsigned int Msg3ldk0_PlateOfOrigin_AfterSet[] = MSG_TEXT(4, 270);
+unsigned int Msg3ldk0_PlateOfChaos_Exp[] = MSG_TEXT(4, 256);
+unsigned int Msg3ldk0_PlateOfChaos_AfterSet[] = MSG_TEXT(4, 271);
+unsigned int Msg3ldk0_PlateOfDesire_Exp[] = MSG_TEXT(4, 253);
+unsigned int Msg3ldk0_PlateOfDesire_AfterSet[] = MSG_TEXT(4, 272);
+unsigned int Msg3ldk0_PlateOfObservation_Exp[] = MSG_TEXT(4, 255);
+unsigned int Msg3ldk0_PlateOfObservation_AfterSet[] = MSG_TEXT(4, 273);
+unsigned int Msg_1330_27[] = {
+    MCD_FUNC_PACK, 4, MCD_MSG_SELECT, 275, MCD_ANSWER_0, MCD_GO_END, MCD_ANSWER_1, MCD_GO_END, MCD_LIST_END
+};
+unsigned int Msg_1338_01[] = MSG_TEXT(4, 397);
+unsigned int Msg_1338_02[] = MSG_TEXT(4, 398);
+unsigned int Msg_1338_03[] = MSG_TEXT(4, 399);
+unsigned int Msg_1338_04[] = MSG_TEXT(4, 400);
+unsigned int Msg_1338_05[] = MSG_TEXT(4, 401);
+unsigned int Msg_1338_06[] = MSG_TEXT(4, 402);
+unsigned int Msg_1338_07[] = MSG_TEXT(4, 403);
+unsigned int Msg_1338_08[] = MSG_TEXT(4, 404);
+unsigned int Msg_1338_09[] = MSG_TEXT(4, 405);

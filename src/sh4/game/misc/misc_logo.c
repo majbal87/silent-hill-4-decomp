@@ -1,0 +1,239 @@
+/* sh4/game/misc/misc_logo.c: what one sees first when the program starts: the logo of Konami, that of Konami Computer Entertainment Tokyo, and the
+   warning that parts of the game are violent. Each fades in within a second, stays for two and fades out within one.
+
+   step.c calls KonamiLogoDrawMain in every frame, and only once in a run of the program: later one goes straight to the title (gamew.logo_displayed).
+*/
+#include "game_misc.h"
+#include "sf_message.h"
+#include "pc_input.h"
+#include "sys_storage.h"
+#include "game_message.h"
+
+#define LOGO_TEX 0xf000f1e3                     /* snap_opening.bin, with these pictures; number 1 is the same as 2 and not used */
+#define PICT_KONAMI  0
+#define PICT_TYO     2
+#define PICT_WARNING 3                          /* only the background */
+#define LOGO_NUM 3
+#define DEPTH_MAX 128.0f
+/* The time of so many frames at 30 a second. It is given numbers made with sfSysEnvFPS(), which is right only because the PC always runs at 30. */
+#define TIME(frames) ((frames) * (sfSysEnvFPS() / 30.0f))
+#define MES_WARNING 0xc5                        /* "Some parts of this game may be considered violent or cruel." */
+
+/* depth: how dark it is, DEPTH_MAX is black; speed: its change in a frame; cnt: the frames in which the picture stands still */
+typedef struct { float depth, speed; int cnt; } FadeWork;
+static FadeWork fade_work;
+static sf2dQuad logo2;                          /* PC: for the second picture */
+static sf2dQuad logo;                           /* for the other two */
+
+// PC 0x00518900
+int misc_LogoTexLoad(void)
+{
+    int rtv = 0;
+
+    sfStepPush();
+    switch (sfStepGet()) {
+    case 0:
+        if (sfFileLoad(LOGO_TEX) == 0) sfStepUp();
+        break;
+    case 1:
+        if (sfFileWait(1) == 1) rtv = 1;
+        break;
+    }
+    sfStepPop();
+    return rtv;
+}
+
+// PC 0x00518950
+static int misc_LogoConstruct(void)
+{
+    sf2dConstruct(&logo, SF_2D_QUAD);
+    sf2dQuadUseSprite(&logo);
+    sf2dQuadSetXYWH(&logo, 0.0f, 0.0f, (float)sfSysEnvDrawBufferWidth(), (float)sfSysEnvDrawBufferHeight());
+    sf2dQuadSetColor(&logo, 0x80808080, 0x80808080, 0x80808080, 0x80808080);
+    sf2dSetPrim(&logo, SF_2D_QUAD, PRIM_GOURAUD);
+    sf2dSetPrim(&logo, SF_2D_QUAD, PRIM_TEXTURE);
+    sf2dQuadSetUV(&logo, 0, 0, 512, 448);
+
+    sf2dConstruct(&logo2, SF_2D_QUAD);
+    sf2dQuadUseSprite(&logo2);
+    sf2dQuadSetXYWH(&logo2, 0.0f, 0.0f, (float)sfSysEnvDrawBufferWidth(), (float)sfSysEnvDrawBufferHeight());
+    sf2dQuadSetColor(&logo2, 0x80808080, 0x80808080, 0x80808080, 0x80808080);
+    sf2dSetPrim(&logo2, SF_2D_QUAD, PRIM_GOURAUD);
+    sf2dSetPrim(&logo2, SF_2D_QUAD, PRIM_TEXTURE);
+    sf2dQuadSetUV(&logo2, 0, 0, 512, 448);
+    return 1;
+}
+
+/* PC: the picture itself in the middle of 640 x 480 pixels, and a piece of its corner stretched over the space to the left and to the right of it */
+// PC 0x00518aa0
+static void draw_konami(void)
+{
+    sgTexData *logo_tex = sf2dGetTex(LOGO_TEX, PICT_KONAMI);
+    unsigned int cbp = sf2dGetCBP(LOGO_TEX, PICT_KONAMI);
+
+    pc2dSetFilter(&logo, SF_2D_QUAD, 1);
+    sf2dQuadSetColor(&logo, 0x80808080, 0x80808080, 0x80808080, 0x80808080);
+    sf2dQuadSetXYWH(&logo, 64.0f, -16.0f, 512.0f, 512.0f);
+    sf2dQuadSetUV(&logo, 0, 0, 512, 512);
+    sf2dSetTexData(&logo, SF_2D_QUAD, logo_tex, 1, 0);
+    sf2dSetClutData(&logo, SF_2D_QUAD, cbp, 0);
+    sf2dQuadRawXY(1);
+    sf2dDraw(&logo, SF_2D_QUAD);
+
+    sf2dQuadSetXYWH(&logo, 0.0f, 0.0f, 64.0f, 480.0f);
+    sf2dQuadSetUV(&logo, 0, 0, 64, 64);
+    sf2dDraw(&logo, SF_2D_QUAD);
+    sf2dQuadSetXYWH(&logo, 576.0f, 0.0f, 64.0f, 480.0f);
+    sf2dQuadSetUV(&logo, 0, 0, 64, 64);
+    sf2dDraw(&logo, SF_2D_QUAD);
+    sf2dQuadRawXY(0);
+}
+
+/* "tyo": Tokyo. The same as draw_konami with the second picture. */
+// PC 0x00518be0
+static void draw_tyo(void)
+{
+    sgTexData *logo_tex = sf2dGetTex(LOGO_TEX, PICT_TYO);
+    unsigned int cbp = sf2dGetCBP(LOGO_TEX, PICT_TYO);
+
+    pc2dSetFilter(&logo2, SF_2D_QUAD, 1);
+    sf2dQuadSetColor(&logo2, 0x80808080, 0x80808080, 0x80808080, 0x80808080);
+    sf2dQuadSetXYWH(&logo2, 64.0f, -16.0f, 512.0f, 512.0f);
+    sf2dQuadSetUV(&logo2, 0, 0, 512, 512);
+    sf2dSetTexData(&logo2, SF_2D_QUAD, logo_tex, 1, 0);
+    sf2dSetClutData(&logo2, SF_2D_QUAD, cbp, 0);
+    sf2dQuadRawXY(1);
+    sf2dDraw(&logo2, SF_2D_QUAD);
+
+    sf2dQuadSetXYWH(&logo2, 0.0f, 0.0f, 64.0f, 480.0f);
+    sf2dQuadSetUV(&logo2, 0, 0, 64, 64);
+    sf2dDraw(&logo2, SF_2D_QUAD);
+    sf2dQuadSetXYWH(&logo2, 576.0f, 0.0f, 64.0f, 480.0f);
+    sf2dQuadSetUV(&logo2, 0, 0, 64, 64);
+    sf2dDraw(&logo2, SF_2D_QUAD);
+    sf2dQuadRawXY(0);
+}
+
+/* The text, over a dark picture. */
+// PC 0x00518d20
+static void draw_warning(void)
+{
+    sgTexData *logo_tex = sf2dGetTex(LOGO_TEX, PICT_WARNING);
+    unsigned int cbp = sf2dGetCBP(LOGO_TEX, PICT_WARNING);
+
+    sf2dQuadSetUV(&logo, 0, 0, 512, 448);
+    sf2dQuadSetColor(&logo, 0x80404040, 0x80404040, 0x80404040, 0x80404040);
+    sf2dQuadSetXYWH(&logo, 0.0f, 0.0f, (float)sfSysEnvDrawBufferWidth(), (float)sfSysEnvDrawBufferHeight());
+    sf2dSetTexData(&logo, SF_2D_QUAD, logo_tex, 1, 0);
+    sf2dSetClutData(&logo, SF_2D_QUAD, cbp, 0);
+    sf2dDraw(&logo, SF_2D_QUAD);
+
+    sfMessageSetAlpha(0x80 - ftoi(fade_work.depth));
+    MessagePutAlign(MES_PACK_COMMON, MES_WARNING, 256, 224, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_MIDDLE);
+    sfMessageSetAlpha(0x80);
+}
+
+/* time: the frames it takes from black to clear, or back. fade_in and fade_out return 1 when they have got there. */
+static __inline void fade_start(FadeWork *fade, float depth, int time)
+{
+    fade->depth = depth;
+    fade->speed = DEPTH_MAX / time;
+    fade->cnt = 0;
+}
+
+static __inline void fade_set_speed(FadeWork *fade, float speed) { fade->speed = speed; }
+
+static __inline int fade_in(FadeWork *fade)
+{
+    int rtv = 0;
+
+    fade->depth -= fade->speed;
+    if (fade->depth <= 0.0f) {
+        fade->depth = 0.0f;
+        fade->cnt = 0;
+        rtv = 1;
+    }
+    return rtv;
+}
+
+static __inline int fade_out(FadeWork *fade)
+{
+    int rtv = 0;
+
+    fade->depth += fade->speed;
+    if (fade->depth >= DEPTH_MAX) {
+        fade->depth = DEPTH_MAX;
+        fade->cnt = 0;
+        rtv = 1;
+    }
+    return rtv;
+}
+
+#define IS_SKIP ((mouseLeftPressed() || GamePadChkTrg(0, KEY_ACTION) || (sfPadGetTrigger(0) & SF_PAD_START)) && skip_flag)
+
+/* Shows the three pictures one after the other. Returns 1 when all have been shown. Only the warning can be cut short: a press while it fades makes
+   the fading three times as fast from then on, a press while it stands still ends that. */
+// PC 0x00518e30
+static int misc_LogoDraw(void)
+{
+    static void (*draw_func[LOGO_NUM])(void) = { draw_konami, draw_tyo, draw_warning };
+    static unsigned int draw_index = 0;
+    static int skip_flag = 0;
+    int rtv = 0;
+
+    if (draw_index == 2) skip_flag = 1;
+    sfStepPush();
+    switch (sfStepGet()) {
+    case 0:
+        draw_index = 0;
+        sfStepUp();
+    /* fall through */
+    case 1:                                     /* the next picture begins, black */
+        fade_start(&fade_work, DEPTH_MAX, TIME(sfSysEnvFPS()));
+        sfStepUp();
+    /* fall through */
+    case 2:                                     /* it fades in: a second */
+        if (IS_SKIP) fade_set_speed(&fade_work, DEPTH_MAX / (int)TIME(sfSysEnvFPS()) * 3.0f);
+        if (fade_in(&fade_work)) sfStepUp();
+        break;
+    case 3:                                     /* it stands still: two seconds */
+        if (IS_SKIP) fade_work.cnt = TIME(sfSysEnvFPS() * 2);
+        fade_work.cnt++;
+        if (fade_work.cnt >= TIME(sfSysEnvFPS() * 2)) {
+            fade_work.cnt = 0;
+            sfStepUp();
+        }
+        break;
+    case 4:                                     /* it fades out */
+        if (IS_SKIP) fade_set_speed(&fade_work, DEPTH_MAX / (int)TIME(sfSysEnvFPS()) * 3.0f);
+        if (fade_out(&fade_work)) {
+            if (draw_index >= 2) {
+                gammaSet(gammaGet()); /* the gamma that the player has chosen */
+                rtv = 1;
+            } else {
+                draw_index++;
+                sfStepSet(1);
+            }
+        }
+        break;
+    }
+    sfStepPop();
+
+    draw_func[draw_index]();
+    sfFilterAutoFadeSetCurrent(ftoi(fade_work.depth));
+    return rtv;
+}
+
+/* Loads the pictures, prepares them and shows them, one function after the other; then the caller's step goes on. */
+// PC 0x00519160
+void KonamiLogoDrawMain(void)
+{
+    static int (*logo_func[3])(void) = { misc_LogoTexLoad, misc_LogoConstruct, misc_LogoDraw };
+    int flag = 0;
+
+    sfStepPush();
+    if (logo_func[sfStepGet()]()) sfStepUp();
+    if (sfStepGet() == 3) flag = 1;
+    sfStepPop();
+    if (flag) sfStepUp();
+}

@@ -1,0 +1,3 @@
+pc_address	name	why
+0x0045b440	EnemyLocalHitWorkNew	called by make_localhit where the prototype calls it; makes the list of capsules and hooks EnemyLocalHitCheckParents
+0x004b4b40	EnemyEDPickgirlCrawlResetTarget	the same code as EnemyEDPickgirlWanderResetTarget, merged by the linker

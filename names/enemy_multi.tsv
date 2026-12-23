@@ -1,0 +1,2 @@
+pc_address	name	why
+0x004b4b40	EnemyEDMultiWanderResetTarget	the same code as EnemyEDPickgirlWanderResetTarget, merged by the linker

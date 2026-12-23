@@ -1,0 +1,80 @@
+pc_address	name	why
+0x0042bb90	sgQzero	clears memory; the prototype's sfObjInit, sfMemoryStackInit and sfMemoryStackAlloc call sgQzero at the same places
+0x005736a0	sfFileMove	called by sfMemoryStackSaveFree where the prototype calls sfFileMove
+0x0042c180	sgSotNeedSize	called by sf_ot.c's InitWork where the prototype calls sgSotNeedSize; not BootStatusInit
+0x0042c730	sgSotConstruct	same place in InitWork
+0x0042cc40	sgSotEnvConstruct	same place in InitWork
+0x0042c1a0	sgSotReset	called by sfOtReset at the same place
+0x00552c30	sfMenuSetCursorXY	last functions of sf_menu.c, in the prototype's order; sets the two cursor fields
+0x00552c50	sfMenuGetCursorXY	the other half: reads the same two fields
+0x00552c70	linear_rate	sfMorphConstruct stores its address where the prototype stores linear_rate's
+0x00552cb0	sfMorphConstruct	same stores in the same order as the prototype's
+0x00552fa0	MakePacket_tex	called twice by sfMorphDraw with (m, 1 or 0, rate, alpha)
+0x00553290	sfMorphDraw	place in the file and code fit the prototype
+0x00553390	MakePacket_capture_tex	called twice by sfMorphFilter
+0x00553740	sfMorphFilter	place in the file and code fit the prototype
+0x00563ba0	pcPrimClear	name ours; empties the list of points to draw
+0x00563d20	pcPrimRect	name ours; adds a rectangle as two triangles
+0x00563f40	pcPrimTriangle	name ours; adds a triangle
+0x00564210	pcPrimDraw	name ours; sets the drawing state and draws the list
+0x0042ae20	pcTexGetSize	name ours; width and height of a texture
+0x0042aba0	pcTexSet	name ours; gives a texture to Direct3D
+0x0042acd0	pcTexSetClut	name ours; gives a colour table to Direct3D
+0x004036e0	pcScreenCapture	name ours; copies the screen into a texture
+0x0055a0c0	sfSysEnvDrawBufferWidth	returns 512; called by MakePacket_capture_tex where the prototype calls it
+0x0055a0d0	sfSysEnvDrawBufferHeight	returns 448; called by MakePacket_capture_tex where the prototype calls it
+0x00553380	sfMorphCapture	place in the file; stands where the prototype has it
+0x005538a0	sfObjConstruct	was swapped with sfObjAllocate in the first version of sf_obj.c; the prototype's (obj, func) and stores fit
+0x00553a50	sfObjAllocate	see sfObjConstruct; no parameters, searches the table for a free place
+0x00553aa0	sfObjDestruct	matching source; calls the destructor and clears the object
+0x005538d0	sfObjSetDestructor	matching source; stores into the destructor field
+0x00550d60	sfAllocateListNumber	matching source; returns the number field; place in the file fits
+0x00551fe0	sfMemoryStackQuit	name ours; PC only: gives the memory back to Windows
+0x00552080	sfMemoryStackFreeAll	name ours; PC only: sfMemoryStackFree of the whole stack
+0x00553c40	sfOtSotWork	matching source; returns the address of sot_work
+0x00553c70	sfOtReset	matching source; same calls as the prototype's
+0x00553cb0	sfPadActuatorRun	first function of sf_pad2.c; starts the rumble for actuator 1 or 2
+0x00553cd0	sfPadActuatorStop	the same, stops it; next in the prototype's order
+0x00554100	Analog2CrossKey	a direction in radians becomes one of 8 combinations of the direction buttons, as in the prototype; not ktpoiPadDetectID
+0x005541a0	sfPadInit	clears pad_status, starts input, sets the repeat groups; not force_analogue_on
+0x00554220	sfPadQuit	place in the file; ends input
+0x00554270	sfPadGetRelease	name ours, PC only; gives the buttons just let go
+0x00554320	sfPadGetPageDir	name ours, PC only; 1 or -1 from two extra buttons, turns the pages of the map screen
+0x00554390	sfPadRead	fills pad_status as the prototype's does; not step_read
+0x00406bd0	pcPadRumbleStart	name ours
+0x00406bf0	pcPadRumbleStop	name ours
+0x004073a0	pcPadInit	name ours
+0x004073c0	pcPadSetRapid	name ours; stands where the prototype calls ktpoiPadSetRapid
+0x00407400	pcPadQuit	name ours
+0x00407430	pcPadGet	name ours
+0x00407440	pcPadGetTrigger	name ours
+0x00407450	pcPadGetRelease	name ours
+0x00407460	pcPadGetRepeat	name ours
+0x00407470	pcPadGetSubRepeat	name ours
+0x00407480	pcPadGetStick	name ours
+0x00407c00	pcPadUpdate	name ours
+0x00555c10	sfStepSetLevel	name ours, PC only; sets the number of one level
+0x00555cb0	sfStepRestore	name ours, PC only; copies reserved_step back into sf_step_work
+0x005523a0	get_cur_sel_id	in sfMenuGetId's table, as in the prototype
+0x005523c0	get_pointing_sel_id	in sfMenuGetId's table, as in the prototype
+0x00552a30	is_right	fourth in sfMenuMoveCursor_Atari's first table; not sfMenuMoveCursor_Atari
+0x00552af0	sfMenuMoveCursor_Atari	second in sfMenuHandle's table, as in the prototype
+0x00554420	sfPathRedDataSet	sets the same data sfPathSearchDetailPath reads
+0x00554480	sfPathBlueDataSet	sets the same data sfPathSearchStagePath reads
+0x005546b0	GetEstimatedCost	handed to the A* search as both cost functions; GetCost is the same code
+0x00554780	Compare	handed to the A* search as Compare and IsGoal
+0x00555a40	sfPathGetNearestStagePoint	contains sfPathGetNearestVectorCld for the blue points
+0x00555cd0	dicCodeAsc	proven code of font_dic.c, which stands after sf_step.c on the PC
+0x00556770	sfMessageTexUnpack	name ours, PC only, first of sf_message.c: 4-bit dots to 8-bit
+0x005567f0	sfMessageTexWrite	name ours, PC only: writes a letter's dots into a Direct3D texture
+0x00556880	sfMessagePcInit	name ours, PC only: the message's texture and its two sf2d shapes
+0x00556960	sfMessageSetDataAddress	four font files, then the extra characters, then the skip character, as in the prototype
+0x00556a40	sfMessageSetFontType	place in the file; sets one number
+0x00556a50	sfMessageSetColor	place in the file; reads a table of 11 pairs of colours, as in the prototype
+0x00556a90	sfMessageSetColorDirect	place in the file; one colour for both halves of a letter
+0x00556ab0	sfMessageSetColorDirect2	place in the file; two colours
+0x00556ae0	sfMessageSetAlpha	place in the file; keeps the colours, changes the alpha of both
+0x00556b20	sfMessageSetSelectColorAlpha	sets the number that begins with 0x20 beside bar_color
+0x00556b30	sfMessageEnableDoubleMode	place in the file; sets a byte to 1
+0x00556b40	sfMessageDisableDoubleMode	place in the file; sets the same byte to 0
+0x00556b50	sfMessageSetExtraCharaNumber	place in the file; one entry of a table of bytes

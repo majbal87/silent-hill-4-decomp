@@ -1,0 +1,249 @@
+/* sh4/sys/sound/sf_sound_data.c: which sound banks a stage and its enemies need. On the PS2 they had to be loaded into the sound chip for each stage.
+   Banks ("slots"): 0 system, 1 the stage's sequence, 2 the stage's effects, 3 to 5 enemies; in room 302 3 and 4 hold more effects.
+
+   On the PC all effects are in one file, and the only function with an effect is sfSoundDataStageLoad, which reads the stage's sequence. The
+   others still walk the tables, but nothing in the PC version reads the banks' files (data\se_*.bin), so they find nothing to load. */
+#include <stdio.h>
+#include <string.h>
+#include "sys_sound.h"
+#include "pc_sound.h"
+
+typedef struct { int data_id; int se_slot; } SE_DATA;
+typedef struct { int seq_data_id; int vab_data_id; } seSceneData;
+typedef struct {                                /* what is in banks 3 to 5 */
+    int stat;                                   /* 0 free, 1 used, 2 may be replaced; nothing sets 2 on the PC */
+    int en_id;
+} seSlotInfo;
+
+/* sd_se_file, stage_se_file, fr_scene_se_data and the last three tables are not used by anything, as in the prototype */
+int sd_se_file[1] = { 0xf000f294 };
+static SE_DATA start_se_data[2] = { { 0xf000f294, 2 }, { 0 } };
+static SE_DATA *sd_se_data[1] = { start_se_data };
+
+int stage_se_file[12] = {           /* by stage */
+    0, 0xf000f002, 0xf000f05e, 0xf000f0ab, 0xf000f199, 0xf000f10e, 0xf000f16b, 0xf000f142, 0xf000f0e3, 0xf000f18c, 0, 0xf000f1de,
+};
+static SE_DATA rl_stage_se_data[4] = { { 0xf000f002, 2 }, { 0xf001f002, 3 }, { 0xf002f002, 4 }, { 0 } };
+static SE_DATA sb_stage_se_data[3] = { { 0xf000f05e, 2 }, { 0xf001f05e, 1 }, { 0 } };
+static SE_DATA fr_stage_se_data[3] = { { 0xf000f0ab, 2 }, { 0xf001f0ab, 1 }, { 0 } };
+static SE_DATA mz_stage_se_data[3] = { { 0xf000f199, 2 }, { 0xf001f199, 1 }, { 0 } };
+static SE_DATA bd_stage_se_data[3] = { { 0xf000f10e, 2 }, { 0xf001f10e, 1 }, { 0 } };
+static SE_DATA ie_stage_se_data[3] = { { 0xf000f16b, 2 }, { 0xf001f16b, 1 }, { 0 } };
+static SE_DATA hs_stage_se_data[3] = { { 0xf000f142, 2 }, { 0xf001f142, 1 }, { 0 } };
+static SE_DATA cm_stage_se_data[3] = { { 0xf000f0e3, 2 }, { 0xf001f0e3, 1 }, { 0 } };
+static SE_DATA ls_stage_se_data[3] = { { 0xf000f18c, 2 }, { 0xf001f18c, 1 }, { 0 } };
+static SE_DATA gt_stage_se_data[1] = { 0 };
+static SE_DATA st_stage_se_data[2] = { { 0xf000f1de, 2 }, { 0 } };
+seSceneData fr_scene_se_data[3] = { { 0, 0xf000f0ab }, { 0, 0 }, { -1, -1 } };
+static SE_DATA *stage_se_data[13] = {
+    0, rl_stage_se_data, sb_stage_se_data, fr_stage_se_data, mz_stage_se_data, bd_stage_se_data, ie_stage_se_data, hs_stage_se_data,
+    cm_stage_se_data, ls_stage_se_data, gt_stage_se_data, st_stage_se_data, 0,
+};
+int enemy_se_data[22] = {           /* by kind of enemy (ENEMY_KIND_...), but the killer has 16 to 19 and the nurse 20; -1 ends the list */
+    0, 0, 0xf000f092, 0xf000f091, 0xf000f092, 0xf000f095, 0xf000f169, 0xf000f094, 0xf000f099, 0xf000f092, 0xf000f093, 0xf000f090,
+    0xf000f097, 0xf000f08f, 0xf000f08e, 0xf000f098, 0xf000f096, 0xf000f096, 0xf000f096, 0xf000f096, 0xf000f09a, -1,
+};
+int ls_se_data_enemy[21] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1 };
+int *se_data_enemy[13] = {          /* by stage */
+    0, 0, enemy_se_data, enemy_se_data, enemy_se_data, enemy_se_data, enemy_se_data, enemy_se_data, enemy_se_data, enemy_se_data,
+    enemy_se_data, enemy_se_data, 0,
+};
+
+static int load_count;
+static int se_load_step;
+static int enemyID[3];                          /* this and enTotal: the scene's enemies. Nothing on the PC sets them, so there are none */
+static seSlotInfo se_slot_info[3];
+static int se_load_no;
+static struct { void *start_addr; void *end_addr; } data_addr_check;            /* never set on the PC */
+static int enTotal = 0;
+
+/* Would give back the memory into which the banks were read. */
+// PC 0x0056d720
+static void SeDataAddrCheckFreeMemory(void)
+{
+    void *current_addr;
+
+    if (data_addr_check.end_addr) {
+        current_addr = sfMemoryStackAlloc(0);
+        if (data_addr_check.end_addr == current_addr && data_addr_check.start_addr != data_addr_check.end_addr)
+            sfMemoryStackSaveFree(data_addr_check.start_addr);
+        data_addr_check.start_addr = 0;
+        data_addr_check.end_addr = 0;
+    }
+}
+
+/* Starts loading set data_no of sd_se_data. There is only set 0, the title's (common/step.c). */
+// PC 0x0056d770
+void sfSoundDataLoadSet(int data_no)
+{
+    if (data_no >= 1) se_load_step = -1;
+    else {
+        se_load_step = 0;
+        se_load_no = data_no;
+    }
+}
+
+/* Returns 1 when that is done, 0 as long as it goes on. */
+// PC 0x0056d7a0
+int sfSoundDataLoadSetEndCheck(void)
+{
+    SE_DATA *se_data;
+    int n, slot_no;
+    char *data;
+
+    switch (se_load_step) {
+    case 0:
+        se_load_step = 1;
+        return 0;
+    case 1:
+        if (!sfFileWait(1)) return 0;
+
+        n = 0;
+        for (se_data = sd_se_data[se_load_no]; se_data->data_id; se_data++) {
+            slot_no = se_data->se_slot;
+            data = sfFileArcGetAddress(se_data->data_id);
+            if (data) {
+                if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
+                n++;
+            }
+        }
+        if (n == 0) {
+            se_load_step = -1;
+            return 1;
+        }
+
+        if (sfIsSoundOn()) sdLoadStart();
+        se_load_step++;
+        return 0;
+    case 2:
+        if (sdLoadCheckStatus()) return 0;
+        SeDataAddrCheckFreeMemory();
+        se_load_step = -1;
+        return 1;
+    }
+    return 1;
+}
+
+// PC 0x0056d870
+void sfSoundDataStageLoad(void) { pcSoundStageLoad(gamew.stage); }
+
+/* The stage's banks. That of a sequence is loaded if the stage has one (sdChangeStage2TrgNo), and in the last stage, though that has none. */
+// PC 0x0056d880
+void sfSoundDataStageSet(void)
+{
+    int stage_no, seq_no, slot_no;
+    SE_DATA *se_data;
+    char *data;
+
+    memset(se_slot_info, 0, sizeof(se_slot_info));
+    load_count = 0;
+    stage_no = gamew.stage;
+    se_data = stage_se_data[stage_no];
+    if (!se_data) return;
+
+    for (; se_data->data_id; se_data++) {
+        slot_no = se_data->se_slot;
+        data = sfFileArcGetAddress(se_data->data_id);
+        if (!data) continue;                    /* always so on the PC */
+
+        if (slot_no == 2) {
+            if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
+            load_count++;
+        } else if (slot_no == 1) {
+            seq_no = sdChangeStage2TrgNo(stage_no);
+            if (seq_no >= 0 || stage_no == GAME_STAGE_3LDK || stage_no == GAME_STAGE_LAST) {
+                if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
+                load_count++;
+            }
+        } else if (stage_no == GAME_STAGE_3LDK) {
+            if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
+            load_count++;
+        }
+    }
+    if (load_count && sfIsSoundOn()) sdLoadStart();
+}
+
+static int sfSoundDataEntryEnemy(int slot_no, int id)
+{
+    void *data;
+
+    if (id == 0) {
+        printf("[[[[[ ERROR: Can't find se enemy data id. ]]]]]\n");
+        return 0;
+    }
+    data = sfFileArcGetAddress(id);
+    if (!data) {
+        printf("[[[[[ ERROR: Can't find se enemy data. ]]]]]\n");
+        return 0;
+    }
+    if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
+    return 1;
+}
+
+/* Puts the enemies' sounds into banks 3 to 5: first into a free one, else in the place of one that may be replaced. */
+// PC 0x0056d960
+static void sfSoundDataEntrySceneEnemy(int *en_id, int en_kind_num)
+{
+    int entry, i, j;
+
+    load_count = 0;
+    for (i = 0; i < en_kind_num; i++) {
+        if (en_id[i] == 0) continue;
+
+        entry = 0;
+        for (j = 0; j < 3; j++) {
+            if (se_slot_info[j].stat == 0) {
+                if (!sfSoundDataEntryEnemy(j + 3, en_id[i])) {
+                    se_slot_info[j].stat = 0;
+                    se_slot_info[j].en_id = 0;
+                } else {
+                    entry = 1;
+                    se_slot_info[j].stat = 1;
+                    se_slot_info[j].en_id = en_id[i];
+                    load_count++;
+                }
+                break;
+            }
+        }
+        if (entry) continue;
+
+        for (j = 0; j < 3; j++) {
+            if (se_slot_info[j].stat == 2) {
+                if (!sfSoundDataEntryEnemy(j + 3, en_id[i])) {
+                    se_slot_info[j].stat = 0;
+                    se_slot_info[j].en_id = 0;
+                } else {
+                    se_slot_info[j].stat = 1;
+                    se_slot_info[j].en_id = en_id[i];
+                    load_count++;
+                }
+                break;
+            }
+        }
+    }
+    if (load_count && sfIsSoundOn()) sdLoadStart();
+}
+
+/* On the PS2 it finds the scene's enemies and loads their sounds. Empty on the PC: GameAnotherWorldLoading still calls it. */
+// PC 0x00401000
+void sfSoundDataLoadSceneData(void) {}
+
+// PC 0x0056dab0
+void sfSoundDataSetSceneData(void) { sfSoundDataEntrySceneEnemy(enemyID, enTotal); }
+
+/* Returns 1 when what sfSoundDataStageSet or sfSoundDataSetSceneData began is loaded; on the PC always. */
+// PC 0x0056dad0
+int sfSoundDataSetEndCheck(void)
+{
+    if (load_count == 0) {
+        SeDataAddrCheckFreeMemory();
+        return 1;
+    } else if (sdLoadCheckStatus() == 0) {
+        SeDataAddrCheckFreeMemory();
+        return 1;
+    }
+    return 0;
+}
+
+/* ORDER, STAND-IN: nothing uses it, and what stood here is not known. */
+static int unused_13cdc2c[5] = { 0 };

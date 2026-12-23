@@ -1,0 +1,169 @@
+pc_address	name	why
+0x0044bdd0	ev_home0_cm24_2282_trg	returns 1; merged
+0x0044bdd0	ev_pasthome_bg_obj_exec	returns 1; merged
+0x0044bdd0	ev_pasthome_bg_char_exec	returns 1; merged
+0x0044bdd0	ev_pasthome_bg_char_draw	returns 1; merged
+0x0044bdd0	ev_3ldk0_rl02_trgchk_walldepth	returns 1; merged
+0x004e4ff0	ev_pasthome0_cm09_58_draw	calls, order and size of the prototype's relocation list and line numbers
+0x004e5010	ev_pasthome0_cm09_58_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e5040	ev_pasthome0_cm01_55_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e5510	ev_pasthome0_cm21_49_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e5530	ev_pasthome_bg_obj_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e55c0	ev_pasthome_cm24_to_3ldk_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e56f0	ev_pasthome_cm11_th_draw	merged with an equal function; the scenes' table of objects points there
+0x004e56f0	ev_pasthome_cm11_wm_draw	merged with an equal function; the scenes' table of objects points there
+0x004e56f0	ev_pasthome_cm12_th_draw	merged with an equal function; the scenes' table of objects points there
+0x004e56f0	ev_pasthome_cm12_ob_draw	merged with an equal function; the scenes' table of objects points there
+0x004e56f0	ev_pasthome_cm24_th_draw	merged with an equal function; the scenes' table of objects points there
+0x004e56f0	ev_pasthome_cm24_wm_draw	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm11_th_end	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm11_wm_end	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm12_th_end	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm12_ob_end	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm24_th_end	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_pasthome_cm24_wm_end	merged with an equal function; the scenes' table of objects points there
+0x004e5c70	ev_pasthome0_cm03_213_check_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e5d30	ev_pasthome_cm09_bdoor_draw	calls, order and size of the prototype's relocation list and line numbers
+0x004e5d30	ev_pasthome_bg_obj_draw	merged with an equal function; the scenes' table of objects points there
+0x004e5d30	ev_pasthome_cm24_bdoor_draw	merged with an equal function; the scenes' table of objects points there
+0x004e5d50	ev_pasthome_cm09_bdoor_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e5d50	ev_pasthome_bg_obj_end	merged with an equal function; the scenes' table of objects points there
+0x004e5d50	ev_pasthome_cm03_chain_end	merged with an equal function; the scenes' table of objects points there
+0x004e5d50	ev_pasthome_cm24_bdoor_end	merged with an equal function; the scenes' table of objects points there
+0x004e5d50	ev_pasthome_cm01_skbook_end	merged with an equal function; the scenes' table of objects points there
+0x004e5d70	ev_pasthome_cm24_bdoor_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5df0	ev_pasthome_cm01_skbook_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5e70	ev_pasthome_cm01_skbook_draw	calls, order and size of the prototype's relocation list and line numbers
+0x004e5ea0	ev_pasthome_cm01_cls_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5ee0	ev_pasthome_cm11_th_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5f20	ev_pasthome_cm11_th_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e61c0	ev_pasthome_cm11_wm_exec	merged with an equal function; the scenes' table of objects points there
+0x004e5f70	ev_pasthome_cm11_wm_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5fa0	ev_pasthome_cm15_hiseki_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e5fe0	ev_pasthome_cm15_hiseki_draw	calls, order and size of the prototype's relocation list and line numbers
+0x004e6000	ev_pasthome_cm12_th_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e6040	ev_pasthome_cm12_th_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e6090	ev_pasthome_cm12_ob_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e6100	ev_pasthome_cm12_ob_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e6150	ev_pasthome_cm24_th_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e61c0	ev_pasthome_cm24_th_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e6210	ev_pasthome_cm24_wm_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e6240	ev_pasthome_cm24_wm_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e62a0	ev_psthome0_203_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e62f0	ev_psthome0_203_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e6360	ev_psthome0_203_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e6380	ev_psthome0_203_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e63c0	ev_psthome0_curse_ringing_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e6430	wall_construct_cm01	calls, order and size of the prototype's relocation list and line numbers
+0x004e64a0	Cm01WallConstruct1	calls, order and size of the prototype's relocation list and line numbers
+0x004e64d0	Cm01WallConstruct2	calls, order and size of the prototype's relocation list and line numbers
+0x004e6510	Cm01WallConstruct3	calls, order and size of the prototype's relocation list and line numbers
+0x004e6d00	ev_pasthome0_cm05_submachinegun_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e6d30	ev_get_uniform_trgchk	calls, order and size of the prototype's relocation list and line numbers
+0x004e6d30	ev_pasthome0_get_uniform_trgchk	merged with an equal function; the scenes' table of objects points there
+0x004e6d50	ev_pasthome0_cm03_212_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x00507240	cm24_reset_transparency	merged with an equal function; the scenes' table of objects points there
+0x00507240	ev_pasthome_cm_father_reset_transparency	merged with an equal function; the scenes' table of objects points there
+0x00626cd0	ev_pasthome0_cm24_201	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626d44	ev_pasthome0_cm09_58	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626d70	ev_pasthome0_cm09_59	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626d9c	ev_pasthome0_cm09_60	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626e00	ev_pasthome0_cm01_55	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626e2c	ev_pasthome0_cm01_56	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626e58	ev_pasthome0_cm01_57	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626e84	ev_home0_cm24_2282	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626ec0	ev_pasthome0_cm21_49	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626eec	ev_pasthome0_cm15_61	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626f2c	ev_pasthome_cm24_to_3ldk	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627144	ev_pasthome_cm02_204	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627170	ev_pasthome_cm02_205	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062719c	ev_pasthome_cm02_206	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006271c8	ev_pasthome_cm02_207	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006271f4	ev_pasthome_cm02_208	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627220	ev_pasthome_cm02_209	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627310	ev_pasthome0_cm03_213_check	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627354	ev_psthome0_203	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627380	ev_psthome0_curse_ringing	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006273fc	ev_pasthome0_cm21_193b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627428	ev_pasthome0_cm21_194_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627454	ev_pasthome0_cm09_58_Item	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627480	ev_pasthome0_cm17_revolver	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006274ac	ev_pasthome0_cm05_submachinegun	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006274d8	ev_ph_rl02_get_spray	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627504	ev_cm_GetPutter	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627530	ev_pasthome0_cm25_2321	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062755c	ev_pasthome0_cm25_2322	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627588	ev_pasthome0_cm25_2324	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006275b4	ev_pasthome0_cm25_2325	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006275e0	ev_pasthome0_get_uniform	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627618	ev_pasthome0_cm01_202	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627644	ev_pasthome0_cm03_213	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627670	ev_pasthome0_cm15_215	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062769c	ev_pasthome0_cm21_194_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006276c8	ev_pasthome0_cm21_194_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006276f4	ev_pasthome0_cm03_212	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627720	ev_pasthome0_ItemFull	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062774c	ev_pasthome0_msg_1101_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627778	ev_pasthome0_msg_1104_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006277a4	ev_pasthome0_msg_1117_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006277d0	ev_pasthome0_msg_1117_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006277fc	ev_pasthome0_msg_1117_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627828	ev_pasthome0_msg_1117_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627854	ev_pasthome0_msg_1117_05	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627880	ev_pasthome0_msg_1117_06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006278ac	ev_pasthome0_msg_1117_07	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006278d8	ev_pasthome0_msg_1117_08	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627904	ev_pasthome0_msg_1117_09	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627930	ev_pasthome0_msg_1117_10	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062795c	ev_pasthome0_msg_1117_11	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627988	ev_pasthome0_msg_1117_12	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006279b4	ev_pasthome0_msg_1117_13	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006279e0	ev_pasthome0_msg_1117_14	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627a0c	ev_pasthome0_msg_1117_15	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627a38	ev_pasthome0_msg_1117_16	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627a64	ev_pasthome0_msg_1117_17	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627a90	ev_pasthome0_msg_1117_19	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627abc	ev_pasthome0_msg_1117_20	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00627ae8	MsgPasthome0_202	message program: its place in the row and its length, as in the prototype
+0x00627b20	MsgPasthome0_203_01	message program: its place in the row and its length, as in the prototype
+0x00627b38	MsgPasthome0_203_02	message program: its place in the row and its length, as in the prototype
+0x00627b50	MsgPasthome0_212_01	message program: its place in the row and its length, as in the prototype
+0x00627b68	MsgPasthome0_212_02	message program: its place in the row and its length, as in the prototype
+0x00627b80	MsgPasthome0_212_03	message program: its place in the row and its length, as in the prototype
+0x00627b98	MsgPasthome0_212_04	message program: its place in the row and its length, as in the prototype
+0x00627bb0	MsgPasthome0_212_05	message program: its place in the row and its length, as in the prototype
+0x00627bc8	MsgPasthome0_212_06	message program: its place in the row and its length, as in the prototype
+0x00627be0	MsgPasthome0_213	message program: its place in the row and its length, as in the prototype
+0x00627bf8	MsgPasthome0_215	message program: its place in the row and its length, as in the prototype
+0x00627c28	MsgPasthome0_193	message program: its place in the row and its length, as in the prototype
+0x00627c98	MsgPasthome0_194_01	message program: its place in the row and its length, as in the prototype
+0x00627cb0	MsgPasthome0_194_02	message program: its place in the row and its length, as in the prototype
+0x00627cc8	MsgPasthome0_194_03	message program: its place in the row and its length, as in the prototype
+0x00627d08	MsgPasthome0_58_Item	message program: its place in the row and its length, as in the prototype
+0x00627d30	MsgPasthome0_195_01	message program: its place in the row and its length, as in the prototype
+0x00627d78	MsgPasthome0_195_02	message program: its place in the row and its length, as in the prototype
+0x00627dc0	MsgPasthome0_195_03	message program: its place in the row and its length, as in the prototype
+0x00627e08	MsgPasthome0_195_04	message program: its place in the row and its length, as in the prototype
+0x00627e50	MsgPasthome0_get_uniform	message program: its place in the row and its length, as in the prototype
+0x00627e90	MsgCM_GetPutter	message program: its place in the row and its length, as in the prototype
+0x00627ed0	MsgPasthome0_msg_1101_01	message program: its place in the row and its length, as in the prototype
+0x00627ee8	MsgPasthome0_msg_1104_02	message program: its place in the row and its length, as in the prototype
+0x00627f00	MsgPasthome0_msg_1117_01	message program: its place in the row and its length, as in the prototype
+0x00627f18	MsgPasthome0_msg_1117_02	message program: its place in the row and its length, as in the prototype
+0x00627f30	MsgPasthome0_msg_1117_03	message program: its place in the row and its length, as in the prototype
+0x00627f48	MsgPasthome0_msg_1117_04	message program: its place in the row and its length, as in the prototype
+0x00627f60	MsgPasthome0_msg_1117_05	message program: its place in the row and its length, as in the prototype
+0x00627f78	MsgPasthome0_msg_1117_06	message program: its place in the row and its length, as in the prototype
+0x00627f90	MsgPasthome0_msg_1117_07	message program: its place in the row and its length, as in the prototype
+0x00627fa8	MsgPasthome0_msg_1117_08	message program: its place in the row and its length, as in the prototype
+0x00627fc0	MsgPasthome0_msg_1117_09	message program: its place in the row and its length, as in the prototype
+0x00627fd8	MsgPasthome0_msg_1117_10	message program: its place in the row and its length, as in the prototype
+0x00627ff0	MsgPasthome0_msg_1117_11	message program: its place in the row and its length, as in the prototype
+0x00628008	MsgPasthome0_msg_1117_12	message program: its place in the row and its length, as in the prototype
+0x00628020	MsgPasthome0_msg_1117_13	message program: its place in the row and its length, as in the prototype
+0x00628038	MsgPasthome0_msg_1117_14	message program: its place in the row and its length, as in the prototype
+0x00628050	MsgPasthome0_msg_1117_15	message program: its place in the row and its length, as in the prototype
+0x00628068	MsgPasthome0_msg_1117_16	message program: its place in the row and its length, as in the prototype
+0x00628080	MsgPasthome0_msg_1117_17	message program: its place in the row and its length, as in the prototype
+0x00628098	MsgPasthome0_msg_1117_19	message program: its place in the row and its length, as in the prototype
+0x006280b0	MsgPasthome0_msg_1117_20	message program: its place in the row and its length, as in the prototype

@@ -1,0 +1,98 @@
+pc_address	name	why
+0x0042d1e0	ElectricChair_SparkSmoke	matching source
+0x0042d270	ElectricChair_LineSpark_FromHenry	matching source
+0x0042d310	ElectricChair_BodySmoke	matching source
+0x0042d350	ElectricChair_BodySmoke_Weak	matching source; 18 against 25 for the other
+0x0042d360	ElectricChair_BodySmoke_Strong	matching source; it calls the smoke twice, as the prototype
+0x00432d50	GameFilterControlClear	matching source
+0x00432d60	GameFilterControlSet	matching source
+0x00432db0	GameFilterControlDraw	matching source
+0x00432ee0	GameFilterNoiseSetTarget	matching source
+0x00432f20	GameFilterNoiseInit	matching source
+0x00432f60	noise_draw	matching source
+0x00432fe0	GameFilterNoiseDraw	matching source
+0x004331e0	GameFilterNoiseDrawAsIs	name ours, PC only: noise_draw for miscGameOver
+0x004331f0	GameFilterNoiseDrawForce	matching source
+0x00433220	GameFilterLightFogInit	matching source
+0x004332c0	GameFilterLightFogInitScene	matching source
+0x00433300	Lff_SetVertNormalVec	matching source
+0x00433390	Lff_ClearPowAndColOfVertex	matching source; it ends at 0x433401 (0x433400 is no function)
+0x00433410	chg_color_by_glow_level	matching source
+0x00433550	MakeLightFogRate	matching source
+0x004336f0	FillAllFrameBufferWithSameSizeSplite	matching source; the same strips and parameters as the prototype's
+0x004337d0	Lff_AddLight	matching source
+0x00433910	Lff_MkLightColFromPow	matching source
+0x00433b70	Lff_AddAllSceneLight	matching source
+0x00433c70	Lff_Draw	matching source
+0x00433f00	GameFilterLightFogDraw	matching source
+0x00567040	sfFilterNoiseSet	called where the prototype calls it; from sys/raster/sf_filter_noise.c
+0x00567850	sfFilterNoiseSetState	name ours, PC only; from sys/raster/sf_filter_noise.c
+0x00431a60	NowLoadingMain	matching source
+0x00431d40	NowLoadingDrawFunc	matching source
+0x00432010	NowLoadingDrawControl	matching source
+0x00432040	NowLoadingByObj	matching source
+0x00432070	NowLoadingKill	matching source
+0x004320d0	Stungun_SparkSet	matching source
+0x00432130	mk_line_packet	matching source
+0x00432300	mk_glow_packet	matching source
+0x004325a0	draw_stungun_func	matching source
+0x004326c0	Stungun_SceneInit	matching source; called by GameAnotherWorldSceneSet as in the prototype
+0x00432740	mz39_WaterFloor_Calc	matching source
+0x004328e0	make_water_floor_packet	matching source
+0x00432b60	mz39_WaterFloor_Draw	matching source
+0x00432bf0	WaterFloor_SceneInit_mz39	matching source; the guess was make_water_floor_packet
+0x0042fc60	init_HBDropWork_list	matching source
+0x0042fcd0	InitDropData	matching source
+0x0042fdd0	calc_and_set_hit_floor_pos	matching source
+0x0042fee0	remove_drop_node	matching source
+0x0042ff40	draw_blood_drop_on_floor	matching source
+0x00430470	HitBloodDrop_AllocObjAndInit	matching source
+0x004304f0	HitBloodDrop_SetDrop	matching source
+0x004305c0	HitBloodDrop_CalcAll	matching source
+0x00430650	HitBloodDrop_DrawAll	matching source; 0x430640 is the end of HitBloodDrop_CalcAll, no function
+0x004306d0	HitBloodSplash_AllocObjAndInit	matching source
+0x004307b0	get_most_needless_HBSplash	matching source
+0x00430800	init_HBSplash	matching source
+0x004308e0	move_blood_splash	matching source
+0x004309d0	make_edge_vertex_add_disp_xy	matching source
+0x00430a40	HitBloodSplash_SetSplash	matching source
+0x00430a70	HitBloodSplash_CalcAll	matching source
+0x00430aa0	make_vert_paket_of_BLOOD	matching source
+0x00430c80	disp_blood_splash	matching source
+0x00430db0	HitBloodSplash_DrawAll	matching source
+0x00430e90	make_refrect_rate	matching source
+0x00431060	set_all_surface_work_member	matching source
+0x00431190	LastPoolSurface_Stop	matching source
+0x004311b0	LastPoolSurface_Start	matching source
+0x004311d0	LastPoolSurface_Renewal	matching source
+0x00431220	LastPoolSurface_Calc	matching source
+0x004315d0	make_last_pool_surface_packet	matching source
+0x00431900	LastPoolSurface_Draw	matching source
+0x004319c0	LastPoolSurface_Init	matching source; called by ev_last0_ls02_toge_init
+0x0042d380	GroupErodeCrack3LDK_SceneInit	matching source; called by g3ldkSceneInit
+0x0042d3a0	ErodeCrack3LDK_DestructObjForDemo	matching source
+0x0042d3b0	make_data_ErodeCrack_MeatCore	matching source; the guess was GroupErodeCrack3LDK_AttackMotionRate
+0x0042d430	make_graw_direction_vector	matching source
+0x0042d5b0	calc_light_vector_for_emboss	matching source
+0x0042d7f0	init_InstList	matching source
+0x0042db10	delete_effect_instance	matching source
+0x0042db90	renewal_line_data	matching source
+0x0042de20	renewal_calc_ErodeCrack_MeatCore	matching source
+0x0042e400	StencilCount	name ours, PC only
+0x0042e4a0	StencilOnlyMarked	name ours, PC only
+0x0042e540	draw_erode_bg	matching source
+0x0042e860	mk_packet_of_one_meat_core	matching source
+0x0042eac0	draw_one_crack_line	matching source
+0x0042ee40	make_data_ErodeCrack_Line	matching source
+0x0042ef20	make_emboss_offset_vector_from_all_light	matching source
+0x0042f070	draw_data_ErodeCrack_MeatCore	matching source
+0x0042f140	GroupErodeCrack3LDK_AttackMotionRate	matching source; called by PhenomCrackMain
+0x0042f1d0	make_data_ErodeCrack_CoreData	matching source
+0x0042f320	ErodeCrack3LDK_CalcData	matching source
+0x0042f610	ErodeCrack3LDK_DrawData	matching source
+0x0042f770	ErodeCrack3LDK_ConstructObjForDemo	matching source
+0x0042f7c0	ErodeCrack3LDK_EffectInstanceCreate	matching source
+0x0042f910	ErodeCrack3LDK_EffectInstanceRenewal	matching source
+0x0042f9e0	GroupErodeCrack3LDK_EffectInstanceCreate	matching source
+0x0042fb70	GroupErodeCrack3LDK_EffectInstanceRenewal	matching source
+0x0042fbf0	GroupErodeCrack3LDK_EffectInstanceVanish	matching source

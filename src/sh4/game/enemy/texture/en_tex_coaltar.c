@@ -1,0 +1,18 @@
+/* sh4/game/enemy/texture/en_tex_coaltar.c: something black and thick ("coal tar") */
+#define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
+#include "en_texture.h"
+
+// PC 0x004c1f80
+void *EnemyTexCoaltarTexData(void)
+{
+    return EnemyTexDataAddress(0xf000f020, 0);
+}
+
+/* type: its lowest bit chooses one of two pictures */
+// PC 0x004c1f90
+void EnemyTexCoaltarParameterSet(EnemyTexParameter *ptex, int type)
+{
+    type &= 1;
+    EnemyTexParameterConstruct(ptex, EN_TEX_ID_COALTAR);
+    EnemyTexParameterSetSTAndRegionClampByUV(ptex, 0, type * 64 / 2, 64, (type + 1) * 64 / 2);
+}

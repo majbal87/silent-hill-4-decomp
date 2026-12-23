@@ -1,0 +1,6 @@
+pc_address	name	why
+0x004dde20	EventFlagInit	clears event_flag; called at the start of a game
+0x004ddde0	EventFlagDataSave	copies event_flag out
+0x004dde00	EventFlagDataLoad	copies it in
+0x00620b1c	event_begin_table	read by EventFlagCheckMayBegin
+0x00620b50	event_finish_table	read by EventFlagSetFinish

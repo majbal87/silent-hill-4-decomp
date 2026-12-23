@@ -1,0 +1,212 @@
+/* The resources of SH4Config.exe: the strip with the buttons, the three pages, texts, version and the icon. The icon is not here: check.py takes it from the
+   player's copy (resources.py) and puts it where the name below looks for it. MFC's own texts, cursors and pictures come from Microsoft's afxres.rc. */
+#include "resource.h"
+#include "afxres.h"
+#pragma code_page(1252)
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED       /* the dialogs are marked so, though their words are English */
+
+IDD_BUTTONS DIALOGEX 0, 0, 274, 41
+STYLE DS_SETFONT | WS_CHILD | WS_SYSMENU
+FONT 9, "MS Sans Serif", 0, 0, 0x0
+BEGIN
+    PUSHBUTTON      "Default", IDC_DEFAULT, 96, 12, 48, 19
+    PUSHBUTTON      "OK", IDC_OK, 162, 12, 48, 19
+    PUSHBUTTON      "Cancel", IDC_CANCEL, 216, 12, 48, 19
+END
+
+IDD_PAGE1 DIALOGEX 0, 0, 274, 204
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_CHILD | WS_CAPTION | WS_SYSMENU
+CAPTION "Button 1"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Keyboard",            IDC_STATIC, 108, 6, 33, 9
+    LTEXT           "Joystick",            IDC_STATIC, 198, 6, 33, 9
+    LTEXT           "Move Forwards",       IDC_STATIC, 6, 24, 60, 9
+    LTEXT           "Move Backwards",      IDC_STATIC, 6, 42, 60, 9
+    LTEXT           "Up",                  IDC_STATIC, 6, 132, 60, 9
+    LTEXT           "Down",                IDC_STATIC, 6, 150, 60, 9
+    LTEXT           "Left",                IDC_STATIC, 6, 169, 60, 9
+    LTEXT           "Right",               IDC_STATIC, 6, 186, 60, 9
+    EDITTEXT        IDC_FIELD2, 174, 24, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD3, 78, 42, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD4, 174, 42, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD5, 78, 60, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD6, 174, 60, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD7, 78, 78, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD8, 174, 78, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD9, 78, 96, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD10, 174, 96, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD11, 78, 114, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD12, 174, 114, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD13, 78, 132, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD14, 174, 132, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD15, 78, 150, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD16, 174, 150, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD1, 78, 24, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD17, 78, 168, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD18, 174, 168, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD19, 78, 186, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD20, 174, 186, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Move Left",           IDC_STATIC, 6, 60, 60, 9
+    LTEXT           "Move Right",          IDC_STATIC, 6, 78, 60, 9
+    LTEXT           "Turn Right",          IDC_STATIC, 6, 114, 60, 9
+    LTEXT           "Turn Left",           IDC_STATIC, 6, 96, 60, 9
+END
+
+IDD_PAGE2 DIALOGEX 0, 0, 274, 204
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_CHILD | WS_CAPTION | WS_SYSMENU
+CAPTION "Button 2"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Keyboard",            IDC_STATIC, 108, 6, 33, 9
+    LTEXT           "Joystick",            IDC_STATIC, 198, 6, 33, 9
+    LTEXT           "Action/Investigate",  IDC_STATIC, 6, 42, 66, 9
+    LTEXT           "Cancel",              IDC_STATIC, 6, 60, 60, 9
+    LTEXT           "Pause",               IDC_STATIC, 6, 96, 60, 9
+    LTEXT           "Ready Weapon",        IDC_STATIC, 6, 114, 60, 9
+    LTEXT           "Evade",               IDC_STATIC, 6, 131, 60, 9
+    EDITTEXT        IDC_FIELD1, 78, 24, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD2, 174, 24, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD3, 78, 42, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD4, 174, 42, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD5, 78, 60, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD6, 174, 60, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD7, 78, 78, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD8, 174, 78, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD9, 78, 96, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD10, 174, 96, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Rear Camera",         IDC_STATIC, 6, 150, 60, 9
+    EDITTEXT        IDC_FIELD11, 78, 114, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD12, 174, 114, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Run",                 IDC_STATIC, 6, 168, 60, 9
+    EDITTEXT        IDC_FIELD13, 78, 132, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD14, 174, 132, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD15, 78, 150, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD16, 174, 150, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Enter",               IDC_STATIC, 6, 24, 60, 9
+    EDITTEXT        IDC_FIELD17, 78, 168, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_FIELD18, 174, 168, 90, 13, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Skip Demo",           IDC_STATIC, 6, 78, 60, 9
+END
+
+IDD_PAGE3 DIALOGEX 0, 0, 274, 204
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_CHILD | WS_CAPTION | WS_SYSMENU
+CAPTION "Button 3"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Keyboard",            IDC_STATIC, 108, 6, 33, 9
+    LTEXT           "Joystick",            IDC_STATIC, 198, 6, 33, 9
+    LTEXT           "Scrap Book",          IDC_STATIC, 6, 24, 60, 9
+    LTEXT           "Map",                 IDC_STATIC, 6, 42, 60, 9
+    LTEXT           "Use/Equip Item",      IDC_STATIC, 6, 60, 60, 9
+    LTEXT           "Item Info",           IDC_STATIC, 6, 78, 60, 9
+    LTEXT           "Camera Left",         IDC_STATIC, 6, 96, 60, 9
+    LTEXT           "Camera Right",        IDC_STATIC, 6, 114, 60, 9
+    EDITTEXT        IDC_FIELD2, 174, 24, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD3, 78, 42, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD4, 174, 42, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD5, 78, 60, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD6, 174, 60, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD7, 78, 78, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD8, 174, 78, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD9, 78, 96, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD10, 174, 96, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD11, 78, 114, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD12, 174, 114, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD1, 78, 24, 90, 13, ES_READONLY
+    LTEXT           "Camera Up",           IDC_STATIC, 6, 132, 60, 9
+    EDITTEXT        IDC_FIELD13, 78, 132, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD14, 174, 132, 90, 13, ES_READONLY
+    LTEXT           "Camera Down",         IDC_STATIC, 6, 150, 60, 9
+    EDITTEXT        IDC_FIELD15, 78, 150, 90, 13, ES_READONLY
+    EDITTEXT        IDC_FIELD16, 174, 150, 90, 13, ES_READONLY
+END
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDR_MAINFRAME ICON "res/icon128.ico"
+
+IDD_ABOUTBOX DIALOGEX 0, 0, 235, 55
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About SH4Config"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    ICON            IDR_MAINFRAME, IDC_STATIC, 11, 17, 20, 20
+    LTEXT           "SH4Config Version 1.0", IDC_STATIC, 40, 10, 119, 8, SS_NOPREFIX
+    LTEXT           "Copyright (C) 2004", IDC_STATIC, 40, 25, 119, 8
+    DEFPUSHBUTTON   "OK", IDOK, 178, 7, 50, 16, WS_GROUP
+END
+
+/* texts for a program with a menu, tool bar and status line, as the project wizard writes them. The program has none of these */
+STRINGTABLE
+BEGIN
+    IDR_MAINFRAME           "SH4Config"
+    AFX_IDS_APP_TITLE       "SH4Config"
+    AFX_IDS_IDLEMESSAGE     "Ready"
+    ID_INDICATOR_EXT        "EXT"
+    ID_INDICATOR_CAPS       "CAP"
+    ID_INDICATOR_NUM        "NUM"
+    ID_INDICATOR_SCRL       "SCRL"
+    ID_INDICATOR_OVR        "OVR"
+    ID_INDICATOR_REC        "REC"
+    ID_APP_ABOUT            "Display program information, version number and copyright\nAbout"
+    ID_APP_EXIT             "Quit the application; prompts to save documents\nExit"
+    ID_NEXT_PANE            "Switch to the next window pane\nNext Pane"
+    ID_PREV_PANE            "Switch back to the previous window pane\nPrevious Pane"
+    ID_WINDOW_SPLIT         "Split the active window into panes\nSplit"
+    ID_EDIT_CLEAR           "Erase the selection\nErase"
+    ID_EDIT_CLEAR_ALL       "Erase everything\nErase All"
+    ID_EDIT_COPY            "Copy the selection and put it on the Clipboard\nCopy"
+    ID_EDIT_CUT             "Cut the selection and put it on the Clipboard\nCut"
+    ID_EDIT_FIND            "Find the specified text\nFind"
+    ID_EDIT_PASTE           "Insert Clipboard contents\nPaste"
+    ID_EDIT_REPEAT          "Repeat the last action\nRepeat"
+    ID_EDIT_REPLACE         "Replace specific text with different text\nReplace"
+    ID_EDIT_SELECT_ALL      "Select the entire document\nSelect All"
+    ID_EDIT_UNDO            "Undo the last action\nUndo"
+    ID_EDIT_REDO            "Redo the previously undone action\nRedo"
+    AFX_IDS_SCSIZE          "Change the window size"
+    AFX_IDS_SCMOVE          "Change the window position"
+    AFX_IDS_SCMINIMIZE      "Reduce the window to an icon"
+    AFX_IDS_SCMAXIMIZE      "Enlarge the window to full size"
+    AFX_IDS_SCNEXTWINDOW    "Switch to the next document window"
+    AFX_IDS_SCPREVWINDOW    "Switch to the previous document window"
+    AFX_IDS_SCCLOSE         "Close the active window and prompts to save the documents"
+    AFX_IDS_SCRESTORE       "Restore the window to normal size"
+    AFX_IDS_SCTASKLIST      "Activate Task List"
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1, 0, 0, 1
+PRODUCTVERSION 1, 0, 0, 1
+FILEFLAGSMASK 0x3f
+FILEFLAGS 0
+FILEOS VOS__WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904e4"
+        BEGIN
+            VALUE "CompanyName", "KONAMI TYO"
+            VALUE "FileVersion", "1.0.0.1"
+            VALUE "InternalName", "SH4Config"
+            VALUE "LegalCopyright", "Copyright (C) 2004 KONAMI TYO. All rights reserved"
+            VALUE "OriginalFilename", "SH4Config.exe"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END
+
+/* MFC's resources without those a program of this kind does not need */
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+#include "afxres.rc"

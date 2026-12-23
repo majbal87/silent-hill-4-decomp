@@ -1,0 +1,36 @@
+pc_address	name	why
+0x0043e050	EilAnimeQuit	proven in eil_anime.c; the prototype's order
+0x0043e0f0	EilAnimeGunAimOff	proven in eil_anime.c; called where the prototype calls it
+0x0043e170	EilAnimeSetToeControlOff	proven in eil_anime.c; clears what the prototype's clears
+0x0043e930	EilStatusCursedLevel	proven in eil_battle.c; called where the prototype calls it (AttackOnCheck, EilWait, SpecialOK)
+0x0043fa30	EilBattleAttackRange	proven in eil_battle.c; called where the prototype calls it (EilAttackThink)
+0x0043fab0	EilBattleHitProcess	called where the prototype calls it (Eileen, between EileenCldCheck and EilBattleEnemyAnalize) and does the same
+0x00442de0	GetFootSE	proven in eil_sound.c; called where the prototype calls it (FootSE)
+0x00443310	EilMakeCursedTexture	place in eil_sub.c; called where the prototype calls it (EilDrawPre)
+0x00443bd0	EileenWeaponInit	place in eil_weapon.c; called where the prototype calls it (EileenInit)
+0x00445bc0	EileenGameInit	proven in eileen.c; the prototype's order
+0x00445eb0	FaceToNone	proven in eileen.c
+0x00445ed0	FaceToEnemy	proven in eileen.c
+0x00449d40	EileenObj	proven in eileen.c; gives eileen_obj
+0x0044abb0	EileenConstruct	proven in eileen.c; called where the prototype calls it (Eileen, EileenLast, EileenStand)
+0x0044b3b0	EileenLastSet	proven in eileen.c
+0x0044b3d0	EileenStand	proven in eileen.c
+0x0044b5b0	EileenCall	proven in eileen.c; called where the prototype calls it (EileenSceneStart)
+0x0044b640	EileenSceneStart	proven in eileen.c; called where the prototype calls it (EileenWarp)
+0x0044d470	EileenEventInit	called where the prototype calls it (EileenInit)
+0x0044d840	EileenSaveDataGet	proven in eileen_save.c; called where the prototype calls it
+0x0044db70	EileenSaveDataFlags	proven in eileen_save.c; the prototype's order
+0x00445160	EilGunFire	proven in eil_weapon.c; the prototype's order
+0x00445490	EilWeaponInit	proven in eil_weapon.c; the prototype's order
+0x0044b810	EilEventMessageFlags	proven in eileen_event.c; the prototype's order
+0x0044b900	GetLeftWakeUp	proven in eileen_event.c; the prototype's order
+0x0044ba60	StageTalkWakeUp	proven in eileen_event.c; the prototype's order
+0x0044bdb0	SubwayEscalatorMoveWakeUpCheck	proven in eileen_event.c; the prototype's order
+0x0044bdf0	CMStandWakeUpCheck	proven in eileen_event.c; the prototype's order
+0x0044c020	InsaneCancelCheck	proven in eileen_event.c; the prototype's order
+0x0044c070	CancelActionWakeUp	proven in eileen_event.c; the prototype's order
+0x0044c930	CMStandCreate	proven in eileen_event.c; the prototype's order
+0x0044d1a0	GetLeftEventCreate	proven in eileen_event.c; the prototype's order
+0x0044d1f0	StageTalkEventCreate	proven in eileen_event.c; the prototype's order
+0x0044d2e0	ForestReadEventCreate	proven in eileen_event.c; the prototype's order
+0x0044d420	InsaneEventCreate	proven in eileen_event.c; the prototype's order

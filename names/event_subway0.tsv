@@ -1,0 +1,242 @@
+pc_address	name	why
+0x004eb7b0	CynthiaGameInit	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed830	Sb12WallExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed860	Sb12WallDraw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed940	Sb01EscalatorExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed960	Sb01EscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed980	Sb01EscalatorDestruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed9a0	Sb01EscalatorDraw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ed9c0	Sb07EscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eda10	Sb07MoveExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eda90	Sb14EscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edae0	Sb22EscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edb30	Sb14MoveExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edbc0	LongEscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edcd0	Sb13LongEscalatorConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edd20	Sb13LongEscalatorExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edd40	Sb13LongEscalatorDraw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eddc0	Sb13LongEscalatorDestruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eddf0	Sb13MoveConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ede10	Sb13MoveExec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edec0	sb_escalator_se_by_pos_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edf20	sb_escalator_se_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edf40	sb_escalator_se_by_pos_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edfa0	sb_escalator_se_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edfb0	set_f05boss_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004edfc0	ev_subway0_sb02_010_demo_bloodset	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee000	ev_subway0_sb02_010_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee110	ev_subway0_sb02_010_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee170	ev_subway0_sb09_015_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee190	ev_subway0_sb09_015_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee360	ev_subway0_sb09_015_draw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee3c0	ev_subway0_sb09_015_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee3f0	ev_subway0_sb10_2226_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee400	ev_subway0_sb24_017_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee420	ev_subway0_sb20_172_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee450	ev_subway0_sb20_172_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee490	ev_subway0_sb20_172_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee4f0	ev_sb10_046_destruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee520	ev_sb11_046_destruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee550	ev_subway0_sb23_2701_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee5f0	Sb03ManequinConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee740	Sb03ManequinDestruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee770	Sb03CoinConstruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee870	Sb03CoinDraw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ee8a0	through_gate	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eeb20	ev_subway0_084_construct	was guessed as ev_water0_peep_end; matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eebd0	ev_subway0_084_exec	was guessed as ev_water0_ghost_appear_exec; matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eeca0	ev_subway0_084_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eebe0	ev_subway0_177_construct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eec90	ev_subway0_177_exec	was guessed as cursor_set_xy; matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eecc0	ev_subway0_016_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eecf0	ev_subway0_016_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eed60	ev_subway0_016_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eed80	ev_subway0_sb14_2224_end	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eedd0	ev_subway0_sb14_after_2224_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eef00	sb15_button_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eef90	sb15_button_draw	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eefc0	train_on	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004eeff0	cam_horsewhip_trgchk	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef010	ev_subway0_sb18_2220_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef140	ev_subway0_sb21_2221_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef1e0	sb14_22_check_63	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef200	sb14_22_check_30	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef220	ev_subway0_sb03_076_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef250	ev_subway0_sb03_076_exec	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef290	ev_sb25_175_destruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef2a0	ev_sb_lynch_access_entrance_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef320	ev_sb_king_access_found_pass_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef360	ev_sb20_173_no_coin_trgchk	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef370	ev_sb20_173_no_coin_destruct	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef380	ev_sb18_toybox_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef3b0	ev_sb_kings_articles_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x004ef3e0	ev_sb_kings_driveroom_init	matching source; its place in the event and object tables and in the file is the one the prototype gives this name
+0x0062a47c	ev_sb07_es_down	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a4a8	ev_sb07_es_up	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a4d4	ev_sb14_es_down	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a500	ev_sb14_es_up	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a52c	ev_sb13_es_down0	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a558	ev_sb13_es_down1	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a584	ev_sb13_es_up0	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a5b0	ev_sb13_es_up1	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a620	ev_sb13_flagset	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a660	ev_subway0_sb01_008	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a698	ev_subway0_sb01_009	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a6d0	ev_subway0_sb02_010	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a6fc	ev_subway0_sb09_015	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a728	ev_subway0_sb10_2226	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a764	ev_subway0_sb24_017	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a79c	ev_subway0_sb20_172	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a7d4	ev_subway0_sb10_046	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a800	ev_subway0_sb11_046	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a82c	ev_subway0_sb07_2700	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a858	ev_subway0_sb23_2701	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a89c	ev_subway0_074	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a8c8	ev_subway0_084	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a8f4	ev_subway0_173	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a920	ev_subway0_177	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a984	ev_subway0_016	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062a9b0	ev_subway0_sb14_2224	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aa00	ev_subway0_sb14_2224_after	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aa2c	ev_sb14_map_train_on	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aa64	ev_subway0_sb03_083_2	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aa90	ev_subway0_sb20_176	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aabc	ev_subway0_sb24_handle	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aae8	ev_subway0_sb18_2220	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ab14	ev_subway0_sb21_2221	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ab40	ev_subway0_sb19_horsewhip	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ab6c	ev_subway0_sb25_plate	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ab98	ev_subway0_sb24_key	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062abc4	ev_sb14_22_check63_drink	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062abf0	ev_building0_GetNiblick	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ac1c	ev_sp_bottle	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ac48	ev_sp_stungun	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ac74	ev_sp_bat	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ace0	ev_sp_scoop	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ad50	ev_sp_axe	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ad7c	ev_sp_spray	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ada8	ev_sp_revolver	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062add4	ev_sp_cutter	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062ae40	ev_sp_pick	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aeb0	ev_sp_pipe	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062aedc	ev_sp_chainsaw	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062af48	ev_sp_hundgun	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062af80	ev_subway0_sb03_076	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062afac	ev_subway0_sb15_085	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062afd8	ev_subway0_sb03_083	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b004	ev_subway0_sb03_after_083	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b030	ev_sb22_175	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b05c	ev_sb_lynch_access_entrance	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b088	ev_sb_lynch_access_opposite	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b0b4	ev_sb_lynch_exit_access	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b0e0	ev_sb_king_access	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b10c	ev_sb_king_exit_access	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b138	ev_sb_king_access_found_pass	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b164	ev_sb20_173_no_coin	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b190	ev_sb_vender	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b1bc	ev_sb18_toybox	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b1e8	ev_sb_lynchs_vending_machine	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b214	ev_sb_kings_vending_machine	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b240	ev_sb_kings_articles	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b26c	ev_sb_kings_driveroom	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b298	ev_sb22_kings_driveroom	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b2c4	ev_sb01_es	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b2f0	ev_sb01_small_column	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b31c	ev_sb01_large_column	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b348	ev_sb01_pipe_root	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b374	ev_sb01_pipe	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b3a0	ev_sb01_info	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b3cc	ev_sb01_poster	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b3f8	ev_sb01_ad	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b424	ev_sb03_urinal	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b450	ev_sb03_m_door	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b47c	ev_sb03_f_door	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b4a8	ev_sb04_phone	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b4d4	ev_sb04_office	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b500	ev_sb04_desk	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b52c	ev_sb05_end	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b558	ev_sb07_end	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b584	ev_sb07_rubble	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b5b0	ev_sb08_vending_machine	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b5dc	ev_sb14_vending_machine	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b608	ev_sb17_geeky_things	event line: its number, its functions and its place in the row are those of this name in the prototype
+0x0062b638	MsgSubway0_083	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b650	MsgSubway0_083_2	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b690	MsgSubway0_after_083	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b6a8	MsgSubway0_076	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b6d0	MsgSubway0_085	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b718	LynchStreetLine_Accs_1st	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b730	LynchStreetLine_Accs	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b748	MsgSubway0_173	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b760	LynchStreetLine_Exit_Accs	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b778	KingStreetLine_Accs	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b790	KingStreetLine_Exit_Accs	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b7a8	KingStreetLine_Accs_found_pass	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b7c0	CoinOfLynchStreetLine_Use	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b7d8	CynthiasPass_Use	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b7f0	MsgSubway0_175	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b808	MsgSubway0_176	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b848	MsgSubway0_2223	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b888	MsgSubway0_2220_0	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b8a0	MsgSubway0_2220_1	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b8c8	MsgSubway0_toybox	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b8e0	MsgSubway0_2221	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b908	MsgSubway0_vender	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b920	MsgSubway0_plate	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b960	MsgSubway0_lynchs_vending_machine	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b978	MsgSubway0_kings_vending_machine	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b990	MsgSubway0_kings_articles	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b9a8	MsgSubway0_kings_articles_l	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b9c0	MsgSubway0_kings_driveroom	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b9d8	MsgSubway0_kings_driveroom_l	message program: its place in the row follows the prototype's list, with the same commands
+0x0062b9f0	MsgSubway0_kings_driveroom_l_moved	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ba08	MsgSubway0_kings_driveroom_l_handle_used	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ba20	MsgBuilding0_GetNiblick	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ba60	MsgSubway0_sb01_es	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ba78	MsgSubway0_sb01_small_column	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ba90	MsgSubway0_sb01_large_column	message program: its place in the row follows the prototype's list, with the same commands
+0x0062baa8	MsgSubway0_sb01_pipe_root	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bac0	MsgSubway0_sb01_pipe	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bad8	MsgSubway0_sb01_info	message program: its place in the row follows the prototype's list, with the same commands
+0x0062baf0	MsgSubway0_sb01_poster	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb08	MsgSubway0_sb01_ad	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb20	MsgSubway0_sb03_urinal	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb38	MsgSubway0_sb03_m_door	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb50	MsgSubway0_sb03_f_door	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb68	MsgSubway0_sb04_phone	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb80	MsgSubway0_sb04_office	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bb98	MsgSubway0_sb04_desk	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bbb0	MsgSubway0_sb05_end	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bbc8	MsgSubway0_sb07_end	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bbe0	MsgSubway0_sb07_rubble	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bbf8	MsgSubway0_sb08_vending_machine	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bc10	MsgSubway0_sb14_vending_machine	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bc28	MsgSubway0_sb17_geeky_things	message program: its place in the row follows the prototype's list, with the same commands
+0x0062bc40	MsgSubway0_use_sb24_key	message program: its place in the row follows the prototype's list, with the same commands
+0x0062aca0	MsgSp_QustionGetScoop	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ad10	MsgSp_GetRustyHatchet	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ae00	MsgSp_GetPick	message program: its place in the row follows the prototype's list, with the same commands
+0x0062ae70	MsgSp_GetPipe	message program: its place in the row follows the prototype's list, with the same commands
+0x0062af08	MsgSp_GetHundgun	message program: its place in the row follows the prototype's list, with the same commands
+0x004e6c20	Sb12WallDestruct	the object table of scene 12 names it beside Sb12WallConstruct; merged with an equal function of another level
+0x004e2940	SB02FanEnd	the object table of scene 2 names it beside SB02FanInit; merged with an equal function of another level
+0x004e2940	Sb03CoinDestruct	the object table of scene 3 names it beside Sb03CoinConstruct; merged with an equal function of another level
+0x004e2940	sb15_button_end	the object table of scene 15 names it beside sb15_button_init; merged with an equal function of another level
+0x004e10e0	ev_subway0_sb01_008_end	the event line 8 names it where the prototype names this; merged with an equal function of another level
+0x004eebd0	ev_subway0_173_exec	the event line 173 names it where the prototype names this; merged with ev_subway0_084_exec
+0x004eeca0	ev_subway0_177_end	the event line 177 names it where the prototype names this; merged with ev_subway0_084_end
+0x0044bdd0	ev_demo_trgchk	returns 1; the event lines name it where the prototype names this; merged with many
+0x0044bdd0	ev_demo_draw	the same
+0x0044bdd0	dummy_trgchk	the same
+0x0044bdd0	dummy_construct	the same
+0x0044bdd0	dummy	the same
+0x0044bdd0	ev_subway0_sb14_2224_exec	the same
+0x0044bdd0	ev_subway0_sb14_after_2224_end	the same
+0x00401010	CynthiaFollowing	returns 0; the event line 74 names it where the prototype names this; merged with many
+0x0062a94c	ev_016_mes	the list ev_subway0_016_init hands to PlayableSubtitleMessageDataInit
+0x0062a658	ev_subway0_sb01_008_file	the event line 8 names it where the prototype names this
+0x0062a68c	ev_subway0_sb01_009_file	the event line 9 names it where the prototype names this
+0x0062a6c4	ev_subway0_sb02_010_file	the event line 10 names it where the prototype names this
+0x0062a754	ev_subway0_sb24_017_file	the event line 17 names it where the prototype names this
+0x0062a790	ev_subway0_sb20_172_file	the event line 172 names it where the prototype names this
+0x0062a7c8	ev_subway0_046_file	the event line 46 names it where the prototype names this

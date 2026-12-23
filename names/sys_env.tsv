@@ -1,0 +1,24 @@
+pc_address	name	why
+0x0055a040	ScrConstruct	clears scr_work, builds two frames, contrast and bright 128: the prototype's statements in the same order; not sfSysEnvTextureBufferSetAddress
+0x0055a0a0	sfSysEnvPauseStatus	name ours, PC only
+0x0055a0b0	InitScreenSetting	calls ScrConstruct(&scr_work); not sfSysEnvGSRegFRAME
+0x0055a0e0	sfSysEnvPixelAspect	place in the file; returns a ratio
+0x0055a0f0	sfSysEnvZBufferAddress	asks the current frame for z_buffer_addr
+0x0055a110	sfSysEnvZBufferPixelFormat	asks the current frame for zpsm
+0x0055a190	sfSysEnvSetBlurRatio	place in the file; sets blur_rate
+0x0055a200	sfSysEnvSetScreenAdjust	sets both offsets and the display register of the other frame
+0x0055a260	DrawToDisp	called by SwapFrameBuffer at the same place; applies contrast, bright and blur
+0x0055a5c0	MakePauseTexture	called by SwapFrameBuffer when the pause begins, as in the prototype
+0x0055a8c0	PauseTextureDraw	name ours, PC only; draws the texture MakePauseTexture made
+0x0055abc0	SetFrameBuffer	guess: called once at the start of the game; clears the clear colour, blur and pause_status
+0x0055abf0	SwapFrameBuffer	the prototype's order of calls: pause picture, DrawToDisp, show, clear, current_texture_buffer_fbp = 0x70000
+0x0055ae20	PauseTextureToDrawFrame	turns pause_status 1 into 2 and draws the still picture; not AnimeProcConstruct
+0x0055ae50	sfSysEnvFPS	called by 20 enemy functions where the prototype calls sfSysEnvFPS
+0x0055ae60	sfSysEnvSPF	1 / sfSysEnvFPS, next in the file
+0x005683a0	sfFrameSetFlag	name ours, PC only; sets a number nothing reads
+0x005683b0	sfFrameConstruct	the prototype's statements in the same order
+0x00568400	sfFrameSetClearColor	five parameters, the last four make a colour
+0x00568430	sfFrameZPixelFormat	returns zpsm
+0x00568440	sfFrameZVRamAddr	returns z_buffer_addr
+0x00406c10	pcPadRumblePause	name ours
+0x004053d0	pcMessageUpdate	name ours; Windows' messages and the question whether to leave

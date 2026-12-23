@@ -1,0 +1,94 @@
+pc_address	name	why
+0x00572bb0	sfFilePathDemo	ours: returns ".\demo\"
+0x00572bc0	sfFilePathSoundData	returns ".\sound\"; called by sfSdInit where the prototype calls sfFilePathSoundData
+0x00572ba0	sfFilePathData	returns ".\data\"; called by SetupHostFileSystem and main where the prototype calls sfFilePathData
+0x00401000	sysError	ours: an empty function; the linker merged all empty functions into it
+0x00569570	adxFilePartitionChangeStart	takes no argument and sets both targets, as the prototype's; the guess was the next function, which takes a stage
+0x00569590	adxFilePartitionGameChangeStart	takes a stage, sets game_target_idx and starts at step 4
+0x00401000	ADXPS2_SetupHostFs	empty function, many merged
+0x00401000	ADXPS2_SetupDvdFs	empty function, many merged
+0x00401000	ADXM_SetupThrd	empty function, many merged; the prototype's adxInitWarm calls this name at the same place, with 0
+0x00401000	ADXM_SetCbErr	empty function, many merged; gets SdAdxErrorFunction and 0, as in the prototype's adxInitWarm
+0x00401000	ADXPS2_SetOutputDebugLevel	empty function, many merged; the prototype's adxInitWarm calls this name at the same place, with 1
+0x00401000	ADXT_SetReloadSct	empty function, many merged; called where the prototype sets the reload sector
+0x00401010	ADXPS2_LoadFcacheDvd	returns 0, many merged; gets the file cache parameters
+0x00401010	ADXM_ExecVint	returns 0, many merged; the prototype's SdAdxVsyncFunc calls this name
+0x00401010	ADXPS2_GetNumDataSjtmp	returns 0, many merged; the prototype's adxGetNumDataSjtmp calls this name
+0x00401010	AddIntcHandler	returns 0, many merged; arguments 2, SdAdxVsyncFunc, -1 as for the PS2 kernel call
+0x0040bae0	pcStreamPlay	ours: DirectSound code, only called by adxPlay
+0x0040bb00	pcStreamStop	ours: only called by adxStop
+0x0040bb10	pcStreamPause	ours: only called by adxPause
+0x0040bb30	pcStreamSetVolume	ours: only called by adxSetOutVol
+0x0040bb50	pcStreamSetPan	ours: only called by adxSetPan
+0x0040bb80	pcStreamGetStat	ours: only called by adxGetStat
+0x0040bb90	pcStreamGetTime	ours: only called by adxGetTime
+0x0040bf60	pcStreamSetFile	ours: gets the name of the stage's packed file
+0x0040bfc0	pcSoundSetOutputMode	ours: only called by adxOutputMono
+0x00573370	sfFileWait	passes its mode on to adxFileReadWaitAll, as the one-line function of the prototype
+0x00569940	sdMergeRL	in the prototype's source order; its place in the table by stage agrees with the letters
+0x00569b30	sdMergeSB	in the prototype's source order; its place in the table by stage agrees with the letters
+0x00569dc0	sdMergeFR	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056a220	sdMergeMZ	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056a4d0	sdMergeBD	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056a870	sdMergeCM	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056aa90	sdMergeHS	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056ac40	sdMergeIE	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056ad00	sdMergeLS	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056ad50	sdMergeGT	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056adc0	sdMergeST	in the prototype's source order; its place in the table by stage agrees with the letters
+0x0056ad80	sdMergeGetFileInfo	looks a file number up in the two file tables, called by sdMergeST and sdMergeCommon only
+0x00573440	sfFileGetTblDataFromID	returns the file table entry of a number; called by sfFileLoad where the prototype calls it
+0x004f19b0	DemoGetPageFlag	called first by sdGetBgmPage, as in the prototype; returns a value of the running cut scene
+0x0056c010	sdInitReverb	sets the reverb to 3, 10 and calls sdSysSetReverb; the prototype's place in the file
+0x0056c420	sdOutputMono	compares and sets ssd.monoType, calls adxOutputMono
+0x0056c460	sfGetBgmMaster	returns the first master volume; order of the file
+0x0056c4c0	sfGetSeMaster	returns the second master volume
+0x0056c4d0	sdGetStreamMaster	returns the third master volume
+0x0056c580	sdGetMenuMaster	returns the fourth master volume
+0x0056c8d0	sfSdStopAll	stops both streams, the demo file and the effects, as the prototype's
+0x0056d480	sdCalcVolumeForAdxSe	passes its three arguments on to SeCallPosDistance
+0x0056e180	sfTurnOnDVD	called by main with 1 when the game does not play from the hard disk
+0x0056e190	sfIsSoundOn	checked first in every function that plays effects
+0x0056e1a0	sfTurnOnSound	called by main with 1; sets what sfIsSoundOn returns
+0x0056eba0	sdSetOutput	called by sdOutputMono where the prototype calls it; the guess sdEndCallRpc was wrong
+0x0056ed30	sdTrgStop	called by sfSeStop with 15, number, slot
+0x0056ed60	sdTrgStopVab	called by sdSysStopSeq with 1
+0x0056ed90	sdTrgStopAll	called by sdAllStopSpu
+0x0056eda0	sdTrgSetVol	called by sfSeChangeEx with volume and pan; the guess was the next function
+0x0056ede0	sdTrgSetVolPos	ours: PC only, the same with a position, used when 3D sound is on
+0x0056ee70	sdTrgSetMidiVol	called by sdSequenceTrackVolume with the channel
+0x0056ef60	sdTrgPlayPan	ours: PC only, as sdTrgPlay but calls another DirectSound function
+0x0056f010	sdTrgPlayPos	ours: PC only, as sdTrgPlay with a position, used when 3D sound is on
+0x004ff930	CameraGetPos	returns the movement row of gamew.current_camera_mtx; the prototype's SeCallPosDistance calls CameraGetPos there
+0x0040bce0	pcSoundIs3D	ours: true when the sound engine's setting is 2; then positions go down to DirectSound
+0x0056ec70	sdVSync	called by sfSdVSync, as in the prototype
+0x0056ed00	sdLoadCheckStatus	called by sfSoundDataLoadSetEndCheck and sfSoundDataSetEndCheck, as in the prototype
+0x0056ed10	sdTrgInitCtl	clears one slot of vsdTrgCtl; the guess sdLoadInitData was wrong
+0x0056ed70	sdTrgStopLoop	called five times, once for each bank, by sdInitBeforeSceneChange; order of the file
+0x0056ed80	sdTrgStopLoopAll	called after them; order of the file
+0x00401000	pcSoundSetOutput	ours: empty; gets sdSetOutput's argument
+0x0040bfb0	pcSoundExec	ours: called every frame by sdVSync
+0x0040bba0	pcTrgPlay	ours: DirectSound code under sdTrgPlay
+0x0040bc10	pcTrgPlayPan	ours: DirectSound code under sdTrgPlayPan
+0x0040bc60	pcTrgPlayPos	ours: DirectSound code under sdTrgPlayPos
+0x0040bcf0	pcTrgStop	ours: DirectSound code under sdTrgStop
+0x0040bd20	pcTrgStopVab	ours: DirectSound code under sdTrgStopVab
+0x0040bd50	pcTrgStopLoop	ours: DirectSound code under sdTrgStopLoop
+0x0040bd80	pcTrgStopLoopAll	ours: DirectSound code under sdTrgStopLoopAll
+0x0040bdc0	pcTrgStopAll	ours: DirectSound code under sdTrgStopAll
+0x0040bde0	pcTrgSetVol	ours: DirectSound code under sdTrgSetVol
+0x0040be30	pcTrgSetVolPos	ours: DirectSound code under sdTrgSetVolPos
+0x0040bed0	pcTrgSetVolVab	ours: DirectSound code under sdTrgSetVolVab
+0x0040bf10	pcTrgSetMidiVol	ours: DirectSound code under sdTrgSetMidiVol
+0x0056d870	sfSoundDataStageLoad	hands gamew.stage to the DirectSound code; the prototype's place in the file
+0x0056d960	sfSoundDataEntrySceneEnemy	takes a list of enemies and its length, with sfSoundDataEntryEnemy (its two error texts) inside it twice; the guess was the inner function
+0x0040bf70	pcSoundStageLoad	ours: DirectSound code, gets the stage
+0x0055ae60	sfSysEnvSPF	seconds per frame: fades add it divided by the fade's length; the prototype's sdMenuExec calls sfSysEnvSPF there
+0x00573770	sfDebugRead	name, address, size; called by ToolDataUpdate where the prototype calls sfDebugRead
+0x0056db80	soundSystemToolDataUpdate	sets ssd.tool_update to 1; called from outside, so not the inner ToolDataUpdateStart
+0x004f8b30	GamePauseSeFlag	ours: a value of the pause code; true makes sfSdPause play the pause sound
+0x004f8b40	GamePauseSeFlag2	ours: the same, but clears itself when read; the guess GamePasthomeEnd does not fit
+0x00401000	sdAutoPlayByProgram	empty; called first by sdInitAfterSdbFileLoad, as in the prototype
+0x00401000	ADXM_Lock	empty, one of a pair around adxVolumeControl's check; the prototype calls this name there
+0x00401000	ADXM_Unlock	empty, the other of the pair; the prototype's name
+0x00401010	sdInit	returns 0; called by sfSdInit with the path and a structure of four numbers, as in the prototype

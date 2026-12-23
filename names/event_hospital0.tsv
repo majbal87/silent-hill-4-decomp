@@ -1,0 +1,137 @@
+pc_address	name	why
+0x0044bdd0	ev_3ldk0_trgchk_mcd_afterprologue	returns 1; merged
+0x004e0ba0	ev_hospital0_hs14_cage_door_access_init	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e10e0	ev_hospital0_hs06_045_end	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e2b90	ev_hospital0_hs06_163_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2ba0	ev_hospital0_hs06_163_msg_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2bc0	ev_hole_hospital0_hs06_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2c20	ev_hospital0_hs04_2290_end	ours: not in the prototype
+0x004e2d10	ev_hospital0_eil_medal_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e2e40	ev_hospital0_eil_eye_set_transparency	calls, order and size of the prototype's relocation list and line numbers
+0x004e3040	ev_hospital0_eil_eye_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e31b0	ev_hospital0_eil_wig_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e35f0	ev_hospital0_hs13_ceiling_fall_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e36c0	ev_hospital0_hs14_cage_fall_maphit_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e3a50	ev_hospital0_hs14_cage_fall_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e3bd0	ev_hospital0_hs14_cage_door_open_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e3bf0	ev_hospital0_hs14_cage_door_open_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e3c10	ev_hospital0_hs14_cage_door_open_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e3e20	ev_hospital0_hs32_door_get_obj	calls, order and size of the prototype's relocation list and line numbers
+0x004e3e70	ev_hospital0_hs32_door_open	calls, order and size of the prototype's relocation list and line numbers
+0x004e4760	ev_hospital0_eil_wig_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4760	ev_hospital0_hs09_photo_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4760	ev_hospital0_hs13_ceiling_fall_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4760	ev_hospital0_hs14_cage_fall_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4760	ev_hospital0_hs32_door_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4760	ev_hospital0_hs28_corpse_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4780	ev_hospital0_hs09_photo_end	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4780	ev_hospital0_hs32_door_end	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4780	ev_hospital0_hs28_corpse_end	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e4e40	ev_hospital0_hs01_155_exec	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e56f0	ev_hospital0_eil_medal_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e5710	ev_hospital0_eil_medal_end	merged with an equal function; the scenes' table of objects or the event's line points there
+0x0062592c	ev_hospital0_hs01_155	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625970	ev_hospital0_hs10_044	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006259ac	ev_hospital0_hs10_156	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006259e4	ev_hospital0_hs06_163	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625a10	ev_hospital0_hs06_163_msg	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625a3c	ev_hospital0_hs06_163_not_near	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625a68	ev_hole_hospital0_hs06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625aa0	ev_hospital0_hs06_045	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625ad8	ev_hospital0_hs04_2290	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625c00	ev_hospital0_hs14_cage_door	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625c2c	ev_hospital0_hs14_cage_door_open	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625c58	ev_hospital0_hs14_cage_door_access	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625d70	ev_hospital0_fr32_159_5	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625d9c	ev_hospital0_fr32_159_5_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625e30	ev_hospital0_hs04_elv_pass	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625e68	ev_hospital0_hs14_161e	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625e94	ev_hospital0_hs04_2291	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625ec0	ev_3ldk0_rl02_get_cutter	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625eec	ev_building0_GetMashyIron	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625f18	ev_hs10_bullet	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625f50	ev_hospital0_hs07_157	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625f7c	ev_hospital0_hs09_158	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625fa8	ev_hospital0_fr32_open_eileen_room	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625fd4	ev_hospital0_hs04_170	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626000	ev_hospital0_hs34_1201	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062602c	ev_hospital0_msg_1202_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626058	ev_hospital0_msg_1202_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626084	ev_hospital0_msg_1203_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006260b0	ev_hospital0_msg_1203_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006260dc	ev_hospital0_msg_1203_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626108	ev_hospital0_msg_1204_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626134	ev_hospital0_msg_1204_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626160	ev_hospital0_msg_1205_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062618c	ev_hospital0_msg_1206_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006261b8	ev_hospital0_msg_1206_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006261e4	ev_hospital0_msg_1206_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626210	ev_hospital0_msg_1206_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062623c	ev_hospital0_msg_1207_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626268	ev_hospital0_msg_1207_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626294	ev_hospital0_msg_1207_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006262c0	ev_hospital0_msg_1207_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006262ec	ev_hospital0_msg_1207_05	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626318	ev_hospital0_msg_1207_06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626344	ev_hospital0_msg_1207_07	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626370	ev_hospital0_msg_1207_08	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062639c	ev_hospital0_msg_1207_09	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006263c8	ev_hospital0_msg_1207_10	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006263f4	ev_hospital0_msg_1207_11	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626420	ev_hospital0_msg_1207_12	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062644c	ev_hospital0_msg_1207_13	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626478	ev_hospital0_msg_1207_14	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006264a4	ev_hospital0_msg_1207_15	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006264d0	ev_hospital0_msg_1207_16	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006264fc	ev_hospital0_msg_1207_17	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626528	ev_hospital0_msg_1207_18	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626554	ev_hospital0_msg_1207_19	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626580	ev_hospital0_msg_1207_20	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006265ac	ev_hospital0_msg_1207_21	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006265d8	ev_hospital0_msg_1207_22	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626604	ev_hospital0_msg_1207_23	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00626630	MsgHospital0_161e	message program: its place in the row and its length, as in the prototype
+0x00626670	MsgHospital0_161e2	message program: its place in the row and its length, as in the prototype
+0x00626688	MsgHospital0_442_03	message program: its place in the row and its length, as in the prototype
+0x006266a0	MsgHospital0_157	message program: its place in the row and its length, as in the prototype
+0x006266b8	MsgHospital0_158	message program: its place in the row and its length, as in the prototype
+0x00626700	MsgHospital0_2291	message program: its place in the row and its length, as in the prototype
+0x00626740	MsgBuilding0_GetMashyIron	message program: its place in the row and its length, as in the prototype
+0x00626780	MsgHospital0_1201	message program: its place in the row and its length, as in the prototype
+0x00626798	MsgHospital0_1202_01	message program: its place in the row and its length, as in the prototype
+0x006267b0	MsgHospital0_1202_02	message program: its place in the row and its length, as in the prototype
+0x006267dc	MsgHospital0_1202_03	message program: its place in the row and its length, as in the prototype
+0x006267f4	MsgHospital0_1202_04	message program: its place in the row and its length, as in the prototype
+0x0062680c	MsgHospital0_1203_01	message program: its place in the row and its length, as in the prototype
+0x00626824	MsgHospital0_1203_02	message program: its place in the row and its length, as in the prototype
+0x0062683c	MsgHospital0_1203_03	message program: its place in the row and its length, as in the prototype
+0x00626854	MsgHospital0_1204_01	message program: its place in the row and its length, as in the prototype
+0x0062686c	MsgHospital0_1204_02	message program: its place in the row and its length, as in the prototype
+0x00626884	MsgHospital0_1205_01	message program: its place in the row and its length, as in the prototype
+0x0062689c	MsgHospital0_1206_01	message program: its place in the row and its length, as in the prototype
+0x006268b4	MsgHospital0_1206_02	message program: its place in the row and its length, as in the prototype
+0x006268cc	MsgHospital0_1206_03	message program: its place in the row and its length, as in the prototype
+0x006268e4	MsgHospital0_1206_04	message program: its place in the row and its length, as in the prototype
+0x006268fc	MsgHospital0_1207_01	message program: its place in the row and its length, as in the prototype
+0x00626914	MsgHospital0_1207_02	message program: its place in the row and its length, as in the prototype
+0x0062692c	MsgHospital0_1207_03	message program: its place in the row and its length, as in the prototype
+0x00626944	MsgHospital0_1207_04	message program: its place in the row and its length, as in the prototype
+0x0062695c	MsgHospital0_1207_05	message program: its place in the row and its length, as in the prototype
+0x00626974	MsgHospital0_1207_06	message program: its place in the row and its length, as in the prototype
+0x0062698c	MsgHospital0_1207_07	message program: its place in the row and its length, as in the prototype
+0x006269a4	MsgHospital0_1207_08	message program: its place in the row and its length, as in the prototype
+0x006269bc	MsgHospital0_1207_09	message program: its place in the row and its length, as in the prototype
+0x006269d4	MsgHospital0_1207_10	message program: its place in the row and its length, as in the prototype
+0x006269ec	MsgHospital0_1207_11	message program: its place in the row and its length, as in the prototype
+0x00626a04	MsgHospital0_1207_12	message program: its place in the row and its length, as in the prototype
+0x00626a1c	MsgHospital0_1207_13	message program: its place in the row and its length, as in the prototype
+0x00626a34	MsgHospital0_1207_14	message program: its place in the row and its length, as in the prototype
+0x00626a4c	MsgHospital0_1207_15	message program: its place in the row and its length, as in the prototype
+0x00626a64	MsgHospital0_1207_16	message program: its place in the row and its length, as in the prototype
+0x00626a7c	MsgHospital0_1207_17	message program: its place in the row and its length, as in the prototype
+0x00626a94	MsgHospital0_1207_18	message program: its place in the row and its length, as in the prototype
+0x00626aac	MsgHospital0_1207_19	message program: its place in the row and its length, as in the prototype
+0x00626ac4	MsgHospital0_1207_20	message program: its place in the row and its length, as in the prototype
+0x00626adc	MsgHospital0_1207_21	message program: its place in the row and its length, as in the prototype
+0x00626af4	MsgHospital0_1207_22	message program: its place in the row and its length, as in the prototype
+0x00626b0c	MsgHospital0_1207_23	message program: its place in the row and its length, as in the prototype

@@ -1,0 +1,213 @@
+pc_address	name	why
+0x00401000	ev_home0_killer_draw	empty; merged
+0x00401010	ev_home0_bell_exec	ours; returns 0; merged
+0x0044bdd0	ev_home0_ie24_141_end	returns 1; merged
+0x0044bdd0	ev_home0_ie24_redpaper_exec	returns 1; merged
+0x0044bdd0	ev_home0_ie24_144b_init	returns 1; merged
+0x0044bdd0	ev_home0_ie01_Msg_124b_end	returns 1; merged
+0x0044bdd0	ev_ie01_rocker_end	returns 1; merged
+0x0044bdd0	ev_ie24_footmark_exec	returns 1; merged
+0x0044bdd0	ev_ie24_footmark_end	returns 1; merged
+0x0044bdd0	ev_home0_bell_end	ours; returns 1; merged
+0x004e10e0	ev_home0_ie24_040_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e10f0	ev_home0_ie01_killer_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e1130	ev_home0_ie01_041_trg_chk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e1150	ev_home0_ie01_041_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e1410	ev_home0_ie01_041_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e1480	ev_home0_ie01_041_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e14e0	ev_home0_bell_trgchk	ours: not in the prototype
+0x004e1500	ev_home0_bell_init	ours: not in the prototype
+0x004e1530	ev_home0_ie20_042_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e1560	ie24_set_transparency	calls, order and size of the prototype's relocation list and line numbers
+0x004e1970	ev_home0_ie24_141_exec_base	calls, order and size of the prototype's relocation list and line numbers
+0x004e1f80	ev_ie01_rocker_exec	calls, order and size of the prototype's relocation list and line numbers
+0x004e2350	ev_ie05_refrigerator_draw	calls, order and size of the prototype's relocation list and line numbers
+0x004e2390	ev_ie05_refrigerator_end	calls, order and size of the prototype's relocation list and line numbers
+0x004e2700	ev_cam_ie17_man_trgchk	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e2710	ev_ie24_footmark_init	calls, order and size of the prototype's relocation list and line numbers
+0x004e2970	ev_home0_ie01_Msg_124b_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e29d0	ev_home0_ie07_Msg_130_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e29f0	ev_home0_ie07_Msg_after_130_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2a10	ev_home0_ie14_Msg_132_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2a30	ev_home0_ie17_135b_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e2aa0	f_13_phone202_on	calls, order and size of the prototype's relocation list and line numbers
+0x004e4760	ev_ie01_rocker_draw	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004e6d00	ev_home0_ie05_submachinegun_trgchk	merged with an equal function; the scenes' table of objects or the event's line points there
+0x004ea8a0	ev_ie05_refrigerator_cld_pos	calls, order and size of the prototype's relocation list and line numbers
+0x00507240	ie24_reset_transparency	merged with an equal function; the scenes' table of objects or the event's line points there
+0x00623ca0	ev_home0_ie24_040	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623ccc	ev_home0_ie01_killer	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623cf8	ev_home0_ie01_041	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623d24	ev_home0_bell	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623d5c	ev_home0_ie20_042	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623d88	ev_home0_ie24_2281	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623dcc	ev_home0_ie24_141_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623df8	ev_home0_ie24_141_3	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623e24	ev_home0_ie24_141_4	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623e50	ev_home0_ie24_141_5	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623e7c	ev_home0_ie24_141_6	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623ea8	ev_home0_ie24_118_se	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623ed4	ev_home0_ie24_2280	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623f00	ev_home0_ie24_144b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623f40	ev_home0_ie17_135	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623f78	ev_home0_ie01_041_getdoll	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623fa4	ev_home0_ie22_Msg_121	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623fd0	ev_home0_ie22_Msg_121_b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00623ffc	ev_home0_ie22_Msg_122_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624028	ev_home0_ie22_Msg_123_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624054	ev_home0_ie22_report	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624080	ev_home0_ie09_Msg_126b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006240ac	ev_home0_ie09_Msg_126c	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006240d8	ev_home0_ie09_Msg_127	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624104	ev_home0_ie09_Msg_128	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624130	ev_home0_ie18_Msg_137	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062415c	ev_home0_ie05_Msg_139b_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624188	ev_home0_ie13_Msg_140a_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006241b4	ev_home0_ie17_revolver	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006241e0	ev_home0_ie05_submachinegun	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062420c	ev_3ldk0_rl02_get_spray	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624238	ev_building0_GetPutter	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624264	ev_home0_ie24_key	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624290	ev_home0_ie09_key	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006242bc	ev_home0_iexx_key_1	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006242e8	ev_home0_iexx_key_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624314	ev_home0_iexx_key_6	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624340	ev_home0_iexx_key_7	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062436c	ev_home0_iexx_key_8	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624398	ev_home0_iexx_key_9	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006243c4	ev_home0_iexx_key_10	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006243f0	ev_home0_iexx_key_11	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062441c	ev_home0_iexx_key_12	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624448	ev_home0_iexx_key_15	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624474	ev_home0_iexx_key_16	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006244a0	ev_home0_iexx_key_17	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006244cc	ev_home0_iexx_key_18	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006244f8	ev_home0_iexx_key_19	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062453c	ev_home0_ie22_Msg_122	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624568	ev_home0_ie22_Msg_122b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624594	ev_home0_ie22_Msg_123	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006245c0	ev_home0_ie22_Msg_123b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006245ec	ev_home0_ie01_Msg_124	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624618	ev_home0_ie01_Msg_124b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624644	ev_home0_ie01_Msg_124c	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624670	ev_home0_ie09_Msg_126	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062469c	ev_home0_ie09_Msg_127b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006246c8	ev_home0_ie09_Msg_127c	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006246f4	ev_home0_ie09_Msg_127d	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624720	ev_home0_ie09_Msg_129	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062474c	ev_home0_ie07_Msg_130	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624778	ev_home0_ie07_Msg_after_130	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006247a4	ev_home0_ie14_Msg_132	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006247d0	ev_home0_ie14_Msg_133_0	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006247fc	ev_home0_ie14_Msg_133_1	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624828	ev_home0_ie14_Msg_133_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624854	ev_home0_ie14_Msg_133_3	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624880	ev_home0_ie14_Msg_133_4	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006248ac	ev_home0_ie14_Msg_133_5	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006248d8	ev_home0_ie14_Msg_133_6	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624904	ev_home0_ie14_Msg_133_7	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624930	ev_home0_ie14_Msg_133_8	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062495c	ev_home0_ie14_Msg_133_9	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624988	ev_home0_ie14_Msg_133_10	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006249b4	ev_home0_ie14_Msg_133_11	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006249e0	ev_home0_ie14_Msg_133_12	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624a0c	ev_home0_ie14_Msg_133_13	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624a38	ev_home0_ie17_Msg_134	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624a64	ev_home0_ie12_Msg_136	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624a90	ev_home0_ie05_Msg_139	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624abc	ev_home0_ie05_Msg_139b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624ae8	ev_home0_ie05_Msg_139c	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624b14	ev_home0_ie13_Msg_140a	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624b40	ev_home0_ie13_Msg_140b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624b6c	ev_home0_ie24_Msg_141	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624b98	ev_home0_ie24_Msg_141b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624bc4	ev_home0_ie24_Msg_141c	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624bf0	ev_home0_ie24_Msg_141d	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624c1c	ev_home0_ie17_135b	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624c48	ev_home0_ie22_porno	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624c74	ev_home0_ie22_floor	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624ca0	ev_home0_ie22_desk	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624ccc	ev_home0_ie03_doorplate	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624cf8	ev_home0_ie03_end	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624d24	ev_home0_ie11_end	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624d50	ev_home0_ie07_uniform	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624d7c	ev_home0_ie08_speeker	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624da8	ev_home0_ie08_turntable	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624dd4	ev_home0_ie08_rack	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624e00	ev_home0_ie04_light	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624e2c	ev_home0_ie05_lamp	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624e58	ev_home0_ie06_bookrack	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624e84	ev_home0_ie06_gun	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624eb0	ev_home0_ie06_target	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624edc	ev_home0_ie18_console	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624f08	ev_home0_ie18_tv	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624f34	ev_home0_ie18_bookrack	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624f60	ev_home0_ie18_barbell	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624f8c	ev_home0_ie16_toys	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624fb8	ev_home0_ie16_bed	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00624fe4	ev_home0_ie16_wall	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625010	ev_home0_ie19_kitchen	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062503c	ev_home0_ie13_bottle	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625068	ev_home0_ie13_bottle_floor	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625094	ev_home0_ie13_bottle_box	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006250c0	ev_home0_ie15_plate	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00625100	MsgHome0_041	message program: its place in the row and its length, as in the prototype
+0x00625140	MsgHome0_118	message program: its place in the row and its length, as in the prototype
+0x00625158	MsgHome0_118_red	message program: its place in the row and its length, as in the prototype
+0x00625170	MsgHome0_118_master_key	message program: its place in the row and its length, as in the prototype
+0x00625188	MsgHome0_119	message program: its place in the row and its length, as in the prototype
+0x006251a0	MsgHome0_119_addition	message program: its place in the row and its length, as in the prototype
+0x006251b8	MsgHome0_121_diary	message program: its place in the row and its length, as in the prototype
+0x00625200	MsgHome0_121_redpaper	message program: its place in the row and its length, as in the prototype
+0x00625240	MsgHome0_122	message program: its place in the row and its length, as in the prototype
+0x00625258	MsgHome0_122_2	message program: its place in the row and its length, as in the prototype
+0x00625298	MsgHome0_122b	message program: its place in the row and its length, as in the prototype
+0x006252b0	MsgHome0_123	message program: its place in the row and its length, as in the prototype
+0x006252c8	MsgHome0_123_2	message program: its place in the row and its length, as in the prototype
+0x00625308	MsgHome0_123b	message program: its place in the row and its length, as in the prototype
+0x00625320	MsgHome0_124a	message program: its place in the row and its length, as in the prototype
+0x00625338	MsgHome0_124b	message program: its place in the row and its length, as in the prototype
+0x00625350	MsgHome0_124c	message program: its place in the row and its length, as in the prototype
+0x00625368	MsgHome0_126a	message program: its place in the row and its length, as in the prototype
+0x00625380	MsgHome0_126b	message program: its place in the row and its length, as in the prototype
+0x006253c0	MsgHome0_126c	message program: its place in the row and its length, as in the prototype
+0x00625400	MsgHome0_127a	message program: its place in the row and its length, as in the prototype
+0x00625440	MsgHome0_127b	message program: its place in the row and its length, as in the prototype
+0x00625458	MsgHome0_127c	message program: its place in the row and its length, as in the prototype
+0x00625470	MsgHome0_127d	message program: its place in the row and its length, as in the prototype
+0x00625488	MsgHome0_128	message program: its place in the row and its length, as in the prototype
+0x006254cc	MsgHome0_129	message program: its place in the row and its length, as in the prototype
+0x006254e4	MsgHome0_130	message program: its place in the row and its length, as in the prototype
+0x00625508	MsgHome0_after_130	message program: its place in the row and its length, as in the prototype
+0x00625520	MsgHome0_132	message program: its place in the row and its length, as in the prototype
+0x00625558	MsgHome0_133_nurse	message program: its place in the row and its length, as in the prototype
+0x00625570	MsgHome0_133_artist	message program: its place in the row and its length, as in the prototype
+0x00625588	MsgHome0_133_porno	message program: its place in the row and its length, as in the prototype
+0x006255a0	MsgHome0_133_richard	message program: its place in the row and its length, as in the prototype
+0x006255b8	MsgHome0_133_super	message program: its place in the row and its length, as in the prototype
+0x006255d0	MsgHome0_133_macho	message program: its place in the row and its length, as in the prototype
+0x006255e8	MsgHome0_133_slender	message program: its place in the row and its length, as in the prototype
+0x00625600	MsgHome0_133_mature	message program: its place in the row and its length, as in the prototype
+0x00625618	MsgHome0_133_whisky	message program: its place in the row and its length, as in the prototype
+0x00625630	MsgHome0_133_fat	message program: its place in the row and its length, as in the prototype
+0x00625648	MsgHome0_133_elderlycouple	message program: its place in the row and its length, as in the prototype
+0x00625660	MsgHome0_133_young	message program: its place in the row and its length, as in the prototype
+0x00625678	MsgHome0_133_family	message program: its place in the row and its length, as in the prototype
+0x00625690	MsgHome0_133_white	message program: its place in the row and its length, as in the prototype
+0x006256a8	MsgHome0_134	message program: its place in the row and its length, as in the prototype
+0x006256c0	MsgHome0_136	message program: its place in the row and its length, as in the prototype
+0x006256d8	MsgHome0_137	message program: its place in the row and its length, as in the prototype
+0x00625718	MsgHome0_139a	message program: its place in the row and its length, as in the prototype
+0x0062573c	MsgHome0_139b	message program: its place in the row and its length, as in the prototype
+0x00625758	MsgHome0_139b_2	message program: its place in the row and its length, as in the prototype
+0x00625798	MsgHome0_139c	message program: its place in the row and its length, as in the prototype
+0x006257b0	MsgHome0_140a	message program: its place in the row and its length, as in the prototype
+0x006257c8	MsgHome0_140a_2	message program: its place in the row and its length, as in the prototype
+0x00625808	MsgHome0_140b	message program: its place in the row and its length, as in the prototype
+0x00625820	MsgHome0_141a	message program: its place in the row and its length, as in the prototype
+0x00625838	MsgHome0_141b	message program: its place in the row and its length, as in the prototype
+0x00625850	MsgHome0_135b	message program: its place in the row and its length, as in the prototype
+0x00625880	MsgBuilding0_GetPutter	message program: its place in the row and its length, as in the prototype
+0x006258c0	MsgHome0_use_key_of_superintendant	message program: its place in the row and its length, as in the prototype
+0x006258d8	MsgHome0_use_key_with_doll	message program: its place in the row and its length, as in the prototype
+0x006258f0	MsgHome0_use_master_key	message program: its place in the row and its length, as in the prototype

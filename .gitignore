@@ -1,0 +1,8 @@
+# Game data and everything made from it stays out of git
+original/
+work/
+build/
+.DS_Store
+__pycache__/
+toolchain/
+*.pdb

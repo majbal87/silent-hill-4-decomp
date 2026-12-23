@@ -1,0 +1,5 @@
+pc_address	name	why
+0x00520cf0	memo_Exec	matching source; place in the file
+0x0050dc60	miscGaugeReflectAlpha	matching source; place in the file
+0x0050dd20	miscGaugeDispOn	matching source
+0x0050ea60	DrawCircle	matching source; place in the file

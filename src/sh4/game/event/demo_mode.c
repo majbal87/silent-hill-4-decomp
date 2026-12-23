@@ -1,0 +1,18 @@
+/* sh4/game/event/demo_mode.c: the game while a demo plays, or while Henry looks out of a window or through a
+   peephole: he and the enemies stand still, and the displays are gone. */
+#include "game_event.h"
+#include "camera_funcs.h"
+
+// PC 0x004ccbf0
+void DemoModeEnter(void)
+{
+    GameSetModeDemo();
+    GameGuiDispOff();
+}
+
+// PC 0x004ccc00
+void DemoModeExit(void)
+{
+    GameSetModePlay();
+    GameGuiDispOn();
+}

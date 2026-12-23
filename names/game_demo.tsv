@@ -1,0 +1,54 @@
+pc_address	name	why
+00401000	DemoEventEndFR018	matching source, demo_event_fr.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00401000	DemoEventExecDoorPeep	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00401000	DemoEventExecFR004	matching source, demo_event_sb.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00401000	DemoEventExecRoomPeep	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00401000	DemoEventInitRL060	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+004d2030	PlayableSubtitleMessageSetAlpha	called where DemoMessage calls it in the prototype
+004f17d0	DemoGetMessageAlpha	matching source (game_demo.c); called where DemoMessage calls it in the prototype
+004f26d0	DemoGetLight	matching source (game_demo.c)
+004f26e0	DemoGetNLight	matching source (game_demo.c)
+00507240	bd15_reset_transparency	matching source, demo_event_bd.c; the linker made several equal functions one
+00507240	ep071_reset_transparency	matching source, demo_event_ep.c; the linker made several equal functions one
+00507330	DemoEventEndBD037	matching source, demo_event_bd.c; stands where the prototype's table of the demo has it
+00507340	DemoEventExecFR002	matching source, demo_event_sb.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507340	DemoEventInitBD039	matching source, demo_event_bd.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507340	DemoEventInitCM022	matching source, demo_event_ie.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507340	DemoEventInitFR018	matching source, demo_event_fr.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507340	DemoEventInitLS069	matching source, demo_event_ep.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507350	DemoEventEndRL047	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507350	DemoEventEndStageFinish	matching source, demo_event_cmn.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507350	DemoEventEndStageStart	matching source, demo_event_cmn.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00507350	DemoEventInitStageStart	matching source, demo_event_cmn.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+005073e0	DemoEventStageFinishSetTime	matching source, demo_event_cmn.c
+00507470	DemoEventGetOkimonoChara	matching source, demo_event_cmn.c
+00507610	DemoEventDrawLS069	matching source, demo_event_ep.c; stands where the prototype's table of the demo has it
+00507750	DemoEventInitEp071	matching source, demo_event_ep.c; stands where the prototype's table of the demo has it
+005079d0	DemoEventInitHS038	matching source, demo_event_hs.c; stands where the prototype's table of the demo has it
+005079e0	DemoEventExecHS038	matching source, demo_event_hs.c; stands where the prototype's table of the demo has it
+005079f0	DemoEventDrawHS038	matching source, demo_event_hs.c; stands where the prototype's table of the demo has it
+00507a00	DemoEventEndHS038	matching source, demo_event_hs.c; stands where the prototype's table of the demo has it
+00507a20	DemoEventDestructOkimono	matching source, demo_event_cmn.c; the linker made several equal functions one
+00507bf0	DemoEventInitIE021	matching source, demo_event_ie.c; stands where the prototype's table of the demo has it
+00507f00	DemoEventInitCM026	matching source, demo_event_ie.c; stands where the prototype's table of the demo has it
+00507f90	DemoEventExecCM026	matching source, demo_event_ie.c; stands where the prototype's table of the demo has it
+00508520	DemoEventInitMZ033	matching source, demo_event_mz.c; stands where the prototype's table of the demo has it
+005086a0	DemoEventInitRL00Fan0	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00508720	DemoEventInitRL00Fan2	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+005087a0	DemoEventInitRL01Fan0	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00508820	DemoEventInitRL01Fan1	matching source, demo_event_rl.c
+005088a0	DemoEventInitRL01Fan2	matching source, demo_event_rl.c
+00508920	DemoEventExecFan	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00508920	demo_event_rl063_exec	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00508bb0	DemoEventDrawDoorPeep	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00508e10	DemoEventInitRoomPeep	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00508e40	DemoEventDrawRoomPeep	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00508e50	DemoEventEndRL045	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00508e50	DemoEventEndRLWakeUp	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00508f50	DemoEventDrawRL045	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00509160	DemoEventExecRL058	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+005092e0	DemoEventExecRL059	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00509560	DemoEventInitRLWakeUpDaytime	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00509570	DemoEventInitRLWakeUpEvening	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it
+00509580	DemoEventInitRLWakeUpNight	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one
+00509580	demo_event_rl063_init	matching source, demo_event_rl.c; stands where the prototype's table of the demo has it; the linker made several equal functions one

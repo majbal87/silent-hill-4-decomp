@@ -1,0 +1,128 @@
+/* sh4/sys/sound/adx_file_partition.c: at a change of stage the packed file changes, demo\??.sh4, from which the stage's demos and their
+   sound are read. game_stage.c and game_tunnel.c start the change and then call adxFilePartitionChange in every frame until it returns 1.
+
+   On the PS2 this opened the files. On the PC little is left: the music fades out, and DirectSound's side is told the file's name
+   (pcStreamSetFile). The steps for the "game" files only move numbers. */
+#include <string.h>
+#include "sys_sound.h"
+#include "pc_sound.h"
+#include "pc_settings.h"
+
+typedef struct {
+    char *dvd_afs_name;                         /* not used: the name on the PS2's disc */
+    char *hd_afs_name;
+    int merge_file_id;                          /* not used: AFS_... */
+} PartitionName;
+typedef struct {                                /* the numbers are stages */
+    int demo_partition_idx;                     /* 000 whose file is in use ... */
+    int game_partition_idx;                     /* 004 */
+    int otr_partition_idx;                      /* 008 not used, nor are the next three */
+    u8 demo_pinfo[796];                         /* 00c */
+    u8 game_pinfo[484];                         /* 328 */
+    u8 common_pinfo[1084];                      /* 50c */
+    int step;                                   /* 948 of adxFilePartitionChange */
+    int demo_target_idx;                        /* 94c ... and whose is to come */
+    int game_target_idx;                        /* 950 */
+    int unknown954;                             /* 954 set to 0 and never read; PC only */
+} PartitionStatus;
+
+/* the next two are not used by anything */
+PartitionName gamefile_partitions[12] = {
+    { 0, 0, -1 }, { "rl.sh4", "rl.sh4", -1 }, { "sb.sh4", "sb.sh4", -1 }, { "fr.sh4", "fr.sh4", -1 }, { "mz.sh4", "mz.sh4", -1 },
+    { "bd.sh4", "bd.sh4", -1 }, { "ie.sh4", "ie.sh4", -1 }, { "hs.sh4", "hs.sh4", -1 }, { "cm.sh4", "cm.sh4", -1 },
+    { "ls.sh4", "ls.sh4", -1 }, { "gt.sh4", "gt.sh4", -1 }, { "NULL", 0, -1 },
+};
+PartitionName otrfile_partitions[1] = { { 0, "test.sh4", -1 } };
+/* by stage; only hd_afs_name is used */
+PartitionName demofile_partitions[13] = {
+    { 0, 0, -1 },
+    { "xrl.sh4", "rl.sh4", AFS_XRL }, { "xsb.sh4", "sb.sh4", AFS_XSB }, { "xfr.sh4", "fr.sh4", AFS_XFR }, { "xmz.sh4", "mz.sh4", AFS_XMZ },
+    { "xbd.sh4", "bd.sh4", AFS_XBD }, { "xie.sh4", "ie.sh4", AFS_XIE }, { "xhs.sh4", "hs.sh4", AFS_XHS }, { "xcm.sh4", "cm.sh4", AFS_XCM },
+    { "xls.sh4", "ls.sh4", AFS_XLS }, { "xgt.sh4", "gt.sh4", AFS_XGT }, { "xst.sh4", "st.sh4", AFS_XST }, { "otr.sh4", "otr.sh4", AFS_OTR },
+};
+static PartitionStatus partition_status_work;
+
+static __inline PartitionStatus *GetStatus(void) { return &partition_status_work; }
+
+/* nobody calls it, and it is not in the PC program (docs/evidence.md) */
+static void SoundLoadPartition_BGM_SE(void)
+{
+    static u8 ptinfo_se[884];
+    static u8 ptinfo_bgm[884];
+
+    void adxSetPartition(int ptid, char *name, void *ptinfo);
+    char realPath[128];
+    strcpy(realPath, sfFilePathData());
+    strcat(realPath, DataPathType() ? "bgm.afs" : "BGM.AFS");
+    adxSetPartition(2, realPath, ptinfo_bgm);
+    strcpy(realPath, sfFilePathData());
+    strcat(realPath, DataPathType() ? "se.afs" : "SE.AFS");
+    adxSetPartition(3, realPath, ptinfo_se);
+}
+
+/* for the stage that has just been set in gamew.stage */
+// PC 0x00569570
+void adxFilePartitionChangeStart(void)
+{
+    PartitionStatus *stat = GetStatus();
+    int stage = gamew.stage;
+
+    stat->demo_target_idx = stage;
+    stat->game_target_idx = stage;
+    stat->step = 0;
+    stat->unknown954 = 0;
+}
+
+/* From the tunnel, for the stage it leads to. The music goes on, and on the PC nothing else happens: the stage's file is named only when the stage
+   itself begins. */
+// PC 0x00569590
+void adxFilePartitionGameChangeStart(int stage)
+{
+    PartitionStatus *stat = GetStatus();
+    stat->game_target_idx = stage;
+    stat->step = 4;
+}
+
+/* Returns 1 when the change is done. */
+// PC 0x005695b0
+int adxFilePartitionChange(void)
+{
+    PartitionStatus *stat = GetStatus();
+    char afs_name[128];
+
+    strcpy(afs_name, sfFilePathDemo());
+    strcat(afs_name, demofile_partitions[stat->demo_target_idx].hd_afs_name);
+    pcStreamSetFile(afs_name);
+
+    switch (stat->step) {
+    case 0:                                     /* the music fades out */
+        adxSoundStopStart();
+        stat->step = 1;
+    /* fall through */
+    case 1:
+        if (!adxSoundStopWait()) break;
+    /* fall through */
+    case 2:                                     /* the file for demos and their sound */
+        if (stat->demo_partition_idx == stat->demo_target_idx) {
+            stat->step = 4;
+            break;
+        }
+    /* fall through */
+    case 3:
+        stat->demo_partition_idx = stat->demo_target_idx;
+    /* fall through */
+    case 4:                                     /* the file for everything else; without any effect */
+        if (stat->game_partition_idx == stat->game_target_idx) {
+            stat->step = 6;
+            break;
+        }
+    /* fall through */
+    case 5:
+        stat->game_partition_idx = stat->game_target_idx;
+        stat->step = 6;
+    /* fall through */
+    case 6:
+        return 1;
+    }
+    return 0;
+}

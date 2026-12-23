@@ -1,0 +1,19 @@
+pc_address	name	why
+0x005450d0	PlayerWeaponSet	called where the prototype's PlayerAnotherWorldNormalObjConstruct calls it
+0x00537a10	PlayerBattleEnable	called where the prototype's PlayerAnotherWorldNormalObjConstruct calls it
+0x00537a50	PlayerBattleIsDisable	called where the prototype's PlayerUIItemORShoot calls it
+0x00539870	PlayerCurseHolyClear	called where the prototype's PlayerAnotherWorldNormalObjConstruct calls it
+0x00539e30	PlayerCurseGetDamageTotal	called where the prototype's PlayerSESetPan calls it
+0x0053a130	PlayerCurseGetPowerNoDistTotal	called where the prototype's Player3ldkRecoverLife calls it
+0x0053a480	PlayerCurseStepGet	called where the prototype's PlayerManageMakeData calls it
+0x0053fd30	PlayerBattleHolyItemCharacterDestruct	called where the prototype's PlayerAnotherWorldNormalObjDestruct calls it
+0x005402e0	PlayerBattleHolyItemCharacterDraw	called where the prototype's PlayerAnotherWorldNormalObjDraw calls it
+0x00542250	PlayerSpearIsActive	called where the prototype's PlayerFootSetLastWork calls it
+0x00543510	PlayerSwordSetScene	called where the prototype's PlayerAnotherWorldNormalObjConstruct calls it
+0x005472f0	PhenomGetCurseLevel	called where the prototype's Player3ldkRecoverLife calls it
+0x00501410	Camera3ldkEventIsActive	called where the prototype's PlayerAnotherGetUI calls it
+0x00514a40	miscItemmenuIsHidden	called where the prototype's PlayerUIItemORShoot calls it
+0x00515180	miscItemmenuGetMenuId	called where the prototype's PlayerUIItemORShoot calls it
+0x004ceca0	EventDriverWakeUpEventText	called where the prototype's PlayerUIItemORShoot calls it
+0x004cd690	ev_cmn_trgchk_mcd	stands where the prototype has it in message_cant_use_item (player_another_ui.c)
+0x004cd680	ev_cmn_exec_mcd	stands where the prototype has it in message_cant_use_item (player_another_ui.c)

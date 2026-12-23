@@ -1,0 +1,237 @@
+/* sh4/game/gamemain/game_gi_para.c: what belongs to each kind of item when it lies in a scene: its model and texture, the size at which it is drawn,
+   from where it can be taken, the message that asks "take it?", and for a memo the event flag that says Henry has it.
+
+   Each of these but the place, which is the same for all, is a table with a default for the kinds that are not in it. The functions at the end look a
+   kind up. event_hit.c asks for the files when it makes the item and for the size when it draws it, event_obj.c for the message, game_objhit.c for
+   the place; event_hit.c, misc_itemmenu.c and misc_memo.c ask for a memo's flag, and enemy/en_modeldata.c for the files of what enemies hold or drop.
+   The table of a scene can give other files or another event to an item (MODEL, TEX, EVENT); then what stands here does not count. */
+#include "gamemain.h"
+#include "game_event.h"
+
+typedef struct {
+    float cl_r, cl_h;                           /* 00 a cylinder: radius, height */
+    float cb_w, cb_h, cb_d;                     /* 08 a box */
+    float sp_r;                                 /* 14 a sphere */
+    short id;                                   /* 18 */
+} _ItemParamHitDt;                              /* the place in which the player must be, see game_objhit.c */
+
+typedef struct {
+    unsigned int model_id;                      /* 0 file numbers, see sys_storage.h */
+    unsigned int tex_id;                        /* 4 */
+    short id;                                   /* 8 the item, ITEM_... */
+} _GetItemParamFileDt;
+
+typedef struct { unsigned int *cmd; short id; } _ItemMsgCtrlDt;         /* a message program, see game_message.h */
+
+typedef struct {
+    float sx, sy, sz;                           /* 0 1: as large as the model */
+    short id;                                   /* c */
+    short world;                                /* e where that holds. 0: in the flat and the tunnel, 1: elsewhere. All lines have 1 */
+} _GetItemParamScaleDt;
+
+typedef struct { short flag, id; } _ItemMemoFlagDt;
+
+#define ITEM_ID_DEFAULT (-1)                    /* the id of the defaults; it is not asked for */
+
+/* BUG (original): four lines of item_param_scale have this instead of an item. It is the lower half of a file number of item_model.bin (0xf0..f003),
+   so the developers seem to have put in the model instead of the item. The lines are never found; which four items were meant is not known. */
+#define ITEM_ID_WRONG   ((short)0xf003)
+
+static _ItemParamHitDt item_param_hit_default = { METER(0.5f), METER(0.25f), METER(0.375f), METER(0.25f), METER(0.375f), METER(0.5f),
+                                                  ITEM_ID_DEFAULT };
+
+static _GetItemParamFileDt item_param_fileid_default = { 0xf050f057, 0xf070f057, ITEM_ID_DEFAULT };
+static _GetItemParamFileDt item_param_fileid[153] = {
+    { 0xf000f003, 0xf001f003, ITEM_SMALL_BULLET }, { 0xf002f003, 0xf003f003, ITEM_LARGE_BULLET }, { 0xf00ef003, 0xf00ff003, ITEM_SILVER_BULLET },
+    { 0xf00af003, 0xf00bf003, ITEM_HOLY_CANDLE }, { 0xf00cf003, 0xf00df003, ITEM_SAINT_MEDALLION }, { 0xf004f003, 0xf005f003, ITEM_HEALTH_DRINK },
+    { 0xf006f003, 0xf007f003, ITEM_FIRST_AID_KIT }, { 0xf008f003, 0xf009f003, ITEM_AMPLE }, { 0xf000f192, 0xf001f192, ITEM_ALESSAS_SPEAR },
+    { 0xf012f003, 0xf013f003, ITEM_PLATE_OF_TEMPTATION }, { 0xf014f003, 0xf015f003, ITEM_PLATE_OF_ORIGIN },
+    { 0xf016f003, 0xf017f003, ITEM_PLATE_OF_SURVEILLANCE }, { 0xf018f003, 0xf019f003, ITEM_PLATE_OF_CHAOS },
+    { 0xf04cf057, 0xf06ef057, ITEM_FINISHER }, { 0xf01cf003, 0xf01df003, ITEM_DIRTY_STONE1 }, { 0xf01cf003, 0xf01df003, ITEM_DIRTY_STONE2 },
+    { 0xf01cf003, 0xf01df003, ITEM_DIRTY_STONE3 }, { 0xf01cf003, 0xf01df003, ITEM_DIRTY_STONE4 }, { 0xf01cf003, 0xf01df003, ITEM_DIRTY_STONE5 },
+    { 0xf00ef057, 0xf05bf057, ITEM_DRIVER }, { 0xf012f057, 0xf05cf057, ITEM_SPOON }, { 0xf016f057, 0xf05df057, ITEM_MID_MASHY },
+    { 0xf01af057, 0xf05ef057, ITEM_MASHY_IRON }, { 0xf01ef057, 0xf05ff057, ITEM_MASHY }, { 0xf022f057, 0xf060f057, ITEM_SPADE_MASHY },
+    { 0xf026f057, 0xf061f057, ITEM_MASHY_NIBLICK }, { 0xf02af057, 0xf062f057, ITEM_PITCHER }, { 0xf02ef057, 0xf063f057, ITEM_NIBLICK },
+    { 0xf032f057, 0xf064f057, ITEM_PITCHING_WEDGE }, { 0xf036f057, 0xf065f057, ITEM_SAND_WEDGE }, { 0xf03af057, 0xf066f057, ITEM_PUTTER },
+    { 0xf00ff057, 0xf05bf057, ITEM_DRIVER_BROKEN }, { 0xf013f057, 0xf05cf057, ITEM_SPOON_BROKEN },
+    { 0xf017f057, 0xf05df057, ITEM_MID_MASHY_BROKEN }, { 0xf01bf057, 0xf05ef057, ITEM_MASHY_IRON_BROKEN },
+    { 0xf01ff057, 0xf05ff057, ITEM_MASHY_BROKEN }, { 0xf023f057, 0xf060f057, ITEM_SPADE_MASHY_BROKEN },
+    { 0xf027f057, 0xf061f057, ITEM_MASHY_NIBLICK_BROKEN }, { 0xf02bf057, 0xf062f057, ITEM_PITCHER_BROKEN },
+    { 0xf02ff057, 0xf063f057, ITEM_NIBLICK_BROKEN }, { 0xf033f057, 0xf064f057, ITEM_PITCHING_WEDGE_BROKEN },
+    { 0xf037f057, 0xf065f057, ITEM_SAND_WEDGE_BROKEN }, { 0xf03bf057, 0xf066f057, ITEM_PUTTER_BROKEN }, { 0xf000f004, 0xf001f004, ITEM_IRON_PIPE },
+    { 0xf00cf057, 0xf05af057, ITEM_HANDGUN }, { 0xf004f057, 0xf056f057, ITEM_WINE_BOTTLE }, { 0xf005f057, 0xf057f057, ITEM_WINE_BOTTLE_BROKEN },
+    { 0xf000f01c, 0xf001f01c, ITEM_CUTTER_KNIFE }, { 0xf002f01c, 0xf003f01c, ITEM_STUN_GUN }, { 0xf046f057, 0xf06bf057, ITEM_SPRAY },
+    { 0xf002f004, 0xf003f004, ITEM_SCOOP }, { 0xf000f018, 0xf001f018, ITEM_CHOCOLATE_MILK }, { 0xf000f019, 0xf001f019, ITEM_CHARM_OF_SUCCUBUS },
+    { 0xf002f019, 0xf003f019, ITEM_RED_ENVELOPE }, { 0xf004f019, 0xf005f019, ITEM_DIRTY_ENVELOPE }, { 0xf000f01b, 0xf001f01b, ITEM_KEY_WITH_DOLL },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0408 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0404 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0502 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0514 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0520 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0611 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0614 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_SOMETIMEAGO },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0713 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0720 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0717 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0718 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0723 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0725 }, { 0xf014f017, 0xf015f017, ITEM_FIRST_LETTER },
+    { 0xf016f017, 0xf017f017, ITEM_SCRAP_OF_BOOK }, { 0xf009f017, 0xf00af017, ITEM_SUPERINTENDANTS_MEMO },
+    { 0xf00bf017, 0xf00cf017, ITEM_SCRAP_OF_RED_DIARY }, { 0xf00df017, 0xf00ef017, ITEM_SCRAP_OF_RED_DIARY_2 },
+    { 0xf00ff017, 0xf010f017, ITEM_MIKES_LOVELETTER }, { 0xf000f01d, 0xf001f01d, ITEM_JOSEPHS_LETTER }, { 0xf000f063, 0xf001f063, ITEM_HANDLE },
+    { 0xf002f063, 0xf003f063, ITEM_COIN_OF_LYNCHSTREETLINE }, { 0xf004f063, 0xf005f063, ITEM_CYNTHIAS_PASS },
+    { 0xf00bf0b6, 0xf002f0b6, ITEM_CHAIN }, { 0xf00af05a, 0xf005f05a, ITEM_HORSEWHIP }, { 0xf03ef057, 0xf067f057, ITEM_PICK_OF_DESPAIR },
+    { 0xf005f0b6, 0xf000f0b6, ITEM_DOLLS_HEAD }, { 0xf006f0b6, 0xf000f0b6, ITEM_DOLLS_RIGHT_ARM }, { 0xf007f0b6, 0xf000f0b6, ITEM_DOLLS_LEFT_ARM },
+    { 0xf008f0b6, 0xf000f0b6, ITEM_DOLLS_RIGHT_LEG }, { 0xf009f0b6, 0xf000f0b6, ITEM_DOLLS_LEFT_LEG },
+    { 0xf002f0b5, 0xf000f0b5, ITEM_SHOVEL_WITH_BLOOD_CHARACTER }, { 0xf00af0b6, 0xf001f0b6, ITEM_ARMORIAL_MEDAL },
+    { 0xf003f0b5, 0xf001f0b5, ITEM_SCRAP_OF_BIBLE }, { 0xf00cf0b6, 0xf003f0b6, ITEM_HOLY_MOTHER_21_SACRAMENTS },
+    { 0xf004f0b5, 0xf005f0b5, ITEM_TRAILER_KEY }, { 0xf04af057, 0xf06df057, ITEM_CLUB }, { 0xf00df0b6, 0xf004f0b6, ITEM_BURNED_OUT_MEMO },
+    { 0xf000f16d, 0xf001f16d, ITEM_OLD_DOLL }, { 0xf002f16d, 0xf003f16d, ITEM_CASSETTE_TAPE }, { 0xf004f16d, 0xf005f16d, ITEM_MASTER_KEY_TO_APART },
+    { 0xf006f16d, 0xf007f16d, ITEM_KEY_OF_SUPERINTENDANT }, { 0xf008f16d, 0xf009f16d, ITEM_KEY_ROCKER106 },
+    { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_1 }, { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_2 }, { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_3 },
+    { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_4 }, { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_5 }, { 0xf00af16d, 0xf00bf16d, ITEM_RED_PAPER_6 },
+    { 0xf00cf16d, 0xf00df16d, ITEM_TORN_RED_PAPER_1 }, { 0xf00cf16d, 0xf00df16d, ITEM_TORN_RED_PAPER_2 },
+    { 0xf00cf16d, 0xf00df16d, ITEM_TORN_RED_PAPER_MISS }, { 0xf00ef16d, 0xf00ff16d, ITEM_SUPERINTENDANTS_DIARY },
+    { 0xf010f16d, 0xf011f16d, ITEM_DIARY_OF_NEIGHBOUR }, { 0xf010f16d, 0xf011f16d, ITEM_JOSEPHS_REPORT }, { 0xf042f057, 0xf069f057, ITEM_REVOLVER },
+    { 0xf010f003, 0xf011f003, ITEM_NAVEL_STRING }, { 0xf000f0e5, 0xf001f0e5, ITEM_PICK_OF_HOPE }, { 0xf002f0e5, 0xf003f0e5, ITEM_RED_BOOK },
+    { 0xf004f0e5, 0xf005f0e5, ITEM_PICTURE_BOOK }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0802 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0803 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0804 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0805 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0728 }, { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0729 },
+    { 0xf01af003, 0xf01bf003, ITEM_RED_DIARY_0807 }, { 0xf006f0e5, 0xf007f0e5, ITEM_UNIFORM }, { 0xf000f144, 0xf001f144, ITEM_KEY_OF_SICKROOM },
+    { 0xf01ef003, 0xf01ff003, ITEM_NURSE_MEMO }, { 0xf002f144, 0xf003f144, ITEM_HANDBAG }, { 0xf000f057, 0xf054f057, ITEM_RUSTY_HATCHET },
+    { 0xf000f11a, 0xf001f11a, ITEM_BILLIARD_BALL }, { 0xf002f11a, 0xf003f11a, ITEM_STUFFED_CAT }, { 0xf004f11a, 0xf005f11a, ITEM_VOLLEYBALL },
+    { 0xf006f11a, 0xf007f11a, ITEM_SMALL_CANDLE_PACKED }, { 0xf008f11a, 0xf009f11a, ITEM_SMALL_CANDLE },
+    { 0xf000f119, 0xf001f119, ITEM_ALBERT_SPORTS_KEY }, { 0xf00af11a, 0xf00bf11a, ITEM_MEMOIRS }, { 0xf01ef003, 0xf01ff003, ITEM_BARTENDERS_MEMO },
+    { 0xf01ef003, 0xf01ff003, ITEM_BARTENDERS_MEMO2 }, { 0xf002f119, 0xf003f119, ITEM_ALBERT_SPORTS_KEY /* the second time: never found */ },
+    { 0xf007f05a, 0xf002f05a, ITEM_SUBMACHINEGUN }, { 0xf002f19a, 0xf003f19a, ITEM_PASSWORD_MEMO }, { 0xf000f19a, 0xf001f19a, ITEM_REPORT_1F },
+    { 0xf000f19a, 0xf001f19a, ITEM_REPORT_2F }, { 0xf000f19a, 0xf001f19a, ITEM_PRISONERS_DIARY }, { 0xf020f003, 0xf021f003, ITEM_SENTINELS_DIARY },
+    { 0xf020f003, 0xf021f003, ITEM_EXPLORERS_MEMO }, { 0xf004f19a, 0xf005f19a, ITEM_PRISONERS_SHIRT }, { 0xf006f19a, 0xf007f19a, ITEM_BLACKJACK },
+    { 0xf002f057, 0xf055f057, ITEM_METAL_BAT }, { 0xf008f057, 0xf058f057, ITEM_CHAIN_SAW }, { 0xf008f19a, 0xf009f19a, ITEM_UNDERGROUND_KEY },
+    { 0xf00af19a, 0xf00bf19a, ITEM_MZ_UPPER_KEY }, { 0xf000f1d1, 0xf001f1d1, ITEM_SUPERINTENDANTS_DIARY_COUT }
+};
+
+/* The default offers a holy candle, whatever the item is. An item that is not in the table must have an event of its own. */
+static _ItemMsgCtrlDt item_param_msg_ctrldt_default = { MsgCommon_DummyQustionGet, ITEM_ID_DEFAULT };
+static _ItemMsgCtrlDt item_param_msg_ctrldt[40] = {
+    { MsgCommon_QustionGetBulletS, ITEM_SMALL_BULLET }, { MsgCommon_QustionGetBulletL, ITEM_LARGE_BULLET },
+    { MsgCommon_QustionGetHealthDrink, ITEM_HEALTH_DRINK }, { MsgCommon_QustionGetFirstAid, ITEM_FIRST_AID_KIT },
+    { MsgCommon_QustionGetAmple, ITEM_AMPLE }, { MsgCommon_QustionGetFinisher, ITEM_FINISHER }, { MsgCommon_QustionPipe, ITEM_IRON_PIPE },
+    { MsgCommon_QustionGetCutter, ITEM_CUTTER_KNIFE }, { MsgCommon_QustionGetWine, ITEM_WINE_BOTTLE },
+    { MsgCommon_QustionGetBrokenWine, ITEM_WINE_BOTTLE_BROKEN }, { MsgCommon_QustionGetStangun, ITEM_STUN_GUN },
+    { MsgCommon_QustionGetSpray, ITEM_SPRAY }, { MsgCommon_QustionGetBat, ITEM_METAL_BAT }, { MsgCommon_QustionGetDriver, ITEM_DRIVER },
+    { MsgCommon_QustionGetSpoon, ITEM_SPOON }, { MsgCommon_QustionGet3rdIron, ITEM_MID_MASHY }, { MsgCommon_QustionGet4shIron, ITEM_MASHY_IRON },
+    { MsgCommon_QustionGet5thIron, ITEM_MASHY }, { MsgCommon_QustionGet6thIron, ITEM_SPADE_MASHY },
+    { MsgCommon_QustionGet7thIron, ITEM_MASHY_NIBLICK }, { MsgCommon_QustionGet8thIron, ITEM_PITCHER },
+    { MsgCommon_QustionGet9thIron, ITEM_NIBLICK }, { MsgCommon_QustionGetPitchingWedge, ITEM_PITCHING_WEDGE },
+    { MsgCommon_QustionGetSandWedge, ITEM_SAND_WEDGE }, { MsgCommon_QustionGetPutter, ITEM_PUTTER },
+    { MsgCommon_QustionGetDriver_Broken, ITEM_DRIVER_BROKEN }, { MsgCommon_QustionGetSpoon_Broken, ITEM_SPOON_BROKEN },
+    { MsgCommon_QustionGet3rdIron_Broken, ITEM_MID_MASHY_BROKEN }, { MsgCommon_QustionGet4shIron_Broken, ITEM_MASHY_IRON_BROKEN },
+    { MsgCommon_QustionGet5thIron_Broken, ITEM_MASHY_BROKEN }, { MsgCommon_QustionGet6thIron_Broken, ITEM_SPADE_MASHY_BROKEN },
+    { MsgCommon_QustionGet7thIron_Broken, ITEM_MASHY_NIBLICK_BROKEN }, { MsgCommon_QustionGet8thIron_Broken, ITEM_PITCHER_BROKEN },
+    { MsgCommon_QustionGet9thIron_Broken, ITEM_NIBLICK_BROKEN }, { MsgCommon_QustionGetPitchingWedge_Broken, ITEM_PITCHING_WEDGE_BROKEN },
+    { MsgCommon_QustionGetSandWedge_Broken, ITEM_SAND_WEDGE_BROKEN }, { MsgCommon_QustionGetPutter_Broken, ITEM_PUTTER_BROKEN },
+    { MsgCommon_QustionGetSilverBullet, ITEM_SILVER_BULLET }, { MsgCommon_QustionGetCandle, ITEM_HOLY_CANDLE },
+    { MsgCommon_QustionGetMedallion, ITEM_SAINT_MEDALLION }
+};
+
+static _GetItemParamScaleDt item_param_scale_default = { 1.0f, 1.0f, 1.0f, ITEM_ID_DEFAULT, 0 };
+static _GetItemParamScaleDt item_param_scale[17] = {
+    { 2.0f, 2.0f, 2.0f, ITEM_SMALL_BULLET, 1 }, { 2.0f, 2.0f, 2.0f, ITEM_LARGE_BULLET, 1 },
+    { 1.75f, 1.75f, 1.75f, ITEM_SILVER_BULLET, 1 }, { 0.5f, 0.5f, 0.5f, ITEM_CASSETTE_TAPE, 1 },
+    { 1.75f, 1.75f, 1.75f, ITEM_HEALTH_DRINK, 1 }, { 1.5f, 1.5f, 1.5f, ITEM_AMPLE, 1 },
+    { 0.85f, 0.85f, 0.85f, ITEM_FIRST_AID_KIT, 1 }, { 1.37f, 1.37f, 1.37f, ITEM_ID_WRONG, 1 },
+    { 1.37f, 1.37f, 1.37f, ITEM_ID_WRONG, 1 }, { 1.37f, 1.37f, 1.37f, ITEM_ID_WRONG, 1 },
+    { 1.37f, 1.37f, 1.37f, ITEM_ID_WRONG, 1 }, { 1.5f, 1.5f, 1.5f, ITEM_ALBERT_SPORTS_KEY, 1 },
+    { 1.5f, 1.5f, 1.5f, ITEM_DIRTY_STONE1, 1 }, { 1.5f, 1.5f, 1.5f, ITEM_DIRTY_STONE2, 1 },
+    { 1.5f, 1.5f, 1.5f, ITEM_DIRTY_STONE3, 1 }, { 1.5f, 1.5f, 1.5f, ITEM_DIRTY_STONE4, 1 },
+    { 1.5f, 1.5f, 1.5f, ITEM_DIRTY_STONE5, 1 }
+};
+
+/* The event flags of the memos, 101 to 152. All memos are in the table; the default is the first one's flag. */
+static _ItemMemoFlagDt item_param_memo_flag_default = { 101, ITEM_ID_DEFAULT };
+static _ItemMemoFlagDt item_param_memo_flag[52] = {
+    { 101, ITEM_FIRST_LETTER }, { 102, ITEM_SCRAP_OF_BOOK }, { 103, ITEM_RED_DIARY_0408 }, { 104, ITEM_RED_DIARY_0404 },
+    { 105, ITEM_SCRAP_OF_BIBLE }, { 106, ITEM_DIARY_OF_NEIGHBOUR }, { 107, ITEM_SUPERINTENDANTS_MEMO }, { 108, ITEM_SUPERINTENDANTS_DIARY },
+    { 109, ITEM_RED_DIARY_0502 }, { 110, ITEM_RED_DIARY_0514 }, { 111, ITEM_RED_DIARY_0520 }, { 112, ITEM_SCRAP_OF_RED_DIARY },
+    { 113, ITEM_SCRAP_OF_RED_DIARY_2 }, { 114, ITEM_MIKES_LOVELETTER }, { 115, ITEM_RED_DIARY_0713 }, { 116, ITEM_RED_DIARY_0720 },
+    { 134, ITEM_RED_DIARY_0717 }, { 135, ITEM_RED_DIARY_0718 }, { 137, ITEM_RED_DIARY_0723 }, { 138, ITEM_RED_DIARY_0802 },
+    { 145, ITEM_RED_DIARY_0803 }, { 146, ITEM_RED_DIARY_0804 }, { 147, ITEM_RED_DIARY_0805 }, { 149, ITEM_RED_DIARY_0728 },
+    { 150, ITEM_RED_DIARY_0729 }, { 151, ITEM_RED_DIARY_0807 }, { 136, ITEM_SUPERINTENDANTS_DIARY_COUT }, { 117, ITEM_HOLY_MOTHER_21_SACRAMENTS },
+    { 118, ITEM_RED_BOOK }, { 119, ITEM_PICTURE_BOOK }, { 120, ITEM_RED_DIARY_0611 }, { 121, ITEM_RED_DIARY_0614 },
+    { 122, ITEM_RED_DIARY_SOMETIMEAGO }, { 123, ITEM_JOSEPHS_LETTER }, { 148, ITEM_JOSEPHS_REPORT }, { 124, ITEM_NURSE_MEMO },
+    { 125, ITEM_BLOODY_SHIRT }, { 126, ITEM_BARTENDERS_MEMO }, { 127, ITEM_BARTENDERS_MEMO2 }, { 128, ITEM_MEMOIRS }, { 130, ITEM_REPORT_1F },
+    { 131, ITEM_REPORT_2F }, { 132, ITEM_PASSWORD_MEMO }, { 129, ITEM_PRISONERS_DIARY }, { 133, ITEM_CHILD_LETTER }, { 139, ITEM_RED_DIARY_0725 },
+    { 140, ITEM_JASPERS_MEMO }, { 141, ITEM_BURNED_OUT_MEMO }, { 142, ITEM_EXPLORERS_MEMO }, { 143, ITEM_SENTINELS_DIARY },
+    { 144, ITEM_PLATE_ABOUT_WATERWHEEL }, { 152, ITEM_DOLLS_TEXT }
+};
+
+static __inline _ItemParamHitDt *GameItemParamHitDt(void) { return &item_param_hit_default; }   /* the same for all items */
+
+static __inline _GetItemParamFileDt *GameGetItemParamFileDt(int id)
+{
+    int i;
+
+    for (i = 0; i < sizeof(item_param_fileid) / sizeof(item_param_fileid[0]); i++) {
+        if (item_param_fileid[i].id == id) return &item_param_fileid[i];
+    }
+    return &item_param_fileid_default;
+}
+
+static __inline _ItemMsgCtrlDt *GameItemMsgCtrlDt(int id)
+{
+    int i;
+
+    for (i = 0; i < sizeof(item_param_msg_ctrldt) / sizeof(item_param_msg_ctrldt[0]); i++) {
+        if (item_param_msg_ctrldt[i].id == id) return &item_param_msg_ctrldt[i];
+    }
+    return &item_param_msg_ctrldt_default;
+}
+
+static __inline _ItemMemoFlagDt *GameItemParamMemoFlag(int id)
+{
+    int i;
+
+    for (i = 0; i < sizeof(item_param_memo_flag) / sizeof(item_param_memo_flag[0]); i++) {
+        if (item_param_memo_flag[i].id == id) return &item_param_memo_flag[i];
+    }
+    return &item_param_memo_flag_default;
+}
+
+/* The size of an item, in the world in which Henry is now. */
+// PC 0x004f4630
+static _GetItemParamScaleDt *GameGetItemParamScaleDt(int id)
+{
+    int i;
+
+    for (i = 0; i < sizeof(item_param_scale) / sizeof(item_param_scale[0]); i++) {
+        if (item_param_scale[i].id != id) continue;
+        if (item_param_scale[i].world == GameStageIsAnotherWorld(gamew.stage)) return &item_param_scale[i];
+    }
+    return &item_param_scale_default;
+}
+
+/* ---------------------------------------------------------------- what the others ask for */
+
+// PC 0x004f4680
+float GameGetItemParamClR(int id) { return GameItemParamHitDt()->cl_r; }
+// PC 0x004f4690
+float GameGetItemParamClH(int id) { return GameItemParamHitDt()->cl_h; }
+// PC 0x004f46a0
+float GameGetItemParamCbW(int id) { return GameItemParamHitDt()->cb_w; }
+// PC 0x004f46b0
+float GameGetItemParamCbH(int id) { return GameItemParamHitDt()->cb_h; }
+// PC 0x004f46c0
+float GameGetItemParamCbD(int id) { return GameItemParamHitDt()->cb_d; }
+// PC 0x004f46d0
+float GameGetItemParamSpR(int id) { return GameItemParamHitDt()->sp_r; }
+
+// PC 0x004f46e0
+float GameGetItemParamSx(int id) { return GameGetItemParamScaleDt(id)->sx; }
+// PC 0x004f46f0
+float GameGetItemParamSy(int id) { return GameGetItemParamScaleDt(id)->sy; }
+// PC 0x004f4700
+float GameGetItemParamSz(int id) { return GameGetItemParamScaleDt(id)->sz; }
+
+// PC 0x004f4710
+unsigned int GameGetItemParamModelId(int id) { return GameGetItemParamFileDt(id)->model_id; }
+// PC 0x004f4750
+unsigned int GameGetItemParamTexId(int id) { return GameGetItemParamFileDt(id)->tex_id; }
+
+// PC 0x004f4790
+unsigned int *GameGetItemMsgCtrlDt(int id) { return GameItemMsgCtrlDt(id)->cmd; }
+// PC 0x004f47d0
+short GameGetItemParamMemoFlag(int id) { return GameItemParamMemoFlag(id)->flag; }

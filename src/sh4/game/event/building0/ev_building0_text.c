@@ -1,0 +1,135 @@
+/* sh4/game/event/building0/ev_building0_text.c: the texts of the building world, and the question "which floor?" in the lift. */
+#include "ev_building0.h"
+#include "game_misc_map.h"
+
+static int ev_building0_bd12_elv_trgchk(sfObj *obj);
+static int ev_building0_bd12_elv_menu_init(sfObj *obj);
+static int ev_building0_bd12_elv_menu_exec(sfObj *obj);
+static int ev_building0_bd24_2230_end(sfObj *obj);
+_EventDriver ev_building0_bd12_elv = { 0, ev_building0_bd12_elv_trgchk, ev_building0_bd12_elv_menu_init, ev_building0_bd12_elv_menu_exec };
+_EventDriver ev_building0_bd16_251_01 = EV_TEXT(0, MsgBuilding0_251_01);
+_EventDriver ev_building0_bd27_251_02 = EV_TEXT(251, MsgBuilding0_251_02);
+_EventDriver ev_building0_bd27_251_03 = EV_TEXT(0, MsgBuilding0_251_03);
+_EventDriver ev_building0_bd24_2230 = {
+    2230, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, ev_building0_bd24_2230_end, 0, { (int)MsgBuilding0_2230 }
+};
+_EventDriver ev_building0_bd07_2241 = {
+    2241, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_item_consume, 0, 0, 0, { (int)MsgBuilding0_2241, ITEM_SMALL_CANDLE_PACKED }
+};
+_EventDriver ev_building0_bd08_2242 = {
+    2242, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_item_consume, 0, 0, 0, { (int)MsgBuilding0_2242, ITEM_VOLLEYBALL }
+};
+_EventDriver ev_building0_bd23_2243 = {
+    2243, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_item_consume, 0, 0, 0, { (int)MsgBuilding0_2243, ITEM_STUFFED_CAT }
+};
+_EventDriver ev_building0_bd14_2244 = {
+    2244, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_item_consume, 0, 0, 0, { (int)MsgBuilding0_2244, ITEM_BILLIARD_BALL }
+};
+_EventDriver ev_building0_msg_2564 = EV_TEXT(2564, MsgBuilding0_2564);
+_EventDriver ev_building0_bd20_2249_04 = {
+    3154, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0_sitrot, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgBuilding0_2249 }
+};
+_EventDriver ev_building0_bd16_2252 = EV_TEXT(2252, MsgBuilding0_2252);
+_EventDriver ev_building0_msg_1006_01 = EV_TEXT(0, MsgBuilding0_1006_01);
+_EventDriver ev_building0_msg_1006_02 = EV_TEXT(0, MsgBuilding0_1006_02);
+_EventDriver ev_building0_msg_1006_03 = EV_TEXT(0, MsgBuilding0_1006_03);
+_EventDriver ev_building0_msg_1006_04 = EV_TEXT(0, MsgBuilding0_1006_04);
+_EventDriver ev_building0_msg_1006_05 = EV_TEXT(0, MsgBuilding0_1006_05);
+_EventDriver ev_building0_msg_1006_06 = EV_TEXT(0, MsgBuilding0_1006_06);
+_EventDriver ev_building0_msg_1006_07 = EV_TEXT(0, MsgBuilding0_1006_07);
+_EventDriver ev_building0_msg_1007_01 = EV_TEXT(0, MsgBuilding0_1007_01);
+_EventDriver ev_building0_msg_1007_02 = EV_TEXT(0, MsgBuilding0_1007_02);
+_EventDriver ev_building0_msg_1007_03 = EV_TEXT(0, MsgBuilding0_1007_03);
+_EventDriver ev_building0_msg_1007_04 = EV_TEXT(0, MsgBuilding0_1007_04);
+_EventDriver ev_building0_msg_1007_05 = EV_TEXT(0, MsgBuilding0_1007_05);
+_EventDriver ev_building0_msg_1007_06 = EV_TEXT(0, MsgBuilding0_1007_06);
+_EventDriver ev_building0_msg_1015_01 = EV_TEXT(0, MsgBuilding0_1015_01);
+_EventDriver ev_building0_msg_1015_02 = EV_TEXT(0, MsgBuilding0_1015_02);
+_EventDriver ev_building0_msg_1015_03 = EV_TEXT(0, MsgBuilding0_1015_03);
+_EventDriver ev_building0_msg_1015_04 = EV_TEXT(0, MsgBuilding0_1015_04);
+_EventDriver ev_building0_msg_1016_01 = EV_TEXT(0, MsgBuilding0_1016_01);
+_EventDriver ev_building0_msg_1016_02 = EV_TEXT(0, MsgBuilding0_1016_02);
+_EventDriver ev_building0_msg_1016_03 = EV_TEXT(0, MsgBuilding0_1016_03);
+_EventDriver ev_building0_msg_1016_04 = EV_TEXT(0, MsgBuilding0_1016_04);
+_EventDriver ev_building0_msg_1016_05 = EV_TEXT(0, MsgBuilding0_1016_05);
+_EventDriver ev_building0_msg_1016_06 = EV_TEXT(0, MsgBuilding0_1016_06);
+_EventDriver ev_building0_msg_1016_07 = EV_TEXT(0, MsgBuilding0_1016_07);
+_EventDriver ev_building0_msg_1016_08 = EV_TEXT(0, MsgBuilding0_1016_08);
+
+/* the lift: sfObj.kind says which of the two */
+static int ev_building0_bd12_elv_menu_init(sfObj *obj) { return 1; }
+
+// PC 0x004ddc00
+static int ev_building0_bd12_elv_menu_exec(sfObj *obj)
+{
+    int ret = 0;
+    int no;
+
+    switch (obj->step) {
+    case 0:
+        MessageCtrlDtInit((McdData *)MsgBuilding0_elv);
+        obj->step++;
+        break;
+    case 1:
+        if (MessageCtrlDtMain()) {
+            no = obj->kind;
+            switch (MessageCtrlDtSelectedAtLast()) {        /* the highest floor is asked first */
+            case 2:
+                if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][0])) {
+                    if (EVENT_FLAG_CHECK(EVENT_LIFT_USABLE)) ev_building0_bd12_elv_select_floor(no, 0);
+                    else EventDriverWakeUpEvent(&ev_building0_bd12_036, 0);
+                    ret = 1;
+                } else {
+                    MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
+                    obj->step = 2;
+                }
+                break;
+            case 1:
+                if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][1])) {
+                    if (EVENT_FLAG_CHECK(EVENT_LIFT_USABLE)) {
+                        ev_building0_bd12_elv_select_floor(no, 1);
+                        ret = 1;
+                    } else {
+                        MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
+                        obj->step = 2;
+                    }
+                } else {
+                    MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
+                    obj->step = 2;
+                }
+                break;
+            case 0:
+                if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][2])) {
+                    ev_building0_bd12_elv_select_floor(no, 2);
+                    ret = 1;
+                } else {
+                    MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
+                    obj->step = 2;
+                }
+                break;
+            case 3:
+                ret = 1;
+                break;
+            }
+        }
+        break;
+    case 2:
+        ret = MessageCtrlDtMain();
+        break;
+    }
+    return ret;
+}
+
+// PC 0x004ddd90
+static int ev_building0_bd12_elv_trgchk(sfObj *obj)
+{
+    if (EVENT_FLAG_CHECK(EVENT_LIFT_MOVES)) return 0;        /* it moves */
+    return ev_cmn_trgchk_mcd(obj);
+}
+
+// PC 0x004dddb0
+static int ev_building0_bd24_2230_end(sfObj *obj)
+{
+    miscMapDoorSetHistory(gamew.stage, 12, DOOR_HISTORY_LOCKED);
+    return 1;
+}

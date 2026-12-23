@@ -1,0 +1,20 @@
+/* sh4/game/gamemain/camera/game_camera_another_unknown.c: the camera of an area whose data gives no way to move: it stays where it is told. */
+#include "game_camera.h"
+#include "camera_funcs.h"
+
+void GameCameraUnknown_SceneInit(void) {}
+
+// PC 0x00506e50
+void GameCameraUnknown_ChangeTypeInit(CamDriveArea *pArea, int JumpFlag)
+{
+    if (!pArea->CamMvArg.Unknown.UseViewLimitFlag) {
+        CameraEngine_SetViewLimitAngleWidth(CAM_NO_ANGLE_LIMIT, CAM_NO_ANGLE_LIMIT);
+        CameraEngine_SetViewLimitAngMoveRate(1.0f, 1.0f);
+        CameraEngine_SetAdjustCamTgtMoveFunc(0);
+    }
+    CameraEngine_SetCameraCeilingKeepDist(-20000.0f);
+    CameraEngine_SetCameraFloorKeepDist(-20000.0f);
+}
+
+// PC 0x00506ea0
+void GameCameraUnknown_Main(CamDriveArea *pArea) { GameCameraMatrixSet(CameraEngine_CalcCameraMatrix(0)); }

@@ -1,0 +1,14 @@
+pc_address	name	why
+004f4b40	GameGuiAccessMarkDisp	called where cam3AFCheck calls it in the prototype
+004ff930	CameraGetPos	game_camera.c; in its place, the code fits the prototype
+004ff980	Camera3ldkGetHeight	game_camera_3ldk.c; in its place, the code fits the prototype
+004ff990	Camera3ldkGetRot	game_camera_3ldk.c; in its place, the code fits the prototype
+005000e0	Camera3ldkAFCancel	game_camera_3ldk.c; in its place, the code fits the prototype
+00501410	Camera3ldkEventIsActive	game_camera_3ldk_evnt.c; in its place, the code fits the prototype
+00503e00	GameCameraCmprxCircum_SceneInit	game_camera_another_cmprx_circum.c; in its place, the code fits the prototype
+00504680	CameraEngine_GetCameraHitRadius	game_camera_another_engine.c; in its place, the code fits the prototype
+005046d0	CameraEngine_SetCameraMaxSpeed	game_camera_another_engine.c; in its place, the code fits the prototype
+005046e0	CameraEngine_GetCameraMaxSpeed	game_camera_another_engine.c; in its place, the code fits the prototype
+00504ac0	CameraEngine_GetViewAngle	game_camera_another_engine.c; in its place, the code fits the prototype
+00506a10	GameCameraLimAngle_SceneInit	game_camera_another_lim_angle.c; in its place, the code fits the prototype
+00506fc0	another_cam_dummy_func	another_cam_data.c; in its place, the code fits the prototype

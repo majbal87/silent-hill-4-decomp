@@ -1,0 +1,17 @@
+pc_address	name	why
+0x00452270	EnemyClExistPlayer	called by EnemyObjCommonHandle where the prototype calls it
+0x00453c90	EnemyClHitResultTmpDelete	gives a temporary result back (type 3); called at the end of EnemyGetPlayerInfo and EnemyBattleAttackSetLine as in the prototype
+0x00463f30	EnemyManageSceneEnd	called by EnemyDestructAll where the prototype calls it
+0x00463f70	EnemyManageStayTime	called by EnemyMayAttackPlayer where the prototype calls it
+0x0046f520	EnemyNowStage	called by EnemyGetPlayerPos and EnemyIsPlayerExistence where the prototype calls it
+0x004683b0	EnemyDrawEnvSize	called by EnemySystemPrepare where the prototype calls it; gives f0, the size of EnemyDrawEnv
+0x004683c0	EnemyCameraPos	called by EnemyGetCameraPos where the prototype calls it
+0x004683d0	EnemyCameraRot	called by EnemyGetCameraDir where the prototype calls it
+0x0045e8b0	EnemyEffectWorkInit	called by EnemySceneInit where the prototype calls it
+0x00468dc0	EnemyParameterIndexGet	the guess was EnemyParameterPtr; that one is inlined, the code here is the sum over type_tbl
+0x00462730	EnemyEDNextSubStep	the guess was EnemyEDPrevSubStep; it calls EnemyObjNextSubStep
+0x004b4b40	EnemyEDPrevSubStep	calls EnemyObjPrevSubStep; EnemyEventSetPrevSubStep hands it on. The copy the linker kept stands among en_pickgirl.c
+0x004ac110	EnemyMushDataPreserve	place 2 (MUSH) in preserve_func of en_kind.c
+0x004a4e70	EnemySampleDataPreserve	place 18 (SAMPLE) in preserve_func of en_kind.c. It stands before EnemyKillerLastDataExtract, so the kept copy is probably that of an identical EnemyKillerLastDataPreserve
+0x004ac180	EnemyMushDataExtract	place 2 in the table of Extract functions at 0x615178
+0x00486150	EnemyGhostCommonAnotherExecuteWaiting	called by EnemyKindExecuteWaiting for the ghosts where the prototype calls it

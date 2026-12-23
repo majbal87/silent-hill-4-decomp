@@ -1,0 +1,171 @@
+/* sh4/game/event/last0/ev_last0_demo.c: the demos of the last level and the ending of the game.
+   Not on the PC under its own name (one with others that only call ev_demo_draw, 4d27b0): ev_last0_ls02_050_draw. */
+#include "ev_last0.h"
+#include "player_battle.h"
+#include "game_effect.h"
+#include "game_filter.h"
+#include "sys_sound.h"
+
+/* 218: demo 68, in scene 1 */
+static int ev_last0_ls01_218_end(sfObj *obj);
+static unsigned int ev_last0_ls01_218_file[] = { DEMO_FILE_HENRY, EVENT_FILE_END };
+_EventDriver ev_last0_ls01_218 = {
+    218, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_last0_ls01_218_end, ev_last0_ls01_218_file, { 68 }
+};
+
+// PC 0x004e4890
+static int ev_last0_ls01_218_end(sfObj *obj)
+{
+    sgVec4 ppos = { -10.0f, -17.0f, 560.0f, 0.0f };
+    PlayerSetLocalPos(ppos, 0);
+    PlayerSetAngleY(0.0f, 0);
+    return ev_demo_end(obj);
+}
+
+/* 50: demo 69, in scene 2, the ritual chamber */
+static int ev_last0_ls02_050_end(sfObj *obj);
+static int ev_last0_ls02_050_draw(sfObj *obj);
+static unsigned int ev_last0_ls02_050_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f188, 0xf000f26a, EVENT_FILE_END };
+_EventDriver ev_last0_ls02_050 = {
+    50, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_last0_ls02_050_draw, ev_last0_ls02_050_end, ev_last0_ls02_050_file, { 69 }
+};
+
+// PC 0x004e48e0
+static int ev_last0_ls02_050_end(sfObj *obj)
+{
+    sgVec4 ppos = { -1470.0f, 18.0f, 840.0f, 0.0f };
+    PlayerSetLocalPos(ppos, 0);
+    PlayerSetAngleY(0.838f, 0);
+    return ev_demo_end(obj);
+}
+
+static int ev_last0_ls02_050_draw(sfObj *obj) { return ev_demo_draw(obj); }
+
+/* 2327: demo 31: Henry uses the umbilical cord, and it is gone */
+static int ev_last0_ls02_2327_init(sfObj *obj);
+static int ev_last0_ls02_2327_exec(sfObj *obj);
+static int ev_last0_ls02_2327_draw(sfObj *obj);
+static unsigned int ev_last0_ls02_2327_file[] = { EVENT_FILE_END };
+_EventDriver ev_last0_ls02_2327 = {
+    2327, ev_demo_trgchk, ev_last0_ls02_2327_init, ev_last0_ls02_2327_exec, ev_last0_ls02_2327_draw, ev_demo_end,
+    ev_last0_ls02_2327_file, { 31 }
+};
+
+// PC 0x004e4940
+static int ev_last0_ls02_2327_init(sfObj *obj)
+{
+    TexFog_Last02_NavelStringDemoStart();
+    return ev_demo_init(obj);
+}
+
+// PC 0x004e4950
+static int ev_last0_ls02_2327_exec(sfObj *obj)
+{
+    int ret;
+    ret = ev_demo_exec(obj);
+    if (ret) miscItemmenuEraseItemByKind(ITEM_NAVEL_STRING);
+    return ret;
+}
+
+// PC 0x004e4980
+static int ev_last0_ls02_2327_draw(sfObj *obj)
+{
+    PlayerSpearDraw();
+    return ev_demo_draw(obj);
+}
+
+/* 219: out of the chamber, to scene 1, where the ending begins */
+static int ev_last0_ls02_219_init(sfObj *obj);
+static int ev_last0_ls02_219_exec();            /* takes nothing: so without (void) */
+_EventDriver ev_last0_ls02_219 = { 219, 0, ev_last0_ls02_219_init, ev_last0_ls02_219_exec };
+
+// PC 0x004e4990
+static int ev_last0_ls02_219_init(sfObj *obj)
+{
+    _EventInst *evinst;
+
+    evinst = EventObjEventinst(obj);
+    EventInstSetFadeflag(evinst, 1);
+    miscItemmenuHandleLock();
+    PlayerUIMotionStop();
+    sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
+    return 1;
+}
+
+// PC 0x004e49d0
+static int ev_last0_ls02_219_exec()
+{
+    if (sfFilterAutoFadeCheckEnd()) {
+        GameSetNextSceneDoor(1, 0);
+        return 1;
+    }
+    return 0;
+}
+
+/* the ending (once EVENT_WALTER_KNOCKED_DOWN is set): the film of the ending reached, then film 6 */
+static int ev_last0_ls01_ending_trg();
+static int ev_last0_ls01_ending_init();
+static int ev_last0_ls01_ending_exec(sfObj *obj);
+static int ev_last0_ls01_ending_draw(sfObj *obj);
+_EventDriver ev_last0_ls01_ending = {
+    0, ev_last0_ls01_ending_trg, ev_last0_ls01_ending_init, ev_last0_ls01_ending_exec, ev_last0_ls01_ending_draw
+};
+
+// PC 0x004e49f0
+static int ev_last0_ls01_ending_trg() { return EVENT_FLAG_CHECK(EVENT_WALTER_KNOCKED_DOWN) != 0; }
+
+// PC 0x004e4a00
+static int ev_last0_ls01_ending_init()
+{
+    PlayerUIMotionStop();
+    sfFilterAutoFadeSetCurrent(0x80);
+    GameGuiDispOff();
+    return 1;
+}
+
+// PC 0x004e4a20
+static int ev_last0_ls01_ending_exec(sfObj *obj) { return obj->step == 4; }
+
+// PC 0x004e4a40
+static int ev_last0_ls01_ending_draw(sfObj *obj)
+{
+    int epi;
+
+    switch (obj->step) {
+    case 0:
+        sfSdPause(SD_PAUSE_MOVIE);
+        sfFilterAutoFadeSetCurrent(0x80);
+        obj->step++;
+        break;
+    case 1:
+        if (adxSoundStopWait()) obj->step++;
+        sfFilterAutoFadeSetCurrent(0x80);
+        break;
+    case 2:
+        epi = EventEpilogueID();
+        switch (epi) {
+        case 2:
+            MoviePlay(MOVIE_ENDING_MOTHER);
+            break;
+        case 3:
+            MoviePlay(MOVIE_ENDING_EILEEN);
+            break;
+        case 4:
+            MoviePlay(MOVIE_ENDING_SACRAMENTS);
+            break;
+        default:
+            MoviePlay(MOVIE_ENDING_ESCAPE);
+            break;
+        }
+        MoviePlay(MOVIE_STAFF_ROLL);
+        obj->step++;
+        break;
+    case 3:
+        sfSdPause(SD_PAUSE_END);
+        sfFilterAutoFadeSetCurrent(0x80);
+        GameSetGameClear();
+        obj->step++;
+        break;
+    }
+    return 0;
+}

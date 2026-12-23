@@ -1,0 +1,14 @@
+pc_address	name	why
+0x00565d70	sfFilterBlurPlus	called by sfFilterBlur as in the prototype
+0x00565f70	sfFilterEdgeBLLow	called by sfFilterBloodEdgeBL and sfFilterColorEdgeBL as in the prototype
+0x005661b0	sfFilterFadeColor	called by the three fades as in the prototype
+0x00566240	sfFilterFadeColorWithBelt	called by sfFilterFlash as in the prototype
+0x00566570	sfFilterFocusExec	called by sfFilterFocus as in the prototype
+0x005669d0	sfFilterFocusSetType	place in the file; sets focus_work.type
+0x00566a00	sfFilterFocusSetFocusRange	place in the file; sets focus_work.range
+0x00566ad0	sfFilterFocusSetIntensity	place in the file; sets focus_work.intensity
+0x00566ae0	sfFilterFocus	place in the file; does nothing for type 0 or level 0, as in the prototype
+0x00566b10	sfFilterMosaicPlus	called by sfFilterBlurBL as in the prototype
+0x00567020	sfFilterNoiseInit	called by sfFilterInit as in the prototype
+0x00567a30	sfFilterSharpLow	called by sfFilterSharp as in the prototype
+0x00568080	sfFilterSlide	guess: after sf_filter_sharp.c, and noise_draw calls it where the prototype calls sfFilterSlide

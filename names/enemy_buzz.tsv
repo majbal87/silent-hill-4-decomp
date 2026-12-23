@@ -1,0 +1,3 @@
+pc_address	name	why
+0x00455ac0	EnemyClConstruct2	called by EnemyBuzzSubObjInit where the prototype calls it; takes the getfunc and setfunc of EnemyClConstruct and a radius. Belongs to en_collision.c
+0x00471de0	EnemyBuzzControlDive	the function begins here (entry 8 of buzz_jump_table); names2.tsv has the name at 0x471e0f, inside it

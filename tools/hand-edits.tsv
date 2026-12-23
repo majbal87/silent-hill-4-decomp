@@ -1,0 +1,35 @@
+# What was changed by hand in the finished program (docs/hand-edits.md). tools/match.py puts Konami's bytes back before it compares.
+# sure: the surrounding code leaves no other choice. inferred: likely, the original bytes are lost.
+address	konami	now	how_sure	what
+0x004025e5	04	0f	inferred	d3dListModes: the largest width with little video memory, 1024; now 3840
+0x004025ef	05	0f	inferred	d3dListModes: with more, 1280; now 3840
+0x004025fe	06	0f	sure	d3dListModes: with most, 1600 (0x640); now 3904 (0xf40): the untouched byte 40 shows it
+0x00402e6c	e86fd11500	e970e81700	sure	d3dReset: the call of sfShadowInit; now a jump to 0x5816e1, which calls it and sfCameraInit
+0x0040904b	7543	9090	sure	SoundPack::setVolume: the jump behind `output == OUTPUT_3D`
+0x0040b59c	7541	9090	sure	SoundStreams::applyVolume: the same
+0x0041464b	0f84dc010000	e9dd01000090	sure	checkSpec: the check of the PC is always skipped now
+0x0041492d	90010000	80020000	inferred	screenSizeApply: size 0, width 400, now 640: from the names of the sizes in the game's own text file
+0x00414937	2c010000	e0010000	inferred	screenSizeApply: size 0, height 300, now 480: from the names of the sizes in the game's own text file
+0x00414943	80020000	00040000	inferred	screenSizeApply: size 1, width 640, now 1024: from the names of the sizes in the game's own text file
+0x0041494d	e0010000	00030000	inferred	screenSizeApply: size 1, height 480, now 768: from the names of the sizes in the game's own text file
+0x00414959	20030000	56050000	inferred	screenSizeApply: size 2, width 800, now 1366: from the names of the sizes in the game's own text file
+0x00414963	58020000	00030000	inferred	screenSizeApply: size 2, height 600, now 768: from the names of the sizes in the game's own text file
+0x0041496f	00040000	80070000	inferred	screenSizeApply: size 3, width 1024, now 1920: from the names of the sizes in the game's own text file
+0x00414979	00030000	38040000	inferred	screenSizeApply: size 3, height 768, now 1080: from the names of the sizes in the game's own text file
+0x00414985	00050000	000a0000	inferred	screenSizeApply: size 4, width 1280, now 2560: from the names of the sizes in the game's own text file
+0x0041498f	c0030000	a0050000	inferred	screenSizeApply: size 4, height 960, now 1440: from the names of the sizes in the game's own text file
+0x0041499b	40060000	000f0000	inferred	screenSizeApply: size 5, width 1600, now 3840: from the names of the sizes in the game's own text file
+0x004149a5	b0040000	70080000	inferred	screenSizeApply: size 5, height 1200, now 2160: from the names of the sizes in the game's own text file
+0x00414bbe	75	eb	sure	WinMain: the question about safe graphics is always skipped now
+0x0041d600	8b442404db8094000000dab090000000d88898000000	83ec04c704e40000483f803df01a090102e93abd1800	inferred	sgScreenWindowAspect: the whole function but its ret; ours has exactly its length
+0x004efa25	0f94c0	909090	inferred	GamePlay: the `sete al` of `pcFrameSkip = !pcFrameSkip`; now three nops, so pcFrameSkip always gets 0 and no frame of a demo is skipped
+0x0052234f	e84cefffff	e9ddfb0500	sure	OptBrightnessHandle: the call of OptBrightnessToSystem; now by way of 0x581f31, contrast 5
+0x00524fd0	a1c050650033c9	b806000000c390	inferred	optionNScreenSizes: reads mode_width; now `return 6`
+0x0052e20a	d80dc85b5c00	e98180080090	sure	Player3ldkGetUIWork: times -1/24; now by way of 0x5b6290, which can turn the direction round
+0x00547e54	0bc1	89c8	sure	PhenomUpdate: the random number of the hauntings
+0x0055bdb1	680000803f	e9aad50400	inferred	sfCameraInit: the zoom ratio 1.0; now by way of 0x5a9360, 0.75 on a wide display
+0x005816e1	cccccccccccccccccccccccccccccc	e8fae8fdffe825a6fdffe98117e8ff	sure	filler behind ___free_lconv_mon of the C runtime (initmon.obj): new code of the change at 0x402e6c, calls sfShadowInit and sfCameraInit
+0x00581f31	cccccccccccccccccccccccccccccc	be05000000e865f3f9ffe91404faff	sure	filler behind the C runtime's last function: new code of the change at 0x52234f
+0x005a9350	cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc	7207c704e4b81e153fd904e483c404c3b80000803f803df01a0901027205b80000403f50e93d2afbff	sure	filler in front of D3DX's math.obj, which stands on a 128-byte line: new code of the changes at 0x41d600 and 0x55bdb1
+0x005b6290	00000000	803de61a	sure	behind the last code: the first 4 bytes of the new code of the change at 0x52e20a. They count to the section only because the unpacking tool wrote its size 4 bytes too large; the other 30 lie behind it
+0x005d3d48	6f6c653332	6473686f77	inferred	the import of ole32.dll now names dshow.dll: same length, and the six functions imported are ole32's

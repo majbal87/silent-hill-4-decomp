@@ -1,0 +1,183 @@
+pc_address	name	why
+0x0044bdd0	ev_building0_password_draw	returns 1; merged
+0x004db250	bd18ShadowControlDestruct	given to sfObjSetDestructor by bd18ShadowControl
+0x004db4b0	ev_building0_bd03_2703_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db640	ev_building0_bd12_elv_move_door	calls and order of the prototype's relocation list
+0x004db710	ev_building0_bd12_elv_draw	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbc40	ev_building0_bd17_fan_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbc90	ev_building0_bd17_fan_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbcf0	ev_building0_bd24_mhari_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbd40	ev_building0_bd24_mhari_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbe10	ev_building0_bd24_furi_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbe40	ev_building0_bd24_furi_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbec0	ev_building0_bd24_mhari_draw	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's; stands for furi_draw too
+0x004dbec0	ev_building0_bd24_furi_draw	merged with an equal function; the scenes' table of objects points there
+0x004dbf50	ev_building0_bd24_sabi_end	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's; stands for mhari_end and furi_end too
+0x004dbf50	ev_building0_bd24_mhari_end	merged with an equal function; the scenes' table of objects points there
+0x004dbf50	ev_building0_bd24_furi_end	merged with an equal function; the scenes' table of objects points there
+0x004dbf70	ev_building0_bd07_candle_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbfa0	ev_building0_bd07_candle_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dbfd0	ev_building0_bd08_valley_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc000	ev_building0_bd08_valley_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc030	ev_building0_bd23_cat_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc060	ev_building0_bd23_cat_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc090	ev_building0_bd14_ball_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc0c0	ev_building0_bd14_ball_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc0f0	ev_building0_bd20_kami_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dc390	ev_building0_bd16_2251_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dc6c0	asterisk_init	calls and order of the prototype's relocation list
+0x004dc8c0	pausefunc_ev_panel_init	calls and order of the prototype's relocation list
+0x004dc950	pausefunc_ev_panel_draw	calls and order of the prototype's relocation list
+0x004dcaf0	pausefunc_ev_panel_main	calls and order of the prototype's relocation list
+0x004dcfc0	ev_building0_bd16_plate_of_chaos_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dcff0	ev_building0_bd16_plate_of_chaos_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dd020	ev_building0_stage_init	calls ev_building0_bd12_elv_flaginit twice
+0x004dd040	ev_building0_bd12_elv_posinit	calls and order of the prototype's relocation list
+0x004dd400	ev_building0_bd12_elv_init_camera	calls and order of the prototype's relocation list
+0x004dd500	ev_building0_bd12_elv_init	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004dd550	ev_building0_bd12_elv_exec	its place in the scenes' tables of objects and in the order of the file; its calls and event flags are the prototype's
+0x004ddac0	ev_building0_bd07_2231_1_a_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004ddba0	ev_building0_bd07_2231_1_a_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004ddd90	ev_building0_bd12_elv_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dddb0	ev_building0_bd24_2230_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004e56f0	ev_building0_bd17_fan_draw	merged with an equal function; the scenes' table of objects points there
+0x004e5710	ev_building0_bd17_fan_end	merged with an equal function; the scenes' table of objects points there
+0x0061f1a8	ev_building0_bd18_111	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f1e4	ev_building0_bd01_035	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f22c	ev_building0_bd12_036	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f26c	ev_building0_bd15_037	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f2a4	ev_building0_bd04_048	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f2d0	ev_building0_bd03_2703	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f3f0	ev_building0_bd24_2246	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f41c	ev_building0_bd_null	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f448	ev_building0_bd_2245	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f474	ev_building0_bd20_2249_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f4a0	ev_building0_bd20_2249_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f4cc	ev_building0_bd20_2249_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f510	ev_building0_bd16_2251	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f600	ev_building0_password_2235	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f62c	ev_building0_password_2248	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f664	ev_building0_bd07_2231_1_A	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f690	ev_building0_bd07_2231_1_B	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f6bc	ev_building0_bd07_2231_2	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f6e8	ev_building0_bd24_2232	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f714	ev_building0_bd08_2233	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f740	ev_building0_bd14_2234	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f76c	ev_building0_bd14_2247	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f798	ev_building0_bd03_2236	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f7c4	ev_building0_bd03_2237	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f7f0	ev_building0_bd03_2238	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f81c	ev_building0_bd03_2239	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f848	ev_building0_bd03_2240	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f874	ev_building0_bd16_2253	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f8a0	ev_building0_GetDriver	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f8cc	ev_building0_GetSpoon	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f8f8	ev_building0_GetMidMashy	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f924	ev_building0_GetMashy	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f950	ev_building0_GetMashyNiblick	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f97c	ev_building0_GetPitcher	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f9a8	ev_building0_GetPitchingWedge	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061f9d4	ev_building0_GetSandWedge	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fa00	ev_water0_mz13_metal_bat	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fa2c	ev_3ldk0_rl02_get_scoop	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fa58	ev_hospital0_GetRustyHatchet	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fa90	ev_building0_bd12_elv	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fabc	ev_building0_bd16_251_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fae8	ev_building0_bd27_251_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fb14	ev_building0_bd27_251_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fb40	ev_building0_bd24_2230	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fb6c	ev_building0_bd07_2241	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fb98	ev_building0_bd08_2242	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fbc4	ev_building0_bd23_2243	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fbf0	ev_building0_bd14_2244	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fc1c	ev_building0_msg_2564	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fc48	ev_building0_bd20_2249_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fc74	ev_building0_bd16_2252	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fca0	ev_building0_msg_1006_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fccc	ev_building0_msg_1006_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fcf8	ev_building0_msg_1006_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fd24	ev_building0_msg_1006_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fd50	ev_building0_msg_1006_05	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fd7c	ev_building0_msg_1006_06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fda8	ev_building0_msg_1006_07	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fdd4	ev_building0_msg_1007_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fe00	ev_building0_msg_1007_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fe2c	ev_building0_msg_1007_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fe58	ev_building0_msg_1007_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fe84	ev_building0_msg_1007_05	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061feb0	ev_building0_msg_1007_06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061fedc	ev_building0_msg_1015_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ff08	ev_building0_msg_1015_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ff34	ev_building0_msg_1015_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ff60	ev_building0_msg_1015_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ff8c	ev_building0_msg_1016_01	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ffb8	ev_building0_msg_1016_02	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0061ffe4	ev_building0_msg_1016_03	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00620010	ev_building0_msg_1016_04	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x0062003c	ev_building0_msg_1016_05	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00620068	ev_building0_msg_1016_06	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x00620094	ev_building0_msg_1016_07	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006200c0	ev_building0_msg_1016_08	_EventDriver: its event number, place in the row and functions, as in the prototype
+0x006200fc	MsgBuilding0_elv	message program: its place in the row and its length, as in the prototype
+0x00620138	MsgBuilding0_elv_notmove	message program: its place in the row and its length, as in the prototype
+0x00620150	MsgBuilding0_elv_notopen	message program: its place in the row and its length, as in the prototype
+0x00620168	MsgBuilding0_251_01	message program: its place in the row and its length, as in the prototype
+0x00620180	MsgBuilding0_251_02	message program: its place in the row and its length, as in the prototype
+0x00620198	MsgBuilding0_251_03	message program: its place in the row and its length, as in the prototype
+0x006201b0	MsgBuilding0_2231_00	message program: its place in the row and its length, as in the prototype
+0x006201c8	MsgBuilding0_2231_01	message program: its place in the row and its length, as in the prototype
+0x00620200	MsgBuilding0_2231_02	message program: its place in the row and its length, as in the prototype
+0x00620240	MsgBuilding0_2232	message program: its place in the row and its length, as in the prototype
+0x00620278	MsgBuilding0_2234	message program: its place in the row and its length, as in the prototype
+0x006202c0	MsgBuilding0_2247	message program: its place in the row and its length, as in the prototype
+0x00620304	MsgBuilding0_2230	message program: its place in the row and its length, as in the prototype
+0x00620320	MsgBuilding0_2240	message program: its place in the row and its length, as in the prototype
+0x00620368	MsgBuilding0_2236	message program: its place in the row and its length, as in the prototype
+0x006203b8	MsgBuilding0_2237	message program: its place in the row and its length, as in the prototype
+0x00620408	MsgBuilding0_2238	message program: its place in the row and its length, as in the prototype
+0x00620458	MsgBuilding0_2239	message program: its place in the row and its length, as in the prototype
+0x006204a4	MsgBuilding0_2241	message program: its place in the row and its length, as in the prototype
+0x006204bc	MsgBuilding0_2242	message program: its place in the row and its length, as in the prototype
+0x006204d4	MsgBuilding0_2243	message program: its place in the row and its length, as in the prototype
+0x006204ec	MsgBuilding0_2244	message program: its place in the row and its length, as in the prototype
+0x00620504	MsgBuilding0_2564	message program: its place in the row and its length, as in the prototype
+0x0062051c	MsgBuilding0_2249	message program: its place in the row and its length, as in the prototype
+0x00620540	MsgBuilding0_2252	message program: its place in the row and its length, as in the prototype
+0x00620558	MsgBuilding0_2253	message program: its place in the row and its length, as in the prototype
+0x00620598	MsgBuilding0_1006_01	message program: its place in the row and its length, as in the prototype
+0x006205b0	MsgBuilding0_1006_02	message program: its place in the row and its length, as in the prototype
+0x006205c8	MsgBuilding0_1006_03	message program: its place in the row and its length, as in the prototype
+0x006205e0	MsgBuilding0_1006_04	message program: its place in the row and its length, as in the prototype
+0x006205f8	MsgBuilding0_1006_05	message program: its place in the row and its length, as in the prototype
+0x00620610	MsgBuilding0_1006_06	message program: its place in the row and its length, as in the prototype
+0x00620628	MsgBuilding0_1006_07	message program: its place in the row and its length, as in the prototype
+0x00620640	MsgBuilding0_1007_01	message program: its place in the row and its length, as in the prototype
+0x00620658	MsgBuilding0_1007_02	message program: its place in the row and its length, as in the prototype
+0x00620670	MsgBuilding0_1007_03	message program: its place in the row and its length, as in the prototype
+0x00620688	MsgBuilding0_1007_04	message program: its place in the row and its length, as in the prototype
+0x006206a0	MsgBuilding0_1007_05	message program: its place in the row and its length, as in the prototype
+0x006206b8	MsgBuilding0_1007_06	message program: its place in the row and its length, as in the prototype
+0x006206d0	MsgBuilding0_1015_01	message program: its place in the row and its length, as in the prototype
+0x006206e8	MsgBuilding0_1015_02	message program: its place in the row and its length, as in the prototype
+0x00620700	MsgBuilding0_1015_03	message program: its place in the row and its length, as in the prototype
+0x00620718	MsgBuilding0_1015_04	message program: its place in the row and its length, as in the prototype
+0x00620730	MsgBuilding0_1016_01	message program: its place in the row and its length, as in the prototype
+0x00620748	MsgBuilding0_1016_02	message program: its place in the row and its length, as in the prototype
+0x00620760	MsgBuilding0_1016_03	message program: its place in the row and its length, as in the prototype
+0x00620778	MsgBuilding0_1016_04	message program: its place in the row and its length, as in the prototype
+0x00620790	MsgBuilding0_1016_05	message program: its place in the row and its length, as in the prototype
+0x006207a8	MsgBuilding0_1016_06	message program: its place in the row and its length, as in the prototype
+0x006207c0	MsgBuilding0_1016_07	message program: its place in the row and its length, as in the prototype
+0x006207d8	MsgBuilding0_1016_08	message program: its place in the row and its length, as in the prototype
+0x006207f0	MsgBuilding0_GetDriver	message program: its place in the row and its length, as in the prototype
+0x00620830	MsgBuilding0_GetSpoon	message program: its place in the row and its length, as in the prototype
+0x00620870	MsgBuilding0_GetMidMashy	message program: its place in the row and its length, as in the prototype
+0x006208b0	MsgBuilding0_GetMashy	message program: its place in the row and its length, as in the prototype
+0x006208f0	MsgBuilding0_GetMashyNiblick	message program: its place in the row and its length, as in the prototype
+0x00620930	MsgBuilding0_GetPitcher	message program: its place in the row and its length, as in the prototype
+0x00620970	MsgBuilding0_GetPitchingWedge	message program: its place in the row and its length, as in the prototype
+0x006209b0	MsgBuilding0_GetSandWedge	message program: its place in the row and its length, as in the prototype
+0x006209f0	Msg3ldk0_QustionGetScoop	message program: its place in the row and its length, as in the prototype
+0x00620a30	MsgHospital0_GetRustyHatchet	message program: its place in the row and its length, as in the prototype
+0x00620a70	MsgBuilding0_msg_456_05	message program: its place in the row and its length, as in the prototype
+0x00620a88	MsgBuilding0_msg_475_03	message program: its place in the row and its length, as in the prototype

@@ -1,0 +1,2 @@
+pc_address	name	why
+0x00482320	EnemyFlamesHandle	the function begins here; names2.tsv has the name at 0x482300, in the switch table of EnemyFlamesSetEventDamageCheck

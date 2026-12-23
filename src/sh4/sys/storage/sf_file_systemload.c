@@ -1,0 +1,12 @@
+/* sh4/sys/storage/sf_file_systemload.c: the files the game loads once, at the start */
+#define NO_PC_FLOATS            /* the game has init_files right behind save_main.c's variables, without the three numbers */
+#include "sys_storage.h"
+
+int init_files[2] = { 0xf000f1df, 0 };
+
+// PC 0x00572b70
+void sfFileSystemLoadWarmInit(void)
+{
+    int *ptr;
+    for (ptr = init_files; *ptr; ptr++) sfFileLoad(*ptr);
+}

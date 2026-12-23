@@ -1,0 +1,3 @@
+pc_address	name	why
+0x004cc060	EnemyWheelControlDamage	step 4 of wheel_jump_table; the body is the prototype's
+0x004cc3e0	EnemyWheelSetEventDamageCheck	the body is the prototype's; called from EnemyWheelControl

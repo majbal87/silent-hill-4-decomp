@@ -1,0 +1,8 @@
+pc_address	name	why
+00421310	sgLightSetSpreadAngle	sg_light.c, in the order of the prototype; the code fits (the guess sgLightSetSpecularOn was wrong)
+00421320	sgLightSetSpreadFalloffAngle	sg_light.c, in the order of the prototype; the code fits (the guess sgLightSetSpecularOff was wrong)
+00421330	sgLightSetSpecularOn	sg_light.c, in the order of the prototype; the code fits
+00421340	sgLightSetSpecularOff	sg_light.c, in the order of the prototype; the code fits
+00421270	sgLightGetDirection	sg_light.c, in the order of the prototype; the code fits
+004212c0	sgLightGetPosition	sg_light.c, in the order of the prototype; the code fits
+00421a10	sgLightSetColor	sg_light.c: the linker merged it with the identical sgQuatCopy

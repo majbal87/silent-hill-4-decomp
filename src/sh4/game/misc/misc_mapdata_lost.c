@@ -1,0 +1,4 @@
+/* sh4/game/misc/misc_mapdata_lost.c (file and name ours): a file of the game of which only the three numbers of sh4.h are left:
+   its functions were not needed and the linker left them out, or it never had any. That a file stood here is known from its numbers in the
+   program (0x6546c8), between those of misc_mapdata.c and misc_memo.c. The prototype has no file in this place, so what it was is not known. */
+#include "sh4.h"

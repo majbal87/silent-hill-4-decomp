@@ -1,0 +1,49 @@
+/* sh4/game/room/rl01_tel.c: the telephone of the bedroom and the stand it is on, as models of their own beside the room's map. The object of the
+   scene's list draws the telephone only in the map gamew.real_scene 2, the bedroom from the end of the prologue to that of the water prison. Demos
+   draw what they need of the two themselves (ev_3ldk0_demo.c, ev_3ldk0_demowake.c); only event 2 needs the stand. */
+#include "game_room.h"
+#include "sys_storage.h"
+
+#define BEDROOM_FILE(n) (0xf000f023 + ((n) << 16))      /* 1: the texture, 5: the telephone, 6: its stand */
+
+static sgEMModel telephone;
+static sgEMModel telstand;
+
+// PC 0x0054b820
+void RL01aTelephoneModelConstruct(void)
+{
+    sgEMModelConstruct(&telephone);
+    sgEMModelSetModelData(&telephone, sfFileArcGetAddress(BEDROOM_FILE(5)));
+    sgEMModelSetTexture(&telephone, sfFileArcGetAddress(BEDROOM_FILE(1)));
+    sgEMModelSetGlobalTexture(&telephone, sfFileArcGetAddress(FLAT_GTEX));
+}
+
+// PC 0x0054b870
+void RL01aTelephoneModelDraw(void) { sgEMRenderDraw(&telephone); }
+
+// PC 0x0054b880
+void RL01aTelephoneConstruct(sfObj *obj)
+{
+    if (gamew.real_scene != 2) {                /* no telephone of its own here: the object goes */
+        GameObjSetDestructor(obj, 0);
+        GameObjDestruct(obj);
+        return;
+    }
+    RL01aTelephoneModelConstruct();
+}
+
+void RL01aTelephoneDestruct(sfObj *obj) {}
+void RL01aTelephoneExec(sfObj *obj) {}
+// PC 0x0054b8b0
+void RL01aTelephoneDraw(sfObj *obj) { RL01aTelephoneModelDraw(); }
+
+// PC 0x0054b8c0
+void RL01aTelephoneStandModelConstruct(void)
+{
+    sgEMModelConstruct(&telstand);
+    sgEMModelSetModelData(&telstand, sfFileArcGetAddress(BEDROOM_FILE(6)));
+    sgEMModelSetTexture(&telstand, sfFileArcGetAddress(BEDROOM_FILE(1)));
+}
+
+// PC 0x0054b900
+void RL01aTelephoneStandModelDraw(void) { sgEMRenderDraw(&telstand); }

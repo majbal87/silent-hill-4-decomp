@@ -1,0 +1,129 @@
+pc_address	name	why
+0x004ef410	GameClearMzStageRotInfo	does what the prototype function of that name does
+0x004ef430	GameGetMzStageRotInfo	does what the prototype function of that name does
+0x004ef440	GameSaveMzRotInfo	does what the prototype function of that name does
+0x004ef470	GameLoadMzRotInfo	does what the prototype function of that name does
+0x004ef4a0	GameWorkInitCold	does what the prototype function of that name does
+0x004ef4c0	GameWorkInitWarm	does what the prototype function of that name does
+0x004ef500	GameWorkInitGame	does what the prototype function of that name does
+0x004ef5b0	GameWorkInitStage	does what the prototype function of that name does
+0x004ef5f0	GameWorkInitScene	does what the prototype function of that name does
+0x004ef640	GameExecPreObjExec	does what the prototype function of that name does
+0x004ef660	GameExecPostObjExec	does what the prototype function of that name does
+0x004ef670	GameExecPreObjRender	does what the prototype function of that name does
+0x004ef6a0	GameDemoPreObjRender	does what the prototype function of that name does
+0x004ef6d0	GameExecPostObjRender	does what the prototype function of that name does
+0x004ef6f0	GameExecPreShadowRender	does what the prototype function of that name does
+0x004ef730	GameDemoPreShadowRender	does what the prototype function of that name does
+0x004ef760	GameExecPostShadowRender	does what the prototype function of that name does
+0x004ef790	GameDemoPostShadowRender	does what the prototype function of that name does
+0x004ef7c0	GameCameraExecute	does what the prototype function of that name does
+0x004ef7f0	GameDemoCameraExecute	does what the prototype function of that name does
+0x004ef870	GameStageExecute	does what the prototype function of that name does
+0x004ef880	GamePlayObjsExecute	does what the prototype function of that name does
+0x004ef8c0	GameDemoObjsExecute	does what the prototype function of that name does
+0x004ef8f0	GamePauseObjsExecute	does what the prototype function of that name does
+0x004ef900	GamePlayObjsRender	does what the prototype function of that name does
+0x004ef910	GameDemoObjsRender	does what the prototype function of that name does
+0x004ef940	GameExecPost3DRender	does what the prototype function of that name does
+0x004ef950	GameDemoPost3DRender	does what the prototype function of that name does
+0x004ef960	GameStart	does what the prototype function of that name does
+0x004ef980	GamePlay	does what the prototype function of that name does
+0x004efa30	GameOver	does what the prototype function of that name does
+0x004efae0	GameSetModePlay	does what the prototype function of that name does
+0x004efb30	GameSetModeDemo	does what the prototype function of that name does
+0x004efb70	GameSetModePause	does what the prototype function of that name does
+0x004efb80	GameMain	does what the prototype function of that name does
+0x004efbc0	GameExecPostdrawOt	does what the prototype function of that name does
+0x004f0620	ScenePlayerSet	does what the prototype function of that name does
+0x004f06d0	GameAccessCheck	does what the prototype function of that name does
+0x004f07e0	GameBgSetFromGAME_MAPDATA	does what the prototype function of that name does
+0x004f0860	GameCommonMapDrawOn	does what the prototype function of that name does
+0x004f0870	GameCommonMapDrawOff	does what the prototype function of that name does
+0x004f0880	GameCommonMapDrawStatus	does what the prototype function of that name does
+0x004f0890	GameCommonSetModelData	does what the prototype function of that name does
+0x004f08b0	GameCommonSetAdditionalBG	does what the prototype function of that name does
+0x004f0910	GameCommonMapSet	does what the prototype function of that name does
+0x004f0990	GameCommonMapDraw	does what the prototype function of that name does
+0x004f09e0	GameCommonMapDrawSortPart	does what the prototype function of that name does
+0x004f0a30	GameCommonStageInit	does what the prototype function of that name does
+0x004f0a50	GameCommonSceneInit	does what the prototype function of that name does
+0x004f0ac0	GameCommonSceneSet	does what the prototype function of that name does
+0x004f0c50	GameCommonSceneMain	does what the prototype function of that name does
+0x004f0cf0	GameCommonSceneEnd	does what the prototype function of that name does
+0x004f0d40	GameCommonStageEnd	does what the prototype function of that name does
+0x004f70f0	GameShadowDensitySet	does what the prototype function of that name does
+0x004f7100	GameShadowDensitySetDisable	does what the prototype function of that name does
+0x004f7580	GameSetGameOver	does what the prototype function of that name does
+0x004f75c0	GameGetPlayTime	does what the prototype function of that name does
+0x004f7640	GameGetGameLevel	does what the prototype function of that name does
+0x004f7650	GameSetContinueCountUp	does what the prototype function of that name does
+0x004f7660	GameGetContinueCount	does what the prototype function of that name does
+0x004f7670	GameSetContinueCount	does what the prototype function of that name does
+0x004f7680	GameKilledEnemyCountUp	does what the prototype function of that name does
+0x004f7690	GameGetKilledEnemy	does what the prototype function of that name does
+0x004f76a0	GameSetKilledEnemy	does what the prototype function of that name does
+0x004f76b0	GameSetContinue	does what the prototype function of that name does
+0x004f6f50	GameMapsetGet3ldkScene	does what the prototype function of that name does
+0x004f34c0	pcGameFilePreloadStage	name ours: PC only
+0x004f35b0	pcGameFilePreloadScene	name ours: PC only
+0x004fa740	GameStageSetEndStep	does what the prototype function of that name does
+0x004f89b0	GamePasthomeExec	stands in scene_main_func_tbl where the prototype has it (the guess was another address)
+0x004f8a20	GamePasthomeEnd	stands in scene_end_func_tbl where the prototype has it
+0x004fb320	GameWaterInit	stands in stage_init_func_tbl where the prototype has it
+0x004f8a30	pcPauseMenuDraw	name ours: PC only (the guess was GamePasthomeExec)
+0x004f8b10	pcPauseMapMode	name ours: PC only
+0x004f8b20	pcPauseMapDirect	name ours: PC only
+0x004f8b30	GamePauseSeFlag	name ours: PC only
+0x004f8b40	GamePauseSeFlag2	name ours: PC only (the guess was GamePasthomeEnd)
+0x004f8d90	GamePauseEnable	does what the prototype function of that name does
+0x004f8da0	GamePauseDisable	does what the prototype function of that name does
+0x004f8e90	pcPauseMenuExec	name ours: PC only
+0x004f9110	GamePauseMain	does what the prototype function of that name does
+0x004d2580	ev_3ldk0_stage_init	g3ldkInit calls it where the prototype does; clears event flags and stores the previous scene (the guess was MemoryStackAlloc)
+0x004d25d0	ev_3ldk0_stage_main	g3ldkStageMain calls it where the prototype does
+0x004d25e0	ev_3ldk0_stage_end	g3ldkEnd calls it where the prototype does (the guess was 0x004d2560)
+0x004efe80	g3ldkSceneSet	does what the prototype function of that name does
+0x004f0030	GameAnotherWorldSceneInit	does what the prototype function of that name does
+0x004f0360	GameAnotherWorldStageEnd	does what the prototype function of that name does
+0x004f0370	GameAnotherWorldMain	does what the prototype function of that name does
+0x00530760	PlayerUIStickSetReverse	sets one variable to 1 as the prototype's; called for the turned room of the building (the guess was 0x530770, which is PlayerUIMoveOver)
+0x00530770	PlayerUIMoveOver	stores two values and a 1 as the prototype's
+0x004dd020	ev_building0_stage_init	calls ev_building0_bd12_elv_flaginit for both lifts; called when the stage begins
+0x004eb7b0	CynthiaGameInit	place in cynthia.c; called when the subway begins
+0x004f50b0	GetSoundSourceL	calculates the difference of two places as the prototype's; GetSoundSourceW is inside it
+0x004f03a0	GamebuildingStageInit	does what the prototype function of that name does
+0x004fa790	GameSubwayInit	does what the prototype function of that name does
+0x004fa840	GameSubwaySceneEnd	does what the prototype function of that name does
+0x004f5320	GameHospitalStageInit	does what the prototype function of that name does
+0x004fa360	GameSpiralSceneInit	does what the prototype function of that name does
+0x004fa880	GameTunnelSceneInit	does what the prototype function of that name does
+0x004f5130	telephone_calc_pan	does what the prototype function of that name does
+0x004f4630	GameGetItemParamScaleDt	does what the prototype function of that name does
+0x004f4680	GameGetItemParamClR	does what the prototype function of that name does
+0x004f4690	GameGetItemParamClH	does what the prototype function of that name does
+0x004f46a0	GameGetItemParamCbW	does what the prototype function of that name does
+0x004f46b0	GameGetItemParamCbH	does what the prototype function of that name does
+0x004f46c0	GameGetItemParamCbD	does what the prototype function of that name does
+0x004f46d0	GameGetItemParamSpR	does what the prototype function of that name does
+0x004f46e0	GameGetItemParamSx	does what the prototype function of that name does
+0x004f46f0	GameGetItemParamSy	does what the prototype function of that name does
+0x004f9c00	GameResultSetDataAddress	does what the prototype function of that name does
+0x004cec50	EventDriverWakeUpEvent	called with two arguments where the prototype calls EventDriverWakeUpEvent (ElvDoorCheckBD)
+0x004facf0	IsBright1F	place in is_bright, and what it does
+0x004fad40	IsBrightB1	place in is_bright, and what it does
+0x004fb0a0	IsWaterFlow2F	place in is_water_flow, and what it does
+0x004fb150	IsWaterFlow1F	place in is_water_flow, and what it does
+0x004fb200	IsWaterFlowB1	place in is_water_flow, and what it does
+0x004fb260	GameWaterIsWaterFlow	does what the prototype function of that name does
+0x004fb330	GameWaterRotateFloor	does what the prototype function of that name does
+0x004f7ce0	get_vib_frame	does what the prototype function of that name does; missing in the first list
+0x004f7dc0	GamePadOneVibDataSet	does what the prototype function of that name does, with sfVibQueueInit and sfVibQueueEnQueue inside
+0x004f7ea0	GetAreaDamage	does what the prototype function of that name does
+0x004f9330	GamePeepShakeUp	does what the prototype function of that name does
+0x004f9350	GamePeepShakeDown	does what the prototype function of that name does
+0x004f93b0	DrawLens	called where the prototype calls DrawLens; draws with the PC's points
+0x00401010	sceCdReadClock	answers 0, one for many after the linker merged them; called in save_data.c where the prototype calls it
+0x004fbee0	pcDecodeCommonSaveData	PC only, name ours
+0x004fbf50	pcEncodeCommonSaveData	PC only, name ours
+0x004f2980	DemoDrawAfter	does what the prototype function of that name does

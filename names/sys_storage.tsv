@@ -1,0 +1,27 @@
+pc_address	name	why
+0x00572b70	sfFileSystemLoadWarmInit	loads a list of files ending in 0, called once by main; the only function of sf_file_systemload.c, first of the folder in the linker order
+0x00572bd0	sfFilePathMovie	ours: PC only, returns the folder of the films on the hard disk or the SH4 disc
+0x00572d50	InsertBucket	sf_fileread.c, by its code
+0x00572db0	GetBucket	sf_fileread.c, by its code
+0x00572e00	GetBucketValue	sf_fileread.c, by its code
+0x00572f60	DeleteBucketFromValue	sf_fileread.c, by its code
+0x005730b0	MoveBucketValue	sf_fileread.c, by its code
+0x00573370	sfFileWait	calls adxFileReadWaitAll; its callers are those of the prototype's sfFileWait
+0x0056f570	McGetEileenDress	called first in EilIDChange, as in the prototype
+0x00570f10	McGetCynthiaDress	called first in CynIDChange, as in the prototype; both dresses hang on one flag on the PC
+0x004fbd00	GetCodedSaveDataAddress	returns the coded buffer that AllocateCodedSaveData gets; game/gamemain/save_data.c
+0x004fbd00	GetCodedCommonSaveDataAddress	the same function in the PC version: both kinds of data use one buffer
+0x004fc3e0	Del2ndCommonSaveData	called after Make2ndCommonSaveData in sfMcDel, as in the prototype
+0x004089d0	xbSaveOpen	ours: called with a drive letter 'U' and 0, which it ignores; the same code as saveMakeFile (pc/save_data.cpp), and the linker made the two one
+0x0044bdd0	xbSaveCheckDrive	ours: only returns 1; one function stands for many
+0x0044bdd0	xbSaveVerify	ours: the same
+0x0044bdd0	xbSaveHasDrive	ours: the same
+0x0044bdd0	xbSaveGetBlocks	ours: the same
+0x004d27b0	xbSaveMakeRoom	ours: takes the number of blocks that are missing, and only calls a function that returns 1
+0x00526e00	miscResult_calc	called in McAddEndingInfo where the prototype calls it
+0x005274b0	result_check_complete	called in McAddEndingInfo where the prototype calls it
+0x00524630	miscOptionWorkLoad	copies the 24h bytes of options from the saved data; called in McLoadMain where the prototype calls it
+0x00401000	sfNMcDebugClusterCheck	empty on the PC; called in McCheckStart where the prototype calls it
+0x00401000	sfNMcDebugErrorCheck	empty on the PC; called in McSaveMain and McLoadMain where the prototype calls it
+0x00401000	sfMcInit	empty on the PC; called in McCheckStart where the prototype calls it
+0x00575fdc	sprintf	the C library's

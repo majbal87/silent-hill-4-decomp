@@ -1,0 +1,157 @@
+/* sh4/game/event/event_inst.c: reading and changing a running event. An _EventInst begins as a copy of the event's line in the level's table
+   (_EventDriver), so what is changed here holds for this one run. An event finds its own with EventObjEventinst(obj).
+
+   Most attributes (EV_ATTR_...) are looked at only once, right after the event's init function (EventObjConstruct in event_obj.c), so they must be
+   set there; those for the end are looked at in EventObjDestruct. */
+#include "game_event.h"
+
+// PC 0x004cf750
+void EventInstSetDataFromDriver(_EventInst *inst, _EventDriver *drv) { inst->evdrv = *drv; }
+int EventInstEventNumber(_EventInst *inst) { return inst->evdrv.evnum; }
+EventFunc EventInstInitFunc(_EventInst *inst) { return inst->evdrv.init; }
+// PC 0x004cf770
+EventFunc EventInstExecFunc(_EventInst *inst) { return inst->evdrv.exec; }
+// PC 0x004cf780
+EventFunc EventInstDrawFunc(_EventInst *inst) { return inst->evdrv.draw; }
+// PC 0x004cf790
+EventFunc EventInstEndFunc(_EventInst *inst) { return inst->evdrv.end; }
+EventFunc EventInstDrawAfFunc(_EventInst *inst) { return inst->drawaf; }
+// PC 0x004cf7a0
+EventFunc EventInstEndExitFunc(_EventInst *inst) { return inst->endexitf; }
+// PC 0x004cf7b0
+unsigned int *EventInstLoadfile(_EventInst *inst) { return inst->evdrv.file; }
+
+// PC 0x004cf7c0
+sfWork EventInstVal(_EventInst *inst, int num)
+{
+    if (num < 0 || num > EVENT_VAL_MAX - 1) num = 0;
+    return inst->evdrv.val[num];
+}
+
+// PC 0x004cf7f0
+unsigned int EventInstAttr(_EventInst *inst) { return inst->attr; }
+// PC 0x004194d0
+void EventInstSetEventNumber(_EventInst *inst, int evnum) { inst->evdrv.evnum = evnum; }
+void EventInstSetTriggerCheckFunc(_EventInst *inst, EventFunc func) { inst->evdrv.trgchk = func; }
+void EventInstSetInitFunc(_EventInst *inst, EventFunc func) { inst->evdrv.init = func; }
+// PC 0x004cf800
+void EventInstSetExecFunc(_EventInst *inst, EventFunc func) { inst->evdrv.exec = func; }
+// PC 0x004cf810
+void EventInstSetDrawFunc(_EventInst *inst, EventFunc func) { inst->evdrv.draw = func; }
+// PC 0x004cf820
+void EventInstSetEndFunc(_EventInst *inst, EventFunc func) { inst->evdrv.end = func; }
+// PC 0x004cf830
+void EventInstSetFileList(_EventInst *inst, unsigned int *filelist) { inst->evdrv.file = filelist; }
+
+/* val[num] = uni. A num that does not exist changes val[0], as in EventInstVal and EventInstSetValAddr. */
+// PC 0x004cf840
+void EventInstSetVal(_EventInst *inst, int num, sfWork uni)
+{
+    if (num < 0 || num > EVENT_VAL_MAX - 1) num = 0;
+    inst->evdrv.val[num] = uni;
+}
+
+/* the same for a pointer */
+// PC 0x004cf840
+void EventInstSetValAddr(_EventInst *inst, int num, unsigned int *uni)
+{
+    if (num < 0 || num > EVENT_VAL_MAX - 1) num = 0;
+    inst->evdrv.val[num].pt = uni;
+}
+
+/* The functions below set (flag 1) or clear (anything else) an attribute. These first two also set the time of the fade, always to 1 second:
+   nobody asks for another. */
+void EventInstSetStartFadeOut(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_FADE_OUT;
+    else inst->attr &= ~EV_ATTR_FADE_OUT;
+    EventFadeSetFadeOutTime(1.0f);
+}
+
+void EventInstSetEndFadeIn(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_FADE_IN;
+    else inst->attr &= ~EV_ATTR_FADE_IN;
+    EventFadeSetFadeInTime(1.0f);
+}
+
+// PC 0x004cfa10
+void EventInstSetFadeflag(_EventInst *inst, int flag)
+{
+    EventInstSetStartFadeOut(inst, flag);
+    EventInstSetEndFadeIn(inst, flag);
+}
+
+// PC 0x004cf860
+void EventInstSetDisableFlagSetFinish(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_NO_FINISH_FLAG;
+    else inst->attr &= ~EV_ATTR_NO_FINISH_FLAG;
+}
+
+// PC 0x004cf880
+void EventInstSetPlayerStop(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_PLAYER_STOP;
+    else inst->attr &= ~EV_ATTR_PLAYER_STOP;
+}
+
+// PC 0x004cf8a0
+void EventInstSetPlayerMathless(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_PLAYER_MATCHLESS;
+    else inst->attr &= ~EV_ATTR_PLAYER_MATCHLESS;
+}
+
+// PC 0x004cf8c0
+void EventInstSetPlayerStopMatchless(_EventInst *inst, int flag)
+{
+    EventInstSetPlayerStop(inst, flag);
+    EventInstSetPlayerMathless(inst, flag);
+}
+
+// PC 0x004cf8f0
+void EventInstSetSubtitleDisable(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_SUBTITLE_DISABLE;
+    else inst->attr &= ~EV_ATTR_SUBTITLE_DISABLE;
+}
+
+// PC 0x004cf920
+void EventInstSetGuiDispOff(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_GUI_OFF;
+    else inst->attr &= ~EV_ATTR_GUI_OFF;
+}
+
+// PC 0x004cf950
+void EventInstSetSitRotMessage(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_SIT_ROT_MESSAGE;
+    else inst->attr &= ~EV_ATTR_SIT_ROT_MESSAGE;
+}
+
+// PC 0x004cf980
+void EventInstSetSitMessage(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_SIT_MESSAGE;
+    else inst->attr &= ~EV_ATTR_SIT_MESSAGE;
+}
+
+// PC 0x004cf9b0
+void EventInstSetGuiDispOnAtEndDisable(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_GUI_NOT_ON_AT_END;
+    else inst->attr &= ~EV_ATTR_GUI_NOT_ON_AT_END;
+}
+
+// PC 0x004cf9e0
+void EventInstSetGuiDispOn(_EventInst *inst, int flag)
+{
+    if (flag == 1) inst->attr |= EV_ATTR_GUI_ON;
+    else inst->attr &= ~EV_ATTR_GUI_ON;
+}
+
+/* how long the picture takes to get dark before the event and to come back after it, in seconds; one value for all events */
+void EventFadeSetFadeOutTime(float time) { EventHandlerGet()->fade_out_time = time; }
+void EventFadeSetFadeInTime(float time) { EventHandlerGet()->fade_in_time = time; }

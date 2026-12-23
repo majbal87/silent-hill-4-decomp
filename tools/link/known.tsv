@@ -1,0 +1,23 @@
+# Pieces of ours whose address no link of ours shows, because only library code or a weak name uses them. The model takes the address
+# from here as it takes a // PC line, and stops if the game's bytes there are not the piece's (tools/link/model.py, KNOWN).
+source	name	address	why
+src/pc/sound/sound_pack.cpp	??_H@YGXPAXIHP6EPAX0@Z@Z	0x408a90	the compiler's helper that constructs an array; called by the D3DX library only
+src/pc/movie_graph.cpp	??_GCTextureRenderer@@UAEPAXI@Z	0x413840	stands in the class's table of functions under its weak name ??_E
+src/sh4/sys/apps/sf_message.c	__real@3d93a92a	0x5c6028	used by the D3DX library only
+src/sh4/sys/apps/sf_message.c	__real@3f372474	0x5c602c	used by the D3DX library only
+src/sh4/sys/apps/sf_message.c	__real@3e59999a	0x5c6030	used by the D3DX library only
+src/pc/place_mark_lost.c		0x5d5230	a file without code of which only the three numbers of sh4.h are left; its place follows from counting them
+src/pc/kt_scene_lost.c		0x6a2bd4	a file without code of which only the three numbers of sh4.h are left; its place follows from counting them
+src/pc/d3d_state_names.c		0x6a2be0	a file without code; nothing points at its tables, and all their bytes are the game's
+src/pc/resource_cache.cpp	??_Glength_error@std@@UAEPAXI@Z	0x416910	stands in the class's table of functions under its weak name ??_E. The game has one such function for logic_error, length_error and out_of_range (the linker made the three one), between the two constructors of logic_error: there our object has this one and ??_Gout_of_range, which of the two it was cannot be told
+src/pc/movie_graph.cpp	??_C@_06JBKGCNBB@Delete?$AA@	0x5b7554	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_08KAAPDIAN@NoRemove?$AA@	0x5b755c	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_0M@DBGDLGLL@ForceRemove?$AA@	0x5b7568	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_03LAIAPFCB@Val?$AA@	0x5b7574	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_01CKDDGHAB@D?$AA@	0x5b757c	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_01PLPBNMEI@M?$AA@	0x5b7580	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp	??_C@_01CPLAODJH@S?$AA@	0x5b7584	a keyword of ATL's registry script reader (include/pc_dshow_base.h); only the file's table of eight pointers at 0x5b7534 points at it, and nothing points at that
+src/pc/movie_graph.cpp		0x5b7534	the eight pointers to the keywords of ATL's registry script reader (include/pc_dshow_base.h): nothing points at them. The line names the file's one nameless block; should the file ever get a second one, this line must go
+src/sglib/renderer/TErender/model3.c	__real@47000000	0x5b7af4	32768, left by a removed function (removed.tsv); used by the D3DX library only
+src/pc/kt_scene_lost.c	??_C@_00CNPNBAHC@?$AA@	0x5c91fe	an empty text, left by a removed function (removed.tsv); used by the C runtime only
+src/pc/kt_scene_lost.c	??_C@_06OJHGLDPL@?$CInull?$CJ?$AA@	0x5c9200	"(null)", left by a removed function (removed.tsv); used by the C runtime only

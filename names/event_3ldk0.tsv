@@ -1,0 +1,818 @@
+pc_address	name	why
+0x00401000	ev_3ldk_peepdoor_func_2208	place in event_demo_tbl; empty, one with others
+0x00401000	sfObjFuncDummy	given to sfObjConstruct by ev_3ldk0_rl00_013_init as in the prototype; empty, one with others
+0x00401010	ev_check_2205	place in demo_event_tbl; returns 0, one with others
+0x00417ec0	EventDriverEvnum	returns the first field; ev_3ldk0_rl01_wakedemo_init calls it where the prototype calls this name; merged with an identical function
+0x004180f0	EventDriverEndFunc	returns the field at 14; ev_3ldk0_rl01_wakedemo_init calls it where the prototype calls this name; merged with an identical function
+0x004194d0	EventInstSetEventNumber	sets the first field; ev_3ldk0_rl01_wakedemo_init calls it where the prototype calls this name; merged with an identical function
+0x0042f7c0	ErodeCrack3LDK_EffectInstanceCreate	called by ev_3ldk0_rl00_067_exec as in the prototype
+0x0042f910	ErodeCrack3LDK_EffectInstanceRenewal	called by ev_3ldk0_rl00_067_exec as in the prototype
+0x0044bdd0	ev_demo_trgchk	only returns 1; one function stands for many
+0x0044bdd0	ev_demo_draw	the same
+0x00477a00	EnemyEffectDemoGhostConstruct	called by ev_3ldk0_rl00_067_init where the prototype calls it (the guess was EnemyEffectDemoGhostHandle)
+0x00477ae0	EnemyEffectDemoGhostDestructDirect	called by ev_3ldk0_rl00_067_end where the prototype calls it (the guess was EnemyEffectDemoGhostDraw)
+0x004d1840	HoleBathroomHoleLevel	called where the prototype calls it
+0x004d25f0	ev_rl01a_demo_init	place in ev_3ldk0_rl01_001's table; calls RL01aTelephoneModelConstruct (the guess was MemoryStackAlloc)
+0x004d2630	ev_rl01a_demo_draw	calls RL01aTelephoneModelDraw, as in the prototype's relocation list
+0x004d2640	ev_rl01a_demo_telstand_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d2650	ev_rl01a_demo_telstand_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d2660	ev_3ldk0_rl00_067_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d26d0	ev_3ldk0_rl00_067_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d27b0	ev_3ldk0_rl00_067_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d27c0	ev_3ldk0_rl00_067_destruct	calls GamePauseDisable; given to sfObjSetDestructor by ev_3ldk0_rl00_067_end
+0x004d27d0	ev_3ldk0_rl00_067_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d2820	ev_3ldk0_rl00_068_movie_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d2840	ev_3ldk0_UFO_trgchk	ours: place in the table of event 3192 (ev_3ldk0_UFO); not in the prototype
+0x004d28d0	ev_3ldk0_UFO_init	ours: the same
+0x004d2920	ev_3ldk0_UFO_exec	ours: the same
+0x004d29d0	ev_3ldk0_UFO_end	ours: the same
+0x004d29e0	ev_3ldk0_004_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d2e20	ev_3ldk0_004_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d30f0	ev_3ldk0_004_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3120	ev_3ldk0_rl02_005_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d31c0	ev_3ldk0_rl02_005_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d31e0	ev_3ldk0_rl02_005_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3200	rl00_079_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d32c0	rl_telephone_call_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d32e0	rl_telephone_call_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3320	rl_telephone_call_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d33e0	rl_telephone_call_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3410	rl01_014_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3440	rl01_014_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d34a0	rl01_014_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3520	ev_3ldk0_rl02_demo53_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3530	ev_3ldk0_rl02_demo53_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3550	ev_3ldk0_rl04a_198_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d35a0	ev_3ldk0_rl00_200_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3600	ev_3ldk0_rl00_200_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3650	ev_3ldk0_rl00_200_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d36c0	ev_3ldk0_rl00_200_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3770	ev_3ldk0_rl04b_217_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d37f0	ev_wakedemo_common_init	its place in the _EventDriver tables: the prototype's relocation list names it there; merged with an identical function
+0x004d37f0	ev_wakedemo_allpurpose_init	its place in the _EventDriver tables: the prototype's relocation list names it there; merged with an identical function
+0x004d3840	ev_wakedemo_common_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3860	ev_wakedemo_common_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3a40	ev_063_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3b20	ev_wakedemo_allpurpose_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3b50	ev_wakedemo_allpurpose_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3bc0	ev_3ldk0_rl01_wakedemo_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3bd0	ev_3ldk0_rl01_wakedemo_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3c60	ev_3ldk0_rl01_064_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3d50	ev_room_sound_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3d70	ev_room_sound_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3e40	ev_room_sound_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3f90	ev_room_sound_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3fd0	ev_3ldk0_021a_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d3fe0	ev_3ldk0_021a_chaim_off	sets the flag ev_3ldk0_021a_chaim_exec waits for; place in the file
+0x004d3ff0	ev_3ldk0_021a_chaim_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4020	ev_3ldk0_021a_chaim_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4040	ev_3ldk0_030a_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4050	ev_3ldk0_030a_chaim_off	the same for ev_3ldk0_030a_chaim_exec
+0x004d4060	ev_3ldk0_030a_chaim_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4090	ev_3ldk0_030a_chaim_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d40b0	ev_3ldk0_034a_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d40c0	ev_3ldk0_034a_voice_off	the same for ev_3ldk0_034a_voice_exec
+0x004d40d0	ev_3ldk0_034a_voice_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4110	ev_3ldk0_034a_voice_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4160	ev_3ldk0_2200_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4170	ev_3ldk0_2200_shower_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d41a0	ev_3ldk0_2200_shower_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d41d0	ev_3ldk0_2203_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d41e0	ev_3ldk0_2203_knock_off	the same for ev_3ldk0_2203_knock_exec
+0x004d4200	ev_3ldk0_2203_knock_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4240	ev_3ldk0_2203_knock_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4260	ev_3ldk0_2207_trgchk	ours, after its neighbours: place in the table of event 2207
+0x004d4270	ev_3ldk0_2207_knock_off	place in the file, before the functions of the second 2207 event
+0x004d4290	ev_3ldk0_2207_knock_trgchk	ours, after its neighbours
+0x004d42c0	ev_3ldk0_2207_knock_exec	ours, after its neighbours
+0x004d42e0	ev_3ldk0_2209_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d42f0	ev_3ldk0_2209_washer_off	sets the flag ev_3ldk0_2209_washer_exec waits for; place in the file
+0x004d4310	ev_3ldk0_2209_washer_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4340	ev_3ldk0_2209_washer_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4380	ev_3ldk0_2209_washer_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d43d0	ev_3ldk0_2209_washer_motor_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4400	ev_3ldk0_2209_washer_motor_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4460	ev_3ldk0_rl00_knock_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d45c0	ev_3ldk0_rl00_knock_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4610	ev_3ldk0_rl00_148_exec	its place in the _EventDriver tables: the prototype's relocation list names it there; merged with an identical function
+0x004d4610	ev_3ldk0_rl00_189_exec	its place in the _EventDriver tables: the prototype's relocation list names it there; merged with an identical function
+0x004d4640	rl_080_sweep_noise_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4660	rl_080_sweep_noise_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4740	rl_080_sweep_noise_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d47f0	rl_080_sweep_noise_destruct	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4810	ev_3ldk0_rl03_151_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4850	ev_3ldk0_rl03_151_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4950	ev_3ldk0_rl03_153_init	place in the table of event 3156
+0x004d4990	ev_3ldk0_rl03_153_exec	place in the table of event 3156
+0x004d4a80	ev_3ldk0_rl03_153_plate_set_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4bb0	ev_3ldk0_rl01_165_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4c10	ev_3ldk0_rl00_196_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4c40	ev_3ldk0_rl00_197_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4c50	ev_3ldk0_rl00_197_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4c90	ev_3ldk0_rl00_197_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4e10	ev_3ldk0_2202_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4e80	ev_3ldk0_2202_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4eb0	ev_3ldk0_2202_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4ed0	ev_3ldk0_2202_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4ef0	ev_3ldk0_2202_noise_trghck	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4f10	ev_3ldk0_2322_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4f30	ev_3ldk0_2322_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d4ff0	ev_3ldk0_2322_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d51c0	ev_3ldk0_2322_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d51f0	ev_3ldk0_2322_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5260	ev_3ldk0_2322_sound_end	called by ev_3ldk0_rl00_067_init where the prototype calls it
+0x004d5320	ev_bathhole_sound_fixstep	called by ev_3ldk0_rl02_demo53_end where the prototype calls it
+0x004d5330	ev_bathhole_sound_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d53a0	ev_bathhole_sound_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5410	ev_bathhole_sound_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5430	ev_3ldk0_rl02_hole_sound_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5450	ev_3ldk0_rl03_hole_sound_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5460	ev_3ldk0_rl00_goto_passageway_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5460	Room302EntranceOpen	called by ev_peepdoor_trgchk where the prototype calls it; merged with ev_3ldk0_rl00_goto_passageway_trgchk
+0x004d5470	ev_3ldk0_rl00_goto_passageway_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5760	ev_3ldk0_rl00_2206_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5830	ev_3ldk0_rl00_2206_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5910	ev_3ldk0_rl00_2206_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5970	ev_3ldk0_rl00_2206_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d5990	bg_init	called by pausefunc_ev_panel_init where the prototype calls it
+0x004d59f0	button_img_init	called by pausefunc_ev_panel_init where the prototype calls it
+0x004d5a50	cursor_init	called by pausefunc_ev_panel_init where the prototype calls it
+0x004d5b00	button_img_draw	called by pausefunc_ev_panel_draw where the prototype calls it
+0x004d5c40	cursor_set_xy	called by pausefunc_ev_panel_main where the prototype calls it
+0x004d61f0	pausefunc_ev_panel_main	given to EventPauseFuncSet by ev_3ldk0_phone_exec, as in the prototype
+0x004d6530	ev_3ldk0_phone_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d6560	ev_3ldk0_phone_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d6630	ev_3ldk0_phone_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d6690	ev_3ldk0_phone_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d66b0	ev_3ldk0_rl00_078_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d66c0	ev_3ldk0_142_trgchk	ours: place in the table of event 142; not in the prototype
+0x004d66d0	ev_3ldk0_3069_trgchk	ours: place in the table of event 3069; not in the prototype
+0x004d66e0	ev_3ldk0_3070_trgchk	ours: place in the table of event 3070; not in the prototype
+0x004d66f0	ev_3ldk0_3071_trgchk	ours: place in the table of event 3071; not in the prototype
+0x004d6700	ev_3ldk0_3072_trgchk	ours: place in the table of event 3072; not in the prototype
+0x004d6710	ev_3ldk0_3073_trgchk	ours: place in the table of event 3073; not in the prototype
+0x004d6c20	EileenDemoIndexToDemoNo	place in the file; returns the first field of the line of eil_demo_info
+0x004d6de0	demo_after_with_super	place in the file, with the same number of possible successors as in the prototype
+0x004d6e00	demo_after_standup_and_runaway	place in the file, with the same number of possible successors as in the prototype
+0x004d6e20	demo_after_r_to_l	place in the file, with the same number of possible successors as in the prototype
+0x004d6e40	demo_after_r_to_l_fast	place in the file, with the same number of possible successors as in the prototype
+0x004d6e60	demo_after_telephon	place in the file, with the same number of possible successors as in the prototype
+0x004d6e80	demo_after_cross_leg	place in the file, with the same number of possible successors as in the prototype
+0x004d6ea0	demo_after_blank	place in the file, with the same number of possible successors as in the prototype
+0x004d6ec0	demo_after_notice	place in the file, with the same number of possible successors as in the prototype
+0x004d6ee0	demo_after_tv1	place in the file, with the same number of possible successors as in the prototype
+0x004d6f00	demo_after_tv2	place in the file, with the same number of possible successors as in the prototype
+0x004d6f20	demo_after_tv3	place in the file, with the same number of possible successors as in the prototype
+0x004d6f40	demo_after_tv4	place in the file, with the same number of possible successors as in the prototype
+0x004d6f60	demo_after_tv5	place in the file, with the same number of possible successors as in the prototype
+0x004d6f80	demo_after_tv6	place in the file, with the same number of possible successors as in the prototype
+0x004d6fa0	demo_after_tv7	place in the file, with the same number of possible successors as in the prototype
+0x004d6fc0	demo_after_tv8	place in the file, with the same number of possible successors as in the prototype
+0x004d6fe0	demo_after_tv9	place in the file, with the same number of possible successors as in the prototype
+0x004d7000	demo_after_tv10	place in the file, with the same number of possible successors as in the prototype
+0x004d7020	demo_after_l_to_r_fast	place in the file, with the same number of possible successors as in the prototype
+0x004d7040	demo_after_stretch	place in the file, with the same number of possible successors as in the prototype
+0x004d7060	demo_after_sleeping	place in the file, with the same number of possible successors as in the prototype
+0x004d7080	demo_after_lie_reading	place in the file, with the same number of possible successors as in the prototype
+0x004d70a0	demo_after_shaving	place in the file, with the same number of possible successors as in the prototype
+0x004d70c0	demo_after_eating	place in the file, with the same number of possible successors as in the prototype
+0x004d70e0	demo_after_sleeping2	place in the file, with the same number of possible successors as in the prototype
+0x004d7100	demo_after_sitting	place in the file, with the same number of possible successors as in the prototype
+0x004d7120	demo_after_reading	place in the file, with the same number of possible successors as in the prototype
+0x004d7140	demo_after_makeup	place in the file, with the same number of possible successors as in the prototype
+0x004d7160	demo_after_manicure	place in the file, with the same number of possible successors as in the prototype
+0x004d7180	demo_after_pedicure	place in the file, with the same number of possible successors as in the prototype
+0x004d71a0	demo_after_round	place in the file, with the same number of possible successors as in the prototype
+0x004d71c0	demo_after_sleeping_3	place in the file, with the same number of possible successors as in the prototype
+0x004d71e0	demo_after_sleeping_4	place in the file, with the same number of possible successors as in the prototype
+0x004d7720	ev_3ldk0_rl00_003_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d77b0	ev_3ldk0_rl00_003_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d7910	ev_3ldk0_rl00_003_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d7950	ev_3ldk0_rl00_003_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d7a20	ev_3ldk_peepdoor_func_2204	the same with ev_3ldk0_2203_knock_off
+0x004d7a50	ev_3ldk_peepdoor_func_34b	place in the file; calls ev_3ldk0_034a_voice_off, as in the prototype
+0x004d7a80	ev_3ldk_peepdoor_func_30b	the same with ev_3ldk0_030a_chaim_off
+0x004d7ab0	ev_3ldk_peepdoor_func_21	the same with ev_3ldk0_021a_chaim_off
+0x004d7e60	decide_next_demo	called by demo_setting where the prototype calls it
+0x004d7fe0	ev_peepdoor_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8000	ev_peepdoor_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8130	ev_peepdoor_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8170	ev_peepdoor_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d82b0	ev_peepdoor_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8450	ev_peeproom_room_exec	set by ev_peeproom_event_set where the prototype sets it
+0x004d86a0	ev_peeproom_room_draw	set by ev_peeproom_event_set where the prototype sets it
+0x004d8720	ev_peeproom_room_end	set by ev_peeproom_event_set where the prototype sets it
+0x004d87d0	ev_peeproom_room_is_eileen_dead_exec	set by ev_peeproom_event_set where the prototype sets it
+0x004d8ac0	ev_3ldk0_rl00_013_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8ba0	ev_3ldk0_rl00_013_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8d70	ev_3ldk0_rl00_013_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d8da0	ev_3ldk0_rl00_013_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9150	ev_peeproom_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9160	ev_peeproom_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d93d0	ev_peeproom_draw	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9450	ev_peeproom_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9650	ev_peeproom_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9770	ev_radio_clear	called first by ev_3ldk0_stage_init, as in the prototype
+0x004d97a0	ev_radio_set_allpurpose_rand	called second by ev_3ldk0_stage_init, as in the prototype
+0x004d97b0	is_active_radio_allpurpose	called by ev_radio_poweron_trgchk where the prototype calls it
+0x004d9800	ev_radio_resumu_noise_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9840	ev_allpurpose_radio_poweron_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9870	ev_radio_sound_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9880	RadioLiquidCrystalConstruct	loads the radio's display and chooses a programme, with the calls of the prototype's relocation list
+0x004d9960	RadioLiquidCrystalExec	place in the file; the calls of the prototype's relocation list
+0x004d9990	RadioLiquidCrystalDraw	place in the file; the calls of the prototype's relocation list
+0x004d99b0	ev_radio_poweron_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d99e0	ev_radio_poweron_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9a10	ev_radio_poweron_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9a60	ev_radio_poweron_exec_with_switch_se	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9aa0	ev_radio_poweroff_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9ad0	ev_radio_poweroff_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9af0	ev_radio_poweroff_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9b50	radio_sound_play	called by ev_radio_sound_exec where the prototype calls it
+0x004d9d00	radio_sound_stop	called by ev_radio_sound_end where the prototype calls it
+0x004d9d70	radio_text_synchronize	called by ev_radio_sound_init where the prototype calls it
+0x004d9dd0	ev_radio_waittimer_update	ev_3ldk0_stage_main jumps to it, as in the prototype
+0x004d9df0	ev_radio_end_reserved	called by ev_3ldk0_004_init where the prototype calls it
+0x004d9e20	ev_radio_poweron_init_noiseoff	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9e50	ev_allpurpose_radio_poweron_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9ed0	ev_radio_sound_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004d9f00	ev_radio_sound_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da050	ev_radio_sound_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da0b0	ev_3ldk0_rl00_072_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da0e0	ev_3ldk0_rl02_007_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da100	ev_3ldk0_rl02_007_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da130	ev_3ldk0_rl02_007_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da1c0	rl00_012_yes_trg_chk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da1f0	rl00_012_yes_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da260	destruct_rl00_012_yes	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da280	ev_3ldk0_rl02_089_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da2a0	ev_3ldk0_rl02_089_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da2d0	ev_3ldk0_rl02_089_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da330	ev_3ldk0_rl02_099_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da350	ev_3ldk0_rl02_099_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da380	ev_3ldk0_rl02_099_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da3e0	ev_3ldk0_rl02_110_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da400	ev_3ldk0_rl02_110_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da430	ev_3ldk0_rl02_110_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da490	ev_3ldk0_rl02_039_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da4b0	ev_3ldk0_rl02_039_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da4e0	ev_3ldk0_rl02_039_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da540	ev_3ldk0_rl03_154_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da560	ev_3ldk0_rl03_154_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da590	ev_3ldk0_rl03_154_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da610	ev_3ldk0_rl03_169_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da640	ev_3ldk0_rl00_138_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da680	ev_3ldk0_rl00_138_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da6a0	ev_3ldk0_rl00_149_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da6d0	ev_3ldk0_rl03_152_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da710	ev_mes_trgchk_before_furniture_moved	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da740	ev_mes_trgchk_after_furniture_moved	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da770	ev_mes_exec_with_se	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da8a0	ev_cmn_init_mcd_val0__first5	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da8d0	ev_3ldk0_init_msg_list	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da910	ev_3ldk0_rl00_Msg_Faucet_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da930	ev_3ldk0_rl00_Msg_Faucet_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da990	ev_3ldk0_rl00_msg_furniture_before_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da9b0	ev_3ldk0_rl00_Msg_Clock_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da9d0	ev_3ldk0_rl00_Msg_Shoes_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004da9f0	ev_3ldk0_trgchk_mcd_prologue_only	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daa10	ev_mes_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daa30	ev_3ldk0_rl00_Msg_Front_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daa60	ev_3ldk0_rl00_Msg_Front_init__first5	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daab0	ev_3ldk0_rl00_window_trgchk	place in the file; the test inlined in ev_3ldk0_rl01_Msg_Window_trgchk
+0x004daae0	ev_3ldk0_rl01_Msg_Window_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dab00	ev_3ldk0_rl03_Msg_TV_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dab80	ev_3ldk0_rl00_Msg_Table_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dabc0	ev_3ldk0_rl00_2212_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dabe0	ev_3ldk0_rl00_2212_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dac10	ev_3ldk0_rl00_2212_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dad80	ev_3ldk0_rl03_plate_text_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dadd0	ev_3ldk0_rl00_Msg_PhenomMeat_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dadf0	ev_3ldk0_rl00_UseLiberationKey_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dae10	ev_3ldk0_rl00_UseLiberationKey_end	place in the table of ev_3ldk0_rl00_UseLiberationKey
+0x004dae30	ev_3ldk0_rl00_HaveLiberationKey_trgchk	ours: place in the table after ev_3ldk0_rl00_UseLiberationKey; not in the prototype
+0x004dae60	ev_3ldk0_rl00_clushlight_trgchk	place in the table whose message is Msg_1330_20
+0x004dae80	ev_3ldk0_rl00_clushlight_end	place in the table whose message is Msg_1330_20
+0x004dae90	ev_3ldk0_rl00_fridge_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daeb0	ev_3ldk0_rl01_Msg_ChurchPict_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daed0	ev_3ldk0_rl01_Msg_Bed_init__first5	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daf20	ev_3ldk0_rl03_Msg_UnderHole_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daf40	ev_3ldk0_rl03_Msg_Shelf_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dafa0	ev_3ldk0_rl03_Msg_BathtubWall_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004dafc0	ev_3ldk0_rl02_2217_exec	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004daff0	ev_3ldk0_rl03_Msg_Drier_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db040	ev_3ldk0_rl03_Msg_Drier_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db050	ev_3ldk0_rl03_Msg_ToolShelf_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db0a0	ev_3ldk0_rl04_Msg_Hollow_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db120	ev_3ldk0_rl04_Msg_Hollow_end	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db150	ev_3ldk0_rl04_Msg_Walter_trgchk	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db170	ev_3ldk0_rl04_Msg_Walter_init	its place in the _EventDriver tables: the prototype's relocation list names it there
+0x004db1a0	Msg3ldk0_006_func	Msg3ldk0_006 calls it
+0x004db1c0	Msg3ldk0_138_func	Msg3ldk0_138 calls it
+0x004db1f0	Msg3ldk0_2217_func	Msg3ldk0_2217 calls it
+0x004db210	msg_callse_window	Msg_1321_06 calls it
+0x004db230	Msg_1312_01_func	Msg_1312_01 calls it
+0x004db240	Msg_1314_First_func	Msg_1314_First calls it
+0x0050dd20	miscGaugeDispOn	called by ev_wakedemo_common_end where the prototype calls it
+0x0054b810	RL00FridgeIsOpen	called by ev_3ldk0_rl00_Msg_PhenomMeat_trgchk where the prototype calls it; one with trgchk_fridge_is_open
+0x005bd108	ev_peepdoor_const	ours: place among the constants, after default_demo of ev_3ldk0_peepdoor.c
+0x005bd1e0	ev_peeproom_const	ours: place among the constants, after default_demo of ev_3ldk0_peeproom.c
+0x00619d9c	ev_3ldk0_rl00_067_file	an _EventDriver points to it where the prototype's does
+0x0061a2d0	ev_3ldk0_rl00_067	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a2fc	ev_3ldk0_rl00_068	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a328	ev_3ldk0_UFO	the prototype's list of variables has it between ev_3ldk0_rl00_068 and ev_3ldk0_rl01_002
+0x0061a354	ev_3ldk0_rl01_002_file	an _EventDriver points to it where the prototype's does
+0x0061a360	ev_3ldk0_rl01_002	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a38c	ev_3ldk0_004	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a3b8	ev_3ldk0_rl02_005_file	an _EventDriver points to it where the prototype's does
+0x0061a3c4	ev_3ldk0_rl02_005	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a3f0	ev_3ldk0_rl00_079	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a470	ev_3ldk0_rl_079_calling	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a49c	ev_3ldk0_rl01_014	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a4c8	ev_3ldk0_rl02_demo53_file	an _EventDriver points to it where the prototype's does
+0x0061a4d0	ev_3ldk0_rl02_demo53	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a4fc	ev_3ldk0_rl04a_198_file	an _EventDriver points to it where the prototype's does
+0x0061a508	ev_3ldk0_rl04a_198	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a534	ev_3ldk0_rl00_200_file	an _EventDriver points to it where the prototype's does
+0x0061a550	ev_3ldk0_rl00_200	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a57c	ev_3ldk0_rl04b_217_file	an _EventDriver points to it where the prototype's does
+0x0061a580	ev_3ldk0_rl04b_217	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a5cc	ev_3ldk0_rl01_063_file	an _EventDriver points to it where the prototype's does
+0x0061a5d4	ev_3ldk0_rl01_063	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a600	ev_3ldk0_rl01_011_file	an _EventDriver points to it where the prototype's does
+0x0061a608	ev_3ldk0_rl01_011	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a634	ev_3ldk0_rl01_018_file	an _EventDriver points to it where the prototype's does
+0x0061a63c	ev_3ldk0_rl01_018	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a668	ev_3ldk0_rl01_029_file	an _EventDriver points to it where the prototype's does
+0x0061a670	ev_3ldk0_rl01_029	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a6a4	ev_3ldk0_rl01_106	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a6d8	ev_3ldk0_rl01_001	event number 1; its place in the row
+0x0061a704	ev_3ldk0_rl01_145_file	an _EventDriver points to it where the prototype's does
+0x0061a70c	ev_3ldk0_rl01_145	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a738	ev_3ldk0_rl01_164_file	an _EventDriver points to it where the prototype's does
+0x0061a740	ev_3ldk0_rl01_164	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a76c	ev_3ldk0_rl01_221_file	an _EventDriver points to it where the prototype's does
+0x0061a774	ev_3ldk0_rl01_221	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a7a0	ev_wakedemo_allpurpose_01_file	an _EventDriver points to it where the prototype's does
+0x0061a7a8	ev_wakedemo_allpurpose_01	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a7fc	ev_3ldk0_rl01_wakedemo	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a834	ev_3ldk0_rl01_064	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a860	ev_3ldk0_021a	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a88c	ev_3ldk0_021a_chaim	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a8b8	ev_3ldk0_030a	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a8e4	ev_3ldk0_030a_chaim	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a910	ev_3ldk0_034a	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a93c	ev_3ldk0_034a_voice	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a968	ev_3ldk0_2200	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a994	ev_3ldk0_2200_shower	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a9c0	ev_3ldk0_2203	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061a9ec	ev_3ldk0_2203_knock	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aa18	ev_3ldk0_2207	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aa44	ev_3ldk0_2207_knock	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aa70	ev_3ldk0_2209	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aa9c	ev_3ldk0_2209_washer	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aac8	ev_3ldk0_2209_washer_motor	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061aafc	ev_3ldk0_rl00_148	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ab28	ev_3ldk0_rl00_189	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ab54	ev_3ldk0_rl_080	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ab80	ev_3ldk0_rl03_151	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061abac	ev_3ldk0_rl03_153_plate_hole	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061abd8	ev_3ldk0_rl03_153_plate_temp	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ac04	ev_3ldk0_rl03_153_plate_origin	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ac30	ev_3ldk0_rl03_153_plate_surveil	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ac5c	ev_3ldk0_rl03_153_plate_chaos	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ac88	ev_3ldk0_rl01_165	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061acb4	ev_3ldk0_rl00_196	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ace0	ev_3ldk0_rl00_197	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ad0c	ev_3ldk0_2202	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ad38	ev_3ldk0_2202_noise	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ad64	ev_3ldk0_2322	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ad90	ev_3ldk0_rl02_hole_sound	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061adbc	ev_3ldk0_rl03_hole_sound	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ade8	ev_3ldk0_rl00_goto_passageway	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ae24	ev_3ldk0_rl00_2206	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061af40	ev_3ldk0_phone	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061af78	ev_3ldk0_rl00_069	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061afa4	ev_3ldk0_rl00_070	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061afd0	ev_3ldk0_rl02_006	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061affc	ev_3ldk0_rl00_078	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b028	ev_3ldk0_093	ours: _EventDriver with this event number, not in the prototype
+0x0061b054	ev_3ldk0_088	ours: _EventDriver with this event number, not in the prototype
+0x0061b080	ev_3ldk0_108	ours: _EventDriver with this event number, not in the prototype
+0x0061b0ac	ev_3ldk0_rl00_109	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b0d8	ev_3ldk0_rl00_fridge_wine	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b104	ev_3ldk0_142	ours: _EventDriver with this event number, not in the prototype
+0x0061b130	ev_3ldk0_3069	ours: _EventDriver with this event number, not in the prototype
+0x0061b15c	ev_3ldk0_3070	ours: _EventDriver with this event number, not in the prototype
+0x0061b188	ev_3ldk0_3071	ours: _EventDriver with this event number, not in the prototype
+0x0061b1b4	ev_3ldk0_3072	ours: _EventDriver with this event number, not in the prototype
+0x0061b1e0	ev_3ldk0_3073	ours: _EventDriver with this event number, not in the prototype
+0x0061b20c	ev_3ldk0_rl01_143	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b238	ev_3ldk0_147	ours: _EventDriver with this event number, not in the prototype
+0x0061b264	ev_3ldk0_rl00_147_card	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b290	ev_3ldk0_rl00_166	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b2bc	ev_3ldk0_167	ours: _EventDriver with this event number, not in the prototype
+0x0061b2e8	ev_3ldk0_3088	ours: _EventDriver with this event number, not in the prototype
+0x0061b314	ev_3ldk0_3089	ours: _EventDriver with this event number, not in the prototype
+0x0061b340	ev_3ldk0_rl03_196_memo	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b36c	ev_3ldk0_rl04_199	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b398	ev_3ldk0_rl00_2211	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b3c4	ev_3ldk0_2310	ours: _EventDriver with this event number, not in the prototype
+0x0061b3f0	ev_3ldk0_2219	ours: _EventDriver with this event number, not in the prototype
+0x0061b41c	ev_3ldk0_2320	ours: _EventDriver with this event number, not in the prototype
+0x0061b448	ev_3ldk0_1331	ours: _EventDriver with this event number, not in the prototype
+0x0061b474	ev_3ldk0_1335	ours: _EventDriver with this event number, not in the prototype
+0x0061b4a0	ev_3ldk0_1336	ours: _EventDriver with this event number, not in the prototype
+0x0061b4cc	ev_3ldk0_1333	ours: _EventDriver with this event number, not in the prototype
+0x0061b4f8	ev_3ldk0_rl00_fridge_drink	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b694	ev_peepdoor_hallway_file	an _EventDriver points to it where the prototype's does
+0x0061b6a0	ev_3ldk0_rl00_003_file	an _EventDriver points to it where the prototype's does
+0x0061b6b8	ev_3ldk0_rl00_003	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b790	ev_peepdoor	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b848	ev_peeproom_room_file	an _EventDriver points to it where the prototype's does
+0x0061b854	ev_3ldk0_rl00_013_file	an _EventDriver points to it where the prototype's does
+0x0061b86c	ev_3ldk0_rl00_013	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061b91c	ev_peeproom	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ba34	ev_3ldk0_radio_resumu_noise	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ba98	ev_3ldk0_rl00_019_radio	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bb10	ev_3ldk0_rl00_038_radio	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bb3c	ev_3ldk0_allpurpose_radio	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bb68	ev_radio_sound	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bb94	ev_3ldk0_radio_off	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bbcc	ev_3ldk0_rl00_065	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bbf8	ev_3ldk0_rl00_072	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bc24	ev_3ldk0_rl02_007	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bc50	ev_3ldk0_rl00_012	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bc7c	ev_3ldk0_rl00_012_yes	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bca8	ev_3ldk0_rl00_077	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bcd4	ev_3ldk0_rl02_089	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bd00	ev_3ldk0_rl02_099	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bd2c	ev_3ldk0_rl02_110	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bd58	ev_3ldk0_rl02_039	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bd84	ev_3ldk0_rl03_154	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bdb0	ev_3ldk0_rl03_169	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bddc	ev_3ldk0_rl00_138	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061be08	ev_3ldk0_rl00_149	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061be34	ev_3ldk0_rl03_150	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061be60	ev_3ldk0_rl03_152	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061be90	smallpict_msg	an _EventDriver points to it where the prototype's does
+0x0061bed8	ev_3ldk0_rl00_Msg_SmallPict_before	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bf04	ev_3ldk0_rl00_Msg_SmallPict_after	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bf30	middlepict_msg	an _EventDriver points to it where the prototype's does
+0x0061bf68	ev_3ldk0_rl00_Msg_MiddlePict	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bf94	faucet_msg	an _EventDriver points to it where the prototype's does
+0x0061bfcc	ev_3ldk0_rl00_Msg_Faucet	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061bff8	furniture_msg	an _EventDriver points to it where the prototype's does
+0x0061c038	ev_3ldk0_rl00_Msg_Furniture_before	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c064	ev_3ldk0_rl00_Msg_Furniture_after	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c090	clock_msg	an _EventDriver points to it where the prototype's does
+0x0061c0c8	ev_3ldk0_rl00_Msg_Clock	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c0f4	shoes_msg	an _EventDriver points to it where the prototype's does
+0x0061c12c	ev_3ldk0_rl00_Msg_Shoes	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c158	bookshelf_msg	an _EventDriver points to it where the prototype's does
+0x0061c190	ev_3ldk0_rl00_Msg_BookShelf	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c1bc	largepict_msg	an _EventDriver points to it where the prototype's does
+0x0061c1f4	ev_3ldk0_rl00_Msg_LargePict	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c220	kitchen_msg	an _EventDriver points to it where the prototype's does
+0x0061c258	ev_3ldk0_rl00_Msg_Kitchen	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c284	ev_3ldk0_rl00_Msg_ItemBox	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c2b0	ev_3ldk0_rl00_Msg_Compo	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c2dc	ev_3ldk0_rl00_Msg_Front	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c308	ev_3ldk0_rl00_Msg_1304_02	ours: _EventDriver not in the prototype; its text comes before that of ev_3ldk0_rl00_Msg_1304_03
+0x0061c334	ev_3ldk0_rl00_Msg_1304_03	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c360	ev_3ldk0_rl00_Msg_1304_04	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c38c	ev_3ldk0_rl00_Msg_1304_05	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c3b8	ev_3ldk0_rl00_Msg_1304_06	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c3e4	window_msg	an _EventDriver points to it where the prototype's does
+0x0061c3fc	ev_3ldk0_rl01_Msg_Window	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c428	tv_msg	an _EventDriver points to it where the prototype's does
+0x0061c468	ev_3ldk0_rl03_Msg_TV	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c498	table_msg	an _EventDriver points to it where the prototype's does
+0x0061c4d8	ev_3ldk0_rl00_Msg_Table	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c504	ev_3ldk0_rl00_2212	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c530	ev_3ldk0_rl03_plate_temp_text	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c55c	ev_3ldk0_rl03_plate_origin_text	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c588	ev_3ldk0_rl03_plate_surveil_text	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c5b4	ev_3ldk0_rl03_plate_chaos_text	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c5e0	ev_3ldk0_rl00_Msg_PhenomMeat	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c60c	ev_3ldk0_rl00_UseLiberationKey	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c638	ev_3ldk0_rl00_HaveLiberationKey	ours: _EventDriver not in the prototype
+0x0061c664	ev_3ldk0_rl00_clushlight	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c690	ev_3ldk0_rl00_fridge	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c6bc	ev_3ldk0_rl00_1334	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c6e8	lakepict_msg	an _EventDriver points to it where the prototype's does
+0x0061c720	ev_3ldk0_rl01_Msg_LakePict	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c74c	churchpict_msg	an _EventDriver points to it where the prototype's does
+0x0061c784	ev_3ldk0_rl01_Msg_ChurchPict	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c7b0	lighthouse_msg	an _EventDriver points to it where the prototype's does
+0x0061c7e8	ev_3ldk0_rl01_Msg_LightHouse	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c814	cyclepict_msg	an _EventDriver points to it where the prototype's does
+0x0061c84c	ev_3ldk0_rl01_Msg_CyclePict	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c878	note_msg	an _EventDriver points to it where the prototype's does
+0x0061c8b8	ev_3ldk0_rl01_Msg_Note	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c8e4	desk_articles_msg	an _EventDriver points to it where the prototype's does
+0x0061c91c	ev_3ldk0_rl01_Msg_SmallArticles	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c948	ev_3ldk0_rl01_Msg_Bed	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c974	underhole_msg	an _EventDriver points to it where the prototype's does
+0x0061c9ac	ev_3ldk0_rl03_Msg_UnderHole	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061c9d8	ev_3ldk0_rl03_Msg_Shelf	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ca08	washstand_msg	an _EventDriver points to it where the prototype's does
+0x0061ca48	ev_3ldk0_rl03_Msg_Washstand	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ca78	toilet_msg	an _EventDriver points to it where the prototype's does
+0x0061cab8	ev_3ldk0_rl03_Msg_Toilet	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cae4	bathtub_msg	an _EventDriver points to it where the prototype's does
+0x0061cb14	ev_3ldk0_rl03_Msg_Bathtub	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cb40	ev_3ldk0_rl03_Msg_BathtubWall	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cb6c	shower_msg	an _EventDriver points to it where the prototype's does
+0x0061cb9c	ev_3ldk0_rl02_Msg_Shower	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cbc8	ev_3ldk0_rl02_2217	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cbf4	ev_3ldk0_rl02_Msg_CloseHole	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cc20	ev_3ldk0_rl03_Msg_Drier	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cc4c	ev_3ldk0_rl03_Msg_WashingMachine	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cc78	upperpart_shelf_msg	an _EventDriver points to it where the prototype's does
+0x0061cc98	ev_3ldk0_rl03_Msg_UpperpartShelf	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ccc4	ev_3ldk0_rl03_Msg_ToolShelf	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ccf0	ev_3ldk0_rl03_Msg_LongerShelf	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cd1c	ev_3ldk0_rl03_Msg_Kerosene	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cd48	ev_3ldk0_rl03_2216	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cd74	rl05_fridge_msg	an _EventDriver points to it where the prototype's does
+0x0061cd84	ev_3ldk0_rl05_Msg_Fridge	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cdb0	rl05_cutlery_msg	an _EventDriver points to it where the prototype's does
+0x0061cdc0	ev_3ldk0_rl05_Msg_Cutlery	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cdec	rl05_oil_msg	an _EventDriver points to it where the prototype's does
+0x0061cdfc	ev_3ldk0_rl05_Msg_Oil	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ce28	rl05_cup_msg	an _EventDriver points to it where the prototype's does
+0x0061ce38	ev_3ldk0_rl05_Msg_Cup	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061ce64	rl05_vessel_msg	an _EventDriver points to it where the prototype's does
+0x0061ce74	ev_3ldk0_rl05_Msg_Vessel	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cea0	rl05_book_msg	an _EventDriver points to it where the prototype's does
+0x0061ceb0	ev_3ldk0_rl05_Msg_Book	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cedc	rl05_shelf1_msg	an _EventDriver points to it where the prototype's does
+0x0061ceec	ev_3ldk0_rl05_Msg_Shelf1	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cf18	rl05_shelf2_msg	an _EventDriver points to it where the prototype's does
+0x0061cf28	ev_3ldk0_rl05_Msg_Shelf2	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cf54	ev_3ldk0_rl04_199_findkey	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cf80	ev_3ldk0_rl04_Msg_Hollow	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cfac	ev_3ldk0_rl04_Msg_Walter	_EventDriver: its place in the row and its functions, as in the prototype's relocation list
+0x0061cfe4	Msg3ldk0_007	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d008	Msg3ldk0_069	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d050	Msg3ldk0_006	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d098	Msg3ldk0_070	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d0dc	Msg3ldk0_012	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d100	Msg3ldk0_012_yes	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d118	Msg3ldk0_078	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d158	Msg3ldk0_077	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d170	Msg3ldk0_065	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d188	Msg3ldk0_072	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d1a0	Msg3ldk0_093	ours: message program that the prototype does not have
+0x0061d1e0	Msg3ldk0_088	ours: message program that the prototype does not have
+0x0061d224	Msg3ldk0_089	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d248	Msg3ldk0_108	ours: message program that the prototype does not have
+0x0061d290	Msg3ldk0_109	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d2d4	Msg3ldk0_099	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d2f8	Msg3ldk0_110	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d320	Msg3ldk0_014	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d3b8	Msg3ldk0_014_off	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d44c	Msg3ldk0_039	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d470	Msg3ldk0_3073	ours: message program that the prototype does not have
+0x0061d4b8	Msg3ldk0_3071	ours: message program that the prototype does not have
+0x0061d500	Msg3ldk0_3072	ours: message program that the prototype does not have
+0x0061d548	Msg3ldk0_142	ours: message program that the prototype does not have
+0x0061d590	Msg3ldk0_3069	ours: message program that the prototype does not have
+0x0061d5d8	Msg3ldk0_3070	ours: message program that the prototype does not have
+0x0061d620	Msg3ldk0_143	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d660	Msg3ldk0_138	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d710	Msg3ldk0_138_off	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d7c0	Msg3ldk0_147	ours: message program that the prototype does not have
+0x0061d808	Msg3ldk0_147_card	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d848	Msg3ldk0_149	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d860	Msg3ldk0_150	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d878	Msg3ldk0_152	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d89c	Msg3ldk0_152_2	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d8b8	Msg3ldk0_166_first	ours: message program that the prototype does not have
+0x0061d8f8	Msg3ldk0_166	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061d958	Msg3ldk0_167	ours: message program that the prototype does not have
+0x0061d99c	Msg3ldk0_3088	ours: message program that the prototype does not have
+0x0061d9d4	Msg3ldk0_3089	ours: message program that the prototype does not have
+0x0061da0c	Msg3ldk0_169	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061da28	Msg3ldk0_196	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061da6c	Msg3ldk0_FindLiberationKey	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061daa0	Msg3ldk0_199	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dae0	Msg3ldk0_UseLiberationKey	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061daf8	Msg3ldk0_151	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061db10	Msg_1304_02	ours: message program that the prototype does not have
+0x0061db28	Msg_1324_02	ours: message program that the prototype does not have
+0x0061db40	Msg_1324_03	ours: message program that the prototype does not have
+0x0061db58	Msg_1324_04	ours: message program that the prototype does not have
+0x0061db70	Msg_1324_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061db88	Msg3ldk0_2211	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dbe8	Msg3ldk0_2212_WASH	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dc00	Msg3ldk0_2212_GET	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dc28	Msg3ldk0_2216	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dc40	Msg3ldk0_2217	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dc90	Msg3ldk0_2310	ours: message program that the prototype does not have
+0x0061dcd8	Msg3ldk0_2219	ours: message program that the prototype does not have
+0x0061dd20	Msg3ldk0_2320	ours: message program that the prototype does not have
+0x0061dd68	Msg3ldk0_1335	ours: message program that the prototype does not have
+0x0061ddb0	Msg3ldk0_1336	ours: message program that the prototype does not have
+0x0061ddf8	Msg3ldk0_1333	ours: message program that the prototype does not have
+0x0061de3c	Msg3ldk0_1334	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061de54	Msg3ldk0_PlateOfDesire	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061de6c	Msg3ldk0_PlateOfOrigin	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061de84	Msg3ldk0_PlateOfObservation	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061de9c	Msg3ldk0_PlateOfChaos	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061deb4	Msg3ldk0_plate_361	ours: message program that the prototype does not have
+0x0061decc	Msg3ldk0_plate_364	ours: message program that the prototype does not have
+0x0061deec	Msg3ldk0_plate_365	ours: message program that the prototype does not have
+0x0061df04	Msg3ldk0_CloseHole	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df1c	Msg_1330_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df34	Msg_1330_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df4c	Msg_1330_09	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df64	Msg_1330_11	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df7c	Msg_1330_10	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061df94	Msg_1330_19	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dfac	Msg_1330_12	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dfd0	Msg_1330_16	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061dfe8	Msg3ldk0_1331	ours: message program that the prototype does not have
+0x0061e02c	Msg_first5_1	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e044	Msg_first5_2	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e05c	Msg_first5_3	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e074	Msg_first5_4	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e08c	Msg_first5_5	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e0a4	Msg_1320_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e0bc	Msg_1302_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e0d4	Msg_1330_85	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e0ec	Msg_1330_86	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e104	Msg_1330_87	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e11c	Msg_1330_88	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e134	Msg_1320_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e14c	Msg_1302_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e164	Msg_1330_81	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e17c	Msg_1330_82	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e194	Msg_1330_83	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e1ac	Msg_1330_84	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e1c4	Msg_1320_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e1dc	Msg_1302_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e1f4	Msg_1330_89	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e20c	Msg_1330_90	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e224	Msg_1330_91	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e23c	Msg_1330_92	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e254	Msg_1320_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e26c	Msg_1302_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e284	Msg_1330_93	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e29c	Msg_1330_94	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e2b4	Msg_1330_95	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e2cc	Msg_1330_96	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e2e4	Msg_1323_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e2fc	Msg_1305_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e314	Msg_1330_97	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e32c	Msg_1330_98	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e344	Msg_1330_99	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e35c	Msg_1332_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e374	Msg_1332_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e38c	Msg_1323_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e3a4	Msg_1305_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e3bc	Msg_1332_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e3d4	Msg_1332_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e3ec	Msg_1332_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e404	Msg_1332_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e41c	Msg_1321_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e43c	Msg_1303_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e45c	Msg_1321_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e474	Msg_1303_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e48c	Msg_1330_43	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e4a4	Msg_1330_44	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e4bc	Msg_1330_45	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e4d4	Msg_1330_46	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e4ec	Msg_1330_47	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e504	Msg_1321_12	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e51c	Msg_1303_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e534	Msg_1330_34	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e54c	Msg_1330_35	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e564	Msg_1330_36	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e57c	Msg_1330_37	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e594	Msg_1321_07	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e5ac	Msg_1303_07	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e5c4	Msg_1330_26	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e5dc	Msg_1330_69	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e5f4	Msg_1330_70	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e60c	Msg_1330_71	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e624	Msg_1330_72	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e63c	Msg_1321_08	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e654	Msg_1303_08	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e66c	Msg_1330_60	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e684	Msg_1330_61	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e69c	Msg_1330_62	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e6b4	Msg_1330_63	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e6cc	Msg_1330_64	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e6e4	Msg_1321_09	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e6fc	Msg_1303_09	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e714	Msg_1330_48	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e72c	Msg_1330_49	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e744	Msg_1330_50	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e75c	Msg_1330_51	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e774	Msg_1321_10	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e78c	Msg_1303_10	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e7a4	Msg_1330_52	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e7bc	Msg_1330_53	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e7d4	Msg_1330_54	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e7ec	Msg_1330_55	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e804	Msg_1321_11	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e81c	Msg_1303_11	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e834	Msg_1330_38	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e84c	Msg_1330_39	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e864	Msg_1330_40	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e87c	Msg_1330_41	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e894	Msg_1321_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e8ac	Msg_1303_12	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e8c4	Msg_1330_56	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e8dc	Msg_1330_57	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e8f4	Msg_1330_58	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e90c	Msg_1330_59	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e924	Msg_1330_20	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e93c	Msg_1321_13	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e954	Msg_1303_13	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e96c	Msg_1330_73	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e984	Msg_1330_74	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e99c	Msg_1330_75	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e9b4	Msg_1330_76	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e9cc	Msg_1324_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e9e4	Msg_1322_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061e9fc	Msg_1304_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea14	Msg_1304_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea2c	Msg_1304_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea44	Msg_1304_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea5c	Msg_1304_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea74	Msg_1303_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ea8c	Msg_1330_18	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eaa4	Msg_1330_77	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eabc	Msg_1330_78	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ead4	Msg_1330_79	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eaec	Msg_1330_80	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb04	Msg_1321_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb1c	Msg_1303_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb34	Msg_1312_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb54	Msg_1330_13	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb6c	Msg_1330_65	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb84	Msg_1330_66	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eb9c	Msg_1330_67	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ebb4	Msg_1330_68	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ebcc	Msg_1325_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ebe4	Msg_1325_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ebfc	Msg_1306_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ec14	Msg_1307_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ec2c	Msg_1332_07	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ec44	Msg_1332_08	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ec5c	Msg_1332_09	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ec74	Msg_1332_10	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eca4	Msg_1332_12	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ecbc	Msg_1306_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ecd4	Msg_1307_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ecec	Msg_1312_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed04	Msg_1312_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed1c	Msg_1306_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed34	Msg_1307_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed4c	Msg_1312_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed64	Msg_1306_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed7c	Msg_1307_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ed94	Msg_1308_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061edac	Msg_1332_17	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061edc4	Msg_1332_18	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eddc	Msg_1332_19	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061edf4	Msg_1332_20	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee0c	Msg_1306_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee24	Msg_1307_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee3c	Msg_1307_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee54	Msg_1308_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee6c	Msg_1332_13	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee84	Msg_1332_14	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ee9c	Msg_1332_15	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eeb4	Msg_1332_16	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eecc	Msg_1309_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eee4	Msg_1314_First	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef04	Msg_1314_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef1c	Msg_1309_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef34	Msg_1309_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef4c	Msg_1309_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef64	Msg_1303_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef7c	Msg_1309_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061ef94	Msg_1309_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061efac	Msg3ldk0_1330_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061efc4	Msg3ldk0_PlateOfOrigin_Exp	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061efdc	Msg3ldk0_PlateOfOrigin_AfterSet	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061eff4	Msg3ldk0_PlateOfChaos_Exp	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f00c	Msg3ldk0_PlateOfChaos_AfterSet	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f024	Msg3ldk0_PlateOfDesire_Exp	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f03c	Msg3ldk0_PlateOfDesire_AfterSet	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f054	Msg3ldk0_PlateOfObservation_Exp	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f06c	Msg3ldk0_PlateOfObservation_AfterSet	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f084	Msg_1330_27	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f0a8	Msg_1338_01	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f0c0	Msg_1338_02	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f0d8	Msg_1338_03	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f0f0	Msg_1338_04	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f108	Msg_1338_05	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f120	Msg_1338_06	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f138	Msg_1338_07	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f150	Msg_1338_08	message program: its place in the row, its size and what points to it, as in the prototype
+0x0061f168	Msg_1338_09	ours: message program that the prototype does not have

@@ -1,0 +1,1607 @@
+/* sh4/game/eileen/eileen_event.c: what Eileen says and does of her own accord while she is with Henry, how her words are spoken and shown, and where
+   she stands during some events of the game.
+
+   What she does by herself are "event units", one of each kind:
+     EIL_EVENT_CANCEL       she breaks off one of the others, with a sound if Henry has walked away from her
+     EIL_EVENT_GET_LEFT     Henry gets 5 to 10 m ahead of her: "Don't go too fast..."
+     EIL_EVENT_INSANE       the curse: mad talk, and the fits that hurt Henry
+     EIL_EVENT_STAGE_TALK   she stands near him and says something about this world: each once, at least 30 seconds into a
+                            world and five minutes apart
+     EIL_EVENT_SCENE        what belongs to one place: in the forest she reads a child's diary that is written there; in the past home she goes to the
+                            sketchbook; on the long escalator of the subway she comes to Henry
+   EileenEventInit decides which of them there are in a scene.
+
+   How a unit works: after major_timer frames, wakeup_check is asked in every frame. When it has said yes for a while (minor_timer_value), wakeup
+   chooses what she says, and event_func runs in every frame until it calls EventFinish; then the timers begin again. Only one unit runs at a time,
+   and the timers of the others stand still meanwhile. Its cancel_check can end it early.
+
+   What she has said is remembered in EileenSaveData.flags, which is saved with the game.
+
+   At the end of the file: her voice (EileenEventTalk), and functions for the events of the water prison, the subway and the building. */
+#include "eileen.h"
+#include "sys_sound.h"
+#include "game_message.h"
+#include "game_event.h"
+#include "pc_sound.h"
+
+typedef struct EventUnit {
+    int major_timer;                            /* 00 frames until wakeup_check is asked again */
+    int minor_timer;                            /* 04 frames for which it must still say yes without a break */
+    int minor_timer_value;                      /* 08 where minor_timer begins */
+    void (*reset)(struct EventUnit *ev);        /* 0c sets the timers */
+    int (*wakeup_check)(EileenWork *eil);       /* 10 */
+    int (*wakeup)(EileenWork *eil, struct EventUnit *ev);           /* 14 */
+    int (*event_func)(EileenWork *eil, struct EventUnit *ev);       /* 18 0: there is no such event in this scene */
+    int in_progress;                            /* 1c 1: event_func runs */
+    sfWork work0;                               /* 20 these two: each unit's own, see its functions */
+    sfWork work1;                               /* 24 */
+    int (*cancel_check)(EileenWork *eil, struct EventUnit *ev);     /* 28 */
+    int cancel_type;                            /* 2c CANCEL_... */
+    EilMessage *event_message;                  /* 30 what she says; 0: nothing */
+} EventUnit;                                    /* 0x34 bytes */
+#define CANCEL_HENRY_LEFT 0                     /* he has walked away: she makes a sound */
+#define CANCEL_HIT        1                     /* she was hit, touched by an enemy, or has an enemy to fight */
+
+/* If several are ready in the same frame, the last of them begins. */
+enum { EIL_EVENT_CANCEL, EIL_EVENT_GET_LEFT, EIL_EVENT_INSANE, EIL_EVENT_STAGE_TALK, EIL_EVENT_SCENE, EIL_EVENT_MAX };
+typedef struct {
+    EventUnit events[EIL_EVENT_MAX];            /* 000 */
+    int event_in_progress;                      /* 104 its number; -1: none */
+} EilEventWork;                                 /* 0x108 bytes */
+
+/* EileenSaveData.flags: two bits for each message, of which only the value 1, "said", is ever set */
+typedef struct {
+    u8 hospital_words[2];                       /* 00 */
+    u8 subway_words[2];                         /* 02 */
+    u8 spiral_words[2];                         /* 04 */
+    u8 forest_words[2];                         /* 06 */
+    u8 water_words[2];                          /* 08 */
+    u8 building_words[2];                       /* 0a */
+    u8 apart_words[2];                          /* 0c */
+    u8 forest_mystery_words[5];                 /* 0e */
+    u8 eileen_events[1];                        /* 13 the first two bits: she died in the last fight */
+} EilFlags;
+
+typedef struct {                                /* a page of the diary in the forest */
+    sgVec4 words_point;                         /* 00 where they are */
+    sgVec4 stand_point;                         /* 10 where she stands to read them */
+    int scene_no;                               /* 20 */
+    int words_no;                               /* 24 which page, 1 to 16 */
+} EilForestWords;                               /* 0x30 bytes */
+
+typedef struct {
+    short motion;                               /* 0 EIL_ANIME_... */
+    char voice;                                 /* 2 place in eil_abnormal_messages; -1: she says nothing */
+    u8 look_henry;                              /* 3 1: she looks at him meanwhile */
+    u8 insane_type;                             /* 4 a fit: one more than the number for EileenCommandInsane; 0: she only talks */
+} EilInsaneType;                                /* 0x6 bytes */
+
+typedef struct {
+    sgVec4 pos;                                 /* 00 */
+    float rot_y;                                /* 10 */
+    int scene_no;                               /* 14 0: the end of the list */
+} EilStandPoint;                                /* 0x20 bytes */
+
+/* ---------------------------------------------------------------- what she says */
+
+/* { pack, message, voice file, frames, last }. A message can have several parts, one after the other; `last` is how many more follow. With `frames`
+   the part ends in that frame, counted from the beginning of the whole message; with 0, when its voice is over. The words are those of the English
+   version. */
+#define EIL_MESSAGE_END { -1, -1, 0, -1, -1 }
+
+/* Henry goes too fast for her. Only the first eight are ever said (GetLeftWakeUp); the last even stands behind the end. */
+static EilMessage eil_moving_messages[14] = {
+    { 0, 213, 30064, 0, 0 },                    /* "Don't go too fast..." */
+    { 0, 214, 30065, 0, 0 },                    /* "Don't go too far ahead..." */
+    { 0, 215, 30067, 0, 0 },                    /* "My leg hurts..." */
+    { 0, 216, 30068, 0, 0 },                    /* "I'm getting tired..." */
+    { 0, 221, 30074, 0, 0 },                    /* "Henry, you're going too fast..." */
+    { 0, 222, 30076, 0, 0 },                    /* "Please...don't leave me alone..." */
+    { 0, 220, 30072, 0, 0 },                    /* "My leg..." */
+    { 0, 217, 30069, 0, 0 },                    /* "I'm scared..." */
+    { 0, 225, 30080, 0, 0 },                    /* "I'm scared... Please don't leave me..." */
+    { 0, 218, 30070, 0, 0 },                    /* "Henry..." */
+    { 0, 219, 30071, 0, 0 },                    /* "Where are we...?" */
+    { 0, 224, 30078, 0, 0 },                    /* "I can't keep going...." */
+    EIL_MESSAGE_END,
+    { 0, 223, 30077, 0, 0 }                     /* "I'm feeling weak..." */
+};
+
+/* cursed; insane_types chooses among them */
+static EilMessage eil_abnormal_messages[12] = {
+    { 0, 234, 30167, 0, 0 },                    /* "I'm cold... Help me... It's him... He's coming in..." */
+    { 0, 235, 30168, 0, 0 },                    /* "I'm scared!!" */
+    { 0, 236, 30169, 0, 0 },                    /* "Where's mummy??" */
+    { 0, 237, 30170, 0, 0 },                    /* "Daddy...? Where's daddy???" */
+    { 0, 238, 30171, 0, 0 },                    /* "Mummy... Wake up... Let me in..." */
+    { 0, 239, 30172, 0, 0 },                    /* "Jo...se...ph......" */
+    { 0, 240, 30173, 0, 0 },                    /* "Hen...ry... Towns...hend..." */
+    { 0, 241, 30176, 0, 0 },                    /* "And God said, thou must return to the wellspring of sin..." */
+    { 0, 242, 30181, 0, 0 },
+    /* "And God said, separate from the flesh too, she who is the Mother Reborn and he who is the final Receiver of Wisdom..." */
+    { 0, 243, 30186, 0, 0 },                    /* "...#*%...!$@#<..." */
+    { 0, 244, 30188, 0, 0 },                    /* "...=@##%*...#!'@#$#%...*@#..." */
+    EIL_MESSAGE_END
+};
+
+/* the sounds she makes when Henry walks away while she speaks; only the first three are used */
+static int eil_talkquit_sounds[7] = { 40120, 40119, 40122, 40117, 40118, 40121, 40123 };
+
+/* The worlds: what she says there about the place, each once and in this order. */
+static EilMessage eil_hospital_messages[6] = {
+    { 10, 52, 30096, 0, 0 },                    /* "This is a nightmare... It can't be happening..." */
+    { 10, 54, 30100, 0, 0 },                    /* "The boy that helped me... I wonder if he's okay..." */
+    { 10, 55, 30102, 0, 0 },                    /* "How did I get into this...?" */
+    { 10, 56, 30104, 0, 0 },                    /* "That man with the coat... Something about him isn't right." */
+    { 10, 53, 30098, 0, 0 },                    /* "Down? Where could that be...?" */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_spiral_messages[5] = {
+    { 0, 230, 30106, 0, 0 },                    /* "What is this place?" */
+    { 0, 231, 30107, 0, 0 },                    /* "This is just horrible..." */
+    { 0, 232, 30108, 0, 0 },                    /* "I wonder what could be down there..." */
+    { 0, 233, 30109, 0, 0 },                    /* "This must be what Hell is like..." */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_subway_messages[6] = {
+    { 5, 48, 30112, 0, 0 },                     /* "I wonder if Joseph is still alive..." */
+    { 5, 49, 30115, 0, 0 },                     /* "This looks like South Ashfield Station..." */
+    { 5, 50, 30116, 0, 0 },                     /* "This looks like the station closest to our apartment..." */
+    { 5, 51, 30120, 0, 1 },                     /* "I used to live in North Ashfield..." */
+    { 5, 52, 30123, 0, 0 },                     /* "I used this subway all the time when I was younger..." */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_forest_messages[5] = {
+    { 6, 77, 30126, 0, 0 },                     /* "Could this be...Silent Hill woods...?" */
+    { 6, 78, 30131, 60, 1 },                    /* "I'm pretty sure that somewhere in these woods," */
+    { 6, 79, 0, 170, 0 },                       /* "is an orphanage called "Wish House"..." */
+    { 6, 80, 30132, 0, 0 },                     /* "I studied archaeology back in college, but..." */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_water_messages[6] = {
+    { 7, 18, 30135, 0, 0 },                     /* "It's so damp and gross here..." */
+    { 7, 19, 30136, 0, 1 },                     /* "Could this be...that Silent Hill cult...?" */
+    { 7, 20, 30138, 0, 0 },                     /* "The place where they kept all those kids locked up...?" */
+    { 7, 21, 30140, 0, 0 },                     /* "I wonder if this is where that boy was kept too..." */
+    { 7, 22, 30143, 0, 0 },                     /* "That article that Joseph said he was writing... Was it about this place?" */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_building_messages[6] = {
+    { 8, 37, 30146, 0, 0 },                     /* "I remember this place... It looks a lot like downtown Ashfield..." */
+    { 8, 38, 30149, 0, 0 },                     /* "Are you...okay?" */
+    { 8, 39, 30153, 0, 0 },                     /* "Considering the circumstances, I guess we're doing pretty good, huh..." */
+    { 8, 40, 30154, 0, 0 },                     /* "Is this really what happened to the city...? Or are we just going insane...?" */
+    { 8, 41, 30155, 0, 0 },                     /* "I'm in too much pain for it to be a dream... Plus, I can see you so clearly..." */
+    EIL_MESSAGE_END
+};
+static EilMessage eil_apart_messages[4] = {
+    { 11, 76, 30156, 0, 0 },                    /* "This is our apartment building, but...now it looks like some kind of nightmare." */
+    { 11, 77, 30159, 0, 0 },                    /* "We can't get out of here...?" */
+    { 11, 78, 30163, 0, 0 },                    /* "That boy... I feel so sorry for him." */
+    EIL_MESSAGE_END
+};
+static EilMessage *eil_stage_words[12] = {              /* by GAME_STAGE_... */
+    0, 0, eil_subway_messages, eil_forest_messages, eil_water_messages, eil_building_messages, 0, eil_hospital_messages, eil_apart_messages,
+    0, 0, eil_spiral_messages
+};
+
+/* The diary of a child who is kept in a "round cell" and wants to find his mother in Ashfield. Its pages are spread over the forest. By
+   EilForestWords.words_no; 0 is what she says before the first page: "I can read this writing... It looks like some kind of a diary..." The pages:
+   October 1 to 6, 13 to 18, 21, 28, February 10, March 17. */
+static EilMessage eil_forest_words_messages[50] = {
+    { 6, 81, 30216, 0, 0 },
+    { 6, 82, 30217, 130, 2 }, { 6, 83, 0, 280, 1 }, { 6, 84, 0, 400, 0 },
+    { 6, 88, 30219, 90, 2 }, { 6, 89, 0, 230, 1 }, { 6, 90, 0, 300, 0 },
+    { 6, 93, 30221, 100, 2 }, { 6, 94, 0, 240, 1 }, { 6, 95, 0, 320, 0 },
+    { 6, 99, 30223, 100, 1 }, { 6, 100, 0, 240, 0 },
+    { 6, 102, 30225, 115, 1 }, { 6, 103, 0, 300, 0 },
+    { 6, 106, 30227, 70, 2 }, { 6, 107, 0, 175, 1 }, { 6, 108, 0, 310, 0 },
+    { 6, 111, 30229, 100, 2 }, { 6, 112, 0, 280, 1 }, { 6, 113, 0, 360, 0 },
+    { 6, 117, 30231, 115, 1 }, { 6, 118, 0, 375, 0 },
+    { 6, 122, 30233, 120, 2 }, { 6, 123, 0, 275, 1 }, { 6, 124, 0, 370, 0 },
+    { 6, 127, 30235, 110, 2 }, { 6, 128, 0, 190, 1 }, { 6, 129, 0, 340, 0 },
+    { 6, 132, 30237, 120, 2 }, { 6, 133, 0, 245, 1 }, { 6, 134, 0, 460, 0 },
+    { 6, 138, 30239, 100, 3 }, { 6, 139, 0, 220, 2 }, { 6, 140, 0, 350, 1 }, { 6, 141, 0, 495, 0 },
+    { 6, 146, 30241, 110, 3 }, { 6, 147, 0, 315, 2 }, { 6, 148, 0, 530, 1 }, { 6, 149, 0, 690, 0 },
+    { 6, 154, 30243, 110, 2 }, { 6, 155, 0, 240, 1 }, { 6, 156, 0, 390, 0 },
+    { 6, 160, 30245, 120, 2 }, { 6, 161, 0, 315, 1 }, { 6, 162, 0, 410, 0 },
+    { 6, 166, 30247, 120, 3 }, { 6, 167, 0, 245, 2 }, { 6, 168, 0, 500, 1 }, { 6, 169, 0, 560, 0 },
+    EIL_MESSAGE_END
+};
+
+/* the same when she is cursed (EileenEventFRReadStyle): now she reads it as the child has written it: "He told me two rite watever" */
+static EilMessage eil_forest_words_cursed_messages[46] = {
+    { 6, 81, 30216, 0, 0 },
+    { 6, 85, 30218, 140, 2 }, { 6, 86, 0, 200, 1 }, { 6, 87, 0, 300, 0 },
+    { 6, 91, 30220, 180, 1 }, { 6, 92, 0, 300, 0 },
+    { 6, 96, 30222, 130, 2 }, { 6, 97, 0, 290, 1 }, { 6, 98, 0, 430, 0 },
+    { 6, 101, 30224, 175, 0 },
+    { 6, 104, 30226, 135, 1 }, { 6, 105, 0, 270, 0 },
+    { 6, 109, 30228, 170, 1 }, { 6, 110, 0, 350, 0 },
+    { 6, 114, 30230, 150, 2 }, { 6, 115, 0, 260, 1 }, { 6, 116, 0, 345, 0 },
+    { 6, 119, 30232, 130, 2 }, { 6, 120, 0, 190, 1 }, { 6, 121, 0, 330, 0 },
+    { 6, 125, 30234, 140, 1 }, { 6, 126, 0, 300, 0 },
+    { 6, 130, 30236, 150, 1 }, { 6, 131, 0, 250, 0 },
+    { 6, 135, 30238, 70, 2 }, { 6, 136, 0, 190, 1 }, { 6, 137, 0, 430, 0 },
+    { 6, 142, 30240, 65, 3 }, { 6, 143, 0, 200, 2 }, { 6, 144, 0, 320, 1 }, { 6, 145, 0, 490, 0 },
+    { 6, 150, 30242, 180, 3 }, { 6, 151, 0, 330, 2 }, { 6, 152, 0, 550, 1 }, { 6, 153, 0, 760, 0 },
+    { 6, 157, 30244, 80, 2 }, { 6, 158, 0, 210, 1 }, { 6, 159, 0, 400, 0 },
+    { 6, 163, 30246, 80, 2 }, { 6, 164, 0, 230, 1 }, { 6, 165, 0, 480, 0 },
+    { 6, 170, 30248, 165, 3 }, { 6, 171, 0, 330, 2 }, { 6, 172, 0, 500, 1 }, { 6, 173, 0, 730, 0 },
+    EIL_MESSAGE_END
+};
+
+/* { where the page is }, { where she stands to read it }, scene, page. Those of one scene must stand together (ForestReadEventCreate). */
+static EilForestWords forest_words[16] = {
+    { { -601.6764f, -100.0f, -48.703125f, 0.0f }, { -460.0f, -52.0f, -29.0f, 0.0f }, 1, 6 },
+    { { 410.32358f, -100.0f, 213.29688f, 0.0f }, { 370.0f, -45.0f, 72.0f, 0.0f }, 1, 5 },
+    { { 614.3236f, -100.0f, 103.296875f, 0.0f }, { 516.0f, -48.0f, -69.0f, 0.0f }, 1, 4 },
+    { { 845.79883f, -0.086548f, -700.25586f, 0.0f }, { 895.0f, 125.0f, -516.0f, 0.0f }, 5, 1 },
+    { { 1500.0f, -150.0f, 3190.0f, 0.0f }, { 1350.0f, 0.0f, 3200.0f, 0.0f }, 23, 12 },
+    { { 4250.0f, -150.0f, 3800.0f, 0.0f }, { 4200.0f, 0.0f, 3970.0f, 0.0f }, 23, 9 },
+    { { 42.0f, -100.0f, 1226.0f, 0.0f }, { -115.0f, 0.0f, 1200.0f, 0.0f }, 23, 16 },
+    { { 294.0f, -324.0f, -580.0f, 0.0f }, { 437.0f, 0.0f, -418.0f, 0.0f }, 17, 7 },
+    { { 308.0f, -60.0f, -586.0f, 0.0f }, { 266.0f, 0.0f, -358.0f, 0.0f }, 18, 8 },
+    { { 36.0f, -60.0f, -586.0f, 0.0f }, { -7.0f, 0.0f, -360.0f, 0.0f }, 18, 10 },
+    { { -1732.0f, -510.0f, 2058.0f, 0.0f }, { -1891.0f, -240.0f, 1780.0f, 0.0f }, 18, 11 },
+    { { -748.0f, -172.0f, -696.0f, 0.0f }, { -1027.0f, 0.0f, -742.0f, 0.0f }, 19, 3 },
+    { { -1076.0f, -172.0f, 1336.0f, 0.0f }, { -1095.0f, 0.0f, 1140.0f, 0.0f }, 19, 2 },
+    { { 179.13281f, -52.997803f, 2670.0f, 0.0f }, { 186.13281f, 22.0f, 2525.0f, 0.0f }, 16, 15 },
+    { { -362.8672f, -100.9978f, 1036.0f, 0.0f }, { -194.13281f, 0.0f, 1080.0f, 0.0f }, 16, 14 },
+    { { 735.1328f, -118.9978f, -744.0f, 0.0f }, { 600.0f, 1.0f, -690.0f, 0.0f }, 16, 13 }
+};
+
+static sgVec4 cm01_book_position = { 47.0f, 0.0f, 182.0f, 0.0f };               /* the sketchbook in the past home */
+
+/* What the curse makes her do: the more cursed she is, the further down (InsaneWakeUp). { motion, voice, look_henry, insane_type } */
+static EilInsaneType insane_types[13] = {
+    { EIL_ANIME_STAND_BY_5, 1, 1, 0 },          /* "I'm scared!!" */
+    { EIL_ANIME_WAIT, 0, 1, 0 },                /* "I'm cold... Help me..." */
+    { EIL_ANIME_STAND_BY_5, 2, 0, 0 },          /* "Where's mummy??" */
+    { EIL_ANIME_STAND_BY_3, 3, 0, 0 },          /* "Daddy...?" */
+    { EIL_ANIME_STAND_BY_3, 4, 0, 0 },          /* "Mummy... Wake up..." */
+    { EIL_ANIME_WAIT, 5, 1, 0 },                /* "Jo...se...ph" */
+    { EIL_ANIME_WAIT, 6, 1, 0 },                /* "Hen...ry... Towns...hend..." */
+    { EIL_ANIME_WAIT, 7, 0, 0 },                /* "And God said ..." */
+    { EIL_ANIME_WAIT, 8, 0, 0 },                /* "And God said ..." */
+    { 0, -1, 0, 2 },                            /* from here on fits: the second kind, 4 to 6 seconds */
+    { 0, -1, 0, 3 },                            /* the third: its one animation, to the end */
+    { 0, 9, 0, 1 },                             /* the first, with words that are only signs */
+    { 0, 10, 0, 1 }                             /* the same with others; it may last longer */
+};
+static sgVec4 cm01_stand_position = { -179.0f, 0.0f, 182.0f, 0.0f };            /* not used */
+
+/* sgMathClampF for whole numbers. MATCH: a macro, not an inline function as in eileen.c (docs/evidence.md) */
+#define EIL_CLAMP(i, min, max) ((i) < (min) ? (min) : (i) > (max) ? (max) : (i))
+
+static EilEventWork eil_event_work;
+static int stage_talk_long_timer;               /* frames until she may speak about the stage again */
+static int stage_talk_current_stage;            /* GAME_STAGE_... for which that timer was last started */
+static sfObj *stand_obj;                        /* the Eileen who is seen through a peephole; 0: none */
+
+static int EilEventNormalTalk(EileenWork *eil, EventUnit *ev);
+static int EilEventStandTalk(EileenWork *eil, EventUnit *ev);
+static int EilEventInsane(EileenWork *eil, EventUnit *ev);
+static int EilEventForestReadWords(EileenWork *eil, EventUnit *ev);
+static int EilEventCMStand(EileenWork *eil, EventUnit *ev);
+static int EilEventSubwayEscalator(EileenWork *eil, EventUnit *ev);
+static int EilEventCancelTalk(EileenWork *eil, EventUnit *ev);
+
+/* ---------------------------------------------------------------- messages and flags */
+
+/* Returns how many messages the table has; the parts of one count as one. */
+static int EilMessageCount(EilMessage *message_table)
+{
+    EilMessage *emes = message_table;
+    int n;
+
+    if (!emes) return 0;
+    for (n = 0; emes->last >= 0; n++) emes += emes->last + 1;
+    return n;
+}
+
+/* Returns the first part of message idx, or 0 if there is none. */
+// PC 0x0044b7e0
+static EilMessage *EilMessagePickup(EilMessage *message_table, int idx)
+{
+    EilMessage *emes = message_table;
+    int n;
+
+    if (!emes) return 0;
+    for (n = 0; ; n++) {
+        if (emes->last < 0) return 0;
+        if (n == idx) break;
+        emes += emes->last + 1;
+    }
+    return emes;
+}
+
+/* Returns the flags for what she says about this stage; 0: she says nothing there. */
+// PC 0x0044b810
+static u8 *EilEventMessageFlags(int stage_no)
+{
+    EilFlags *flags = (EilFlags *)EileenSaveDataFlags();
+
+    switch (stage_no) {
+    case GAME_STAGE_HOSPITAL: return flags->hospital_words;
+    case GAME_STAGE_SPIRAL: return flags->spiral_words;
+    case GAME_STAGE_SUBWAY: return flags->subway_words;
+    case GAME_STAGE_FOREST: return flags->forest_words;
+    case GAME_STAGE_WATER: return flags->water_words;
+    case GAME_STAGE_BUILDING: return flags->building_words;
+    case GAME_STAGE_PAST_HOME: return flags->apart_words;
+    }
+    return 0;
+}
+
+static u8 *EilEventMessageForestWordsFlags(void)
+{
+    EilFlags *flags = (EilFlags *)EileenSaveDataFlags();
+
+    return flags->forest_mystery_words;
+}
+
+static u8 *EilEventFlags(void)
+{
+    EilFlags *flags = (EilFlags *)EileenSaveDataFlags();
+
+    return flags->eileen_events;
+}
+
+/* These two read and set the two bits of number no. Bits are only set, never cleared. */
+static int EilEventFlagValue(u8 *flags, int no)
+{
+    int offset = no / 4;
+    int value = flags[offset];
+
+    return value >> (no % 4) * 2 & 3;
+}
+
+static void EilEventFlagSetValue(u8 *flags, int no, unsigned int value)
+{
+    unsigned int org_value;
+    int offset;
+
+    value &= 3;
+    offset = no / 4;
+    org_value = flags[offset];
+    org_value |= value << (no % 4) * 2;
+    flags[offset] = org_value;
+}
+
+/* ---------------------------------------------------------------- event units */
+
+static void EventUnitClear(EventUnit *ev)
+{
+    sgQzero(ev, sizeof(EventUnit));
+}
+
+/* One frame of waiting. Returns 1 when it is time to begin, and goes on doing so while wakeup_check says yes. */
+static int EventUnitProcess(EventUnit *ev, EileenWork *eil)
+{
+    if (!ev->event_func) return 0;
+    if (ev->in_progress) return 0;
+    if (ev->major_timer > 0) {
+        ev->major_timer--;
+        return 0;
+    }
+
+    if (ev->wakeup_check(eil)) ev->minor_timer--;
+    else ev->minor_timer = ev->minor_timer_value;
+    if (ev->minor_timer < 0) return 1;
+    return 0;
+}
+
+/* Returns 1 if it runs now. wakeup may still say no; if it has not set the timers again, it is asked again in the next frame. */
+static int EventUnitStart(EventUnit *ev, EileenWork *eil)
+{
+    if (ev->wakeup(eil, ev)) ev->in_progress = 1;
+    return ev->in_progress;
+}
+
+static int EventUnitCancelCheck(EventUnit *ev, EileenWork *eil)
+{
+    if (ev->cancel_check) return ev->cancel_check(eil, ev);
+    return 0;
+}
+
+static void EventUnitDo(EventUnit *ev, EileenWork *eil)
+{
+    if (ev->in_progress && ev->event_func) ev->event_func(eil, ev);
+}
+
+static void EventUnitReset(EventUnit *ev)
+{
+    if (ev->event_func) {
+        if (ev->reset) ev->reset(ev);
+        ev->minor_timer = ev->minor_timer_value;
+        ev->in_progress = 0;
+    }
+}
+
+#define EVENT_SET_TIMER(ev, major, minor) (ev)->major_timer = (major); (ev)->minor_timer_value = (minor); (ev)->in_progress = 0
+
+/* ---------------------------------------------------------------- GET_LEFT: Henry goes too fast for her */
+
+/* At most twice a minute; never in the past home. */
+
+// PC 0x0044b870
+static void GetLeftTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 900, 90);
+}
+
+/* She walks after him, and he is 5 to 10 m away. */
+// PC 0x0044b890
+static int GetLeftWakeupCheck(EileenWork *eil)
+{
+    PlayerExtInfo *info = &player_ext_info[1];
+
+    if (info->status != PLAYER_STAT_MOVE) return 0;
+    if (eil->distance_to_henry < METER(5.0f)) return 0;
+    if (eil->distance_to_henry > METER(10.0f)) return 0;
+    return 1;
+}
+
+// PC 0x0044b8d0
+static int GetLeftCancelCheck(EileenWork *eil, EventUnit *ev)
+{
+    if (eil->hit_status == EIL_HIT_HENRY_ATTACK || eil->hit_status == EIL_HIT_ENEMY_ATTACK) {
+        ev->cancel_type = CANCEL_HIT;
+        return 1;
+    }
+    return 0;
+}
+
+// PC 0x0044b900
+static int GetLeftWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    int mes_no;
+    EilMessage *emes;
+
+    EilMessageCount(eil_moving_messages);       /* the result is not used: she chooses among the first eight, though there are twelve */
+    mes_no = sgMathRandI() & 7;
+    emes = EilMessagePickup(eil_moving_messages, mes_no);
+    ev->event_message = emes;
+    return 1;
+}
+
+// PC 0x0044d1a0
+static void GetLeftEventCreate(EventUnit *ev)
+{
+    ev->reset = GetLeftTimerReset;
+    ev->wakeup_check = GetLeftWakeupCheck;
+    ev->wakeup = GetLeftWakeUp;
+    ev->cancel_check = GetLeftCancelCheck;
+    ev->event_func = EilEventNormalTalk;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- STAGE_TALK: she stands near him and speaks about the place */
+
+/* In the worlds that eil_stage_words has words for. */
+
+// PC 0x0044b980
+static void StageTalkTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 150, 45);
+}
+
+/* She stands still, within 3 m of him, nobody threatens her, he is not about to leave, and she is not too cursed. */
+// PC 0x0044b9a0
+static int StageTalkWakeUpCheck(EileenWork *eil)
+{
+    PlayerExtInfo *info = &player_ext_info[1];
+
+    if (eil->battle_target) return 0;
+    if (eil->hit_status) return 0;
+    if (info->status) return 0;
+    if (eil->distance_to_henry > METER(3.0f)) return 0;
+    if (eil->henry_door_touch_timer > 0) return 0;
+    if (EilStatusCursedLevel(eil) >= EIL_CURSED_SERIOUS) return 0;
+    return 1;
+}
+
+// PC 0x0044ba00
+static int StageTalkCancelCheck(EileenWork *eil, EventUnit *ev)
+{
+    if (eil->hit_status == EIL_HIT_HENRY_ATTACK || eil->hit_status == EIL_HIT_ENEMY_BODY || eil->hit_status == EIL_HIT_ENEMY_ATTACK) {
+        ev->cancel_type = CANCEL_HIT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    if (eil->distance_to_henry > METER(6.0f)) {
+        ev->cancel_type = CANCEL_HENRY_LEFT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    return 0;
+}
+
+/* Takes the first message of this stage that she has not said yet, if stage_talk_long_timer has run out. From now on it counts as said, also
+   when she is interrupted. */
+// PC 0x0044ba60
+static int StageTalkWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    int mes_no;
+    int n_messages;
+    EilMessage *message_table;
+    EilMessage *emes;
+    int stage_no;
+    u8 *message_flags;
+
+    if (stage_talk_long_timer > 0) {
+        StageTalkTimerReset(ev);
+        return 0;
+    }
+
+    stage_no = gamew.stage;
+    message_table = eil_stage_words[stage_no];
+    n_messages = EilMessageCount(message_table);
+    message_flags = EilEventMessageFlags(stage_no);
+    for (mes_no = 0; mes_no < n_messages; mes_no++)
+        if (!EilEventFlagValue(message_flags, mes_no)) break;
+    if (mes_no == n_messages) return 0;
+
+    /* the last one, "Down? Where could that be...?", has to wait for this demo */
+    if (stage_no == GAME_STAGE_HOSPITAL && mes_no == 4 && !EVENT_FLAG_CHECK(EVENT_HS06_DEMO_OVER)) return 0;
+
+    emes = EilMessagePickup(message_table, mes_no);
+    EilEventFlagSetValue(message_flags, mes_no, 1);
+    ev->event_message = emes;
+    stage_talk_long_timer = 9000;
+    return 1;
+}
+
+/* Makes the unit, but only if she has something left to say in this stage. */
+// PC 0x0044d1f0
+static void StageTalkEventCreate(EventUnit *ev)
+{
+    int stage_no;
+    EilMessage *message_table;
+    u8 *message_flags;
+    int mes_no;
+    int n_messages;
+
+    stage_no = gamew.stage;
+    message_table = eil_stage_words[stage_no];
+    if (!message_table) return;
+    n_messages = EilMessageCount(message_table);
+    message_flags = EilEventMessageFlags(stage_no);
+    if (!message_flags) return;
+    for (mes_no = 0; mes_no < n_messages; mes_no++)
+        if (!EilEventFlagValue(message_flags, mes_no)) break;
+    if (mes_no == n_messages) return;
+
+    ev->reset = StageTalkTimerReset;
+    ev->wakeup_check = StageTalkWakeUpCheck;
+    ev->wakeup = StageTalkWakeUp;
+    ev->cancel_check = StageTalkCancelCheck;
+    ev->event_func = EilEventStandTalk;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- SCENE, forest: she reads the diary of a child */
+
+/* 16 pages are spread over scenes 1, 5, 16 to 19 and 23. She goes to a page that is near, reads it aloud and never again. Henry cannot make her do
+   it, only stand near her there. */
+
+// PC 0x0044bbb0
+static void ForestReadTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 90, 30);
+}
+
+/* She stands still, within 3 m of him, and there are no enemies in the scene. In scene 16 not before the demo there is over. */
+// PC 0x0044bbd0
+static int ForestReadWakeUpCheck(EileenWork *eil)
+{
+    PlayerExtInfo *info = &player_ext_info[1];
+
+    if (info->status) return 0;
+    if (eil->distance_to_henry > METER(3.0f)) return 0;
+    if (EilBattleSceneLeftEnemyCheck(eil) > 0) return 0;
+    if (eil->scene_no == 16 && !EVENT_FLAG_CHECK(EVENT_FR16_DEMO_OVER)) return 0;
+    return 1;
+}
+
+// PC 0x0044bc30
+static int ForestReadCancelCheck(EileenWork *eil, EventUnit *ev)
+{
+    if (eil->hit_status == EIL_HIT_HENRY_ATTACK) {
+        ev->cancel_type = CANCEL_HIT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    if (eil->battle_target) {
+        ev->cancel_type = CANCEL_HIT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    if (eil->distance_to_henry > METER(6.0f)) {
+        ev->cancel_type = CANCEL_HENRY_LEFT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    return 0;
+}
+
+/* Looks for a page that she has not read, that is within 3 m of her, and with no wall in between.
+   work0: how many pages this scene has, and the first of them in forest_words; work1: the page she goes to */
+// PC 0x0044bcc0
+static int ForestReadWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    int target_no = -1;
+    int no;
+    EilForestWords *fwords;
+    u8 *words_flags;
+    int i;
+
+    words_flags = EilEventMessageForestWordsFlags();
+    for (i = 0; i < ev->work0.ss[0]; i++) {
+        sgVec4 v;
+        float r;
+
+        no = ev->work0.ss[1] + i;
+        fwords = &forest_words[no];
+        if (EilEventFlagValue(words_flags, fwords->words_no)) continue;
+        sgVector3Sub(v, fwords->stand_point, eil->local_pos);
+        r = sgVector3Dot(v, v);
+        if (r > 600.0f * 600.0f) continue;      /* 3 m */
+        if (EilCheckHurdle(eil, fwords->stand_point)) continue;
+        target_no = no;
+        break;
+    }
+    if (target_no < 0) return 0;
+    ev->work1.ss[0] = target_no;
+    return 1;
+}
+
+/* Makes the unit if this scene has pages that she has not read yet. */
+// PC 0x0044d2e0
+static void ForestReadEventCreate(EventUnit *ev)
+{
+    int scene = gamew.scene;
+    int i;
+    int start_index = -1;
+    int n_words = 0;
+    int n_left_words;
+    u8 *words_flags;
+
+    /* scene 23, where the wheelchair stands: not while Henry has all parts of the doll and is to put them into it */
+    if (scene == 23 && EVENT_FLAG_CHECK(EVENT_DOLLS_HEAD) && EVENT_FLAG_CHECK(EVENT_DOLLS_RIGHT_ARM) && EVENT_FLAG_CHECK(EVENT_DOLLS_LEFT_ARM)
+        && EVENT_FLAG_CHECK(EVENT_DOLLS_RIGHT_LEG) && EVENT_FLAG_CHECK(EVENT_DOLLS_LEFT_LEG) && !EVENT_FLAG_CHECK(EVENT_DOLL_PARTS_LAID)) return;
+
+    /* BUG (original): there are only 16 pages. The 17th is made of the two variables behind the table; what then stands for its scene is 0x180000,
+       which is no scene, so nothing comes of it. ORDER: but do not move those two */
+    for (i = 0; i < 17; i++) {
+        if (scene == forest_words[i].scene_no) {
+            n_words++;
+            if (start_index < 0) start_index = i;
+        }
+    }
+    if (n_words == 0) return;
+
+    n_left_words = 0;
+    words_flags = EilEventMessageForestWordsFlags();
+    for (i = 0; i < n_words; i++)
+        if (!EilEventFlagValue(words_flags, forest_words[start_index + i].words_no)) n_left_words++;
+    if (n_left_words == 0) return;
+
+    ev->reset = ForestReadTimerReset;
+    ev->wakeup_check = ForestReadWakeUpCheck;
+    ev->wakeup = ForestReadWakeUp;
+    ev->cancel_check = ForestReadCancelCheck;
+    ev->event_func = EilEventForestReadWords;
+    ev->work0.ss[0] = n_words;
+    ev->work0.ss[1] = start_index;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- SCENE, subway, scene 13: the long escalator */
+
+/* As soon as she is more than 2 m from Henry she goes to him, until she is within 1.5 m. */
+
+// PC 0x0044bde0
+static void SubwayEscalatorMoveTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 0, 0);
+}
+
+// PC 0x0044bdb0
+static int SubwayEscalatorMoveWakeUpCheck(EileenWork *eil)
+{
+    if (eil->distance_to_henry > METER(2.0f)) return 1;
+    return 0;
+}
+
+// PC 0x0044bdd0
+static int SubwayEscalatorMoveWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    return 1;
+}
+
+static void SubwayEscalatorMoveCreate(EventUnit *ev)
+{
+    ev->reset = SubwayEscalatorMoveTimerReset;
+    ev->wakeup_check = SubwayEscalatorMoveWakeUpCheck;
+    ev->wakeup = SubwayEscalatorMoveWakeUp;
+    ev->cancel_check = 0;
+    ev->event_func = EilEventSubwayEscalator;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- SCENE, past home, scene 1: the sketchbook */
+
+/* "CM" is the past home. Until the demo with it has been shown (event 55), she goes there as soon as she comes near, and stays before it. */
+
+// PC 0x0044bde0
+static void CMStandTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 0, 0);
+}
+
+/* She is within 6 m of the book and on the same floor. */
+// PC 0x0044bdf0
+static int CMStandWakeUpCheck(EileenWork *eil)
+{
+    sgVec4 v;
+    float r;
+
+    sgVector3Sub(v, cm01_book_position, eil->local_pos);
+    r = sgVector3Length(v);
+    if (r < METER(6.0f) && sgMathAbsF(v[1]) < METER(0.1f)) return 1;
+    return 0;
+}
+
+// PC 0x00401010
+static int CMStandCancelCheck(EileenWork *eil, EventUnit *ev)
+{
+    return 0;
+}
+
+// PC 0x0044bdd0
+static int CMStandWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    return 1;
+}
+
+// PC 0x0044c930
+static void CMStandCreate(EventUnit *ev)
+{
+    if (EVENT_FLAG_CHECK(EVENT_CM01_DEMO_OVER)) return;
+
+    ev->reset = CMStandTimerReset;
+    ev->wakeup_check = CMStandWakeUpCheck;
+    ev->wakeup = CMStandWakeUp;
+    ev->cancel_check = CMStandCancelCheck;
+    ev->event_func = EilEventCMStand;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- INSANE: the curse */
+
+/* From a curse of 0.25 on she talks madly, from about 0.71 on she can also have fits. Where: EileenEventInit. */
+
+// PC 0x0044be80
+static void InsaneTimerReset(EventUnit *ev)
+{
+    EVENT_SET_TIMER(ev, 300, 30);
+}
+
+// PC 0x0044bea0
+static int InsaneWakeUpCheck(EileenWork *eil)
+{
+    if (EilStatusCursedLevel(eil) < EIL_CURSED_SLIGHT) return 0;
+    if (eil->distance_to_henry > METER(15.0f)) return 0;
+    return 1;
+}
+
+/* Lets chance decide whether something happens and what. work0: its place in insane_types */
+// PC 0x0044bee0
+static int InsaneWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    int n_messages;
+    EilMessage *message_table;
+    EilMessage *emes;
+    float r;
+    EilInsaneType *insane;
+    static int tp;
+    int no;
+
+    /* At the full curse one try in ten succeeds, with half of it one in twenty. After a failure she waits ten seconds, at the full curse only little
+       more than one. */
+    r = sgMathRandF() * 10.0f;
+    if (r > eil->curse_value) {
+        InsaneTimerReset(ev);
+        if (eil->curse_value == 1.0f) ev->major_timer /= 8;
+        return 0;
+    }
+
+    message_table = eil_abnormal_messages;
+    n_messages = EilMessageCount(message_table);
+
+    /* the curse from 0.2 to 1 goes over the 13 places of insane_types; then up to two places back or one on, by chance */
+    r = (eil->curse_value - 0.2f) / 0.8f;
+    r = sgMathClampF(r, 0.0f, 1.0f);
+    r *= 12.5f;
+    tp = ftoi(r);
+    no = sgMathRandI() >> 8 & 3;
+    tp = EIL_CLAMP(tp - 2 + no, 0, 12);
+
+    insane = &insane_types[tp];
+    if (insane->voice >= 0) {
+        emes = EilMessagePickup(message_table, insane->voice);
+        ev->event_message = emes;
+    } else {
+        ev->event_message = 0;
+    }
+    ev->work0.ss[0] = tp;
+    return 1;
+}
+
+/* A hit from Henry ends the mad talk, but not a fit. */
+// PC 0x0044c020
+static int InsaneCancelCheck(EileenWork *eil, EventUnit *ev)
+{
+    EilInsaneType *insane = &insane_types[ev->work0.ss[0]];
+
+    if (insane->insane_type > 0) return 0;
+    if (eil->hit_status == EIL_HIT_HENRY_ATTACK) {
+        ev->cancel_type = CANCEL_HIT;
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        return 1;
+    }
+    return 0;
+}
+
+// PC 0x0044d420
+static void InsaneEventCreate(EventUnit *ev)
+{
+    ev->reset = InsaneTimerReset;
+    ev->wakeup_check = InsaneWakeUpCheck;
+    ev->wakeup = InsaneWakeUp;
+    ev->cancel_check = InsaneCancelCheck;
+    ev->event_func = EilEventInsane;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- CANCEL: she breaks off what she was doing */
+
+/* Never begins by itself: EileenEventCheck starts it when the cancel_check of the unit that runs says so. */
+
+// PC 0x00401000
+static void CancelActionReset(EventUnit *ev)
+{
+}
+
+// PC 0x00401010
+static int CancelActionWakeUpCheck(EileenWork *eil)
+{
+    return 0;
+}
+
+/* work0: the sound she makes; 0: none */
+// PC 0x0044c070
+static int CancelActionWakeUp(EileenWork *eil, EventUnit *ev)
+{
+    int no = sgMathRandI() >> 9;
+
+    if (ev->cancel_type == CANCEL_HENRY_LEFT) ev->work0.si = eil_talkquit_sounds[no % 3];
+    else ev->work0.si = 0;
+    return 1;
+}
+
+static void CancelActionCreate(EventUnit *ev)
+{
+    ev->reset = CancelActionReset;
+    ev->wakeup_check = CancelActionWakeUpCheck;
+    ev->wakeup = CancelActionWakeUp;
+    ev->cancel_check = 0;
+    ev->event_func = EilEventCancelTalk;
+    EventUnitReset(ev);
+}
+
+/* ---------------------------------------------------------------- the event_func of the units: one step a frame */
+
+/* EileenWork.event_step says where it is. They steer her by the same orders as the events of the game (EileenCommand...). */
+
+/* The unit that runs is over: its timers begin again, and she stops speaking. */
+// PC 0x0044c990
+static void EventFinish(EileenWork *eil)
+{
+    EilEventWork *eev = &eil_event_work;
+
+    if (eev->event_in_progress >= 0) EventUnitReset(&eev->events[eev->event_in_progress]);
+    eev->event_in_progress = -1;
+    eil->event_step = 0;
+    EileenEventTalkCancel(eil);
+}
+
+/* GET_LEFT: she speaks and looks at him, while she walks on. */
+// PC 0x0044ca10
+static int EilEventNormalTalk(EileenWork *eil, EventUnit *ev)
+{
+    sgVec4 v;
+
+    switch (eil->event_step) {
+    case 0:
+        EileenEventTalkSet(eil, ev->event_message);
+        eil->event_step++;
+        /* fall through */
+    case 1:
+        sgVectorCopy(v, eil->pl_pos);
+        v[1] -= FACE_HEIGHT;
+        EileenCommandTurnFace(v);
+        if (eil->words_end) EventFinish(eil);
+        break;
+    }
+    return 0;
+}
+
+/* STAGE_TALK: she stands, turns to him if he is behind her, and speaks. */
+// PC 0x0044cab0
+static int EilEventStandTalk(EileenWork *eil, EventUnit *ev)
+{
+    sgVec4 v;
+    float r;
+
+    switch (eil->event_step) {
+    case 0:
+        EileenCommandTalk(0);
+        EileenEventTalkSet(eil, ev->event_message);
+        eil->event_step++;
+        /* fall through */
+    case 1:
+        sgVectorCopy(v, eil->pl_pos);
+        v[1] -= FACE_HEIGHT;
+        EileenCommandTurnFace(v);
+        r = eil->to_henry_angle_y;
+        r = sgMathAbsF(r);
+        if (r > RAD(90.0f)) EileenCommandTurn(eil->pl_pos);
+        if (eil->words_end) {
+            EileenCommandTalkStop();
+            EventFinish(eil);
+        }
+        break;
+    }
+    return 0;
+}
+
+/* INSANE: what InsaneWakeUp chose from insane_types. Steps: 0 begins; 1 with words, until they are over; 2 and 3 a fit without words. */
+// PC 0x0044cb90
+static int EilEventInsane(EileenWork *eil, EventUnit *ev)
+{
+    EilInsaneType *insane = &insane_types[ev->work0.ss[0]];
+    sgVec4 v;
+
+    switch (eil->event_step) {
+    case 0:
+        if (insane->insane_type > 0) {
+            int t;
+
+            EileenCommandInsane(insane->insane_type - 1);
+            t = 0;
+            if (insane->voice == 9) t = 64;
+            if (insane->voice == 10) t = 128;
+            eil->insane_timer = t * (sgMathRandI() & 3) + 256;      /* the fit lasts so long at most: 8.5 to 15 or to 21 seconds */
+        } else {
+            EileenCommandTalk(insane->motion);
+        }
+
+        if (ev->event_message) {
+            EileenEventTalkSet(eil, ev->event_message);
+            eil->event_step = 1;
+        } else {
+            eil->event_step = 2;
+        }
+        break;
+
+    case 1:                                     /* until the words are over, or the time of the fit */
+        if (insane->look_henry) {
+            sgVectorCopy(v, eil->pl_pos);
+            v[1] -= FACE_HEIGHT;
+            EileenCommandTurnFace(v);
+        }
+        if (insane->insane_type > 0) {
+            if (eil->insane_timer-- < 0) {
+                EileenCommandInsaneStop();
+                EileenEventTalkCancel(eil);
+            }
+        }
+        if (eil->words_end) {
+            EileenCommandTalkStop();
+            EileenCommandInsaneStop();
+            EventFinish(eil);
+        }
+        break;
+
+    case 2:                                     /* a fit without words */
+        if (insane->insane_type == 2) eil->insane_timer = (sgMathRandI() & 63) + 128;
+        else eil->insane_timer = 0;
+        eil->event_step++;
+        break;
+
+    case 3:
+        if (eil->insane_timer-- < 0) {
+            EileenCommandInsaneStop();
+            EventFinish(eil);
+        }
+        break;
+    }
+    return 0;
+}
+
+/* SCENE, forest: she goes to the page (ForestReadWakeUp) and reads it. */
+// PC 0x0044cd60
+static int EilEventForestReadWords(EileenWork *eil, EventUnit *ev)
+{
+    sgVec4 v;
+    float r;
+    EilForestWords *fwords = &forest_words[ev->work1.ss[0]];
+    u8 *words_flags;
+    EilMessage *emes;
+    EilMessage *message_table;
+    int result;
+
+    EileenCommandTurnFace(fwords->words_point);
+
+    switch (eil->event_step) {
+    case 0:                                     /* she goes there */
+        EileenCommandTalk(EIL_ANIME_WAIT);
+        EileenCommandGo(fwords->stand_point);
+        eil->event_step++;
+        /* fall through */
+    case 1:
+        result = EileenCommandGoResult();
+        if (result == 0) break;
+        if (result < 0) {
+            EventFinish(eil);
+            break;
+        }
+
+        /* and turns to it, if it is behind her */
+        sgVector3Sub(v, fwords->words_point, eil->local_pos);
+        r = AngleZXFromVertices(eil->body_dir, v);
+        r = r >= 0.0f ? r : -r;
+        if (r > RAD(90.0f)) {
+            EileenCommandTurn(fwords->words_point);
+            eil->event_step++;
+        } else {
+            eil->event_step = 3;
+        }
+        break;
+    case 2:
+        if (EileenCommandTurnResult() == 0) break;
+        eil->event_step++;
+        /* fall through */
+    case 3:                                     /* before the first page of all she says what it is */
+        words_flags = EilEventMessageForestWordsFlags();
+        if (EilEventFlagValue(words_flags, 0) == 0) {
+            if (EileenEventFRReadStyle() == 0) message_table = eil_forest_words_messages;
+            else message_table = eil_forest_words_cursed_messages;
+            emes = EilMessagePickup(message_table, 0);
+            EileenEventTalkSet(eil, emes);
+            EilEventFlagSetValue(words_flags, 0, 1);
+            eil->event_step++;
+        } else {
+            eil->event_step = 5;
+        }
+        break;
+    case 4:
+        if (!eil->words_end) break;
+        eil->event_step = 5;
+        /* fall through */
+    case 5:                                     /* then she reads the page */
+        if (EileenEventFRReadStyle() == 0) message_table = eil_forest_words_messages;
+        else message_table = eil_forest_words_cursed_messages;
+        emes = EilMessagePickup(message_table, fwords->words_no);
+        EileenEventTalkSet(eil, emes);
+        eil->event_step++;
+        /* fall through */
+    case 6:
+        if (!eil->words_end) break;
+
+        /* only now it counts as read: if she was interrupted she begins again next time */
+        words_flags = EilEventMessageForestWordsFlags();
+        EilEventFlagSetValue(words_flags, fwords->words_no, 1);
+        EileenCommandTurnFace(0);
+        EileenCommandTalkStop();
+        EventFinish(eil);
+        break;
+    }
+    return 0;
+}
+
+/* SCENE, past home: she goes to within 1 m of the sketchbook, turns to it and stays there; she no longer follows Henry. The unit
+   never ends by itself. */
+// PC 0x0044c0c0
+static int EilEventCMStand(EileenWork *eil, EventUnit *ev)
+{
+    sgVec4 v;
+    float r;
+    int result;
+
+    EileenCommandTurnFace(cm01_book_position);
+
+    switch (eil->event_step) {
+    case 0:
+        EileenSetAlone();
+        EileenCommandTalk(EIL_ANIME_WAIT);
+        sgVector3Sub(v, eil->local_pos, cm01_book_position);
+        sgVector3Normalize(v, v);
+        sgVector3Scale(v, v, METER(1.0f));
+        sgVector3Add(v, cm01_book_position, v);
+        EileenCommandGo(v);
+
+        /* This takes the place of what EileenSetAlone wrote. So if Henry leaves the scene with her near him, she comes along after all; if she stays,
+           no enemy there will hurt her. */
+        eil->status_when_end = EIL_END_SAFE;
+        eil->event_step++;
+        /* fall through */
+    case 1:
+        result = EileenCommandGoResult();
+        if (result == 0) break;
+        sgVector3Sub(v, cm01_book_position, eil->local_pos);
+        r = AngleZXFromVertices(eil->body_dir, v);
+        r = sgMathAbsF(r);
+        if (r > RAD(60.0f)) {
+            EileenCommandTurn(cm01_book_position);
+            eil->event_step++;
+        } else {
+            eil->event_step = 3;
+        }
+        break;
+    case 2:
+        result = EileenCommandTurnResult();
+        if (result == 0) break;
+        eil->event_step++;
+        /* fall through */
+    case 3:                                     /* she was pushed: she turns, or beyond 2.5 m goes, back to it */
+        sgVector3Sub(v, cm01_book_position, eil->local_pos);
+        r = AngleZXFromVertices(eil->body_dir, v);
+        r = sgMathAbsF(r);
+        if (r > RAD(60.0f)) eil->event_step = 1;
+        r = sgVector3Length(v);
+        if (r > METER(2.5f)) eil->event_step = 0;
+        break;
+    }
+    return 0;
+}
+
+/* SCENE, subway: she goes to where Henry is now. */
+// PC 0x0044cf70
+static int EilEventSubwayEscalator(EileenWork *eil, EventUnit *ev)
+{
+    sgVec4 v;
+
+    switch (eil->event_step) {
+    case 0:
+        sgVectorCopy(v, eil->pl_pos);
+        v[1] -= FACE_HEIGHT;
+        EileenCommandTurnFace(v);
+        EileenCommandGo(eil->pl_pos);
+        if (eil->distance_to_henry < 300.0) {   /* 1.5 m: she goes to where she is, and so stops */
+            EileenCommandGo(eil->local_pos);
+            EileenCommandTurnFace(0);
+            EventFinish(eil);
+        }
+        break;
+    }
+    return 0;
+}
+
+/* CANCEL: the sound that CancelActionWakeUp chose. */
+// PC 0x0044d000
+static int EilEventCancelTalk(EileenWork *eil, EventUnit *ev)
+{
+    switch (eil->event_step) {
+    case 0:
+        eil->event_step++;
+        break;
+    case 1:
+        if (ev->work0.si) EilSe(eil, ev->work0.si);
+        eil->event_step++;
+        /* fall through */
+    case 2:
+        EventFinish(eil);
+        break;
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------- called by eileen.c */
+
+/* She comes into the game (EileenCall). */
+// PC 0x0044c310
+void EileenEventStaticInit(void)
+{
+    stage_talk_long_timer = 0;
+    stage_talk_current_stage = 0;
+}
+
+/* A scene begins with her in it: which units there are. */
+// PC 0x0044d470
+void EileenEventInit(EileenWork *eil)
+{
+    EilEventWork *eev = &eil_event_work;
+    int i;
+
+    /* in a new world she says nothing about it for the first 30 seconds */
+    if (stage_talk_current_stage != gamew.stage) {
+        stage_talk_long_timer = 900;
+        stage_talk_current_stage = gamew.stage;
+    }
+
+    for (i = 0; i < EIL_EVENT_MAX; i++) EventUnitClear(&eev->events[i]);
+    eev->event_in_progress = -1;
+    if (gamew.stage == GAME_STAGE_SPIRAL && gamew.scene == 7) return;           /* a fight: nothing at all */
+
+    CancelActionCreate(&eev->events[EIL_EVENT_CANCEL]);
+    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == 13) SubwayEscalatorMoveCreate(&eev->events[EIL_EVENT_SCENE]);
+    if (gamew.stage == GAME_STAGE_PAST_HOME && gamew.scene == 1) CMStandCreate(&eev->events[EIL_EVENT_SCENE]);
+    if (gamew.stage == GAME_STAGE_FOREST) ForestReadEventCreate(&eev->events[EIL_EVENT_SCENE]);
+
+    /* The others not while an event with files of its own, such as a demo, still waits in this scene, nor where the FAT is or may come. In the past
+       home only outside scenes 1 to 10, after the door of room 302 has opened, and there without GET_LEFT. */
+    if (!EventEileenCheckTalkingPossible()) return;
+    if (EnemyCheckAppearFat()) return;
+    if (gamew.stage == GAME_STAGE_PAST_HOME) {
+        if (gamew.scene >= 1 && gamew.scene <= 10) return;
+        if (!EVENT_FLAG_CHECK(EVENT_FRONT_DOOR_OPEN)) return;
+    } else {
+        GetLeftEventCreate(&eev->events[EIL_EVENT_GET_LEFT]);
+    }
+    InsaneEventCreate(&eev->events[EIL_EVENT_INSANE]);
+
+    /* no words about the place where there are enemies, nor in the three cells of the top floor with a hole in the floor
+       (mz_hole_stand_points) */
+    if (EilBattleSceneLeftEnemyCheck(eil) > 0) return;
+    if (gamew.stage == GAME_STAGE_WATER && (gamew.scene == 25 || gamew.scene == 28 || gamew.scene == 29)) return;
+    StageTalkEventCreate(&eev->events[EIL_EVENT_STAGE_TALK]);
+}
+
+/* One frame: ends the unit that runs, if its cancel_check says so; if none runs, lets one begin. Also keeps the curse hidden until the film in scene
+   23 of the subway.
+
+   If several units are ready only the last is asked, also when its wakeup says no again and again. So in a scene of the forest that had unread pages
+   when it began she says nothing else while she stands near Henry, even with no page in reach or all of them read. */
+// PC 0x0044d050
+void EileenEventCheck(EileenWork *eil)
+{
+    EilEventWork *eev = &eil_event_work;
+    EventUnit *ev;
+    int wakeup_event;
+    int i;
+    PlayerExtInfo *info = &player_ext_info[1];
+
+    if (!EVENT_FLAG_CHECK(EVENT_SB23_FILM_OVER)) eil->curse_value_current = 0.0f;
+    if (eil->out_of_scene) return;
+
+    wakeup_event = -1;
+    if (stage_talk_long_timer) stage_talk_long_timer--;
+    if (info->status == PLAYER_STAT_DEAD) return;           /* she lies on the floor, or Henry is dead */
+
+    if (eev->event_in_progress >= 0) {
+        ev = &eev->events[eev->event_in_progress];
+        if (EventUnitCancelCheck(ev, eil)) {
+            eev->events[EIL_EVENT_CANCEL].cancel_type = ev->cancel_type;
+            EventFinish(eil);
+            if (EventUnitStart(&eev->events[EIL_EVENT_CANCEL], eil)) eev->event_in_progress = EIL_EVENT_CANCEL;
+        }
+        return;
+    }
+
+    for (i = 0; i < EIL_EVENT_MAX; i++)
+        if (EventUnitProcess(&eev->events[i], eil)) wakeup_event = i;
+    if (wakeup_event >= 0)
+        if (EventUnitStart(&eev->events[wakeup_event], eil)) eev->event_in_progress = wakeup_event;
+}
+
+/* One frame of the unit that runs. */
+// PC 0x0044c320
+void EileenEventProcess(EileenWork *eil)
+{
+    int i;
+    EilEventWork *eev = &eil_event_work;
+
+    for (i = 0; i < EIL_EVENT_MAX; i++) EventUnitDo(&eev->events[i], eil);
+}
+
+/* ---------------------------------------------------------------- her words: voice and subtitle, one part of a message after the other */
+
+/* She is to say this message. Returns 0 if she is still speaking. words_end becomes 1 when it is over. */
+// PC 0x0044c360
+int EileenEventTalkSet(EileenWork *eil, EilMessage *emes)
+{
+    if (eil->current_message) return 0;
+    eil->current_message = emes;
+    eil->talk_step = 0;
+    eil->words_end = 0;
+    eil->speaking = 0;
+    return 1;
+}
+
+/* She falls silent at once. */
+// PC 0x0044c3a0
+void EileenEventTalkCancel(EileenWork *eil)
+{
+    if (!eil->current_message) return;
+    eil->current_message = 0;
+    eil->speaking = 0;
+    eil->words_end = 1;
+    eil->talk_step = 0;
+    MessageClear();
+    StreamStop(SD_FADE_AT_ONCE);
+}
+
+/* One frame of her speaking. The further the player is from her, the fainter are the subtitle and the voice: full up to 2 m, nothing from 10 m on.
+   EileenWork.talk_step: 0 silent, 1 loads the voice, 2 begins when it is loaded, 3 speaks, 4 the end. */
+// PC 0x0044c3e0
+void EileenEventTalk(EileenWork *eil)
+{
+    EilMessage *emes;
+    float alpha;
+    static _SubtitleMessageData message_data;
+
+    switch (eil->talk_step) {
+    default:
+        emes = eil->current_message;
+        if (!emes) return;
+        eil->talk_step = 1;
+        eil->talk_timer = 0;
+        /* fall through */
+    case 1:                                     /* while the PC still plays sound 90035, a message ends before it begins; why is not known */
+        emes = eil->current_message;
+        if (pcSoundIsMz35Over()) {
+            if (emes->voice_no) StreamReady(emes->voice_no, SD_TRACK_AUTO);
+            eil->talk_step = 2;
+        } else {
+            eil->talk_step = 4;
+        }
+        break;
+
+    case 2:
+        emes = eil->current_message;
+        if (emes->voice_no && !StreamReadyOK()) return;
+        if (emes->voice_no) StreamPlay();
+        eil->speaking = 1;
+        eil->talk_step = 3;
+        message_data.pack_id = emes->message_pack_id;
+        message_data.msg_id = emes->message_id;
+        message_data.time = 1.0f;
+        /* fall through */
+    case 3:
+        PlayableSubtitleHandlerInit();
+        PlayableSubtitleMessageDataInit(&message_data);
+        {
+            float *pos = eil->local_pos;
+
+            alpha = SubTitleMessageAlphaFromPos(METER(2.0f), METER(10.0f), pos);
+        }
+        PlayableSubtitleMessageSetAlpha(ftoi(alpha * 128.0f));
+        StreamSetVolume(alpha);
+        PlayableSubtitleCall();
+
+        /* is this part over? */
+        eil->talk_timer++;
+        emes = eil->current_message;
+        if (emes->frames) {
+            if (eil->talk_timer < emes->frames * 30 / 30) return;
+        } else {
+            if (emes->voice_no && !StreamIsPlayEnd(emes->voice_no)) return;
+        }
+
+        eil->speaking = 0;
+        emes = eil->current_message;
+        if (emes->last == 0) {
+            eil->talk_step = 4;
+        } else {
+            eil->current_message = emes + 1;
+            eil->talk_step = 1;
+        }
+        break;
+
+    case 4:
+        MessageClear();
+        eil->current_message = 0;
+        eil->speaking = 0;
+        eil->words_end = 1;
+        eil->talk_step = 0;
+        break;
+    }
+}
+
+/* ---------------------------------------------------------------- for the events of the game */
+
+/* Returns how she reads the diary in the forest: 1 like the child who wrote it, if the curse on her is 0.5 or more, else 0. */
+// PC 0x0044c5e0
+int EileenEventFRReadStyle(void)
+{
+    sfObj *obj = EileenObj();
+    EileenWork *eil = 0;
+    EilCursedLevel lv;
+
+    if (obj) eil = EIL_WORK(obj);
+    if (eil) lv = EilStatusCursedLevel(eil);
+    else lv = EilStatusCursedLevelSaved();
+    if (lv >= EIL_CURSED_MIDDLE) return 1;
+    return 0;
+}
+
+/* Returns how she is in the demos of the past home, which exist in three forms (game_pasthome.c): 0 well, 1 the curse is above 0.4, 2 it is 0.7 or
+   more. */
+// PC 0x0044c620
+int EileenEventCMDemoType(void)
+{
+    sfObj *obj = EileenObj();
+    EileenWork *eil = 0;
+    EilCursedLevel lv;
+    float cr;
+
+    if (obj) eil = EIL_WORK(obj);
+    if (eil) {
+        lv = EilStatusCursedLevel(eil);
+        cr = eil->curse_value;
+    } else {
+        lv = EilStatusCursedLevelSaved();
+        cr = EileenSaveDataGet()->cursed_ratio;
+    }
+    if (lv >= EIL_CURSED_SERIOUS) return 2;
+    if (cr > 0.4f) return 1;
+    return 0;
+}
+
+/* She has died in the last fight; it is remembered for the ending. */
+// PC 0x0044c680
+void EileenEventLastBattleDeadSet(void)
+{
+    u8 *flags = EilEventFlags();
+
+    EilEventFlagSetValue(flags, 0, 1);
+}
+
+/* Returns 1 if she died in the last fight. */
+// PC 0x0044c6a0
+int EileenEventEndingType(void)
+{
+    u8 *flags = EilEventFlags();
+
+    return EilEventFlagValue(flags, 0) != 0;
+}
+
+/* ---- the water prison ("MZ"): Henry jumps through the hole in the floor of a cell. During the demo she stands beside the hole, but only in the
+   three cells of the top floor; afterwards she stays in the cell (ev_water0_mz_jump_end) */
+static EilStandPoint mz_hole_stand_points[4] = {
+    { { -1056.0f, 0.0f, -622.0f, 1.0f }, 0.45f, 25 },
+    { { 1187.0f, 0.0f, -304.0f, 1.0f }, -1.9f, 28 },
+    { { 1031.0f, 0.0f, 643.0f, 1.0f }, -2.9f, 29 },
+    { { 0.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0 }
+};
+
+/* Puts her to the place for this scene; without one she stays where she is. */
+// PC 0x0044c6c0
+static void MZHoleStandSet(int scene_no)
+{
+    sfObj *obj = EileenObj();
+    EileenWork *eil;
+    EilStandPoint *stand;
+    sgVec4 q;
+    sgVec4 v;
+
+    for (stand = mz_hole_stand_points; stand->scene_no; stand++)
+        if (stand->scene_no == scene_no) break;
+    if (!stand->scene_no) return;
+
+    sgQuatFromAxisAngle(q, sg_vector_unit_y, stand->rot_y);
+    eil = EIL_WORK(obj);
+    sfCharacterSetTrans(eil->chara, stand->pos);
+    sfCharacterSetRot(eil->chara, q);
+    sgQuatMulVector(v, q, sg_vector_unit_z);
+    sgVectorCopy(eil->body_dir, v);
+}
+
+// PC 0x0044c770
+void EileenEventMZHoleStand(void)
+{
+    if (EileenExistence() != 1) return;
+    MZHoleStandSet(gamew.scene);
+    EileenDemoDisplayOn();
+    EileenCommandTalk(EIL_ANIME_WAIT);
+    EileenCommandTurnFace(0);
+}
+
+// PC 0x0044c7a0
+void EileenEventMZHoleStandEnd(void)
+{
+    if (EileenExistence() != 1) return;
+    EileenCommandTalkStop();
+    EileenDemoDisplayOff();
+}
+
+/* ---- the water prison: Henry looks through a peephole into cell scene_no. If she waits in that cell, she is shown there, only standing */
+// PC 0x0044c7c0
+void EileenEventMZPeepStandSet(int scene_no)
+{
+    sfObj *optr;
+
+    if (!EileenExistence()) return;
+    if (EileenSaveDataGet()->stay_scene != scene_no) return;
+    optr = sfObjAllocate();
+    if (optr) sfObjConstruct(optr, EileenStand);
+    stand_obj = optr;
+}
+
+// PC 0x0044c800
+void EileenEventMZPeepStandEnd(void)
+{
+    if (stand_obj) GameObjDestruct(stand_obj);
+    stand_obj = 0;
+}
+
+/* ---- the subway ("SB"), scene 20: during the demo of event 172 she turns to this place and stands */
+// PC 0x0044c820
+void EileenEventSBStandStart(void)
+{
+    static sgVec4 turn_target = { 560.0f, 0.0f, 580.0f, 1.0f };
+
+    if (EileenExistence() != 1) return;
+    EileenCommandTurn(turn_target);
+    EileenCommandTalk(EIL_ANIME_WAIT);
+    EileenDemoDisplayOn();
+}
+
+// PC 0x0044c7a0
+void EileenEventSBStandEnd(void)
+{
+    if (EileenExistence() != 1) return;
+    EileenCommandTalkStop();
+    EileenDemoDisplayOff();
+}
+
+/* ---- the building ("BD"), scene 12: the two lifts. When one is made or starts, she must be on it with Henry: if no wall is between them and she
+   still stands at its door, she is moved inside */
+// PC 0x0044c850
+void EileenEventBD12StandSet(void)
+{
+    static sgVec4 bd12_pos = { -177.38f, -1.248f, -852.73f, 0.0f };             /* neither of these is used */
+    static sgVec4 bd12_dir = { 0.628f, 0.0f, 0.77813f, 0.0f };
+    sfObj *obj = EileenObj();
+    EileenWork *eil;
+    sgVec4 pos;
+
+    if (EileenExistence() != 1) return;
+    eil = EIL_WORK(obj);
+    if (EilCheckHurdle(eil, eil->pl_pos)) return;
+
+    EilGetPos(eil, pos);
+    if (pos[2] < -300.0f) {
+        pos[2] = -300.0f;
+        sfCharacterSetTrans(eil->chara, pos);
+    }
+}
+
+/* The lift moves: she is as high as Henry, unless a wall is between them. */
+// PC 0x0044c8c0
+void EileenEventBD12StandUpDown(void)
+{
+    sfObj *obj = EileenObj();
+    EileenWork *eil;
+    sgVec4 pos;
+    sgVec4 pl_pos;
+
+    if (EileenExistence() != 1) return;
+    eil = EIL_WORK(obj);
+    if (EilCheckHurdle(eil, eil->pl_pos)) return;
+
+    EilGetPos(eil, pos);
+    PlayerGetPos(pl_pos, PLAYER_HENRY);
+    pos[1] = pl_pos[1];
+    sfCharacterSetTrans(eil->chara, pos);
+}

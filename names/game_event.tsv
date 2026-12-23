@@ -1,0 +1,197 @@
+pc_address	name	why
+0x004fe160	EventInstEventNumber	returns the first field; the prototype calls this name at the same place (EventEndFlagSetFinish); merged with an identical function
+0x00550d60	EventInstInitFunc	returns the field at 8; the prototype calls this name at the same place (EventFuncInit); merged with an identical function
+0x004fe300	EventInstDrawAfFunc	returns the field at 0x30; the prototype calls this name at the same place (EventDrawAfterfilter); merged with an identical function
+0x004194b0	EventInstSetTriggerCheckFunc	sets the field at 4; the prototype calls this name at the same place (getitem_func_fullcheck); merged with an identical function
+0x004194c0	EventInstSetInitFunc	sets the field at 8; the prototype calls this name at the same place (getitem_func_fullcheck); merged with an identical function
+0x00519220	sfFileFree	returns its argument; the prototype calls this name at the same place (EventFileFree); merged with an identical function
+0x00618430	eitalk_check	table: a list for each stage, as in the prototype; nothing on the PC reads it
+0x004cd690	ev_cmn_objhit_checkfunc_item	EventHitConstruct stores it where the prototype stores this name; merged with ev_cmn_trgchk_mcd
+0x0052b290	GameObjGetWorkEvent	returns the object's idata; the prototype calls this name at the same place (EventObjConstruct); merged with GameObjGetWorkEnemy
+0x006184e4	evdrv_def_getitem	EventObjConstruct uses it where the prototype uses this name
+0x004d1df0	PlayableSubtitleVariousInit	EventPreObjExec calls it where the prototype calls this name; matching source
+0x004d1fe0	PlayableSubtitleEnd	global in the prototype, as the callers in other files need; its callee PlayableSubtitleMessageEnd is static there and inlined here
+0x00618abc	MsgCommon_QustionEnterHole	message program: its place in the row follows the prototype's list, with the same commands
+0x00618af8	MsgCommon_LockedKey	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b10	MsgCommon_OpenKey	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b28	MsgCommon_BrokenKey	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b40	MsgCommon_HardClose	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b58	MsgCommon_BacksideLock	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b70	MsgCommon_NotWorrisome	message program: its place in the row follows the prototype's list, with the same commands
+0x00618b88	MsgCommon_DontCare	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ba0	MsgCommon_CantUse	message program: its place in the row follows the prototype's list, with the same commands
+0x00618bb8	MsgCommon_EileenCantPlaced	message program: its place in the row follows the prototype's list, with the same commands
+0x00618bd0	MsgCommon_LadderUp	message program: its place in the row follows the prototype's list, with the same commands
+0x00618bfc	MsgCommon_LadderDown	message program: its place in the row follows the prototype's list, with the same commands
+0x00618c28	MsgCommon_LadderUpDown	message program: its place in the row follows the prototype's list, with the same commands
+0x00618c60	MsgCommon_DummyQustionGet	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ca0	MsgCommon_QustionGetSilverBullet	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ce0	MsgCommon_QustionGetCandle	message program: its place in the row follows the prototype's list, with the same commands
+0x00618d20	MsgCommon_QustionGetMedallion	message program: its place in the row follows the prototype's list, with the same commands
+0x00618d60	MsgCommon_QustionGetBulletS	message program: its place in the row follows the prototype's list, with the same commands
+0x00618da0	MsgCommon_QustionGetBulletL	message program: its place in the row follows the prototype's list, with the same commands
+0x00618de0	MsgCommon_QustionGetRedChrism	message program: its place in the row follows the prototype's list, with the same commands
+0x00618e20	MsgCommon_QustionGetLoadsPrayer	message program: its place in the row follows the prototype's list, with the same commands
+0x00618e60	MsgCommon_QustionGetHealthDrink	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ea0	MsgCommon_QustionGetFirstAid	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ee0	MsgCommon_QustionGetAmple	message program: its place in the row follows the prototype's list, with the same commands
+0x00618f20	MsgCommon_QustionGetCutter	message program: its place in the row follows the prototype's list, with the same commands
+0x00618f60	MsgCommon_QustionGetBat	message program: its place in the row follows the prototype's list, with the same commands
+0x00618fa0	MsgCommon_QustionGetDriver	message program: its place in the row follows the prototype's list, with the same commands
+0x00618fe0	MsgCommon_QustionGetSpoon	message program: its place in the row follows the prototype's list, with the same commands
+0x00619020	MsgCommon_QustionGet3rdIron	message program: its place in the row follows the prototype's list, with the same commands
+0x00619060	MsgCommon_QustionGet4shIron	message program: its place in the row follows the prototype's list, with the same commands
+0x006190a0	MsgCommon_QustionGet5thIron	message program: its place in the row follows the prototype's list, with the same commands
+0x006190e0	MsgCommon_QustionGet6thIron	message program: its place in the row follows the prototype's list, with the same commands
+0x00619120	MsgCommon_QustionGet7thIron	message program: its place in the row follows the prototype's list, with the same commands
+0x00619160	MsgCommon_QustionGet8thIron	message program: its place in the row follows the prototype's list, with the same commands
+0x006191a0	MsgCommon_QustionGet9thIron	message program: its place in the row follows the prototype's list, with the same commands
+0x006191e0	MsgCommon_QustionGetPitchingWedge	message program: its place in the row follows the prototype's list, with the same commands
+0x00619220	MsgCommon_QustionGetSandWedge	message program: its place in the row follows the prototype's list, with the same commands
+0x00619260	MsgCommon_QustionGetPutter	message program: its place in the row follows the prototype's list, with the same commands
+0x006192a0	MsgCommon_QustionGetDriver_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006192e0	MsgCommon_QustionGetSpoon_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619320	MsgCommon_QustionGet3rdIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619360	MsgCommon_QustionGet4shIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006193a0	MsgCommon_QustionGet5thIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006193e0	MsgCommon_QustionGet6thIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619420	MsgCommon_QustionGet7thIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619460	MsgCommon_QustionGet8thIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006194a0	MsgCommon_QustionGet9thIron_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006194e0	MsgCommon_QustionGetPitchingWedge_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619520	MsgCommon_QustionGetSandWedge_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x00619560	MsgCommon_QustionGetPutter_Broken	message program: its place in the row follows the prototype's list, with the same commands
+0x006195a0	MsgCommon_QustionGetWine	message program: its place in the row follows the prototype's list, with the same commands
+0x006195e0	MsgCommon_QustionGetBrokenWine	message program: its place in the row follows the prototype's list, with the same commands
+0x00619620	MsgCommon_QustionGetStangun	message program: its place in the row follows the prototype's list, with the same commands
+0x00619660	MsgCommon_QustionGetSpray	message program: its place in the row follows the prototype's list, with the same commands
+0x006196a0	MsgCommon_QustionPipe	message program: its place in the row follows the prototype's list, with the same commands
+0x00619728	MsgCommon_QustionGetFinisher	message program: its place in the row follows the prototype's list, with the same commands
+0x00619768	MsgCommon_QuestionMetalBat	message program: its place in the row follows the prototype's list, with the same commands
+0x006197a8	MsgCommon_QuestionChainsaw	message program: its place in the row follows the prototype's list, with the same commands
+0x006197e8	MsgCommon_QuestionBrownJack	message program: its place in the row follows the prototype's list, with the same commands
+0x00619828	MsgCommon_QuestionChain	message program: its place in the row follows the prototype's list, with the same commands
+0x00619868	MsgCommon_QuestionRevolver	message program: its place in the row follows the prototype's list, with the same commands
+0x006198a8	MsgCommon_QuestionSubMachineGun	message program: its place in the row follows the prototype's list, with the same commands
+0x006198e8	MsgCommon_QuestionHorseWhip	message program: its place in the row follows the prototype's list, with the same commands
+0x00619928	MsgCommon_QuestionDirtyStone1	message program: its place in the row follows the prototype's list, with the same commands
+0x00619968	MsgCommon_QuestionDirtyStone2	message program: its place in the row follows the prototype's list, with the same commands
+0x006199a8	MsgCommon_QuestionDirtyStone3	message program: its place in the row follows the prototype's list, with the same commands
+0x006199e8	MsgCommon_QuestionDirtyStone4	message program: its place in the row follows the prototype's list, with the same commands
+0x00619a28	MsgCommon_QuestionDirtyStone5	message program: its place in the row follows the prototype's list, with the same commands
+0x00619a68	MsgHome0_ie22_porno	message program: its place in the row follows the prototype's list, with the same commands
+0x00619a80	MsgHome0_ie22_floor	message program: its place in the row follows the prototype's list, with the same commands
+0x00619a98	MsgHome0_ie22_desk	message program: its place in the row follows the prototype's list, with the same commands
+0x00619ab0	MsgHome0_ie22_report	message program: its place in the row follows the prototype's list, with the same commands
+0x00619af4	MsgHome0_ie03_doorplate	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b0c	MsgHome0_ie03_end_of_the_holl	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b24	MsgHome0_ie11_end_of_the_holl	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b3c	MsgHome0_ie07_uniform	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b54	MsgHome0_ie08_speeker	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b6c	MsgHome0_ie08_turntable	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b84	MsgHome0_ie08_rack	message program: its place in the row follows the prototype's list, with the same commands
+0x00619b9c	MsgHome0_ie04_light	message program: its place in the row follows the prototype's list, with the same commands
+0x00619bb4	MsgHome0_ie05_lamp	message program: its place in the row follows the prototype's list, with the same commands
+0x00619bcc	MsgHome0_ie06_bookrack	message program: its place in the row follows the prototype's list, with the same commands
+0x00619be4	MsgHome0_ie06_gun_1st	message program: its place in the row follows the prototype's list, with the same commands
+0x00619bfc	MsgHome0_ie06_gun	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c14	MsgHome0_ie06_target	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c2c	MsgHome0_ie18_console	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c44	MsgHome0_ie18_tv	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c5c	MsgHome0_ie18_bookrack	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c74	MsgHome0_ie18_barbell	message program: its place in the row follows the prototype's list, with the same commands
+0x00619c8c	MsgHome0_ie16_toys	message program: its place in the row follows the prototype's list, with the same commands
+0x00619ca4	MsgHome0_ie16_bed	message program: its place in the row follows the prototype's list, with the same commands
+0x00619cbc	MsgHome0_ie16_wall	message program: its place in the row follows the prototype's list, with the same commands
+0x00619cd4	MsgHome0_ie19_kitchen	message program: its place in the row follows the prototype's list, with the same commands
+0x00619cec	MsgHome0_ie19_bottle	message program: its place in the row follows the prototype's list, with the same commands
+0x00619d04	MsgHome0_ie19_bottle_on_the_floor	message program: its place in the row follows the prototype's list, with the same commands
+0x00619d1c	MsgHome0_ie19_bottle_in_the_box	message program: its place in the row follows the prototype's list, with the same commands
+0x00619d34	MsgHome0_ie15_plate	message program: its place in the row follows the prototype's list, with the same commands
+0x00618ae0	MsgCommon_ItemFull	message program: its place in the row follows the prototype's list, with the same commands
+0x006196e0	MsgCommon_QustionGetFinisherEnforce	message program: its place in the row follows the prototype's list, with the same commands
+0x004194b0	sgEMModelSetGlobalTexture	sets the field at 4; the prototype calls this name at the same place (ev_cmn_bg_obj_init); merged with an identical function
+0x0052b290	GameObjGetWorkEvCamera	returns the object's idata; the prototype calls this name at the same place (EventCameraConstruct); merged with GameObjGetWorkEnemy
+0x004ccbf0	DemoModeEnter	matching source; place in the file
+0x004ccc00	DemoModeExit	matching source; place in the file
+0x004ccf70	ev_save_point_trgchk	name ours: not in the prototype's list; matching source
+0x004ccf80	ev_save_point_init	name ours: not in the prototype's list; matching source
+0x004ccfe0	ev_save_point_exec	name ours: not in the prototype's list; matching source
+0x004cd040	ev_save_point_end	name ours: not in the prototype's list; matching source
+0x004cd0f0	SetDemoDefViewAngle	matching source; place in the file
+0x004cd100	GetDemoDefViewAngle	matching source; place in the file
+0x004cd690	ev_cmn_trgchk_mcd	matching source; place in the file
+0x004cd680	ev_cmn_exec_mcd	matching source; place in the file
+0x004cdeb0	ev_goto_spiral_elevator_with_eileen_init	name ours: not in the prototype's list; matching source
+0x004cdf10	ev_goto_spiral_elevator_with_eileen_exec	name ours: not in the prototype's list; matching source
+0x004cdfb0	WakuupDemoSetEnable	matching source; place in the file
+0x004cdfc0	WakuupDemoSetDisable	matching source; place in the file
+0x004ce040	ev_water0_get_underground_key_end	matching source; place in the file
+0x004ce050	EvGetUndergroundKey	matching source; place in the file
+0x004ce090	ev_cmn_trgchk_mcd_msg_list	matching source; place in the file
+0x004ce120	ev_cmn_init_mcd_msg_list	matching source; place in the file
+0x004ce1a0	pausefunc_itembox_exec	matching source; place in the file
+0x004cebd0	EventDriverDrawFunc	matching source; place in the file
+0x004cec30	EventDriverSetSelfAtTrgchk	matching source; place in the file
+0x004cec40	EventDriverSelfAtTrgchk	matching source; place in the file
+0x004cec50	EventDriverWakeUpEvent	matching source; place in the file; the guess was EventDriverWakeUpEventWithType
+0x004ceca0	EventDriverWakeUpEventText	matching source; place in the file
+0x004ced40	eitalk_check_sb_322_323	name ours: not in the prototype's list; matching source
+0x004ced60	eitalk_check_cm_1136_1180	name ours: not in the prototype's list; matching source
+0x004cee10	epilogue_flag_reset	matching source; place in the file
+0x004ceee0	EventEpilogueSet	matching source; place in the file
+0x004cef50	EventEpilogueSetE	name ours: not in the prototype's list; matching source
+0x004cf750	EventInstSetDataFromDriver	matching source; place in the file
+0x004cf770	EventInstExecFunc	matching source; place in the file
+0x004cf780	EventInstDrawFunc	matching source; place in the file
+0x004cf790	EventInstEndFunc	matching source; place in the file
+0x004cf7a0	EventInstEndExitFunc	matching source; place in the file
+0x004cf7b0	EventInstLoadfile	matching source; place in the file
+0x004cf7f0	EventInstAttr	matching source; place in the file
+0x004cf800	EventInstSetExecFunc	matching source; place in the file
+0x004cf810	EventInstSetDrawFunc	matching source; place in the file
+0x004cf820	EventInstSetEndFunc	matching source; place in the file
+0x004cf830	EventInstSetFileList	matching source; place in the file
+0x004cfa70	EventSetDisable	matching source; place in the file
+0x004cfa80	EventSetEnable	matching source; place in the file
+0x004cfab0	EventHandlerGet	matching source; place in the file
+0x004cff30	EventCtrlLinkResetPtr	matching source; place in the file
+0x004cff40	EventCtrlLinkGetPtr	matching source; place in the file; the guess was EventCtrlLinkResetPtr
+0x004d02b0	EventActiveTriggerItemKeep	matching source; place in the file
+0x004d02c0	EventActiveTriggerItem	matching source; place in the file
+0x004d02d0	EventWalterKnockdownSetState	matching source; place in the file
+0x004d0bd0	EventObjCreate	matching source; place in the file
+0x004d0c80	EventPauseFuncSet	matching source; place in the file
+0x004d0c90	EventPauseFuncEnd	matching source; place in the file
+0x004d0ca0	EventPauseReset	matching source; place in the file
+0x004d0d00	EventWakeGetAllNum	matching source; place in the file
+0x004d1330	GetItemMainSub	matching source; place in the file
+0x004d13d0	GetItemMain	matching source; place in the file
+0x004d1550	HoleSetAnotherPlayerPositionRot	matching source; place in the file
+0x004d2010	PlayableSubtitleMessageIsEnd	matching source; place in the file
+0x004d2020	PlayableSubtitleMessageData	matching source; place in the file
+0x004d2030	PlayableSubtitleMessageSetAlpha	matching source; place in the file
+0x004d20e0	textevent_func_init	matching source; place in the file
+0x004d2420	textevent_func_event_exec	matching source; place in the file
+0x00618204	blank_loadfiles	data: matching functions use it so; the contents match
+0x00618208	wake_link_rot_y	data: matching functions use it so; the contents match
+0x0061820c	ev_goto_spiral_with_eileen	data: matching functions use it so; the contents match
+0x00618238	ev_goto_spiral_non_eileen	data: matching functions use it so; the contents match
+0x00618264	ev_goto_spiral_elevator_with_eileen	data: matching functions use it so; the contents match
+0x006182b8	ev_water0_get_underground_key	data: matching functions use it so; the contents match
+0x006181c0	ev_save_point	data: matching functions use it so; the contents match
+0x006182f4	ev_itembox	data: matching functions use it so; the contents match
+0x00618a60	ev_hole_allpurpose	data: matching functions use it so; the contents match
+0x013d8214	mcd_obj	data: matching functions use it so
+0x013d8200	evhit_handler	data: matching functions use it so
+0x00fd198c	evhandler	data: matching functions use it so
+0x013d81e0	hr3ldk_another_data	data: matching functions use it so
+0x00fd18f4	pcUndergroundKeyEvent	data: matching functions use it so
+0x0044bdd0	ev_cmn_bg_char_draw	only returns 1; one copy for many names
+0x0044bdd0	ev_cmn_bg_obj_exec	only returns 1; one copy for many names
+0x0044bdd0	ev_demo_trgchk	only returns 1; one copy for many names
+0x0044bdd0	ev_demo_draw	only returns 1; one copy for many names
+0x0045bf60	ev_cmn_bg_char_GetInst	the only code in the game equal to ours, which follows the prototype; merged
+0x004e5d30	ev_cmn_bg_obj_draw	the only code in the game equal to ours, which follows the prototype; merged with a function of pasthome0
+0x004e5d50	ev_cmn_bg_obj_end	the only code in the game equal to ours, which follows the prototype; merged with a function of pasthome0
+0x004d0cb0	EventWakeListClear	the same code as EventWakeHandlerInit; GamePlayEventConflictSolveAndExecute (game_misc.c) calls it where the prototype does; merged

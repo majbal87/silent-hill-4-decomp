@@ -1,0 +1,105 @@
+pc_address	name	why
+0042bb90	sgQzero	the prototype calls this name from the same place in sgSVRenderInit; it fills memory with zero
+00401000	sgSVRenderInitVUEnv	an empty function, one for many after the linker merged them; the prototype's sgSVRenderInit calls this name at the same place
+00421420	sgLightConstruct	the prototype calls this name from the same place in sgSVRenderInit; code fits (clears 0x50 bytes, sets the flag)
+004fe2f0	sgLightSetType	the prototype calls this name from the same place in sgSVRenderInit; the linker merged it with an identical function of battle_hit.c
+004fe300	sgLightGetType	the prototype calls this name from the same place in sgSVRenderUpdateMatrices; the linker merged it with an identical function of battle_hit.c
+00421290	sgLightDirection	the prototype calls this name from the same place in sgSVRenderUpdateMatrices; returns light + 0x10
+004212e0	sgLightPosition	the prototype calls this name from the same place in sgSVRenderUpdateMatrices; returns light + 0x20
+0041d1d0	sgCameraGetWorldViewMatrix	the prototype calls this name from the same place in sgSVRenderUpdateMatrices
+00425e70	sgSVRenderDrawVolumeVU1	the prototype calls this name from the same place in sgSVRenderDraw; sg_svrender_vd_vu1.c
+00575b00	ktClampFloat	the prototype calls this name from the same place in CalcInfluence
+0042a0a0	sgTERenderWorldViewMatrix	the prototype calls this name from the same place in UpdateViewParams and UpdateReflections
+00425ee0	ktVu0ApplyMatrixXYZ1	the prototype calls this name from the same place in UpdateViewParams; on the PC an inline function whose copy sits before light.c
+00425f80	ktVu0ApplyMatrixXYZ0	the prototype calls this name from the same place in UpdateViewParams; on the PC an inline function whose copy sits before light.c
+00426240	CompareByIntensity	not in Ghidra's function list (only handed to qsort); the prototype's UpdateParallels hands this name to qsort at the same place
+00426280	CompareByInfluence	not in Ghidra's function list (only handed to qsort); the prototype's UpdateExtras hands this name to qsort at the same place
+004262c0	CompareByShadowDensity	not in Ghidra's function list (only handed to qsort); the prototype's UpdateShadows hands this name to qsort at the same place
+00426a90	LightUpdateInfoByPos	not in Ghidra's function list; one jump to UpdateExtras, as in the prototype
+00426ae0	LightGetNthLCM	copies light_work.lcms[n]; place in light.c fits
+00426b00	LightReflectionBrightness	returns light_work.reflection_brightness; place in light.c fits
+00426b10	LightGetReflectionColor	copies light_work.reflection_color; place in light.c fits
+00426b30	LightGetNthViewNHM	copies light_work.vnhm; place in light.c fits
+00426b50	LightNValidExtras	returns light_work.n_valid_extras; place in light.c fits
+00577240	qsort	Microsoft's C library; UpdateParallels calls it where the prototype calls qsort
+00577560	_aligned_malloc	Microsoft's C library: calls _aligned_offset_malloc(size, align, 0)
+0057754b	_aligned_free	Microsoft's C library: frees the pointer kept in front of the block
+004cf770	Model3NSkeletons	the prototype calls this name from the same place in sgTEModelNBones; the linker merged it with an identical function
+00427220	Model3DrawPost	proven in model3.c; sgTERenderDraw calls it where the prototype calls Model3DrawPost (the first guess had Model3DrawPre here, which is 0x426e20)
+00427250	MakeParams	proven in model3.c; Model3Draw calls it where the prototype calls MakeParams (not Model3ExecFunc, which the PC does not have)
+004273f0	TransferDefaultClusterNodes	proven in model3_cluster.c; fills the cluster nodes from the model's default ones (not LoadProgram)
+00427460	ApplyCluster	proven in model3_cluster.c; Model3UpdateClusters calls it where the prototype calls ApplyCluster
+00427660	Model3UpdateClusters	proven in model3_cluster.c; Model3Draw calls it where the prototype calls this name
+004276d0	Model3EnvSetTEST	proven in model3_env.c; sgTERenderStateSetGS_TEST only calls this, as in the prototype
+00427720	Model3EnvResetTEST	proven in model3_env.c; sgTERenderStateResetGS_TEST jumps here, as in the prototype
+00427730	Model3EnvApplyTEST	name ours, PC only; proven in model3_env.c; sets Direct3D's tests from the number Model3EnvSetTEST chose
+00427b60	Model3EnvSetALPHA	proven in model3_env.c; sgTERenderStateSetGS_ALPHA calls it, as in the prototype
+00427b80	Model3EnvResetALPHA	proven in model3_env.c; sgTERenderStateResetGS_ALPHA jumps here, as in the prototype
+00427bb0	Model3EnvSetFBA	proven in model3_env.c; sgTERenderStateSetGS_FBA calls it, as in the prototype
+00427bd0	Model3EnvResetFBA	proven in model3_env.c; sgTERenderStateResetGS_FBA jumps here, as in the prototype
+00427bf0	Model3EnvSetNormalizeNormal	proven in model3_env.c; sgTERenderStateSetNormalNormalize jumps here, as in the prototype
+00427c00	Model3EnvReset	proven in model3_env.c; the prototype's Model3Init and sgTERenderInit call this name at the same places
+00427cc0	Model3WorkSetEquipmentFlagMulti	proven in model3_equip.c; sgTERenderDraw calls it where the prototype calls this name
+00427df0	Model3Init	proven in model3_sub.c; sgTERenderInit calls it where the prototype calls Model3Init
+00427e60	Model3UpdateMatrices	proven in model3_sub.c; Model3Draw calls it where the prototype calls this name
+00428060	ClipFlags	name ours, PC only; proven in model3_sub.c; static, used by Model3BoxClip
+00428170	sgModel3SetTextureDataAddr	proven in model3_texture.c; sgTERenderDraw calls it where the prototype calls this name
+00428180	sgModel3SetGlobalTextureDataAddr	proven in model3_texture.c; sgTERenderDraw calls it where the prototype calls this name
+00428300	sgModel3UpdateTextures	proven in model3_texture.c
+00428430	Model3UpdateTextures	proven in model3_texture.c; one jump to sgModel3UpdateTextures, as in the prototype
+00428440	MakeData	proven in model3_vu1.c; fills all_data, as the prototype's MakeData of model3_vu1.c does
+00428720	EileenSpTexBit	proven in model3_vu1.c; sgTERenderStateSetMultiMap jumps here, as in the prototype
+00428730	Model3Vu1ResetTexture	name ours, PC only; proven in model3_vu1.c
+00428740	SetPartTexture	name ours, PC only; proven in model3_vu1.c (static, DrawPart calls it with the part in eax)
+004287d0	Model3Vu1InitialzeData	proven in model3_vu1.c; sgTERenderInit calls it where the prototype calls this name (InitData is the same code)
+004287f0	DrawPart	proven in model3_vu1.c; draws one part; the name is the prototype's function with the same role, the code is the PC's own
+00429530	DrawSortedParts	name ours, PC only; proven in model3_vu1.c
+00429590	DrawParts	proven in model3_vu1.c; Model3DrawVu1Parts only calls this, as in the prototype (it is not MakeData)
+004297c0	Model3DrawVu1Parts	proven in model3_vu1.c; Model3Draw calls it where the prototype calls this name
+004297d0	Model3DrawVu0Parts	proven in model3_vu1.c; Model3Draw calls it where the prototype calls this name; on the PC it runs DrawParts over the second list of parts
+00429800	ModelCommonWorkInit	proven in model_common.c; sgTERenderInit calls it where the prototype calls this name
+00429830	ModelCommonWorkFlip	proven in model_common.c; Model3Draw calls it where the prototype calls this name (not ModelOtExecPre: the PC has nothing of model_ot.c)
+00429dc0	sgTERenderStateSetGlobalTexture	proven in sg_terender.c; one jump to sgModel3SetGlobalTextureDataAddr, as in the prototype
+00429ed0	sgTERenderStateSetGS_ALPHA	proven in sg_terender.c; calls Model3EnvSetALPHA, as in the prototype
+00429ef0	sgTERenderStateResetGS_ALPHA	proven in sg_terender.c
+00429f00	sgTERenderStateSetGS_TEST	proven in sg_terender.c
+00429f20	sgTERenderStateResetGS_TEST	proven in sg_terender.c
+00429f30	sgTERenderStateSetGS_FBA	proven in sg_terender.c
+00429f50	sgTERenderStateResetGS_FBA	proven in sg_terender.c
+00429f60	sgTERenderStateSetNormalNormalize	proven in sg_terender.c
+00429f70	sgTERenderStateResetNormalNormalize	proven in sg_terender.c
+00429f80	sgTERenderStateSetMultiMap	proven in sg_terender.c; one jump to EileenSpTexBit, as in the prototype
+00429f90	sgTERenderStateSetMultiMapParams	proven in sg_terender.c; one jump to EileenSpMakePacket, as in the prototype
+0042a0b0	sgTERenderViewScreenMatrix	proven in sg_terender.c; Model3Draw calls it where the prototype calls this name
+0042a0c0	sgTERenderCameraPosition	proven in sg_terender.c; Model3Draw calls it where the prototype calls this name
+0042a0d0	sgTERenderInit	proven in sg_terender.c
+0042a240	sgTERenderLightInit	proven in sg_terender_light.c; sgTERenderInit calls it where the prototype calls this name
+0042a620	sgTERenderLightUpdateByScene	proven in sg_terender_light.c; one jump to LightUpdateInfoByScene, as in the prototype
+0042a8b0	SpecularMappingMakeTexture	proven in specularmapping.c
+0042aa40	SpecularMappingInit	proven in specularmapping.c; sgTERenderInit calls it where the prototype calls this name
+0042aa50	SpecularMappingTEX0	proven in specularmapping.c; sgModel3UpdateTextures calls it where the prototype calls this name
+00401000	EileenSpMakePacket	an empty function, one for many after the linker merged them; sgTERenderStateSetMultiMapParams jumps there where the prototype jumps to this name
+00419330	sgTexArcGetTexture	sglib/texture; the linker merged it with the identical sgAnmDataNth; sgModelDefaultTextureLoad calls it where the prototype calls this name
+0042ab80	pcTexArcTexture	name ours, PC only, sglib/texture, not decompiled yet; gives the Direct3D texture of a picture of a texture file
+0042abf0	pcTexArcClutTexture	name ours, PC only, sglib/texture, not decompiled yet; gives the Direct3D texture of a colour table
+0042b1d0	sgTexManageSync	sglib/texture, not decompiled yet; Model3Draw calls it where the prototype calls this name
+0042b210	sgTexManageTexture	sglib/texture, not decompiled yet; sgModelDefaultTextureLoad calls it where the prototype calls this name
+0042b4a0	sgTextureTEX02	sglib/texture, not decompiled yet; sgModelDefaultTextureLoad calls it where the prototype calls this name
+00575b40	ktInitScene	Konami's kt library, not decompiled yet; sgTERenderInit calls it where the prototype calls this name
+00575bf0	ktSetFogColor	kt library; the prototype's sgTERenderInit calls this name at the same place
+00575c10	ktSetFogNearFar	kt library; the prototype's sgTERenderInit calls this name at the same place
+00575cf0	ktSetCrtSize	kt library; the prototype's sgTERenderStateSetCamera calls this name at the same place
+00575d10	ktSetNearClip	kt library; the prototype's sgTERenderStateSetCamera calls this name at the same place
+00575d30	ktSetFarClip	kt library; the prototype's sgTERenderStateSetCamera calls this name at the same place
+00575d50	ktSetZBuffMinMax	kt library; the prototype's sgTERenderStateSetCamera calls this name at the same place
+00575d70	ktSetAtmosphereAmbient	kt library; the prototype's sgTERenderLightAdd calls this name at the same place
+00575dc0	ktSetWorldViewMatrix	kt library; the prototype's sgTERenderStateSetCamera calls this name at the same place
+0058300a	D3DXMatrixTranspose	Microsoft's D3DX: a jump through a pointer to the version for the processor; swaps rows and columns of 16 numbers
+00419330	sgAnmDataNth	proven in sg_animedata.c; repeated here because the row for sgTexArcGetTexture (the same code) would otherwise take the guessed name away
+00401010	ktGetSceneContext	gives 0, one of the many the linker made one; ktInitScene calls it where the prototype's symbol order puts this name (between ktClearLight and ktInitScene)
+00575b30	ktClearLight	proven in src/pc/kt_scene.c; the name is the prototype's, by the order of its symbol table
+00575b60	ktInitSceneContext	proven in src/pc/kt_scene.c; the same
+00575cd0	ktSetProjection	proven in src/pc/kt_scene.c; the same
+00575da0	ktSetFoceClipSize	proven in src/pc/kt_scene.c; the same (the developers' spelling)
+00424f60	SendMeshVU1	proven in sg_svrender_vd_vu1.c (static, mesh in ebx); the prototype's name for the function sgSVRenderDrawVolumeVU1 calls for each mesh; the code is the PC's own
+00425700	DrawVolume	name ours, PC only; proven in sg_svrender_vd_vu1.c; sgSVRenderDrawVolumeVU1 ends with a jump to it

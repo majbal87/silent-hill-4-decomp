@@ -1,0 +1,4 @@
+/* sh4/sys/raster/sf_frame_lost3.c (file and name ours): a file of the game of which only the three numbers of sh4.h are left:
+   its functions were not needed and the linker left them out, or it never had any. That a file stood here is known from its numbers in the
+   program (twelve times from 0x69a0b8 to 0x69a13c, for nine files we know and three we do not), between those of sf_filter_focus.c and sound/adx_file.c. The prototype has no file in this place, so what it was is not known. */
+#include "sh4.h"

@@ -1,0 +1,28 @@
+# What functions left in the game that the linker removed and that nobody has: numbers, two texts and an inline function of a header. The linker
+# keeps a shared piece with the first file whose object has it, even when the function that used it there was removed (docs/final-link.md,
+# "The constants of removed code"); so each of these shows a function of that file, or of a file beside it, that we lack. The pieces are put into
+# the file's object before the link (model.py, add_removed), so that the linker finds them where Konami's did. A line that a source makes needless
+# stops the tools: take it out then.
+source	in front of	piece	where it stands, and what is known
+src/sglib/animation/sg_interp.c	_sgVector3Scale	_sgVectorScale	0x41b560: the header's inline function stands here, among those of this file, and nothing of ours uses it
+src/sglib/animation/sg_interp.c	__real@39800000	__real@bf7fff58	0x5b79c4: -0.99999, 0.99999, 0.00001, the limits of sgQuatFromVertices: functions for quaternions that the prototype's file does not have
+src/sglib/animation/sg_interp.c	__real@39800000	__real@3f7fff58	0x5b79c4: -0.99999, 0.99999, 0.00001, the limits of sgQuatFromVertices: functions for quaternions that the prototype's file does not have
+src/sglib/animation/sg_interp.c	__real@39800000	__real@3727c5ac	0x5b79c4: -0.99999, 0.99999, 0.00001, the limits of sgQuatFromVertices: functions for quaternions that the prototype's file does not have
+src/sglib/animation/sg_interp.c	__real@40400000	__real@40000000	0x5b79d8: 2, pi, 0.5, from the same
+src/sglib/animation/sg_interp.c	__real@40400000	__real@40490fdb	0x5b79d8: 2, pi, 0.5, from the same
+src/sglib/animation/sg_interp.c	__real@40400000	__real@3f000000	0x5b79d8: 2, pi, 0.5, from the same
+src/sglib/renderer/TErender/model3.c		__real@47800000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@457ff000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@40c00000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@47000000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@42a00000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@3c000000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@c47a0000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sglib/renderer/TErender/model3.c		__real@43200000	0x5b7ae8: 65536, 4095, 6, 32768, 80, 1/128, -1000, 160: this file or another from sg_emrender_ot.c to model3_vu1.c
+src/sh4/common/step.c		__real@c3960000	0x5b7d04: -300: this file, the lost one before it, or electric_chair.c's first
+src/sh4/game/effect/filter/game_light_fog.c		__real@43e60000	0x5b7ea8: 460: this file's last, or candlestick_fire.c, cut_particle.c
+src/sh4/game/effect/particle/smoke_rising.c		__real@42200000	0x5b7f90: 40: this file's last or spark_smoke.c's first
+src/sh4/game/effect/particle/water_ripple.c		__real@43a50000	0x5b7fe0: 330: this file's last or eil_anime.c's first
+src/sh4/game/enemy/en_parameter.c		__real@43a00000	0x5b8bf4: 320: one of nine enemy files
+src/pc/kt_scene_lost.c		??_C@_00CNPNBAHC@?$AA@	0x5c91fe, 0x5c9200: "" and "(null)": something that writes text like printf, in one of the last five files
+src/pc/kt_scene_lost.c		??_C@_06OJHGLDPL@?$CInull?$CJ?$AA@	0x5c91fe, 0x5c9200: "" and "(null)": something that writes text like printf, in one of the last five files

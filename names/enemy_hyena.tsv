@@ -1,0 +1,4 @@
+pc_address	name	why
+0x0048c3a0	EnemyHyenaNextStepIssue	stores its argument at next_step (32); names2.tsv had EnemyHyenaAnimeNTInterTime, which gives a float
+0x0048d910	EnemyHyenaSetInvalidWalkAttack	the body is the prototype's: invalid_walkattack_timer by level
+0x00492780	EnemyHyenaControlNT	step 1 of EnemyHyenaControl; the body is the prototype's

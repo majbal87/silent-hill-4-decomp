@@ -1,0 +1,1572 @@
+/* sh4/game/enemy/en_common.c: what every enemy has: its common work, its character, its life from birth to removal, drawing.
+   The files of the single kinds call these functions; nothing here decides what an enemy does. How an enemy hangs in the game: the top of enemy.h.
+
+   Most functions only read or set one field of EnemyObjCommonWork. Before the others it helps to know:
+   - Its common work, its character and its own data lie in its object's memory of 1 KB (sfObj.fwork), which is handed out in order and never given
+     back one by one.
+   - The place others aim at (EnemyObjTargetPos) follows its middle, a point at a height of its own, or the floor under its move part
+     (ENEMY_FLAG_TARGET_IS_...), or stays where EnemyObjSetTargetPos has put it. */
+#include "enemy.h"
+#include "pc_d3d.h"
+#include "sg_terender.h"
+#include "sf_filter.h"                      /* ALPHA_SUB */
+#include <d3d8.h>
+
+static void EnemyObjCalcCharaCenterPos(sfObj *obj);
+static void EnemyObjCalcCharaTargetPos(sfObj *obj);
+
+/* ---------------------------------------------------------------- construction */
+
+/* Gives a new object its common work. The Construct function of each kind calls it before anything that needs that work */
+// PC 0x0045ca70
+void EnemyObjConstruct(sfObj *obj, EnemyKind kind)
+{
+    EnemyObjCommonWork *adr = EnemyObjWorkAllocateDirectAlign16(obj, sizeof(EnemyObjCommonWork));
+
+    obj->work_pt0 = (sfWork *)adr;
+    sgQzero(adr, sizeof(EnemyObjCommonWork));
+    adr->chara_scale = 1.0f;
+    EnemyObjSetKind(obj, kind);
+    if (EnemyObjFixingID(obj)) EnemyObjSetID(obj, EnemyObjFixingID(obj));       /* an id fixed in the table: that of a ghost, the
+                                                   same in all its scenes, or of some enemies in the water prison */
+    EnemyObjSetCondition(obj, ENEMY_CONDITION_NOENTRY);
+    EnemyObjSetAnimeNum(obj, ANIME_NONE);
+    EnemyObjFlagSet(obj, ENEMY_FLAG_TARGET_IS_CENTER);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER_V);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_MOVEPART);
+    EnemyObjResetSoundNumber(obj);
+    sgVu0SendMicroCode();
+}
+
+// PC 0x0045e110
+void EnemyObjCharaConstruct(sfObj *obj, int model_type, int tex_type)
+{
+    sfCharacter *chara;
+    EnemyKind kind;
+    void *modeldata, *texdata, *shadowdata;
+
+    kind = EnemyObjKind(obj);
+    chara = EnemyObjWorkAllocateDirectAlign16(obj, sizeof(sfCharacter));
+    EnemyObjSetChara(obj, chara);
+    modeldata = EnemyModelDataAddress(kind, model_type);
+    texdata = EnemyModelTextureDataAddress(kind, tex_type);
+    shadowdata = EnemyModelShadowDataAddress(kind, model_type);
+    sfCharacterConstruct(chara, modeldata, texdata);
+    EnemyObjSetModelData(obj, modeldata);
+    EnemyObjSetTexData(obj, texdata);
+    if (EnemyMayShowShadowInScene(kind)) sfCharacterSetShadowModel(chara, shadowdata);
+    if (obj->scene_work) {
+        EnemyObjCharaSetDefaultPos(obj);
+        EnemyObjSetPlayerDistance(obj, EnemyMeasureTargetDist(EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER), EnemyObjCharaPos(obj)));
+    }
+}
+
+// PC 0x0045cb50
+void EnemyObjCharaConstructDirect(sfObj *obj, void *modeldata, void *texdata, void *shadowdata)
+{
+    sfCharacter *chara = EnemyObjWorkAllocateDirectAlign16(obj, sizeof(sfCharacter));
+
+    EnemyObjSetChara(obj, chara);
+    sfCharacterConstruct(chara, modeldata, texdata);
+    EnemyObjSetModelData(obj, modeldata);
+    EnemyObjSetTexData(obj, texdata);
+    sfCharacterSetShadowModel(chara, shadowdata);
+}
+
+// PC 0x0045dfe0
+void EnemyObjCharaSetDefaultPos(sfObj *obj)
+{
+    sfCharacter *chara = EnemyObjChara(obj);
+    GameObjEnemyData *pse;
+    sgVec4 pos, rot;
+
+    pse = GameObjGetWorkEnemy(obj);
+    if (!IS_NULL(pse)) {
+        pos[0] = pse->x;
+        pos[1] = pse->y;
+        pos[2] = pse->z;
+        pos[3] = 0.0f;
+        if (pos[1] >= 65536.0f) pos[1] = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[1];     /* that high means: at the player's height */
+        sgQuatFromAxisAngle(rot, sg_vector_unit_y, pse->rot);
+        sfCharacterSetTrans(chara, pos);
+        sfCharacterSetRot(chara, rot);
+        EnemyObjCalcCharaCenterPos(obj);
+    }
+}
+
+/* gives a living enemy another body */
+// PC 0x0045d7e0
+void EnemyObjCharaChange(sfObj *obj, int model_type, int tex_type, int base_anime)
+{
+    sfCharacter *chara;
+    sgVec4 pos, rot;
+    EnemyKind kind;
+    void *modeldata, *texdata, *shadowdata;
+
+    kind = EnemyObjKind(obj);
+    chara = EnemyObjChara(obj);
+    sfCharacterGetTrans(chara, pos);
+    sfCharacterGetRot(chara, rot);
+    EnemyClBackupBoneNumber(obj);
+    EnemyAnimeDestruct(obj);
+    sfCharacterDestruct(chara);
+    modeldata = EnemyModelDataAddress(kind, model_type);
+    texdata = EnemyModelTextureDataAddress(kind, tex_type);
+    sfCharacterConstruct(chara, modeldata, texdata);
+    EnemyObjSetModelData(obj, modeldata);
+    EnemyObjSetTexData(obj, texdata);
+    shadowdata = EnemyModelShadowDataAddress(kind, model_type);
+    if (EnemyMayShowShadowInScene(kind)) sfCharacterSetShadowModel(chara, shadowdata);
+    if (base_anime >= 0) EnemyAnimeConstruct(obj, base_anime);
+    EnemyClRestoreBoneNumber(obj);
+    sfCharacterSetTrans(chara, pos);
+    sfCharacterSetRot(chara, rot);
+}
+
+// PC 0x0045d8f0
+void EnemyObjChangeShadow(sfObj *obj, int model_type)
+{
+    sfCharacter *chara;
+    EnemyKind kind;
+    void *shadowdata;
+
+    kind = EnemyObjKind(obj);
+    chara = EnemyObjChara(obj);
+    shadowdata = EnemyModelShadowDataAddress(kind, model_type);
+    if (EnemyMayShowShadowInScene(kind)) sfCharacterSetShadowModel(chara, shadowdata);
+}
+
+// PC 0x0045d950
+void EnemyObjEraseShadow(sfObj *obj) { sfCharacterSetShadowModel(EnemyObjChara(obj), 0); }
+
+// PC 0x0045d990
+void EnemyObjDisplayShadow(sfObj *obj, int model_type)
+{
+    void *shadowdata = EnemyModelShadowDataAddress(EnemyObjKind(obj), model_type);
+    if (EnemyMayShowShadowInScene(EnemyObjKind(obj))) sfCharacterSetShadowModel(EnemyObjChara(obj), shadowdata);
+}
+
+// PC 0x0045b4a0
+void EnemyObjSetThread(sfObj *obj) { sfObjSetThread(obj, GAME_THREAD_ENEMY); }
+
+/* ---------------------------------------------------------------- what the scene says about this enemy */
+
+// PC 0x0045b4b0
+EnemyFirstStatus EnemyObjFirstStatus(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return ENEMY_STATUS_NORMAL;
+    return pse->ini;
+}
+
+// PC 0x0045b4d0
+void EnemyObjGetDefaultPos(sfObj *obj, float *pos)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+
+    if (IS_NULL(pse)) {
+        pos[0] = 0.0f;
+        pos[1] = 0.0f;
+        pos[2] = 0.0f;
+        pos[3] = 0.0f;
+    } else {
+        pos[0] = pse->x;
+        pos[1] = pse->y;
+        pos[2] = pse->z;
+        pos[3] = 0.0f;
+    }
+}
+
+// PC 0x0045b520
+int EnemyObjType(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return (pse->ini >> 8) & 15;
+}
+
+// PC 0x0045b550
+int EnemyObjType2(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return (pse->ini >> 12) & 15;
+}
+
+// PC 0x0045b580
+int EnemyObjAppearLevel(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->dif;
+}
+
+// PC 0x0045b5a0
+int EnemyObjFlagCheckData(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->flagcheck;
+}
+
+// PC 0x0045b5c0
+int EnemyObjFlagOffCheckData(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->flagoffcheck;
+}
+
+/* ---------------------------------------------------------------- the enemy's step and the fields of its common work */
+
+// PC 0x0045b5e0
+int EnemyObjStep(sfObj *obj) { return obj->step; }
+// PC 0x0045b5f0
+void EnemyObjSetStep(sfObj *obj, int step) { obj->step = step; obj->step_s = 0; }
+// PC 0x0045b610
+int EnemyObjSubStep(sfObj *obj) { return obj->step_s; }
+// PC 0x0045b620
+void EnemyObjSetSubStep(sfObj *obj, int sub_step) { obj->step_s = sub_step; }
+// PC 0x0045b640
+void EnemyObjNextSubStep(sfObj *obj) { obj->step_s++; }
+// PC 0x0045b650
+void EnemyObjPrevSubStep(sfObj *obj) { obj->step_s--; }
+
+// PC 0x0045b660
+int EnemyObjIsCommonWorkExistence(sfObj *obj)
+{
+    int kind;
+    if (!obj) return 0;
+    kind = (short)obj->kind;
+    if (kind > ENEMY_KIND_NOTHING && kind < ENEMY_KIND_MAX && obj->work_pt0) return 1;
+    return 0;
+}
+
+// PC 0x0045b690
+void *EnemyObjWork(sfObj *obj) { return ENEMY_WORK(obj)->work; }
+void EnemyObjSetWork(sfObj *obj, void *pw) { ENEMY_WORK(obj)->work = pw; }
+// PC 0x0045b6a0
+void *EnemyObjGhostCommonWork(sfObj *obj) { return ENEMY_WORK(obj)->ghost_common_work; }
+// PC 0x0045b6b0
+void EnemyObjSetGhostCommonWork(sfObj *obj, void *pw) { ENEMY_WORK(obj)->ghost_common_work = pw; }
+
+// PC 0x0045b6d0
+u32 EnemyObjID(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->id;
+}
+
+void EnemyObjSetID(sfObj *obj, u32 eid)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (!IS_NULL(pse)) pse->id = eid;
+}
+
+u32 EnemyObjFixingID(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->id2;
+}
+
+// PC 0x0045b6f0
+int EnemyObjSerial(sfObj *obj)
+{
+    GameObjEnemyData *pse = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(pse)) return 0;
+    return pse->serial;
+}
+
+// PC 0x0045b710
+EnemyKind EnemyObjKind(sfObj *obj) { return ENEMY_WORK(obj)->kind; }
+void EnemyObjSetKind(sfObj *obj, EnemyKind ekind) { ENEMY_WORK(obj)->kind = ekind; obj->kind = ekind; }
+// PC 0x0045b720
+int EnemyObjParameterType(sfObj *obj) { return ENEMY_WORK(obj)->param_type; }
+// PC 0x0045b730
+void EnemyObjSetParameterType(sfObj *obj, int type) { ENEMY_WORK(obj)->param_type = type; }
+
+// PC 0x0045cbb0
+sfCharacter *EnemyObjChara(sfObj *obj)
+{
+    int kind = (short)obj->kind;
+    if (kind > ENEMY_KIND_NOTHING && kind < ENEMY_KIND_MAX) return ENEMY_WORK(obj)->chara;
+    return EnemySubObjCharacter(obj);
+}
+
+// PC 0x0045b750
+void EnemyObjSetChara(sfObj *obj, sfCharacter *ch) { ENEMY_WORK(obj)->chara = ch; }
+// PC 0x0045cbe0
+void *EnemyObjCharaModel(sfObj *obj) { return &EnemyObjChara(obj)->model_work; }
+// PC 0x0045cc10
+void *EnemyObjCharaAnime(sfObj *obj) { return sfCharacterAnime(EnemyObjChara(obj)); }
+// PC 0x0045b770
+sfObj *EnemyObjNext(sfObj *obj) { return ENEMY_WORK(obj)->nextobj; }
+// PC 0x0045b780
+void EnemyObjSetNext(sfObj *obj, sfObj *next) { ENEMY_WORK(obj)->nextobj = next; }
+// PC 0x0045b7a0
+void *EnemyObjBattleData(sfObj *obj) { return ENEMY_WORK(obj)->battle; }
+// PC 0x0045b7b0
+void EnemyObjSetBattleData(sfObj *obj, void *pbtl) { ENEMY_WORK(obj)->battle = pbtl; }
+// PC 0x0045b7d0
+void *EnemyObjCollisionData(sfObj *obj) { return ENEMY_WORK(obj)->collision; }
+// PC 0x0045b7e0
+void EnemyObjSetCollisionData(sfObj *obj, void *pcol) { ENEMY_WORK(obj)->collision = pcol; }
+// PC 0x0045b800
+void *EnemyObjModelData(sfObj *obj) { return ENEMY_WORK(obj)->model_data; }
+void EnemyObjSetModelData(sfObj *obj, void *modeldata) { ENEMY_WORK(obj)->model_data = modeldata; }
+// PC 0x0045b820
+void *EnemyObjTexData(sfObj *obj) { return ENEMY_WORK(obj)->tex_data; }
+void EnemyObjSetTexData(sfObj *obj, void *texdata) { ENEMY_WORK(obj)->tex_data = texdata; }
+// PC 0x0045b840
+EnemyCondition EnemyObjCondition(sfObj *obj) { return ENEMY_WORK(obj)->condition; }
+// PC 0x0045b850
+void EnemyObjSetCondition(sfObj *obj, EnemyCondition cond) { ENEMY_WORK(obj)->condition = cond; }
+// PC 0x0045b870
+int EnemyObjMode(sfObj *obj) { return ENEMY_WORK(obj)->mode; }
+// PC 0x0045b880
+void EnemyObjSetMode(sfObj *obj, int m) { ENEMY_WORK(obj)->mode = m; }
+// PC 0x0045b8a0
+int EnemyObjAnimeNum(sfObj *obj) { return ENEMY_WORK(obj)->anime; }
+// PC 0x0045b8b0
+void EnemyObjSetAnimeNum(sfObj *obj, int anm) { ENEMY_WORK(obj)->anime = anm; }
+// PC 0x0045b8d0
+void *EnemyObjAnimeWork(sfObj *obj) { return ENEMY_WORK(obj)->anime_work; }
+// PC 0x0045b8e0
+void EnemyObjSetAnimeWork(sfObj *obj, void *aw) { ENEMY_WORK(obj)->anime_work = aw; }
+// PC 0x0045b900
+int EnemyObjFlagCheck(sfObj *obj, EnemyFlag flag) { return (ENEMY_WORK(obj)->flags & (1 << flag)) != 0; }
+// PC 0x0045b930
+void EnemyObjFlagSet(sfObj *obj, EnemyFlag flag) { ENEMY_WORK(obj)->flags |= 1 << flag; }
+// PC 0x0045b950
+void EnemyObjFlagReset(sfObj *obj, EnemyFlag flag) { ENEMY_WORK(obj)->flags &= ~(1 << flag); }
+
+/* MATCH: the brackets around the result, here and in EnemyObjSoundPastTime and EnemyObjLeaveTime */
+// PC 0x0045b970
+float EnemyObjCharaScale(sfObj *obj) { return (ENEMY_WORK(obj)->chara_scale); }
+
+// PC 0x0045b980
+void EnemyObjSetCharaScale(sfObj *obj, float scale)
+{
+    ENEMY_WORK(obj)->chara_scale = scale;
+    if (scale != 1.0f) EnemyObjFlagSet(obj, ENEMY_FLAG_SCALE_ENABLE);
+    else EnemyObjFlagReset(obj, ENEMY_FLAG_SCALE_ENABLE);
+    EnemyAnimeChangeAllScale(obj, scale);
+}
+
+// PC 0x0045b9d0
+float EnemyObjCenterHeight(sfObj *obj) { return ENEMY_WORK(obj)->center_height; }
+
+// PC 0x0045e0a0
+void EnemyObjSetCenterHeight(sfObj *obj, float height)
+{
+    ENEMY_WORK(obj)->center_height = height;
+    EnemyObjCalcCharaCenterPos(obj);
+    if (EnemyObjFlagCheck(obj, ENEMY_FLAG_TARGET_IS_CENTER) && !EnemyObjFlagCheck(obj, ENEMY_FLAG_TARGET_IS_CENTER_V)) {
+        ENEMY_WORK(obj)->target_height = EnemyObjCenterHeight(obj);
+    }
+}
+
+// PC 0x0045b9e0
+float EnemyObjTargetHeight(sfObj *obj) { return ENEMY_WORK(obj)->target_height; }
+
+// PC 0x0045e0d0
+void EnemyObjSetTargetHeight(sfObj *obj, float height)
+{
+    ENEMY_WORK(obj)->target_height = height;
+    EnemyObjFlagSet(obj, ENEMY_FLAG_TARGET_IS_CENTER);
+    EnemyObjFlagSet(obj, ENEMY_FLAG_TARGET_IS_CENTER_V);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_MOVEPART);
+    EnemyObjCalcCharaTargetPos(obj);
+}
+
+// PC 0x0045b9f0
+float EnemyObjFloatHeight(sfObj *obj) { return ENEMY_WORK(obj)->float_height; }
+// PC 0x0045ba00
+void EnemyObjSetFloatHeight(sfObj *obj, float height) { ENEMY_WORK(obj)->float_height = height; }
+// PC 0x0045ba20
+float EnemyObjPlayerDistance(sfObj *obj) { return ENEMY_WORK(obj)->p_dist; }
+void EnemyObjSetPlayerDistance(sfObj *obj, float dist) { ENEMY_WORK(obj)->p_dist = dist; }
+
+// PC 0x0045ba30
+void EnemyObjSetSoundNumber(sfObj *obj, int sd_no, int sd_slot)
+{
+    ENEMY_WORK(obj)->sound_no = sd_no;
+    ENEMY_WORK(obj)->sound_slot = sd_slot;
+    ENEMY_WORK(obj)->sound_past_time = 0.0f;
+}
+
+void EnemyObjResetSoundNumber(sfObj *obj)
+{
+    ENEMY_WORK(obj)->sound_no = 0;
+    ENEMY_WORK(obj)->sound_slot = -1;
+    ENEMY_WORK(obj)->sound_past_time = 0.0f;
+}
+
+void EnemyObjSoundTimeProgress(sfObj *obj)
+{
+    float time;
+    time = EnemyObjSoundPastTime(obj);
+    time += EnemySecondPerFrame();
+    ENEMY_WORK(obj)->sound_past_time = time;
+}
+
+// PC 0x0045ba60
+int EnemyObjSoundNumber(sfObj *obj) { return ENEMY_WORK(obj)->sound_no; }
+// PC 0x0045ba70
+int EnemyObjSoundSlot(sfObj *obj) { return ENEMY_WORK(obj)->sound_slot; }
+// PC 0x0045ba80
+float EnemyObjSoundPastTime(sfObj *obj) { return (ENEMY_WORK(obj)->sound_past_time); }     /* MATCH: see EnemyObjCharaScale */
+// PC 0x0045ba90
+void EnemyObjSetLeaveTime(sfObj *obj, float time) { ENEMY_WORK(obj)->leave_time = time; }
+// PC 0x0045bab0
+float EnemyObjLeaveTime(sfObj *obj) { return (ENEMY_WORK(obj)->leave_time); }             /* MATCH: see EnemyObjCharaScale */
+
+/* ---------------------------------------------------------------- alive, dying, dead */
+
+// PC 0x0045bad0
+int EnemyObjIsExistence(sfObj *obj)
+{
+    int r = 0;
+
+    if (!GameObjGetExistence(obj) || !EnemyObjIsCommonWorkExistence(obj) || obj->func == GameObjDestruct) return 0;
+    switch (EnemyObjCondition(obj)) {
+    case ENEMY_CONDITION_NORMAL:
+    case ENEMY_CONDITION_CAUTION:
+    case ENEMY_CONDITION_CHASE:
+    case ENEMY_CONDITION_ESCAPE:
+    case ENEMY_CONDITION_BATTLE:
+    case ENEMY_CONDITION_SEIZE:
+    case ENEMY_CONDITION_INVINCIBLE:
+    case ENEMY_CONDITION_RISE:
+    case ENEMY_CONDITION_DAMAGE:
+    case ENEMY_CONDITION_DYING:
+        r = 1;
+    }
+    return r;
+}
+
+// PC 0x0045bb30
+int EnemySubObjIsExistence(sfObj *obj)
+{
+    if (!GameObjGetExistence(obj) || obj->func == GameObjDestruct) return 0;
+    return 1;
+}
+
+// PC 0x0045bb60
+int EnemyIsDying(sfObj *obj)
+{
+    if (!GameObjGetExistence(obj)) return 0;
+    return EnemyObjCondition(obj) == ENEMY_CONDITION_DYING;
+}
+
+// PC 0x0045bb90
+int EnemyIsDead(sfObj *obj)
+{
+    int r = 0;
+
+    if (!GameObjGetExistence(obj)) return 1;
+    switch (EnemyObjCondition(obj)) {
+    case ENEMY_CONDITION_DYING:
+        if (EnemyObjBattleData(obj) && EnemyBattleHP(obj) <= 0.0f) r = 1;
+        break;
+    case ENEMY_CONDITION_DEAD:
+        r = 1;
+        break;
+    }
+    return r;
+}
+
+static EnemyObjHook *EnemyObjDestructHookTop(sfObj *obj) { return ENEMY_WORK(obj)->destruct_hook; }
+static EnemyObjHook *EnemyObjAnimeChangeHookTop(sfObj *obj) { return ENEMY_WORK(obj)->animechange_hook; }
+static void EnemyObjSetAnimeChangeHookTop(sfObj *obj, EnemyObjHook *hook) { ENEMY_WORK(obj)->animechange_hook = hook; }
+static EnemyObjHook2 *EnemyObjAnimeChangeHook2Top(sfObj *obj) { return ENEMY_WORK(obj)->animechange_hook2; }
+static void EnemyObjSetAnimeChangeHook2Top(sfObj *obj, EnemyObjHook2 *hook) { ENEMY_WORK(obj)->animechange_hook2 = hook; }
+static EnemyObjHook *EnemyObjAnimeUpdateHookTop(sfObj *obj) { return ENEMY_WORK(obj)->animeupdate_hook; }
+static void EnemyObjSetAnimeUpdateHookTop(sfObj *obj, EnemyObjHook *hook) { ENEMY_WORK(obj)->animeupdate_hook = hook; }
+
+/* For the functions that change the step when something happens (en_eventdrive.c), so that only one of them does in a frame. Returns 1 if the
+   step has been changed already; otherwise it notes the change and returns 0. */
+// PC 0x0045bbf0
+int EnemyObjCheckAndSetStepChangeFlag(sfObj *obj)
+{
+    if (EnemyObjFlagCheck(obj, ENEMY_FLAG_STEP_CHANGE)) return 1;
+    EnemyObjFlagSet(obj, ENEMY_FLAG_STEP_CHANGE);
+    return 0;
+}
+
+/* The part of the removal that all kinds share: skeleton, character, battle data and collision go, and the enemy leaves the list of the scene.
+   The Destruct functions of the kinds call it. */
+// PC 0x0045cc50
+void EnemyObjDestruct(sfObj *obj)
+{
+    EnemyObjHook *hook, *nhook;
+
+    if (!obj || !obj->work_pt0) return;
+    hook = EnemyObjDestructHookTop(obj);        /* always 0: nothing ever enters a destruct hook */
+    while (hook) {
+        nhook = hook->next;
+        hook->func(obj);
+        hook = nhook;
+    }
+    EnemyObjSetAnimeChangeHookTop(obj, 0);
+    EnemyObjSetAnimeChangeHook2Top(obj, 0);
+    EnemyObjSetAnimeUpdateHookTop(obj, 0);
+    if (EnemyObjChara(obj)) {
+        EnemyAnimeDestruct(obj);
+        sfCharacterDestruct(EnemyObjChara(obj));
+    }
+    if (EnemyObjBattleData(obj)) EnemyBattleDataDestruct(obj);
+    if (EnemyObjCollisionData(obj)) EnemyClDestruct(obj);
+    EnemyControlLeave(obj);
+    EnemyCommunicationAnnulSameObj(obj);
+}
+
+/* Removes the enemy now, without calling the Destruct function of its kind: for a Construct function that gives up before the kind's own data
+   exists */
+// PC 0x0045cd50
+void EnemyObjCommitSuicideDirect(sfObj *obj)
+{
+    GameObjSetDestructor(obj, EnemyObjDestruct);
+    GameObjDestruct(obj);
+}
+
+/* Removes it when its turn comes next, in the ordinary way */
+// PC 0x00462510
+void EnemyObjCommitSuicide(sfObj *obj) { obj->func = GameObjDestruct; }
+
+/* ---------------------------------------------------------------- hooks: functions that en_anime.c calls. AnimeChange: the character has changed
+   to another skeleton, as it does when one animation blends into the next. AnimeUpdate: the pose has been calculated again */
+
+// PC 0x0045cd70
+EnemyObjHook *EnemyObjHookWorkAllocate(sfObj *obj) { return EnemyObjWorkAllocateDirect(obj, sizeof(EnemyObjHook)); }
+// PC 0x0045cd80
+EnemyObjHook2 *EnemyObjHook2WorkAllocate(sfObj *obj) { return EnemyObjWorkAllocateDirect(obj, sizeof(EnemyObjHook2)); }
+
+// PC 0x0045bc10
+void EnemyObjEntryAnimeChangeHook(sfObj *obj, EnemyObjHook *hook, void (*func)(sfObj *))
+{
+    hook->func = func;
+    hook->next = EnemyObjAnimeChangeHookTop(obj);
+    EnemyObjSetAnimeChangeHookTop(obj, hook);
+}
+
+// PC 0x0045bc40
+void EnemyObjLeaveAnimeChangeHook(sfObj *obj, EnemyObjHook *hook)
+{
+    EnemyObjHook *thook;
+
+    if (!hook) return;
+    thook = EnemyObjAnimeChangeHookTop(obj);
+    if (!thook) return;
+    if (thook == hook) {
+        EnemyObjSetAnimeChangeHookTop(obj, hook->next);
+        return;
+    }
+    while (thook->next) {
+        if (thook->next == hook) {
+            thook->next = hook->next;
+            return;
+        }
+        thook = thook->next;
+    }
+}
+
+// PC 0x0045bc90
+void EnemyObjCallAnimeChangeHook(sfObj *obj)
+{
+    EnemyObjHook *hook, *nhook;
+
+    hook = EnemyObjAnimeChangeHookTop(obj);
+    while (hook) {
+        nhook = hook->next;
+        hook->func(obj);
+        hook = nhook;
+    }
+}
+
+// PC 0x0045bcc0
+void EnemyObjEntryAnimeChangeHook2(sfObj *obj, EnemyObjHook2 *hook, void (*func)(void *), void *work)
+{
+    if (!hook || !func) return;
+    hook->func = func;
+    hook->work = work;
+    hook->next = EnemyObjAnimeChangeHook2Top(obj);
+    EnemyObjSetAnimeChangeHook2Top(obj, hook);
+}
+
+/* for things that hang on the bones: while these hooks run, EnemyAnimeCheckBones gives them the new bone in place of the old one */
+// PC 0x0045bd00
+void EnemyObjCallAnimeChangeHook2(sfObj *obj, void *old_anime, void *new_anime)
+{
+    EnemyObjHook2 *hook, *nhook;
+
+    if (new_anime == old_anime) return;
+    EnemyAnimeCheckBonesPre(old_anime, new_anime);
+    hook = EnemyObjAnimeChangeHook2Top(obj);
+    while (hook) {
+        nhook = hook->next;
+        hook->func(hook->work);
+        hook = nhook;
+    }
+    EnemyAnimeCheckBonesPost();
+}
+
+// PC 0x0045bd50
+void EnemyObjEntryAnimeUpdateHook(sfObj *obj, EnemyObjHook *hook, void (*func)(sfObj *))
+{
+    if (!hook || !func) return;
+    hook->func = func;
+    hook->next = EnemyObjAnimeUpdateHookTop(obj);
+    EnemyObjSetAnimeUpdateHookTop(obj, hook);
+}
+
+// PC 0x0045bd90
+void EnemyObjLeaveAnimeUpdateHook(sfObj *obj, EnemyObjHook *hook)
+{
+    EnemyObjHook *thook;
+
+    if (!hook) return;
+    thook = EnemyObjAnimeUpdateHookTop(obj);
+    if (!thook) return;
+    if (thook == hook) {
+        EnemyObjSetAnimeUpdateHookTop(obj, hook->next);
+        return;
+    }
+    while (thook->next) {
+        if (thook->next == hook) {
+            thook->next = hook->next;
+            return;
+        }
+        thook = thook->next;
+    }
+}
+
+// PC 0x0045bde0
+void EnemyObjCallAnimeUpdateHook(sfObj *obj)
+{
+    EnemyObjHook *hook, *nhook;
+
+    hook = EnemyObjAnimeUpdateHookTop(obj);
+    while (hook) {
+        nhook = hook->next;
+        hook->func(obj);
+        hook = nhook;
+    }
+}
+
+/* ---------------------------------------------------------------- the object's memory */
+
+// PC 0x0045be10
+int EnemyObjWorkRestCheck(sfObj *obj, u32 size)
+{
+    int rest = sfObjWorkRest(obj);
+    return rest >= size;
+}
+
+// PC 0x0045be30
+void *EnemyObjWorkAllocateDirect(sfObj *obj, u32 size) { return sfObjWorkAllocate(obj, size); }
+// PC 0x0045be40
+void *EnemyObjWorkAllocateDirectAlign16(sfObj *obj, u32 size) { return sfObjWorkAllocateAlign16(obj, size); }
+
+// PC 0x0045be50
+void *EnemyObjWorkAllocate(sfObj *obj, u32 size)
+{
+    void *adr = EnemyObjWorkAllocateDirect(obj, size);
+    EnemyObjSetWork(obj, adr);
+    return adr;
+}
+
+// PC 0x0045be70
+void *EnemyObjWorkAllocateAlign16(sfObj *obj, u32 size)
+{
+    void *adr = EnemyObjWorkAllocateDirectAlign16(obj, size);
+    EnemyObjSetWork(obj, adr);
+    return adr;
+}
+
+/* ---------------------------------------------------------------- helper objects */
+
+// PC 0x0045be90
+sfObj *EnemySubObjAllocate(void)
+{
+    sfObj *obj = sfObjAllocate();
+    if (!obj) return 0;
+    sfObjConstruct(obj, sfObjFuncDummy);
+    return obj;
+}
+
+// PC 0x0045beb0
+sfObj *EnemySubObjAllocateWithFunc(void (*func)(sfObj *))
+{
+    sfObj *obj = sfObjAllocate();
+    if (!obj) return 0;
+    sfObjConstruct(obj, func);
+    return obj;
+}
+
+// PC 0x0045bed0
+void EnemySubObjDestruct(sfObj *obj) { sfObjDestruct(obj); }
+// PC 0x0045bee0
+void *EnemySubObjWorkAllocate(sfObj *obj, u32 size) { return obj->work_pt0 = EnemyObjWorkAllocateDirect(obj, size); }
+// PC 0x0045bf00
+void *EnemySubObjWorkAllocateAlign16(sfObj *obj, u32 size) { return obj->work_pt0 = EnemyObjWorkAllocateDirectAlign16(obj, size); }
+// PC 0x0045bf20
+void *EnemySubObjWork2AllocateAlign16(sfObj *obj, u32 size) { return obj->work_pt1 = EnemyObjWorkAllocateDirectAlign16(obj, size); }
+
+// PC 0x0045bf40
+sfCharacter *EnemySubObjCharacterAllocate(sfObj *obj)
+{
+    sfCharacter *pc = EnemyObjWorkAllocateDirectAlign16(obj, sizeof(sfCharacter));
+    obj->work_pt1 = (sfWork *)pc;
+    return pc;
+}
+
+// PC 0x0045bf60
+sfCharacter *EnemySubObjCharacter(sfObj *obj) { return (sfCharacter *)obj->work_pt1; }
+
+/* EnemySubObjWorkList: the word behind a piece holds the next piece's address; its highest bit says "in use" */
+#define WL_USED 0x80000000
+#define WL_NEXT(pwl, s) (*(u32 *)((char *)(pwl) + (s)))
+
+// PC 0x0045bf70
+void EnemySubObjWorkListConstruct(EnemySubObjWorkList *psl, u32 size)
+{
+    psl->work_top = 0;
+    psl->obj_top = 0;
+    psl->size = (size + 3) & ~3;
+}
+
+/* Returns 0 if there is no object left. The piece is not cleared */
+// PC 0x0045bf90
+void *EnemySubObjWorkListAllocate(EnemySubObjWorkList *psl)
+{
+    char *pwl, *pwl_last;
+    sfObj *obj, *obj_last;
+    int i, n;
+    u32 *pnext;
+    u32 tsize;
+    u32 s = psl->size;
+
+    /* a piece that is free again */
+    pwl_last = 0;
+    pwl = psl->work_top;
+    while (pwl) {
+        pnext = (u32 *)(pwl + s);
+        if (!(*pnext & WL_USED)) {
+            *pnext |= WL_USED;
+            return pwl;
+        }
+        pwl_last = pwl;
+        pwl = (char *)(*pnext & ~WL_USED);
+    }
+
+    /* none: one more object, behind the last one */
+    obj_last = 0;
+    obj = psl->obj_top;
+    while (obj) {
+        obj_last = obj;
+        obj = (sfObj *)obj->work_pt1;
+    }
+    obj = EnemySubObjAllocate();
+    if (!obj) return 0;
+    if (obj_last) obj_last->work_pt1 = (sfWork *)obj;
+    else psl->obj_top = obj;
+    obj->work_pt1 = 0;
+
+    /* cut all of its memory into pieces, and give out the first */
+    tsize = s + 4;
+    n = sfObjWorkRest(obj) / tsize;
+    pwl = EnemyObjWorkAllocateDirect(obj, n * tsize);
+    if (!pwl) return 0;
+    if (pwl_last) pnext = (u32 *)(pwl_last + s);
+    else pnext = (u32 *)&psl->work_top;
+    pwl_last = pwl;
+    *pnext |= (u32)pwl;
+    for (i = 0; i < n; i++) {
+        pnext = (u32 *)(pwl + s);
+        pwl += tsize;
+        *pnext = (u32)pwl;
+    }
+    *pnext = 0;
+    WL_NEXT(pwl_last, s) |= WL_USED;
+    return pwl_last;
+}
+
+/* the same, with every piece at a multiple of 16 */
+// PC 0x0045c090
+void *EnemySubObjWorkListAllocateAlign16(EnemySubObjWorkList *psl)
+{
+    char *pwl, *pwl_last;
+    sfObj *obj, *obj_last;
+    int i, n;
+    u32 *pnext;
+    u32 tsize;
+    u32 s = psl->size;
+
+    /* a piece that is free again */
+    pwl_last = 0;
+    pwl = psl->work_top;
+    while (pwl) {
+        pnext = (u32 *)(pwl + s);
+        if (!(*pnext & WL_USED)) {
+            *pnext |= WL_USED;
+            return pwl;
+        }
+        pwl_last = pwl;
+        pwl = (char *)(*pnext & ~WL_USED);
+    }
+
+    /* none: one more object, behind the last one */
+    obj_last = 0;
+    obj = psl->obj_top;
+    while (obj) {
+        obj_last = obj;
+        obj = (sfObj *)obj->work_pt1;
+    }
+    obj = EnemySubObjAllocate();
+    if (!obj) return 0;
+    if (obj_last) obj_last->work_pt1 = (sfWork *)obj;
+    else psl->obj_top = obj;
+    obj->work_pt1 = 0;
+
+    /* cut all of its memory into pieces, and give out the first */
+    tsize = (s + 4 + 15) & ~15;
+    n = sfObjWorkRest(obj) / tsize;
+    pwl = EnemyObjWorkAllocateDirectAlign16(obj, n * tsize);
+    if (!pwl) return 0;
+    if (pwl_last) pnext = (u32 *)(pwl_last + s);
+    else pnext = (u32 *)&psl->work_top;
+    pwl_last = pwl;
+    *pnext |= (u32)pwl;
+    for (i = 0; i < n; i++) {
+        pnext = (u32 *)(pwl + s);
+        pwl += tsize;
+        *pnext = (u32)pwl;
+    }
+    *pnext = 0;
+    WL_NEXT(pwl_last, s) |= WL_USED;
+    return pwl_last;
+}
+
+// PC 0x0045c190
+void *EnemySubObjWorkListTop(EnemySubObjWorkList *psl)
+{
+    char *pwl;
+    u32 pnext;
+    u32 s;
+
+    pwl = psl->work_top;
+    if (!pwl) return 0;
+    s = psl->size;
+    pnext = WL_NEXT(pwl, s);
+    while (!(pnext & WL_USED)) {
+        pwl = (char *)pnext;
+        if (!pwl) return 0;
+        pnext = WL_NEXT(pwl, s);
+    }
+    return pwl;
+}
+
+// PC 0x0045c1c0
+void *EnemySubObjWorkListNext(EnemySubObjWorkList *psl, void *pwl)
+{
+    u32 pnext;
+    u32 s;
+
+    if (!pwl) return EnemySubObjWorkListTop(psl);
+    s = psl->size;
+    pwl = (void *)(WL_NEXT(pwl, s) & ~WL_USED);
+    if (!pwl) return 0;
+    pnext = WL_NEXT(pwl, s);
+    while (!(pnext & WL_USED)) {
+        pwl = (void *)pnext;
+        if (!pwl) return 0;
+        pnext = WL_NEXT(pwl, s);
+    }
+    return pwl;
+}
+
+// PC 0x0045c220
+void EnemySubObjWorkListFree(EnemySubObjWorkList *psl, void *pwl)
+{
+    if (pwl) {
+        u32 *pnext = &WL_NEXT(pwl, psl->size);
+        *pnext &= ~WL_USED;
+    }
+}
+
+// PC 0x0045c240
+void EnemySubObjWorkListAllDestruct(EnemySubObjWorkList *psl)
+{
+    sfObj *obj, *nobj;
+
+    obj = psl->obj_top;
+    while (obj) {
+        nobj = (sfObj *)obj->work_pt1;
+        EnemySubObjDestruct(obj);
+        obj = nobj;
+    }
+    psl->work_top = 0;
+    psl->obj_top = 0;
+}
+
+/* ---------------------------------------------------------------- making and removing an enemy that is not in the scene's list */
+
+/* Makes an enemy, an effect or a helper object during the game. The parameters are what a scene's table says about an enemy (GameObjEnemyData), and
+   the four functions of its kind. Returns 0 if there is no room, or if the constructor has given up. */
+// PC 0x0045c280
+sfObj *EnemyMakeNewObj(u32 id, int serial, float *pos, float rot, int ini, void (*exec_func)(sfObj *), void (*cnst_func)(sfObj *),
+                       void (*dest_func)(sfObj *), void (*rend_func)(sfObj *))
+{
+    sfObj *obj;
+    GameObjEnemyData *swork;
+
+    obj = sfObjAllocate();
+    if (!obj) return 0;
+    if (!exec_func) exec_func = sfObjFuncDummy;
+    sfObjConstruct(obj, exec_func);
+    if (!GameObjConstruct(obj, GAME_OBJ_TYPE_ENEMY)) {
+        sfObjDestruct(obj);
+        return 0;
+    }
+    GameObjSetConstructor(obj, cnst_func);
+    GameObjSetDestructor(obj, dest_func);
+    GameObjSetRenderFunc(obj, rend_func);
+    swork = GameObjGetWorkEnemy(obj);
+    if (IS_NULL(swork)) {
+        sfObjDestruct(obj);
+        return 0;
+    }
+    if (!id) id = EnemyManageGetNewID();
+    swork->id = id;
+    swork->x = pos[0];
+    swork->y = pos[1];
+    swork->z = pos[2];
+    swork->rot = rot;
+    swork->ini = ini;
+    swork->dif = 0x1f;                          /* at every level of the game */
+    GameObjExecuteConstructor(obj);
+    if (!GameObjGetExistence(obj) || obj->func == GameObjDestruct) return 0;
+    return obj;
+}
+
+// PC 0x0045c360
+void EnemyDeleteObj(sfObj *obj) { if (obj) GameObjDestruct(obj); }
+
+/* ---------------------------------------------------------------- places and directions */
+
+// PC 0x0045da00
+static void EnemyObjCalcCharaCenterPos(sfObj *obj)
+{
+    sgMat4 mat;
+    sgVec4 vec;
+
+    vec[0] = 0.0f;
+    vec[1] = 0.0f;
+    vec[2] = 0.0f;
+    vec[3] = 0.0f;
+    vec[1] = -EnemyObjCenterHeight(obj);
+    sgBoneGetAbsMatrix(EnemyObjGetCharaRoot(obj), mat);
+    sgMatrixRotTransVector3(ENEMY_WORK(obj)->center, mat, vec);
+    if (EnemyObjFlagCheck(obj, ENEMY_FLAG_TARGET_IS_CENTER_V)) {
+        vec[1] = -EnemyObjTargetHeight(obj);
+        sgMatrixRotTransVector3(ENEMY_WORK(obj)->target, mat, vec);
+    } else if (EnemyObjFlagCheck(obj, ENEMY_FLAG_TARGET_IS_CENTER)) {
+        sgVectorCopy(ENEMY_WORK(obj)->target, ENEMY_WORK(obj)->center);
+    }
+}
+
+// PC 0x0045dad0
+static void EnemyObjCalcCharaTargetPos(sfObj *obj)
+{
+    sgMat4 mat;
+    sgVec4 vec;
+
+    if (EnemyObjFlagCheck(obj, ENEMY_FLAG_TARGET_IS_CENTER)) {
+        vec[0] = 0.0f;
+        vec[1] = 0.0f;
+        vec[2] = 0.0f;
+        vec[3] = 0.0f;
+        vec[1] = -EnemyObjTargetHeight(obj);
+        sgBoneGetAbsMatrix(EnemyObjGetCharaRoot(obj), mat);
+        sgMatrixRotTransVector3(ENEMY_WORK(obj)->target, mat, vec);
+    }
+}
+
+// PC 0x0045cd90
+float *EnemyObjCharaPos(sfObj *obj) { return sfCharacterTrans(EnemyObjChara(obj)); }
+// PC 0x0045cdd0
+void EnemyObjGetCharaPos(sfObj *obj, float *pos) { sfCharacterGetTrans(EnemyObjChara(obj), pos); }
+// PC 0x0045c380
+float *EnemyObjCharaCenterPos(sfObj *obj) { return ENEMY_WORK(obj)->center; }
+// PC 0x0045c390
+void EnemyObjGetCharaCenterPos(sfObj *obj, float *pos) { sgVectorCopy(pos, EnemyObjCharaCenterPos(obj)); }
+// PC 0x0045ce10
+float *EnemyObjCharaRot(sfObj *obj) { return sfCharacterRot(EnemyObjChara(obj)); }
+// PC 0x0045ce50
+void EnemyObjGetCharaRot(sfObj *obj, float *rot) { sfCharacterGetRot(EnemyObjChara(obj), rot); }
+// PC 0x0045ce90
+float EnemyObjCharaAngle(sfObj *obj) { return EnemyQuatToAngle(EnemyObjCharaRot(obj)); }
+// PC 0x0045cee0
+void EnemyObjSetCharaPos(sfObj *obj, float *pos) { sfCharacterSetTrans(EnemyObjChara(obj), pos); }
+
+// PC 0x0045cf20
+void EnemyObjSetCharaCenterPos(sfObj *obj, float *pos)
+{
+    float *rot;
+    sgVec4 vec;
+
+    sgVectorCopy(ENEMY_WORK(obj)->center, pos);
+    rot = EnemyObjCharaRot(obj);
+    EnemyQuatToVectorY(vec, rot);
+    sgVector3Scale(vec, vec, EnemyObjCenterHeight(obj));
+    sgVector3Add(vec, pos, vec);
+    EnemyObjSetCharaPos(obj, vec);
+}
+
+// PC 0x0045db60
+void EnemyObjSetCharaRot(sfObj *obj, float *rot)
+{
+    sgVec4 nrot;
+
+    sgQuatNormalize(nrot, rot);
+    sfCharacterSetRot(EnemyObjChara(obj), nrot);
+    EnemyObjCalcCharaCenterPos(obj);
+}
+
+// PC 0x0045d010
+void EnemyObjSetCharaRotByCenter(sfObj *obj, float *rot)
+{
+    sgVec4 center, nrot;
+
+    EnemyObjGetCharaCenterPos(obj, center);
+    sgQuatNormalize(nrot, rot);
+    sfCharacterSetRot(EnemyObjChara(obj), nrot);
+    EnemyObjSetCharaCenterPos(obj, center);
+}
+
+// PC 0x0045c3c0
+float *EnemyObjTargetPos(sfObj *obj) { return ENEMY_WORK(obj)->target; }
+// PC 0x0045c3d0
+void EnemyObjGetTargetPos(sfObj *obj, float *pos) { sgVectorCopy(pos, ENEMY_WORK(obj)->target); }
+
+// PC 0x0045c400
+void EnemyObjSetTargetPos(sfObj *obj, float *pos)
+{
+    sgVectorCopy(ENEMY_WORK(obj)->target, pos);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER_V);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_MOVEPART);
+}
+
+// PC 0x0045c450
+void EnemyObjTargetPosIsCenter(sfObj *obj)
+{
+    sgVectorCopy(ENEMY_WORK(obj)->target, ENEMY_WORK(obj)->center);
+    EnemyObjFlagSet(obj, ENEMY_FLAG_TARGET_IS_CENTER);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER_V);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_MOVEPART);
+    ENEMY_WORK(obj)->target_height = EnemyObjCenterHeight(obj);
+}
+
+// PC 0x0045c4a0
+void EnemyObjTargetPosIsMovePart(sfObj *obj, float height)
+{
+    ENEMY_WORK(obj)->target_height = height;
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_TARGET_IS_CENTER_V);
+    EnemyObjFlagSet(obj, ENEMY_FLAG_TARGET_IS_MOVEPART);
+}
+
+/* Turns the character so that its back points away from the wall or ceiling where the scene has placed it. status: the enemy's first status. For
+   the other places it stays as it is. */
+// PC 0x0045dbc0
+void EnemyObjRotateWithStatus(sfObj *obj, int status)
+{
+    sgVec4 rot;
+
+    EnemyObjGetCharaRot(obj, rot);
+    switch (status & ENEMY_PLACE_MASK) {
+    case ENEMY_PLACE_WALL_0:
+        sgQuatMul(rot, (float *)en_quat_rot_x_90, rot);
+        break;
+    case ENEMY_PLACE_WALL_90:
+        sgQuatMul(rot, (float *)en_quat_rot_x_90, rot);
+        sgQuatMul(rot, (float *)en_quat_rot_y_90, rot);
+        break;
+    case ENEMY_PLACE_WALL_180:
+        sgQuatMul(rot, (float *)en_quat_rot_x_90, rot);
+        sgQuatMul(rot, sg_vector_unit_y, rot);              /* as a quaternion: half a turn about y */
+        break;
+    case ENEMY_PLACE_WALL_270:
+        sgQuatMul(rot, (float *)en_quat_rot_x_90, rot);
+        sgQuatMul(rot, (float *)en_quat_rot_y_270, rot);
+        break;
+    case ENEMY_PLACE_CEILING:
+        sgQuatMul(rot, sg_vector_unit_z, rot);              /* half a turn about z */
+        break;
+    }
+    EnemyObjSetCharaRot(obj, rot);
+}
+
+/* ---------------------------------------------------------------- the character's bones */
+
+// PC 0x0045d090
+sgBone *EnemyObjGetCharaRoot(sfObj *obj) { return &EnemyObjChara(obj)->root; }
+
+// PC 0x0045d0c0
+int EnemyObjCharaNBones(sfObj *obj)
+{
+    sfCharacter *chara = EnemyObjChara(obj);
+    return sgTEModelNBones(&chara->model_work);
+}
+
+// PC 0x0045d100
+sgBone *EnemyObjGetCharaBone(sfObj *obj, int bone_num)
+{
+    sfCharacter *chara = EnemyObjChara(obj);
+    if (bone_num < 0) return &chara->root;
+    return sfCharacterBone(chara, bone_num);
+}
+
+// PC 0x0045d140
+void EnemyObjGetCharaBonePos(sfObj *obj, int bone_num, float *pos)
+{
+    sgBone *bone = EnemyObjGetCharaBone(obj, bone_num);
+    sgBoneGetAbsTrans(bone, pos);
+}
+
+// PC 0x0045d190
+void EnemyObjGetCharaBoneRot(sfObj *obj, int bone_num, float *rot)
+{
+    sgBone *bone = EnemyObjGetCharaBone(obj, bone_num);
+    sgBoneGetAbsRot(bone, rot);
+}
+
+// PC 0x0045d1e0
+void EnemyObjGetCharaBonePosAndRot(sfObj *obj, int bone_num, float *pos, float *rot)
+{
+    sgBone *bone = EnemyObjGetCharaBone(obj, bone_num);
+    sgBoneGetAbsTrans(bone, pos);
+    sgBoneGetAbsRot(bone, rot);
+}
+
+/* the bone as the animation being blended in has it */
+// PC 0x0045d240
+sgBone *EnemyObjGetTargetCharaBone(sfObj *obj, int bone_num)
+{
+    if (bone_num < 0) return EnemyObjGetCharaRoot(obj);
+    return sgAnimeBone(EnemyAnimeTarget(obj), bone_num);
+}
+
+int EnemyCheckBoneIsLocal(sgBone *bone) { return (bone->flag & SG_BONE_ABS) == 0; }
+// PC 0x0045c4d0
+int EnemyCheckBoneIsGlobal(sgBone *bone) { return (bone->flag & SG_BONE_LOCAL) == 0; }
+
+// PC 0x0045d290
+void EnemyObjCharaBoneRelease(sfObj *obj, int bone_num)
+{
+    sgBone *bone = EnemyObjGetTargetCharaBone(obj, bone_num);
+    EnemyCharaBoneRelease(bone);
+}
+
+/* a bone that was held at a place in the world is given back to its parent, without a jump */
+// PC 0x0045c4e0
+void EnemyCharaBoneRelease(sgBone *bone)
+{
+    sgBone *pbone;
+    sgVec4 ppos, pos, vec, prot, rot;
+
+    if (!bone || EnemyCheckBoneIsLocal(bone)) return;
+    pbone = sgBoneParent(bone);
+    if (!pbone) return;
+    sgBoneGetAbsTrans(pbone, ppos);
+    sgBoneGetAbsTrans(bone, pos);
+    sgBoneGetAbsRot(pbone, prot);
+    sgBoneGetAbsRot(bone, rot);
+    sgVector3Sub(vec, pos, ppos);
+    sgQuatConjugate(prot, prot);
+    sgQuatMul(rot, prot, rot);
+    sgBoneSetLocalRot(bone, rot);
+    sgQuatMulVector(vec, prot, vec);
+    sgBoneSetLocalTrans(bone, vec);
+}
+
+/* ---------------------------------------------------------------- the camera */
+
+// PC 0x0045c5d0
+void EnemyGetCameraPos(float *pos) { sgVectorCopy(pos, EnemyCameraPos()); }
+// PC 0x0045c5f0
+void EnemyGetCameraDir(float *dir) { EnemyQuatToVectorZ(dir, EnemyCameraRot()); }
+// PC 0x0045c610
+float EnemyCameraDistance(float *pos) { return EnemyMeasureTargetDist(pos, EnemyCameraPos()); }
+
+/* below 0: dir points toward the camera */
+// PC 0x0045c630
+float EnemyDotVectorWithCameraDir(float *pos, float *dir)
+{
+    sgVec4 vec;
+
+    sgVector3Sub(vec, pos, EnemyCameraPos());
+    return sgVector3Dot(vec, dir);
+}
+
+/* ---------------------------------------------------------------- once per frame */
+
+/* Working space for the enemies, in place of the PS2's 16 KB of very fast memory ("scratchpad"). EnemyScratchAllocate (enemy.h) hands it out from
+   the start on; from 0x410 on stands what en_packet.c knows about camera and screen (EnemyDrawEnv). */
+char pc_scratchpad[0x4000];                             /* ORDER: defined in this file, or in one linked near it (docs/evidence.md) */
+int en_scratchpad_used = 0;                             /* units of 16 bytes that are handed out now */
+
+/* Makes the working space ready. The Handle and Destruct functions of the kinds call it first, also the Draw functions that draw something of
+   their own, and those of en_external.c. The call of sgMallocInit does nothing, for that is empty on the PC. (Its size is wrong too: measured to a
+   place inside another array, pc_scratchpad2.) */
+// PC 0x0045c670
+void EnemySystemPrepare(void)
+{
+    u128 *tadr;
+
+    sgVu0SendMicroCode();
+    tadr = (u128 *)(pc_scratchpad + 0x410);
+    EnemyDrawEnvSet(tadr);
+    tadr += (EnemyDrawEnvSize() + 15) / 16;
+    sgMallocInit(0, tadr, pc_scratchpad2 + 0x4000 - (char *)tadr);
+    en_scratchpad_used = 0;
+}
+
+/* empty in the prototype too */
+// PC 0x00401000
+void EnemySystemPutAway(void) {}
+
+/* What the Handle functions of all kinds call at the beginning of each frame: the distance to Henry, the enemy's middle, the time its sound has
+   played, and for a dead enemy out of which a MUSH can grow the time since its death */
+// PC 0x0045dd80
+void EnemyObjCommonHandle(sfObj *obj)
+{
+    float *pos, *ppos;
+    float t;
+
+    EnemySystemPrepare();
+    pos = EnemyObjCharaPos(obj);
+    ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
+    EnemyObjSetPlayerDistance(obj, EnemyMeasureTargetDist(ppos, pos));
+    EnemyClExistPlayer();
+    EnemyObjCalcCharaCenterPos(obj);
+    EnemyObjFlagReset(obj, ENEMY_FLAG_STEP_CHANGE);
+    EnemyObjSoundTimeProgress(obj);
+    if (EnemyObjCondition(obj) == ENEMY_CONDITION_DEAD && EnemyCanSprout(EnemyObjKind(obj))) {
+        t = EnemyObjLeaveTime(obj);             /* MATCH: not as one sum */
+        t += EnemySecondPerFrame();
+        EnemyObjSetLeaveTime(obj, t);
+    }
+}
+
+/* what the Draw functions of the kinds call first; obj is not used */
+// PC 0x0045c670
+void EnemyObjDrawCommonHandle(sfObj *obj) { EnemySystemPrepare(); }
+
+/* ---------------------------------------------------------------- drawing. The character is handed to the object system, with functions that
+   change the drawing state before it and put it back after it. ("Direct": draws it at once.) transparency: 0 solid, 1 invisible. */
+
+/* The state is given as TEST_... and ALPHA_... of sg_texture.h. ALPHA_MIX_FIX mixes the whole character with the picture by one share, 0 to 128,
+   which stands in the upper 32 bits. TEST_NEAR_RGB leaves the depth as it was: what is drawn later behind the character is not hidden by it. */
+
+// PC 0x0045d2f0
+void EnemyObjCharaDraw(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    GameObjSetPreRenderFunc(obj, 0);
+    GameObjSetPostRenderFunc(obj, 0);
+}
+
+// PC 0x0045c6b0
+static void normal_normalize(sfObj *obj) { sgTERenderStateSetNormalNormalize(1); }
+
+// PC 0x0045d340
+void EnemyObjCharaDrawNormalNormalize(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    GameObjSetPreRenderFunc(obj, normal_normalize);
+    GameObjSetPostRenderFunc(obj, 0);
+}
+
+// PC 0x0045c6c0
+static void no_update_zbuffer_pre(sfObj *obj) { sgTERenderStateSetGS_TEST(TEST_NEAR_RGB); }
+// PC 0x0045c6d0
+static void no_update_zbuffer_post(sfObj *obj) { sgTERenderStateResetGS_TEST(); }
+
+// PC 0x0045d390
+void EnemyObjCharaDrawNoUpdateZBuffer(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    GameObjSetPreRenderFunc(obj, no_update_zbuffer_pre);
+    GameObjSetPostRenderFunc(obj, no_update_zbuffer_post);
+}
+
+// PC 0x0045c6e0
+void EnemyObjCharaErase(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, 0);
+    GameObjSetPreRenderFunc(obj, 0);
+    GameObjSetPostRenderFunc(obj, 0);
+}
+
+// PC 0x0045c710
+static void set_transparency(sfObj *obj)
+{
+    float t = ENEMY_WORK(obj)->draw_transparency;
+    int a = ftoi(128.0f * (1.0f - t));
+    pcSetFadeColor(a, PIXEL_SHADER_FADE);
+    sgTERenderStateSetGS_ALPHA(((u64)a << 32) | ALPHA_MIX_FIX);
+    sgTERenderStateSetGS_TEST(TEST_NEAR_RGB);
+}
+
+/* NN ("normal normalize"): the same with normals brought to length 1. Nothing on the PC reads that setting, so it makes no difference there */
+// PC 0x0045c7a0
+static void set_transparency_nn(sfObj *obj)
+{
+    float t = ENEMY_WORK(obj)->draw_transparency;
+    int a = ftoi(128.0f * (1.0f - t));
+
+    pcSetFadeColor(a, PIXEL_SHADER_FADE);
+    sgTERenderStateSetGS_ALPHA(((u64)a << 32) | ALPHA_MIX_FIX);
+    sgTERenderStateSetGS_TEST(TEST_NEAR_RGB);
+    sgTERenderStateSetNormalNormalize(1);
+}
+
+/* the character's colors are taken off the picture behind it (the hair of PICKGIRL) */
+// PC 0x0045c840
+static void set_reverse(sfObj *obj)
+{
+    sgTERenderStateSetGS_ALPHA(ALPHA_SUB);
+    sgTERenderStateSetGS_TEST(TEST_NEAR_RGB);
+}
+
+// PC 0x0045c860
+static void set_zbuffer(sfObj *obj) { sgTERenderStateSetGS_TEST(TEST_NEAR_Z_ONLY); }
+
+// PC 0x00507240 (the linker kept the copy of another file, ev_home0_etc.c)
+static void reset_transparency(sfObj *obj)
+{
+    sgTERenderStateResetGS_ALPHA();
+    sgTERenderStateResetGS_TEST();
+    shaderSetPixel(PIXEL_SHADER_NONE);
+}
+
+// PC 0x0045d3e0
+void EnemyObjCharaDrawTransparency(sfObj *obj, float transparency)
+{
+    if (transparency >= 1.0f) GameObjEntryCharacter(obj, 0);
+    else GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    if (transparency <= 0.0f || transparency >= 1.0f) {
+        GameObjSetPreRenderFunc(obj, 0);
+        GameObjSetPostRenderFunc(obj, 0);
+    } else {
+        ENEMY_WORK(obj)->draw_transparency = transparency;
+        GameObjSetPreRenderFunc(obj, set_transparency);
+        GameObjSetPostRenderFunc(obj, reset_transparency);
+    }
+}
+
+// PC 0x0045d490
+void EnemyObjCharaDrawTransparencyNN(sfObj *obj, float transparency)
+{
+    if (transparency >= 1.0f) GameObjEntryCharacter(obj, 0);
+    else GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    if (transparency <= 0.0f || transparency >= 1.0f) {
+        GameObjSetPreRenderFunc(obj, normal_normalize);
+        GameObjSetPostRenderFunc(obj, 0);
+    } else {
+        ENEMY_WORK(obj)->draw_transparency = transparency;
+        GameObjSetPreRenderFunc(obj, set_transparency_nn);
+        GameObjSetPostRenderFunc(obj, reset_transparency);
+    }
+}
+
+// PC 0x0045d540
+void EnemyObjCharaDrawReverse(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    GameObjSetPreRenderFunc(obj, set_reverse);
+    GameObjSetPostRenderFunc(obj, reset_transparency);
+}
+
+// PC 0x0045d590
+void EnemyObjCharaDrawZBufferOnly(sfObj *obj)
+{
+    GameObjEntryCharacter(obj, EnemyObjChara(obj));
+    GameObjSetPreRenderFunc(obj, set_zbuffer);
+    GameObjSetPostRenderFunc(obj, reset_transparency);
+}
+
+void EnemyCharaDrawDirect(sfCharacter *chara) { sfCharacterDraw(chara); }
+
+// PC 0x0045c870
+void EnemyCharaDrawDirectNN(sfCharacter *chara)
+{
+    sgTERenderStateSetNormalNormalize(1);
+    sfCharacterDraw(chara);
+}
+
+// PC 0x0045c880
+void EnemyCharaDrawDirectTransparency(sfCharacter *chara, float transparency)
+{
+    int a;
+
+    if (transparency <= 0.0f) {
+        sfCharacterDraw(chara);
+    } else if (transparency < 1.0f) {
+        a = ftoi(128.0f * (1.0f - transparency));
+        pcSetFadeColor(a, PIXEL_SHADER_FADE);
+        sgTERenderStateSetGS_ALPHA(((u64)a << 32) | ALPHA_MIX_FIX);
+        sgTERenderStateSetGS_TEST(TEST_NEAR_RGB);
+        EnemyCharaDrawDirect(chara);
+        sgTERenderStateResetGS_ALPHA();
+        sgTERenderStateResetGS_TEST();
+        shaderSetPixel(PIXEL_SHADER_NONE);
+    }
+}
+
+/* the same, but it writes the depth too ("WZ"): what is drawn later behind it stays hidden */
+// PC 0x0045c960
+void EnemyCharaDrawDirectTransparencyWZ(sfCharacter *chara, float transparency)
+{
+    int a;
+
+    if (transparency <= 0.0f) {
+        sfCharacterDraw(chara);
+    } else if (transparency < 1.0f) {
+        a = ftoi(128.0f * (1.0f - transparency));
+        pcSetFadeColor(a, PIXEL_SHADER_FADE);
+        sgTERenderStateSetGS_ALPHA(((u64)a << 32) | ALPHA_MIX_FIX);
+        sgTERenderStateSetGS_TEST(TEST_NEAR);
+        EnemyCharaDrawDirect(chara);
+        sgTERenderStateResetGS_ALPHA();
+        sgTERenderStateResetGS_TEST();
+        shaderSetPixel(PIXEL_SHADER_NONE);
+    }
+}
+
+/* 1: there is something to draw. Not while it is hidden, in another scene, waiting for its event, or about to be removed */
+// PC 0x0045ca40
+int EnemyCheckConditionForDraw(sfObj *obj)
+{
+    switch (EnemyObjCondition(obj)) {
+    case ENEMY_CONDITION_NORMAL:
+    case ENEMY_CONDITION_CAUTION:
+    case ENEMY_CONDITION_CHASE:
+    case ENEMY_CONDITION_ESCAPE:
+    case ENEMY_CONDITION_BATTLE:
+    case ENEMY_CONDITION_SEIZE:
+    case ENEMY_CONDITION_INVINCIBLE:
+    case ENEMY_CONDITION_RISE:
+    case ENEMY_CONDITION_DAMAGE:
+    case ENEMY_CONDITION_DYING:
+    case ENEMY_CONDITION_DEAD:
+    case ENEMY_CONDITION_SPECIAL:
+    case ENEMY_CONDITION_EVENT:
+        return 1;
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------- odds and ends */
+
+/* These two turn it toward a player, seen from pos: by a share of the way (rate, 0 to 1), or by at most an angle */
+// PC 0x0045de80
+void EnemyObjTurnToPlayerHorizontal(sfObj *obj, int player, float *pos, float rate)
+{
+    float *ppos;
+    sgVec4 rot;
+
+    if (EnemyIsPlayerExistence(player)) {
+        ppos = EnemyGetPlayerEyePos(player);
+        EnemyObjGetCharaRot(obj, rot);
+        EnemyTurnToTargetHorizontal(rot, pos, ppos, rate);
+        EnemyObjSetCharaRot(obj, rot);
+    }
+}
+
+// PC 0x0045df00
+void EnemyObjTurnToPlayerHorizontalLimitAngle(sfObj *obj, int player, float *pos, float angle)
+{
+    float *ppos;
+    sgVec4 rot;
+
+    if (EnemyIsPlayerExistence(player)) {
+        ppos = EnemyGetPlayerEyePos(player);
+        EnemyObjGetCharaRot(obj, rot);
+        EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, angle);
+        EnemyObjSetCharaRot(obj, rot);
+    }
+}
+
+/* where an object is: a player, an enemy in the list, an enemy effect, a figure or an item. Returns 0 for any other */
+// PC 0x0045d5e0
+int EnemyAllPurposeObjGetPos(sfObj *obj, float *pos)
+{
+    int r = 0;
+    int n;
+
+    switch (GameObjGetType(obj)) {
+    case GAME_OBJ_TYPE_PLAYER:
+        n = EnemyCheckPlayerObj(obj);
+        if (n != -1) {
+            sgVectorCopy(pos, EnemyGetPlayerPos(n));
+            r = 1;
+        }
+        break;
+    case GAME_OBJ_TYPE_ENEMY:
+        if (EnemyObjInControl(obj)) {
+            EnemyObjGetCharaPos(obj, pos);
+            r = 1;
+        } else if (EnemyObjIsEffect(obj)) {
+            sgVectorCopy(pos, EnemyEffectObjPos(obj));
+            r = 1;
+        }
+        break;
+    case GAME_OBJ_TYPE_FIGURE:
+    case GAME_OBJ_TYPE_ITEM:
+        if (GameObjGetPos(obj, pos)) r = 1;
+        break;
+    }
+    return r;
+}
+
+/* 1: no corner of the character's box is on the screen (also when it fills the view); 0: one is, or the model has no box */
+// PC 0x0045df80
+int EnemyCheckCharaClip(sfObj *obj)
+{
+    sgVec4 pos;
+
+    EnemyObjGetCharaBonePos(obj, 0, pos);
+    return EnemyCheckCharaClipPos(obj, pos);
+}
+
+/* the same if it stood at `target` */
+// PC 0x0045d6c0
+int EnemyCheckCharaClipPos(sfObj *obj, float *target)
+{
+    Model *model;
+    BoxData *box;
+    __declspec(align(16)) float *rot;           /* MATCH: the pointer itself is aligned */
+    sgVec4 pos, vec;
+    int i;
+    float s;
+
+    model = ((sgTEModel *)EnemyObjCharaModel(obj))->model;
+    box = (BoxData *)((char *)model + model->box_offset);
+    if (!model->box_offset || !box->pos[0].iv[3]) return 0;                 /* the model has no box */
+    rot = EnemyObjCharaRot(obj);
+    EnemyPacketClipReset();
+    s = EnemyObjCharaScale(obj);
+    for (i = 0; i < 8; i++) {
+        sgQuatMulVector(vec, rot, box->pos[i].fv);
+        sgVector3Scale(vec, vec, s);
+        sgVector3Add(pos, target, vec);
+        EnemyPacketRotTransPersAndClip(vec, pos);
+    }
+    return EnemyPacketClipCheck();
+}

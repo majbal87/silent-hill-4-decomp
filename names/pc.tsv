@@ -1,0 +1,280 @@
+pc_address	name	why
+00401020	sceVu0ApplyMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401070	sceVu0ApplyMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+00401120	sceVu0MulMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401220	sceVu0MulMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+00401520	sceVu0OuterProduct_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401570	sceVu0OuterProduct_c	Sony's name with an ending of ours; proven in libvu0.c
+004015c0	sceVu0InnerProduct_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401600	sceVu0Normalize_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401650	sceVu0Normalize_c	Sony's name with an ending of ours; proven in libvu0.c
+00401710	sceVu0TransposeMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401760	sceVu0TransposeMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+00401d20	sceVu0DivVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401d50	sceVu0DivVector_c	Sony's name with an ending of ours; proven in libvu0.c
+00401d80	sceVu0DivVectorXYZ_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401dc0	sceVu0DivVectorXYZ_c	Sony's name with an ending of ours; proven in libvu0.c
+00401df0	sceVu0InterVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401e20	sceVu0InterVector_c	Sony's name with an ending of ours; proven in libvu0.c
+00401e80	sceVu0AddVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401ea0	sceVu0SubVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401ec0	sceVu0SubVector_c	Sony's name with an ending of ours; proven in libvu0.c
+00401ef0	sceVu0MulVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401f10	sceVu0MulVector_c	Sony's name with an ending of ours; proven in libvu0.c
+00401f40	sceVu0ScaleVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401f60	sceVu0TransMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00401fa0	sceVu0TransMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+00402020	sceVu0CopyVector_sse	Sony's name with an ending of ours; proven in libvu0.c
+00402030	sceVu0CopyMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00402060	sceVu0CopyMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+004020d0	sceVu0FTOI0Vector	Sony's name; recognised by what it does and its place in Sony's order; proven in libvu0.c
+00402110	sceVu0UnitMatrix_sse	Sony's name with an ending of ours; proven in libvu0.c
+00402140	sceVu0UnitMatrix_c	Sony's name with an ending of ours; proven in libvu0.c
+00402310	sceVu0InterVectorXYZ_sse	Sony's name with an ending of ours; proven in libvu0.c
+00402350	sceVu0InterVectorXYZ_c	Sony's name with an ending of ours; proven in libvu0.c
+004023a0	sceVu0ScaleVectorXYZ_sse	Sony's name with an ending of ours; proven in libvu0.c
+004023d0	sceVu0ScaleVectorXYZ_c	Sony's name with an ending of ours; proven in libvu0.c
+00402400	sceVu0InitPointers	name ours; proven in libvu0.c
+00402590	placeMarkSet	name ours; proven in place_mark.c
+004025a0	placeMarkSetStage	name ours; proven in place_mark.c
+004025b0	d3dListModes	name ours; d3d_device.c, three constants of the program were changed later
+004026d0	d3dInitStates	name ours; proven in d3d_device.c
+00402c70	d3dFreeSurfaces	name ours; proven in d3d_device.c
+00402cd0	d3dReset	name ours; d3d_device.c, a call in the program was changed later
+00402e90	d3dEnd	name ours; proven in d3d_device.c
+00402f20	d3dStart	name ours; proven in d3d_device.c
+004031f0	screenFreeSavedWork	name ours; proven in screen_tex.c
+00403250	screenSaveWork	name ours; proven in screen_tex.c
+00403360	screenRestoreWork	name ours; proven in screen_tex.c
+00403440	screenCreateTargets	name ours; proven in screen_tex.c
+004034f0	screenInit	name ours; proven in screen_tex.c
+00403600	screenGetSize	name ours; proven in screen_tex.c
+00403620	screenSetTargetWork4096	name ours; proven in screen_tex.c
+00403680	screenSetTargetWork256	name ours; proven in screen_tex.c
+00403780	screenSetTargetScreen	name ours; proven in screen_tex.c
+004037a0	screenSetTarget	name ours; proven in screen_tex.c
+00403810	screenGetTargetTexture	name ours; proven in screen_tex.c
+00403830	screenScaleX	name ours; proven in screen_tex.c
+00403840	screenScaleY	name ours; proven in screen_tex.c
+00403850	screenUnused2	name ours; proven in screen_tex.c
+00403860	screenUnused3	name ours; proven in screen_tex.c
+00403870	gsSetPrim	name ours; proven in gs_state.c
+00403990	gsSetAlpha	name ours; proven in gs_state.c
+00404070	gsSetTest	name ours; proven in gs_state.c
+004042c0	gsSetTexFunc	name ours; proven in gs_state.c
+00404550	gsSetTexFunc2	name ours; proven in gs_state.c
+004045a0	gsSetClamp	name ours; proven in gs_state.c
+00404630	gsSetTexFilter	name ours; proven in gs_state.c
+004046d0	gsRepeatCoord	name ours; proven in gs_state.c
+00404740	gsClampCoord	name ours; proven in gs_state.c
+00404810	gsSavePrim	name ours; proven in gs_state.c
+00404870	gsRestorePrim	name ours; proven in gs_state.c
+004048d0	gsSaveAlpha	name ours; proven in gs_state.c
+00404920	gsRestoreAlpha	name ours; proven in gs_state.c
+00404970	gsSaveTest	name ours; proven in gs_state.c
+004049b0	gsRestoreTest	name ours; proven in gs_state.c
+00404a00	memCopyFast	name ours; proven in mem_copy.c
+00404ac0	shaderInitPixel	name ours; proven in d3d_pshader.c
+00404b80	shaderSetPixel	name ours; proven in d3d_pshader.c
+00404c60	shaderFreeVertex	name ours; proven in d3d_vshader.c
+00404d80	shaderSetScreen	name ours; proven in d3d_vshader.c
+00404ea0	shaderSetVertex	name ours; proven in d3d_vshader.c
+004050d0	shaderInitVertex	name ours; proven in d3d_vshader.c
+004052d0	waitScreenAllow	name ours; proven in wait_screen.c
+004052e0	waitScreenForbid	name ours; proven in wait_screen.c
+004052f0	waitScreenDraw	name ours; proven in wait_screen.c
+004053d0	pcMessageUpdate	name from sys_env.tsv; proven in wait_screen.c
+00405490	mouseLeftPressed	name ours; proven in input.cpp
+004054b0	mouseRightPressed	name ours; proven in input.cpp
+004054d0	mouseMiddlePressed	name ours; proven in input.cpp
+004054f0	mouseLeft	name ours; proven in input.cpp
+00405500	mouseRight	name ours; proven in input.cpp
+00405510	mouseLeftHeld	name ours; proven in input.cpp
+00405530	mouseWheelUp	name ours; proven in input.cpp
+00405550	mouseWheelDown	name ours; proven in input.cpp
+00405570	mouseInLeftArrow	name ours; proven in input.cpp
+00405600	mouseInRightArrow	name ours; proven in input.cpp
+00405690	mouseInArea	name ours; proven in input.cpp
+00405760	mouseInAreaF	name ours; proven in input.cpp
+00405810	mouseMovedX	name ours; proven in input.cpp
+00405830	mouseMovedY	name ours; proven in input.cpp
+00405850	mouseMoved	name ours; proven in input.cpp
+00405870	mouseDX	name ours; proven in input.cpp
+00405880	mouseDY	name ours; proven in input.cpp
+00405890	mouseShow	name ours; proven in input.cpp
+004058b0	mouseHide	name ours; proven in input.cpp
+004058d0	mouseFree	name ours; proven in input.cpp
+004058f0	mouseSetPlace	name ours; proven in input.cpp
+00405980	mouseGetPlace	name ours; proven in input.cpp
+004059e0	mouseUpdate	name ours; proven in input.cpp
+00405b00	programFolder	name ours; proven in input.cpp
+00405c00	padConfigDefault	name ours; proven in input.cpp
+00405f00	padConfigRead	name ours; proven in input.cpp
+00406090	padConfigWrite	name ours; proven in input.cpp
+004062b0	Input::clear	name ours; proven in input.cpp
+00406340	Input::readConfig	name ours; proven in input.cpp
+004065b0	takeFirst	name ours; proven in input.cpp
+004065e0	setRange	name ours; proven in input.cpp
+00406650	Input::updateRumble	name ours; proven in input.cpp
+00406720	Input::free	name ours; proven in input.cpp
+004067c0	Input::updateStick	name ours; proven in input.cpp
+00406830	Input::updateRepeat	name ours; proven in input.cpp
+004068b0	Input::updateSubRepeat	name ours; proven in input.cpp
+00406910	pcPadReadConfig	name ours; proven in input.cpp
+00406920	Input::get	name ours; proven in input.cpp
+00406980	Input::init	name ours; proven in input.cpp
+00406bd0	pcPadRumbleStart	name ours; proven in input.cpp
+00406bf0	pcPadRumbleStop	name ours; proven in input.cpp
+00406c10	pcPadRumblePause	name ours; proven in input.cpp
+00406c30	pcPadRumbleResume	name ours; proven in input.cpp
+00406c50	Input::padButton	name ours; proven in input.cpp
+00406f50	Input::padAxis	name ours; proven in input.cpp
+00406ff0	Input::key	name ours; proven in input.cpp
+004070a0	pcPadWhichKey	name ours; proven in input.cpp
+00407160	pcPadWhichPad	name ours; proven in input.cpp
+00407360	pcInputInit	name ours; WinMain calls it, makes the input object
+004073a0	pcPadInit	name ours; proven in input.cpp
+004073c0	pcPadSetRapid	name ours; proven in input.cpp
+00407400	pcPadQuit	name ours; proven in input.cpp
+00407430	pcPadGet	name ours; proven in input.cpp
+00407440	pcPadGetTrigger	name ours; proven in input.cpp
+00407450	pcPadGetRelease	name ours; proven in input.cpp
+00407460	pcPadGetRepeat	name ours; proven in input.cpp
+00407470	pcPadGetSubRepeat	name ours; proven in input.cpp
+00407480	pcPadGetStick	name ours; proven in input.cpp
+004074c0	Input::update	name ours; proven in input.cpp
+00407c00	pcPadUpdate	name ours; proven in input.cpp
+00407c10	SaveFile::getPath	name ours; proven in save_file.cpp
+00407d60	SaveFile::open	name ours; proven in save_file.cpp
+00407df0	SaveFile::openToWrite	name ours; proven in save_file.cpp
+00407ea0	SaveFile::read	name ours; proven in save_file.cpp
+00408030	SaveFile::write	name ours; proven in save_file.cpp
+00408130	timerStart	name ours; proven in timer.c
+00408150	timerGet	name ours; proven in timer.c
+004081a0	SaveFile::~SaveFile	name ours; proven in save_data.cpp
+004081c0	saveFileMake	name ours; proven in save_data.cpp
+004082a0	saveFileIsUsed	name ours; proven in save_data.cpp
+00408380	saveFileIsAnyUsed	name ours; proven in save_data.cpp
+00408460	saveFileReadSystem	name ours; proven in save_data.cpp
+00408540	saveFileWriteSystem	name ours; proven in save_data.cpp
+00408640	saveFileReadGame	name ours; proven in save_data.cpp
+00408730	saveFileWriteGame	name ours; proven in save_data.cpp
+00408840	saveFileDeleteGame	name ours; proven in save_data.cpp
+00408920	saveRead	name ours; proven in save_data.cpp
+00408960	saveWrite	name ours; proven in save_data.cpp
+004089a0	saveDelete	name ours; proven in save_data.cpp
+004089b0	saveIsUsed	name ours; proven in save_data.cpp
+004089c0	saveIsAnyUsed	name ours; proven in save_data.cpp
+004089d0	saveMakeFile	name ours; proven in save_data.cpp
+0040b9d0	soundOff	name ours; checkSpec calls it when there is no sound device
+0040bda0	soundStopForDevice	name ours; what it does to the sound at a device reset is not known yet
+004129f0	movieSetVolume	name ours; proven in movie.cpp
+00412a10	freePictures	name ours; proven in movie.cpp
+00412a50	movieStart	name ours; proven in movie.cpp
+00412ca0	movieFrame	name ours; proven in movie.cpp
+00412ef0	moviePlay	name ours; proven in movie.cpp
+00413090	movieGraphRun	name ours; proven in movie_graph.cpp
+004130a0	movieGraphStop	name ours; proven in movie_graph.cpp
+004130b0	movieGraphGetEvent	name ours; proven in movie_graph.cpp
+00413110	movieGraphIsOver	name ours; proven in movie_graph.cpp
+00413130	movieGraphSetVolume	name ours; proven in movie_graph.cpp
+00413150	movieGraphGetTime	name ours; proven in movie_graph.cpp
+00413170	movieGraphGetPicture	name ours; proven in movie_graph.cpp
+004131c0	movieGraphSetPictures	name ours; proven in movie_graph.cpp
+004131f0	GetPin	the name of DirectShow's documentation, whose function this is; proven in movie_graph.cpp
+00413300	GetPinByName	name ours; proven in movie_graph.cpp
+00413450	CTextureRenderer::CTextureRenderer	Microsoft sample name; proven in movie_graph.cpp
+00413500	CTextureRenderer::~CTextureRenderer	Microsoft sample name; proven in movie_graph.cpp
+00413530	CTextureRenderer::CheckMediaType	Microsoft sample name; proven in movie_graph.cpp
+00413590	CTextureRenderer::SetMediaType	Microsoft sample name; proven in movie_graph.cpp
+004135c0	CTextureRenderer::DoRenderSample	Microsoft sample name; proven in movie_graph.cpp
+004136f0	connectFilters	name ours; proven in movie_graph.cpp
+00413880	movieGraphOpen	name ours; proven in movie_graph.cpp
+00413ac0	movieGraphNew	name ours; proven in movie_graph.cpp
+00413b10	movieGraphDelete	name ours; proven in movie_graph.cpp
+00413bb0	frameSetLimit	name ours; proven in frame_time.c
+00413c10	gamePrevStage	name ours; proven in options.c
+00413c20	gamePrevScene	name ours; proven in options.c
+00413c30	miscOptionGetHeadMotion	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c40	miscOptionGetHideGauge	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c50	miscOptionGetHideIcon	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c60	miscOptionGetVibration	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c70	miscOptionGetSound	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c80	miscOptionGetBgmVol	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413c90	miscOptionGetSeVol	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413ca0	miscOptionGetLanguage	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413cb0	miscOptionGetSubtitle	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413cc0	miscOptionGetBloodColor	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413cd0	miscOptionGetNoiseEffect	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413ce0	miscOptionGetIsWalk	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413cf0	miscOptionGetRealtimeShadow	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413d00	miscOptionGetCamReverse	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413d10	miscOptionGetMoveParallel	the header function of misc_option.c; this is the copy the linker kept (options.c)
+00413d20	settingsReadMoviePath	name ours; proven in main.c
+00413db0	settingsReadSafeMode	name ours; proven in main.c
+00413e30	settingsWriteSafeMode	name ours; proven in main.c
+00413e90	settingsDeleteSafeMode	name ours; proven in main.c
+00413ed0	settingsReadLanguage	name ours; proven in main.c
+00414010	errorTextFind	name ours; proven in main.c
+00414090	errorTextSplit	name ours; proven in main.c
+004140e0	errorTextInit	name ours; proven in main.c
+00414150	settingsInit	name ours; proven in main.c
+00414190	DataPathType	the prototype's main.c; seven functions call it where the prototype calls DataPathType; proven in main.c
+004141a0	SoftResetDisable	the prototype's main.c, next to DataPathType there too; called at the same places; proven in main.c
+004141b0	SoftResetEnable	the prototype's main.c; called at the same places; proven in main.c
+004141c0	accessKeysOff	name ours; proven in main.c
+004142a0	accessKeysRestore	name ours; proven in main.c
+00414370	cpuId	name ours; proven in main.c
+00414410	cpuHas3DNow	name ours; proven in main.c
+00414480	windowProc	name ours; proven in main.c
+004144b0	gameFreeMemory	name ours; proven in main.c
+004144e0	checkSpec	name ours; main.c, a jump in the program was changed later
+00414890	keyMessage	name ours; proven in main.c
+004148e0	screenSizeApply	name ours; proven in main.c
+00414a00	gameRestartMemory	name ours; proven in main.c
+00414a50	WinMain	the program entry calls it; main.c, a jump in the program was changed later
+004152f0	MD5::MD5	name ours; proven in md5.cpp
+00415300	MD5::init	name ours; proven in md5.cpp
+00415340	MD5::transform	name ours; proven in md5.cpp
+00415bb0	MD5::byteOrder	name ours; proven in md5.cpp
+00415bf0	MD5::update	name ours; proven in md5.cpp
+00415d30	MD5::final	name ours; proven in md5.cpp
+00415e10	d3dSetIndices	name ours; proven in d3d_wrap.c
+00415e30	d3dSetStreamSource	name ours; proven in d3d_wrap.c
+00415e50	d3dSetTexture	name ours; proven in d3d_wrap.c
+00415e70	d3dTextureLock	name ours; proven in d3d_wrap.c
+00415e90	d3dTextureUnlock	name ours; proven in d3d_wrap.c
+00415ea0	d3dTextureGetSurface	name ours; proven in d3d_wrap.c
+00415ec0	d3dTextureGetDesc	name ours; proven in d3d_wrap.c
+00415ee0	d3dBufferUnlock	name ours; proven in d3d_wrap.c
+00415ef0	d3dBufferLock	name ours; proven in d3d_wrap.c
+00415f10	d3dExists	name ours; proven in d3d_wrap.c
+00416540	pcTextureMoved	name ours (the file reader calls it); proven in resource_cache.cpp
+00416740	cacheEnd	name ours; proven in resource_cache.cpp
+00417410	cacheCreateIndexBuffer	name ours; proven in resource_cache.cpp
+00417480	cacheCreateTexture	name ours; proven in resource_cache.cpp
+004174f0	cacheCreateVertexBuffer	name ours; proven in resource_cache.cpp
+00417560	cacheReleaseTexture	name ours; proven in resource_cache.cpp
+004175c0	cacheReleaseIndexBuffer	name ours; proven in resource_cache.cpp
+00417620	cacheReleaseVertexBuffer	name ours; proven in resource_cache.cpp
+00417680	cacheReleaseAll	name ours; proven in resource_cache.cpp. Before a reset: releases what is in D3DPOOL_DEFAULT, not all
+004176c0	pcTextureDelete	name ours (the file reader calls it); proven in resource_cache.cpp
+00417700	pcTextureFlush	name ours (the file reader calls it); proven in resource_cache.cpp
+00417730	pcTextureMove	name ours (the file reader calls it); proven in resource_cache.cpp
+00417840	preloadKind	name ours; proven in preload.c
+00417900	preloadTextures	name ours; proven in preload.c
+00417b20	preloadDrawBlocks	name ours; proven in preload.c
+00417b70	preloadRoomModel	name ours; proven in preload.c
+00417be0	preloadPart	name ours; proven in preload.c
+00417cf0	preloadModel	name ours; proven in preload.c
+00417d40	preloadFile	name ours; proven in preload.c
+00424410	pcFileRoomPartGetBuffers	name ours; a function of a header, also used by sglib's renderer for rooms; proven in preload.c
+004432f0	effectFreeTextures	name ours; frees textures before a device reset (called by d3dReset)
+00443a50	effectMakeTextures	name ours; makes them again
+004c1fd0	EnemyTexEarthwormDestruct	proven in en_tex_earthworm.c (enemy/texture); en_tex_data names it as the earthworm texture's destruct function; d3dReset calls it before a device reset. Was clothFreeBuffers
+004c4b80	EnemyTexEarthwormConstruct	proven in en_tex_earthworm.c; en_tex_data names it as the construct function; d3dReset calls it after the reset. Was clothMakeBuffers
+005212e0	gammaSet	name ours; sets the gamma ramp of the device
+005230d0	gammaGet	name ours; returns the number gammaSet gets
+00524fd0	optionNScreenSizes	name ours; how many sizes of the picture screenSizeApply may choose from
+00573ec0	ktAABBIntersect	in the prototype's symbol table; place and code fit; proven in kt_intersect.c
+00574a60	ktVu0QuatSlerp2	in the prototype's symbol table; place and code fit; proven in kt_vu0.c

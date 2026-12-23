@@ -1,0 +1,33 @@
+/* sh4/game/enemy/texture/en_tex_ghoststain.c: the stains on walls that ghosts come out of (ghost/en_ghoststain.c) */
+#include "en_texture.h"
+
+static EnemyTexRectangle ghoststain_tex[12] = {                                 /* 617ac8 */
+    { 0, 0, 0, 0 }, { 0, 0, 32, 32 }, { 0, 32, 32, 128 }, { 0, 160, 32, 96 }, { 32, 0, 96, 64 }, { 32, 64, 96, 96 },
+    { 128, 0, 96, 160 }, { 32, 160, 192, 96 }, { 224, 0, 32, 64 }, { 224, 64, 32, 64 }, { 224, 128, 32, 64 }, { 224, 192, 32, 64 }
+};
+
+// PC 0x004c5140
+void *EnemyTexGhostStainTexData(void)
+{
+    return EnemyTexDataAddress(0xf001f020, 0);
+}
+
+/* type: 1 to 11 */
+// PC 0x004c5150
+void EnemyTexGhostStainParameterSet(EnemyTexParameter *ptex, int type)
+{
+    EnemyTexParameterConstruct(ptex, EN_TEX_ID_GHOSTSTAIN);
+    EnemyTexParameterSetSTAndRegionClampByRect(ptex, &ghoststain_tex[type]);
+}
+
+// PC 0x004c5180
+int EnemyTexGhostStainGetWidth(int type)
+{
+    return ghoststain_tex[type].w;
+}
+
+// PC 0x004c5190
+int EnemyTexGhostStainGetHeight(int type)
+{
+    return ghoststain_tex[type].h;
+}

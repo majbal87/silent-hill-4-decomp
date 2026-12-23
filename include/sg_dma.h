@@ -1,0 +1,29 @@
+/* sglib/utility/dma: on the PS2, sending data to the graphics chips (DMA) and the memory it is prepared in. The PC version sends nothing:
+   the calls can be passed over by a reader. What is left are the buffers, of which sg_textureload.c still fills one, and the preparation of the
+   queue. */
+#ifndef SG_DMA_H
+#define SG_DMA_H
+#include "sh4.h"
+
+typedef enum sgDmaChanNo { SG_DMA_VIF0, SG_DMA_VIF1, SG_DMA_GIF, SG_DMA_FROM_SPR = 8, SG_DMA_TO_SPR } sgDmaChanNo;    /* the PS2's channels */
+#define SG_DMA_CHANNEL_MAX 10
+
+/* ---------------------------------------------------------------- sg_dma.c. All but the first are empty on the PC */
+void sgDmaInit(void);
+void sgDmaSetChannel(sgDmaChanNo chan_no, int dir, int tte, int tie);
+void sgDmaWait(sgDmaChanNo chan_no);
+void sgDmaDrawPathWait(void);
+void sgDmaSend(sgDmaChanNo chan_no, void *addr);
+void sgDmaSendNToSPR(void *to_saddr, void *from_addr, int size);        /* the PS2's scratchpad */
+void sgDmaSendNFromSPR(void *to_addr, void *from_saddr, int size);
+
+/* ---------------------------------------------------------------- sg_dmabuffer.c: two buffers for each of the first three channels
+   While one was sent, the other was filled. */
+void sgDmaBufferInit(void);
+void sgDmaBufferSet(sgDmaChanNo chan_no, void *addr, int size);     /* cuts the memory in two buffers */
+void *sgDmaBufferGet(sgDmaChanNo chan_no);                          /* the buffer to write into now; on the PC never 0 */
+void sgDmaBufferFix(sgDmaChanNo chan_no, void *addr, int size);     /* `size` bytes were written there: the other buffer is next */
+
+/* ---------------------------------------------------------------- sg_dmaqueue.c */
+void sgDmaQueueInit(void);
+#endif

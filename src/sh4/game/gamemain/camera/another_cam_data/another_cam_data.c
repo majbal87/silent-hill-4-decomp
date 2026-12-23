@@ -1,0 +1,7 @@
+/* sh4/game/gamemain/camera/another_cam_data/another_cam_data.c: only a function that does nothing of use. The data of the same name is in
+   another_cam_data.h, which game_camera_another.c includes. */
+#include "sh4.h"
+#include "camera_funcs.h"
+
+// PC 0x00506fc0
+int another_cam_dummy_func(int No) { return No + 1; }

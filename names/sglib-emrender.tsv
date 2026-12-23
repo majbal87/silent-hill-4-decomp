@@ -1,0 +1,33 @@
+pc_address	name	why
+00422410	sgEMModelConstruct	proven in sg_emmodel.c: clears the 14h bytes, as the prototype's
+00422420	sgEMRenderStateSetCamera	proven in sg_emrender.c
+00422430	sgEMRenderStateSetScreen	proven in sg_emrender.c
+00422440	sgEMRenderStateSetFogEnable	proven in sg_emrender.c
+00422520	sgEMRenderStateResetGS_ALPHA	proven in sg_emrender.c: clears gs_alpha_alter
+00422550	sgEMRenderStateResetGS_TEST	proven in sg_emrender.c: clears gs_test_alter
+00422560	sgEMRenderStateSetLightingMode	proven in sg_emrender.c: sets light_mode_set
+00422600	SetNormalGSEnv	proven in sg_emrender.c: sgEMRenderDraw calls it at the prototype's place
+00422660	SetOverDrawGSEnv	proven in sg_emrender.c: the same, before the second group
+004226a0	SetSortDrawGSEnv	proven in sg_emrender.c: the same, before the third group
+00401000	sgEMRenderInitVU0Part	empty on the PC; sgEMRenderInit calls it where the prototype calls this name
+00422d70	sgEMRenderOtPacketBufferReset	proven in sg_emrender_ot.c: called at the prototype's place, sets the buffer to its start
+00422e20	sgEMRenderSot	proven in sg_emrender_ot.c: gives the address of sot_work, called at the prototype's places
+00422e30	sgEMRenderSotEnv	proven in sg_emrender_ot.c: gives sot_env_work, called at the prototype's place
+00423db0	sgEMRenderPreVU0Draw	proven in sg_emrender_vu0.c: LoadMicroProgram, then UpdateVUEnv, as in the prototype
+00423fd0	InitGSEnv	proven in sg_emrender_vu1.c (sg_emrender_vu0.c has one of the same name, not in the program)
+00424090	UpdateVUEnv	proven in sg_emrender_vu1.c (sg_emrender_vu0.c has one of the same name at 0x423590)
+004241b0	UpdateGSEnv	proven in sg_emrender_vu1.c (sg_emrender_vu0.c has one of the same name at 0x4236b0)
+004242b0	UpdateLightVU	proven in sg_emrender_vu1.c (sg_emrender_vu0.c has one of the same name at 0x423740)
+00424580	SendPartsVU1_Default	proven in sg_emrender_vu1.c: draws a block when there are no lights, called at the prototype's place
+004246d0	SendPartsVU1_Arrange	proven in sg_emrender_vu1.c: draws a block with lights, called at the prototype's place
+00424810	sgEMRenderInitVU1Part	proven in sg_emrender_vu1.c: one jump to InitGSEnv
+00424820	sgEMRenderPreVU1Draw	proven in sg_emrender_vu1.c: UpdateVUEnv, then forgets the block matrix
+0042cc20	sgSotLink	sgEMRenderBlockVU0SortDraw calls it where the prototype calls this name, with the list and its environment
+0042c1a0	sgSotReset	sgEMRenderBlockVU0SortDraw calls it where the prototype calls this name
+0042cb00	sgSotSetGiftag	MakeSortPacket calls it where the prototype calls this name
+00401000	VU0_MemAccessWait	empty on the PC; called at the prototype's places in LoadMicroProgram and sgEMRenderBlockVU0SortDraw
+00401000	sgDmaSendNToSPR	empty on the PC; sgEMRenderBlockVU0SortDraw calls it where the prototype calls this name
+00401000	sgDmaSendNFromSPR	empty on the PC; MakeSortPacket calls it where the prototype calls this name
+00401000	sgDmaSend	empty on the PC; called at the prototype's places
+00401000	sgDmaWait	empty on the PC; called at the prototype's places
+00401000	sgDmaDrawPathWait	empty on the PC; called at the prototype's places

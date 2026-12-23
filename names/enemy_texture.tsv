@@ -1,0 +1,47 @@
+pc_address	name	why
+0x004c1ec0	EnemyTexBloodPoolTexData	en_tex_data (617b78), in the order of EnemyTexIdentity; file number as on the PS2
+0x004c1ed0	EnemyTexBloodPoolClutData	the same
+0x004c1ee0	EnemyTexCellTexData	the same
+0x004c1ef0	EnemyTexCell2TexData	the same
+0x004c2070	EnemyTexEarthwormTexData	the same table
+0x004c2080	EnemyTexEarthwormClutData	the same table
+0x004c2090	EnemyTexEarthworm2TexData	the same table
+0x004c20a0	EnemyTexEarthworm2ClutData	the same table
+0x004c20b0	EnemyTexEarthworm3TexData	the same table
+0x004c20c0	EnemyTexEarthworm3ClutData	the same table
+0x004c20d0	EnemyTexEarthworm4TexData	the same table
+0x004c20e0	EnemyTexEarthworm4ClutData	the same table
+0x004c1fd0	EnemyTexEarthwormDestruct	proven in en_tex_earthworm.c; the same table (destruct_func of the earthworm). names/pc.tsv had it as clothFreeBuffers
+0x004c20f0	texture_load	proven in en_tex_earthworm.c; SetModelData hands it to the model, as in the prototype
+0x004c2170	EnemyTexEarthwormSetModelData	proven in en_tex_earthworm.c; the prototype's order
+0x004c21a0	EnemyTexEarthwormReset	proven in en_tex_earthworm.c; the prototype's order
+0x004c2260	EnemyTexEarthwormMove	proven in en_tex_earthworm.c; the prototype's order
+0x004c2ea0	calc_tex_pos	proven in en_tex_earthworm.c; Load calls it where the prototype does
+0x004c30c0	draw_tex	proven in en_tex_earthworm.c; Load calls it where the prototype does; the body is the PC's own
+0x004c4b80	EnemyTexEarthwormConstruct	proven in en_tex_earthworm.c; the same table. names/pc.tsv had it as clothMakeBuffers
+0x004c4f00	EnemyTexEarthwormLoad	proven in en_tex_earthworm.c; the prototype's order
+0x00401000	SyncDCache	an empty function, many merged; EnemyTexEarthwormReset and Move call it where the prototype calls this name
+0x004cf830	sgTEModelSetTextureLoadFunction	one store at +0x18; the linker merged it with EventInstSetFileList; EnemyTexEarthwormSetModelData calls it where the prototype calls this name
+0x004c4f80	EnemyTexFireTexData	the same
+0x004c4f90	EnemyTexFireLightTexData	the same
+0x004c4fa0	EnemyTexFlame1TexData	the same
+0x004c4fb0	EnemyTexFlame2TexData	the same
+0x004c4fc0	EnemyTexToachTexData	the same
+0x004c5180	EnemyTexGhostStainGetWidth	reads w of ghoststain_tex; called where the prototype calls it
+0x004c5190	EnemyTexGhostStainGetHeight	the same, h
+0x004c51a0	EnemyTexMadePcTexture	PC only, name ours
+0x004c5270	EnemyTexMadePrepare	proven in en_tex_made.c; the prototype's order
+0x004c52b0	EnemyTexMadeFinish	proven in en_tex_made.c; the prototype's order
+0x004c5310	EnemyTexMucusParameterSet	the prototype's order; sets EN_TEX_ID_MUCUS
+0x004c53d0	EnemyTexWallTexData	the same; it was guessed for 4c5400
+0x004c5400	EnemyTexWallClutData	the same; it was guessed for 4c5430
+0x004c5430	EnemyTexWallParameterSet	the prototype's order; sets EN_TEX_ID_WALL
+0x004c5540	EnemyTexPcTexture	PC only, name ours
+0x004c5550	EnemyTexPcClutTexture	PC only, name ours
+0x004c5570	get_tex_size	proven in en_texture.c
+0x00477880	EnemyEffectDemoGhostDestruct	proven in en_effect_demo_ghost.c
+0x004778b0	EnemyEffectDemoGhostHandle	proven in en_effect_demo_ghost.c; Construct gives it to sfObjConstruct
+0x004779d0	EnemyEffectDemoGhostDraw	proven in en_effect_demo_ghost.c
+0x00477a00	EnemyEffectDemoGhostConstruct	proven in en_effect_demo_ghost.c; its parameters are the prototype's
+0x00477ae0	EnemyEffectDemoGhostDestructDirect	proven in en_effect_demo_ghost.c
+0x00477d40	EnemyEffectToachChangePos	proven in en_effect_flame.c; called where the prototype calls it

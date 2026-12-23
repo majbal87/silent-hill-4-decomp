@@ -1,0 +1,1153 @@
+/* sh4/game/enemy/en_battle.c: how enemies are hurt, their health, and their own attacks.
+   An attack (BattleHit) hangs on a collision object. Once per frame, after the enemies have run, EnemyBattleExecute looks which attacks touch an
+   enemy and writes each down as an EnemyBattleDamageData. Nothing is taken from the health here: in the next frame the enemy's own code asks
+   (EnemyBattleDamageCheck, EnemyBattleDamageSynthesize), calls EnemyBattleReduceHP and decides how it staggers or falls.
+   What the enemies' attacks do to Henry is in player_battle_hit.c, what they do to Eileen in eil_battle.c. */
+#include "enemy.h"
+#include "game_effect.h"
+#include "player_battle.h"
+
+static EnemyBattleWork en_battle_work;
+
+// PC 0x0044f380
+void EnemyBattleWorkInit(void)
+{
+    sfAllocateListConstruct(&en_battle_work.damage_data, sizeof(EnemyBattleDamageData));
+    sfAllocateListConstruct(&en_battle_work.damage_data_ex, sizeof(EnemyBattleDamageData));
+    sfAllocateListConstruct(&en_battle_work.attack_cld, sizeof(EnemyBattleAttack));
+}
+
+// PC 0x0044f3b0
+void EnemyBattleWorkAllDestruct(void)
+{
+    EnemyBattleAttack *pba;
+
+    sfAllocateListAllDestruct(&en_battle_work.damage_data);
+    sfAllocateListAllDestruct(&en_battle_work.damage_data_ex);
+    pba = sfAllocateListTop(&en_battle_work.attack_cld);
+    while (pba) {
+        sfCldObjectDestruct(&pba->cld_obj);
+        pba = sfAllocateListNext(&en_battle_work.attack_cld, pba);
+    }
+    sfAllocateListAllDestruct(&en_battle_work.attack_cld);
+}
+
+/* ---------------------------------------------------------------- who has been hit */
+
+/* Writes down the attacks that the last collision test found on obj, each once per frame, and lets obj bleed. An attack does nothing if
+   - this enemy cannot be hurt by its kind (EnemyBattleCheckWeakPoint),
+   - it is the one that hurt the enemy last: one strike hurts once, unless it is of a kind that goes on (BattleAttackIsContinuiously),
+   - it is a finishing attack and the enemy is not DYING,
+   - it comes from another enemy, except Walter (KILLER), whose attacks do twice their damage to enemies. */
+// PC 0x0044f410
+static void regist_damage(sfObj *obj)
+{
+    EnemyBattleDamageData *pbd;
+    EnemyBattleData *tbd;
+    sfAllocateList *blist = &en_battle_work.damage_data;
+    sfCldObject *po, *cld;
+    BattleHit *bh;
+    BattleAttackKind kind;
+    BattleDamageType dtype;
+    EnemyKind ekind;
+    sgVec4 tpos, dir, hpos;
+    int i, n, id;
+    float d, damage;
+
+    po = EnemyClGetCldObj(obj);
+    tbd = EnemyObjBattleData(obj);
+    if (!po || !tbd) return;
+    n = sfCldTestResultNObjects();
+    for (i = 0; i < n; i++) {
+        cld = sfCldTestResultObject(i);
+        bh = BattleHitFromCldObject(cld);
+        if (bh && BattleHitGetOrigin(bh) != obj) {
+            pbd = sfAllocateListTop(blist);         /* written down already, for another part of obj? */
+            while (pbd) {
+                if (pbd->damage_obj == obj && pbd->battle_hit == bh) {
+                    bh = 0;
+                    break;
+                }
+                pbd = sfAllocateListNext(blist, pbd);
+            }
+            if (bh) {
+                ekind = EnemyObjKind(obj);
+                kind = BattleHitGetKind(bh);
+                dtype = BattleDamageTypeGet(kind);
+                damage = BattleHitGetDamage(bh);
+                d = EnemyBattleCheckWeakPoint(ekind, BattleAttackAttributeGet(kind));
+                damage *= d;
+                /* at random: 83 to 100% of it for a weak point, otherwise 85 to 115% */
+                if (d > 1.0f) damage *= 0.8333333f + 0.16666666f * sgMathRandF();
+                else if (d > 0.0f) damage *= 0.85f + 0.3f * sgMathRandF();
+                else damage = 0.0f;
+
+                id = BattleHitGetID(bh);
+                if (id == tbd->last_damage_id && !BattleAttackIsContinuiously(kind)) {
+                    damage = 0.0f;
+                } else if (BattleAttackIsFinish(kind) && !EnemyIsDying(obj)) {
+                    damage = 0.0f;
+                } else {
+                    switch (kind) {                 /* enemies do not hurt each other; Walter does */
+                    case BAK_MUSH_DEATH: case BAK_BUZZ_BLOODSUCK: case BAK_BUZZ_PECK: case BAK_BUZZ_DIVE: case BAK_KABE_STRIKE:
+                    case BAK_KABE_BRINGDOWN: case BAK_KABE_SIDEBLOW: case BAK_KABE_HEADBUTT: case BAK_WHEEL_DASH: case BAK_JIN_SCRATCH:
+                    case BAK_JIN_STRIKE: case BAK_JIN_STAB: case BAK_JIN_BRINGDOWN: case BAK_TWN_STRIKE: case BAK_TWN_JUMP:
+                    case BAK_TWN_TURN: case BAK_HIL_WALL: case BAK_HIL_FLOOR: case BAK_HYENA_DASH: case BAK_MULTI_HEADBUTT:
+                    case BAK_FLAMES_ATT1: case BAK_FLAMES_ATT2: case BAK_FAT_SING: case BAK_FAT_DASH: case BAK_FAT_DASH2:
+                    case BAK_FAT_BOMB: case BAK_SCR_ATT1: case BAK_SCR_ATT2: case BAK_SCR_ATT4: case BAK_GHOSTSTAIN_FLICK:
+                        damage = 0.0f;
+                        break;
+                    case BAK_KILLER_SHOOT: case BAK_KILLER_RAPIDFIRE: case BAK_KILLER_PIPE: case BAK_KILLER_PIPE_ST:
+                    case BAK_KILLER_CHAINSAW_STAB: case BAK_KILLER_CHAINSAW_SHAKE: case BAK_KILLER_BLOWOFF:
+                        damage *= 2.0f;
+                        break;
+                    case BAK_PLAYER_SPRAY:
+                        if (ekind == ENEMY_KIND_WHEEL) damage = 0.0f;
+                        break;
+                    }
+                }
+
+                if (damage > 0.0f) {
+                    BattleHitSetResult(bh, GB_HIT_RES_ENEMY_HIT);
+                    pbd = sfAllocateListAllocate(blist);
+                    if (pbd) {
+                        pbd->battle_hit = bh;
+                        pbd->damage_data.damage = damage;
+                        pbd->damage_data.shock = BattleHitGetShock(bh);
+                        pbd->damage_data.id = BattleHitGetID(bh);
+                        pbd->damage_data.kind = kind;
+                        pbd->damage_data.type = dtype;
+
+                        /* where, and in which direction: that of the attack, or from its place to where one aims at the enemy */
+                        BattleHitGetOriginPoint(bh, hpos);
+                        if (!BattleHitGetDirection(bh, dir)) {
+                            EnemyObjGetTargetPos(obj, tpos);
+                            sgVector3Sub(dir, tpos, hpos);
+                        }
+                        sgVector3Normalize(dir, dir);
+                        sgVectorCopy(pbd->damage_data.dir, dir);
+                        d = cld->tree_object.bounding_ball.radius;
+                        if (EnemyClGetHitPos(po, tpos, hpos, dir, d)) {
+                            sgVectorCopy(pbd->damage_data.pos, tpos);
+                        } else {
+                            EnemyObjGetTargetPos(obj, tpos);
+                            sgVector3Sub(dir, tpos, hpos);
+                            sgVector3Normalize(dir, dir);
+                            d = po->tree_object.bounding_ball.radius;
+                            sgVector3Scale(dir, dir, d);
+                            sgVector3Add(pbd->damage_data.pos, tpos, dir);
+                        }
+                        pbd->damage_obj = obj;
+                        tbd->last_damage_id = id;
+                        tbd->last_damage_kind = kind;
+
+                        /* the blood: the harder the attack pushes, the more of it */
+                        if (EnemyObjFlagCheck(obj, ENEMY_FLAG_BLOOD_ENABLE)) {
+                            sgVectorCopy(hpos, pbd->damage_data.pos);
+                            sgQuatConjugate(dir, pbd->damage_data.dir);     /* -x, -y, -z: back toward the attacker */
+                            d = pbd->damage_data.shock * tbd->splash_size;
+                            switch (dtype) {
+                            case BDT_REVOLVER:
+                            case BDT_PIPE_ST:
+                            case BDT_CLUB_ST:
+                            case BDT_HATCHET_ST:
+                            case BDT_PICK_ST:
+                                d *= 0.5f;
+                                break;
+                            case BDT_BAT_ST:
+                            case BDT_STUNGUN:
+                                d *= 0.4f;
+                                break;
+                            case BDT_CHAINSAW:
+                            case BDT_CHAINSAW_ST:
+                                d += 80.0f * tbd->splash_size;
+                                break;
+                            default:
+                                if (kind == BAK_PLAYER_SPRAY) d = 0.0f;
+                                break;
+                            }
+                            if (d > 0.0f) {
+                                HitBloodSplash_SetSplash(hpos, dir, sg_vector_zero, d);
+                                if (ekind != ENEMY_KIND_BUZZ) {
+                                    d = d * 0.1f + EnemyClMovePartSize(obj);
+                                    HitBloodDrop_SetDrop(hpos, dir, sg_vector_zero, d);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Once per frame: who has been hit? The answer, damage_data, holds until the next call. */
+// PC 0x0044f900
+void EnemyBattleExecute(void)
+{
+    sfObj *obj;
+    int i, n;
+    sfCldObject *po;
+    EnemyBattleDamageData *pbd, *npbd;
+    sfAllocateList *blist, *blist2;
+
+    sfAllocateListAllDestruct(&en_battle_work.damage_data);
+    obj = EnemyControlSearchObj(0);
+    while (obj) {
+        po = EnemyClGetCldObj(obj);
+        if (po) {
+            n = po->n_parts;
+            for (i = 0; i < n; i++) {
+                if (sfCldPartKind(sfCldObjectPart(po, i)) & CLD_KIND_ENEMY_TARGET) {
+                    if (sfCldTestObjectPartByKindAND(po, i, CLD_KIND_PLAYER_WEAPON | CLD_KIND_ENEMY_ATTACK | CLD_KIND_EILEEN_WEAPON)) {
+                        regist_damage(obj);
+                    }
+                }
+            }
+        }
+        obj = EnemyControlSearchObj(obj);
+    }
+
+    /* and what was put aside for this frame: always nothing, for no function puts anything into damage_data_ex */
+    blist = &en_battle_work.damage_data;
+    blist2 = &en_battle_work.damage_data_ex;
+    pbd = sfAllocateListTop(blist2);
+    while (pbd) {
+        npbd = sfAllocateListNext(blist2, pbd);
+        sfAllocateListMoveToLast(blist, blist2, pbd);
+        pbd = npbd;
+    }
+    sfAllocateListAllDestruct(blist2);
+}
+
+// PC 0x0044fa00
+void EnemyBattleDataConstruct(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjWorkAllocateDirect(obj, sizeof(EnemyBattleData));
+
+    if (!pbd) return;
+    sgQzero(pbd, sizeof(EnemyBattleData));
+    pbd->splash_size = 12.0f;
+    pbd->last_damage_id = -1;
+    pbd->last_damage_kind = BAK_NOTHING;
+    EnemyObjSetBattleData(obj, pbd);
+}
+
+// PC 0x0044fa50
+void EnemyBattleDataDestruct(sfObj *obj)
+{
+    EnemyBattleData *pbd;
+    int i;
+
+    if (!obj) return;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    for (i = 0; i < EN_BATTLE_ATTACK_MAX; i++) {
+        if (pbd->attack_cld[i]) {
+            sfCldObjectDestruct(&pbd->attack_cld[i]->cld_obj);
+            sfAllocateListFree(&en_battle_work.attack_cld, pbd->attack_cld[i]);
+        }
+    }
+    EnemyObjSetBattleData(obj, 0);
+}
+
+/* ---------------------------------------------------------------- what the enemy asks: have I been hit? */
+
+// PC 0x00450f30
+int EnemyBattleDamageCheck(sfObj *obj)
+{
+    EnemyBattleDamage *pbd = 0;
+    while ((pbd = EnemyBattleDamageCheckObj(obj, pbd)) != 0) {
+        if (pbd->damage > 0.0f) return 1;
+    }
+    return 0;
+}
+
+/* ED: for en_eventdrive.c */
+// PC 0x00450f90
+int EnemyEDBattleDamageCheck(void *obj) { return EnemyBattleDamageCheck(obj); }
+
+/* the next hit on obj after start (0: the first). Returns 0 if there is none */
+// PC 0x0044fab0
+EnemyBattleDamage *EnemyBattleDamageCheckObj(sfObj *obj, EnemyBattleDamage *start)
+{
+    EnemyBattleDamageData *pbd = sfAllocateListNext(&en_battle_work.damage_data, start);
+
+    while (pbd) {
+        if (pbd->damage_obj == obj) return &pbd->damage_data;
+        pbd = sfAllocateListNext(&en_battle_work.damage_data, pbd);
+    }
+    return 0;
+}
+
+/* All hits on obj in this frame as one: the damage added up; kind, type, id and place from the one with the most damage; push and direction from all
+   that have its id. Returns 0 if there was none. */
+// PC 0x0044faf0
+int EnemyBattleDamageSynthesize(EnemyBattleDamage *pbd, sfObj *obj)
+{
+    EnemyBattleDamage *tpbd;
+    sgVec4 dir, vec;
+    float max_damage;
+    int r;
+
+    pbd->damage = 0.0f;
+    max_damage = 0.0f;
+    r = 0;
+    tpbd = 0;
+    while ((tpbd = EnemyBattleDamageCheckObj(obj, tpbd)) != 0) {
+        pbd->damage += tpbd->damage;
+        if (tpbd->damage >= max_damage) {
+            max_damage = tpbd->damage;
+            pbd->kind = tpbd->kind;
+            pbd->type = tpbd->type;
+            pbd->id = tpbd->id;
+            sgVectorCopy(pbd->pos, tpbd->pos);
+            r = 1;
+        }
+    }
+    if (!r) return 0;
+    dir[0] = 0.0f;
+    dir[1] = 0.0f;
+    dir[2] = 0.0f;
+    dir[3] = 0.0f;
+    tpbd = 0;
+    while ((tpbd = EnemyBattleDamageCheckObj(obj, tpbd)) != 0) {
+        if (tpbd->id == pbd->id) {
+            sgVector3Scale(vec, tpbd->dir, tpbd->shock);
+            sgVector3Add(dir, dir, vec);
+        }
+    }
+    pbd->shock = sgVector3Length(dir);
+    pbd->dir[3] = 0.0f;
+    if (sgMathIsZeroF(pbd->shock)) {
+        pbd->dir[0] = 0.0f;
+        pbd->dir[1] = 0.0f;
+        pbd->dir[2] = 0.0f;
+    } else {
+        max_damage = 1.0f / pbd->shock;
+        pbd->dir[0] = dir[0] * max_damage;
+        pbd->dir[1] = dir[1] * max_damage;
+        pbd->dir[2] = dir[2] * max_damage;
+    }
+    return 1;
+}
+
+// PC 0x00450fa0
+void EnemyEDBattleDamageReduceHP(void *obj)
+{
+    EnemyBattleDamage bd;
+
+    EnemyBattleDamageSynthesize(&bd, obj);
+    EnemyBattleReduceHP(obj, bd.damage);
+    EnemyBattleHitSoundCall(obj, bd.kind);
+}
+
+/* the hit is heard, but takes no health ("refrect": reflect) */
+// PC 0x00451020
+void EnemyEDBattleDamageRefrect(void *obj, int param)
+{
+    EnemyBattleDamage bd;
+
+    EnemyBattleDamageSynthesize(&bd, obj);
+    EnemyBattleHitSoundCall(obj, bd.kind);
+}
+
+/* ---------------------------------------------------------------- hit points and endurance (how much it takes to knock it down) */
+
+// PC 0x0044fca0
+void EnemyBattleSetHP(sfObj *obj, float hp, float endurance)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    pbd->hp = pbd->hp_max = hp;
+    pbd->hp_rate = 100.0f;
+    pbd->endurance = pbd->endurance_max = endurance;
+}
+
+// PC 0x0044fcd0
+void EnemyBattleResetHP(sfObj *obj, float hp)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    hp = sgMathMinF(hp, pbd->hp_max);
+    pbd->hp = hp;
+    pbd->hp_rate = hp / pbd->hp_max * 100.0f;
+    pbd->endurance = sgMathMinF(pbd->endurance_max, hp);
+}
+
+// PC 0x0044fd30
+float EnemyBattleHP(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->hp;
+}
+
+// PC 0x0044fd40
+float EnemyBattleHPRate(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->hp_rate;
+}
+
+// PC 0x0044fd60
+float EnemyBattleMaxHP(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->hp_max;
+}
+
+/* At random: 1 is the more likely the more health is left. Always 1 above border_u percent, never below border_l */
+// PC 0x0044fd80
+int EnemyBattleDiceHP(sfObj *obj, float border_l, float border_u)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    float hp = pbd->hp_rate;
+    if (border_l + (border_u - border_l) * sgMathRandF() < hp) return 1;
+    return 0;
+}
+
+// PC 0x0044fdc0
+float EnemyBattleEndurance(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->endurance;
+}
+
+// PC 0x0044fde0
+float EnemyBattleEnduranceRate(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->endurance / pbd->endurance_max * 100.0f;
+}
+
+// PC 0x0044fe00
+float EnemyBattleMaxEndurance(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->endurance_max;
+}
+
+// PC 0x0044fe20
+int EnemyBattleIsEnduranceFull(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    if (pbd->endurance >= pbd->endurance_max || pbd->endurance >= pbd->hp) return 1;
+    return 0;
+}
+
+/* Takes the damage from health and endurance. Returns the endurance left; 0: it is used up, or the enemy has no health left */
+// PC 0x0044fe60
+float EnemyBattleReduceHP(sfObj *obj, float damage)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+
+    pbd->hp -= damage;
+    if (pbd->hp <= 0.0f) {
+        pbd->endurance = pbd->hp = pbd->hp_rate = 0.0f;
+        return 0.0f;
+    } else {
+        pbd->hp_rate = pbd->hp / pbd->hp_max * 100.0f;
+        pbd->endurance -= damage;
+        if (pbd->endurance <= 0.0f) pbd->endurance = 0.0f;
+    }
+    return pbd->endurance;
+}
+
+/* Takes it from the health alone; the endurance only never stays above the health. Returns the health left */
+// PC 0x0044fed0
+float EnemyBattleReduceHPOnly(sfObj *obj, float damage)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+
+    pbd->hp -= damage;
+    if (pbd->hp <= 0.0f) {
+        pbd->endurance = pbd->hp = pbd->hp_rate = 0.0f;
+        return 0.0f;
+    } else {
+        pbd->hp_rate = pbd->hp / pbd->hp_max * 100.0f;
+        if (pbd->hp < pbd->endurance) pbd->endurance = pbd->hp;
+    }
+    return pbd->hp;
+}
+
+// PC 0x0044ff30
+float EnemyBattleAddHP(sfObj *obj, float heal)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    pbd->hp = sgMathMinF(pbd->hp + heal, pbd->hp_max);
+    pbd->hp_rate = pbd->hp / pbd->hp_max * 100.0f;
+    pbd->endurance = sgMathMinF(pbd->endurance_max, pbd->hp);
+    return pbd->hp;
+}
+
+/* heal: per second */
+// PC 0x0044ff90
+float EnemyBattleAddHPDT(sfObj *obj, float heal) { return EnemyBattleAddHP(obj, heal * EnemySecondPerFrame()); }
+
+// PC 0x0044ffb0
+float EnemyBattleAddEndurance(sfObj *obj, float heal)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    pbd->endurance = sgMathMinF(sgMathMinF(pbd->endurance + heal, pbd->endurance_max), pbd->hp);
+    return pbd->endurance;
+}
+
+// PC 0x00450000
+float EnemyBattleAutoRecover(sfObj *obj)
+{
+    return EnemyBattleAddEndurance(obj, EnemyParameterAutoRecover(EnemyObjKind(obj), EnemyObjParameterType(obj)) * EnemySecondPerFrame());
+}
+
+/* ---------------------------------------------------------------- the enemy's own attacks: up to three at a time, attack_id 0 to 2.
+   EnemyBattleAttackStart makes one, but it hurts only once it has a place. EnemyBattleAttackChangePos (a ball), ...SetLine (a line) or, if the shape
+   hangs on a bone, ...Update give it that and are called again in each frame while it moves, until EnemyBattleAttackEnd. */
+
+/* Returns 0: failed, 1: begun, 2: this attack was under way already and has only been changed. damage, shock below 0: those of attack_kind
+   (battle_weapon_table.c), or unchanged. dir_type 0: the attack's direction is the way its shape moves; 1 or more: it is given none, and who is hit
+   takes the direction from the attack's place to himself. A line always has the direction of the line, except in ...Update with dir_type 1. */
+// PC 0x00450080
+int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_kind, float damage, float shock, sfCldType type, int dir_type)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+    BattleHit *pbh;
+    sfCldPart *pcp;
+
+    if (attack_id < 0 || attack_id >= EN_BATTLE_ATTACK_MAX) return 0;
+    if (!obj) return 0;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return 0;
+    pba = pbd->attack_cld[attack_id];
+    if (pba) {
+        pbh = &pba->battle_hit;
+        if (BattleHitGetKind(pbh) == attack_kind) {
+            if (damage >= 0.0f) BattleHitSetDamage(pbh, damage);
+            if (shock >= 0.0f) BattleHitSetShock(pbh, shock);
+            sfCldPartSetType(sfCldObjectPart(&pba->cld_obj, 0), type);
+            return 2;
+        }
+        BattleHitDestruct(pbh);
+        sfCldObjectDestruct(&pba->cld_obj);
+        sfAllocateListFree(&en_battle_work.attack_cld, pba);
+        pbd->attack_cld[attack_id] = 0;
+    }
+    pba = sfAllocateListAllocate(&en_battle_work.attack_cld);
+    if (!pba) return 0;
+    sfCldObjectConstruct(&pba->cld_obj);
+    sfCldObjectSetNParts(&pba->cld_obj, 1);
+    if (pba->cld_obj.n_parts < 1 || !(pcp = sfCldObjectPart(&pba->cld_obj, 0))) {
+        sfCldObjectDestruct(&pba->cld_obj);
+        sfAllocateListFree(&en_battle_work.attack_cld, pba);
+        return 0;
+    }
+    pbd->attack_cld[attack_id] = pba;
+    pbh = &pba->battle_hit;
+    BattleHitConstruct(pbh, &pba->cld_obj, attack_kind);
+    BattleHitSetOrigin(pbh, obj);
+    if (damage >= 0.0f) BattleHitSetDamage(pbh, damage);
+    if (shock >= 0.0f) BattleHitSetShock(pbh, shock);
+    pcp->hit_type = type;
+    pcp->hit_kind = CLD_KIND_ENEMY_ATTACK;
+    pba->reset = dir_type + 1;
+    return 1;
+}
+
+// PC 0x00450250
+void EnemyBattleAttackEnd(sfObj *obj, int attack_id)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+
+    if (attack_id < 0 || attack_id >= EN_BATTLE_ATTACK_MAX) return;
+    if (!obj) return;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return;
+    BattleHitDestruct(&pba->battle_hit);
+    sfCldObjectDestruct(&pba->cld_obj);
+    sfAllocateListFree(&en_battle_work.attack_cld, pba);
+    pbd->attack_cld[attack_id] = 0;
+}
+
+// PC 0x004502b0
+void EnemyBattleAttackEndAll(sfObj *obj)
+{
+    int i;
+    for (i = 0; i < EN_BATTLE_ATTACK_MAX; i++) EnemyBattleAttackEnd(obj, i);
+}
+
+/* the attack is now a ball there; with dir_type 0 its direction is the way it has come since the last call */
+// PC 0x00450320
+void EnemyBattleAttackChangePos(sfObj *obj, int attack_id, float *pos, float radius)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+    BattleHit *pbh;
+    sfCldPart *pcp;
+    sgSphere *psp;
+    sgVec4 vec;
+
+    if (!obj) return;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return;
+    pcp = sfCldObjectPart(&pba->cld_obj, 0);
+    if (!pcp) return;
+    if (sfCldPartType(pcp) != SF_CLD_TYPE_SPHERE) sfCldPartSetType(pcp, SF_CLD_TYPE_SPHERE);
+    psp = sfCldPartSphere(pcp);
+    sgVectorCopy(psp->center, pos);
+    psp->radius = radius;
+    sfCldObjectUpdate(&pba->cld_obj);
+    pbh = &pba->battle_hit;
+    switch (pba->reset) {
+    case 0:
+        BattleHitGetOriginPoint(pbh, vec);
+        sgVector3Sub(vec, pos, vec);
+        sgVectorNormalize(vec, vec);
+        BattleHitSetDirection(pbh, vec);
+        break;
+    case 1:
+        pba->reset = 0;
+        break;
+    }
+    BattleHitSetOriginPoint(pbh, pos);
+    BattleHitSetOn(pbh);
+}
+
+/* the attack is now a line from pos to target, or to the first wall that stops a shot (nets and iron do not). Bodies do not stop it: it hits
+   everybody on the line. */
+// PC 0x00450420
+void EnemyBattleAttackSetLine(sfObj *obj, int attack_id, float *pos, float *target)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+    BattleHit *pbh;
+    sfCldPart *pcp;
+    sgLine *pline;
+    sgVec4 vec, ttarget;
+    EnemyClHitResult *cres;
+
+    if (!obj) return;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return;
+    cres = EnemyClHitResultTmpNew();
+    if (EnemyClCheckHitEyeOnlyWall(cres, pos, target)) EnemyClHitResultGetPos(cres, ttarget);
+    else sgVectorCopy(ttarget, target);
+    EnemyClHitResultTmpDelete(cres);
+    pcp = sfCldObjectPart(&pba->cld_obj, 0);
+    sfCldPartSetType(pcp, SF_CLD_TYPE_LINE);
+    pline = sfCldPartLine(pcp);
+    sgVectorCopy(pline->start, pos);
+    sgVectorCopy(pline->end, ttarget);
+    sfCldObjectUpdate(&pba->cld_obj);
+    pbh = &pba->battle_hit;
+    pba->reset = 0;
+    sgVector3Sub(vec, ttarget, pos);
+    sgVectorNormalize(vec, vec);
+    BattleHitSetDirection(pbh, vec);
+    BattleHitSetOriginPoint(pbh, pos);
+    BattleHitSetOn(pbh);
+}
+
+// PC 0x00450570
+sfCldPart *EnemyBattleAttackGetCld(sfObj *obj, int attack_id)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+
+    if (!obj) return 0;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return 0;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return 0;
+    return sfCldObjectPart(&pba->cld_obj, 0);
+}
+
+/* once per frame while the attack hangs on a bone */
+// PC 0x004505a0
+void EnemyBattleAttackUpdate(sfObj *obj, int attack_id)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+    BattleHit *pbh;
+    sfCldPart *pcp;
+    sgVec4 pos, vec;
+    sgLine *line;
+
+    if (!obj) return;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return;
+    sfCldObjectUpdate(&pba->cld_obj);
+    pbh = &pba->battle_hit;
+    pcp = sfCldObjectPart(&pba->cld_obj, 0);
+    if (!pcp) return;
+    switch (sfCldPartType(pcp)) {
+    case SF_CLD_TYPE_LINE:
+        line = &pcp->world_hit.line;
+        sgVector3Sub(vec, line->end, line->start);
+        sgVectorNormalize(vec, vec);
+        BattleHitSetOriginPoint(pbh, line->start);
+        switch (pba->reset) {
+        case 1:
+            pba->reset = 0;
+        /* fall through */
+        case 0:
+            BattleHitSetDirection(pbh, vec);
+            break;
+        }
+        break;
+    default:
+        sfCldPartGetCenter(pcp, pos);
+        switch (pba->reset) {
+        case 0:
+            BattleHitGetOriginPoint(pbh, vec);
+            sgVector3Sub(vec, pos, vec);
+            sgVectorNormalize(vec, vec);
+            BattleHitSetDirection(pbh, vec);
+            break;
+        case 1:
+            pba->reset = 0;
+            break;
+        }
+        BattleHitSetOriginPoint(pbh, pos);
+        break;
+    }
+    BattleHitSetOn(pbh);
+}
+
+// PC 0x00450710
+void EnemyBattleAttackUpdateAll(sfObj *obj)
+{
+    int i;
+    for (i = 0; i < EN_BATTLE_ATTACK_MAX; i++) EnemyBattleAttackUpdate(obj, i);
+}
+
+/* whom has it hit? */
+// PC 0x00450730
+BattleHitResult EnemyBattleAttackResult(sfObj *obj, int attack_id)
+{
+    EnemyBattleData *pbd;
+    EnemyBattleAttack *pba;
+
+    if (!obj) return GB_HIT_RES_NONE;
+    pbd = EnemyObjBattleData(obj);
+    if (!pbd) return GB_HIT_RES_NONE;
+    pba = pbd->attack_cld[attack_id];
+    if (!pba) return GB_HIT_RES_NONE;
+    return BattleHitGetResult(&pba->battle_hit);
+}
+
+// PC 0x00450770
+int EnemyBattleAttackResultIsPlayerHit(sfObj *obj, int attack_id)
+{
+    int r = 0;
+
+    switch (EnemyBattleAttackResult(obj, attack_id)) {
+    case GB_HIT_RES_PLAYER_HIT:
+    case GB_HIT_RES_EILEEN_HIT:
+        r = 1;
+        break;
+    }
+    return r;
+}
+
+/* ---------------------------------------------------------------- Direct: attacks beside those three; the caller keeps the pointer */
+
+// PC 0x004507c0
+EnemyBattleAttack *EnemyBattleAttackStartDirect(sfObj *obj, BattleAttackKind attack_kind, float damage, float shock, sfCldType type,
+                                                int dir_type)
+{
+    EnemyBattleAttack *pba;
+    BattleHit *pbh;
+    sfCldPart *pcp;
+
+    pba = sfAllocateListAllocate(&en_battle_work.attack_cld);
+    if (!pba) return 0;
+    sfCldObjectConstruct(&pba->cld_obj);
+    sfCldObjectSetNParts(&pba->cld_obj, 1);
+    if (pba->cld_obj.n_parts < 1) {
+        sfCldObjectDestruct(&pba->cld_obj);
+        sfAllocateListFree(&en_battle_work.attack_cld, pba);
+        return 0;
+    }
+    pbh = &pba->battle_hit;
+    BattleHitConstruct(pbh, &pba->cld_obj, attack_kind);
+    BattleHitSetOrigin(pbh, obj);
+    if (damage >= 0.0f) BattleHitSetDamage(pbh, damage);
+    if (shock >= 0.0f) BattleHitSetShock(pbh, shock);
+    pcp = sfCldObjectPart(&pba->cld_obj, 0);
+    sfCldPartSetType(pcp, type);
+    sfCldPartSetKind(pcp, CLD_KIND_ENEMY_ATTACK);
+    pba->reset = dir_type + 1;
+    return pba;
+}
+
+// PC 0x004508a0
+void EnemyBattleAttackEndDirect(EnemyBattleAttack *pba)
+{
+    if (!pba) return;
+    BattleHitDestruct(&pba->battle_hit);
+    sfCldObjectDestruct(&pba->cld_obj);
+    sfAllocateListFree(&en_battle_work.attack_cld, pba);
+}
+
+// PC 0x004508d0
+void EnemyBattleAttackChangePosDirect(EnemyBattleAttack *pba, float *pos, float radius)
+{
+    BattleHit *pbh;
+    sfCldPart *pcp;
+    sgSphere *psp;
+    sgVec4 vec;
+
+    if (!pba) return;
+    pcp = sfCldObjectPart(&pba->cld_obj, 0);
+    if (sfCldPartType(pcp) != SF_CLD_TYPE_SPHERE) sfCldPartSetType(pcp, SF_CLD_TYPE_SPHERE);
+    psp = sfCldPartSphere(pcp);
+    sgVectorCopy(psp->center, pos);
+    psp->radius = radius;
+    sfCldObjectUpdate(&pba->cld_obj);
+    pbh = &pba->battle_hit;
+    switch (pba->reset) {
+    case 0:
+        BattleHitGetOriginPoint(pbh, vec);
+        sgVector3Sub(vec, pos, vec);
+        sgVectorNormalize(vec, vec);
+        BattleHitSetDirection(pbh, vec);
+        break;
+    case 1:
+        pba->reset = 0;
+        break;
+    }
+    BattleHitSetOriginPoint(pbh, pos);
+    BattleHitSetOn(pbh);
+}
+
+// PC 0x004509c0
+BattleHitResult EnemyBattleAttackResultDirect(EnemyBattleAttack *pba)
+{
+    if (!pba) return GB_HIT_RES_NONE;
+    return BattleHitGetResult(&pba->battle_hit);
+}
+
+/* ---------------------------------------------------------------- damage by being near (the "curse", player_battle_curse.c): the enemy hurts Henry
+   up to a certain distance, in every frame. In return his candles or his medallion hurt the enemy: that is added to its exorcism_damage */
+
+/* type: that of EnemyObjParameterType. EnemyParameterDamageRange is in meters, 200 units each. */
+// PC 0x004509e0
+void EnemyBattleAttackSetDamageExtent(sfObj *obj, int type, float range_rate, float damage_rate)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    EnemyKind kind = EnemyObjKind(obj);
+    float *pos;
+    float range;
+
+    if (EnemyIsPlayerInEvent()) return;
+    pos = EnemyObjCharaCenterPos(obj);
+    range = EnemyParameterDamageRange(kind, type) * range_rate * 200.0f;
+    pbd->exorcism_damage += PlayerCurseSetDamageSpot(pos, range, EnemyParameterExtentDamage(kind, type) * damage_rate);
+}
+
+// PC 0x00450a60
+float EnemyBattleAttackSetCurse(float *pos, float range, float damage) { return PlayerCurseSetDamageSpot(pos, range, damage); }
+// PC 0x00450a70
+void EnemyBattleAttackSetDamageDirect(float damage) { PlayerDamage(0, damage); }
+
+/* the enemy does no damage, but a candle that is near still hurts it. Returns what this frame has added */
+// PC 0x00450a80
+float EnemyBattleCheckExorcismDamage(sfObj *obj, int type, float range_rate)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    EnemyKind kind = EnemyObjKind(obj);
+    float *pos;
+    float range, d;
+
+    if (EnemyIsPlayerInEvent()) return 0.0f;
+    pos = EnemyObjCharaCenterPos(obj);
+    range = EnemyParameterDamageRange(kind, type) * range_rate * 200.0f;
+    d = PlayerCurseSetDamageSpot(pos, range, 0.0f);
+    pbd->exorcism_damage += d;
+    return d;
+}
+
+// PC 0x00450af0
+float EnemyBattleGetExorcismDamage(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    return pbd->exorcism_damage;
+}
+
+// PC 0x00450b10
+void EnemyBattleResetExorcismDamage(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    pbd->exorcism_damage = 0.0f;
+}
+
+/* ---------------------------------------------------------------- how it looks and sounds */
+
+/* The animation for a hit. dir: the direction of the attack, turned into the enemy's own axes; down: 1: it falls; after a
+   revolver, a pickaxe or the strong attack of shovel and hatchet it always does. Returns -1 (EN_BDANM_EXTRA) for
+   BDT_OTHER: the enemy has to choose for itself */
+// PC 0x00450b30
+EnemyBattleDamageAnimeNumber EnemyBattleDamageAnime(BattleDamageType type, float *dir, int down)
+{
+    EnemyBattleDamageAnimeNumber m;
+    int back;                                           /* 1: hit from behind */
+
+    if (dir[2] <= 0.0f) back = 0;
+    else back = 1;
+    m = -1;
+    switch (type) {
+    case BDT_PIPE:
+    case BDT_CUTTER:
+    case BDT_SMALL:
+        if (down) m = EN_BDANM_XXP1 + back;
+        else m = EN_BDANM_DMH1 + back;
+        break;
+    case BDT_BAT:
+    case BDT_CLUB:
+    case BDT_SCOOP:
+        if (down) m = EN_BDANM_XXP3;
+        else m = EN_BDANM_DMP3;
+        break;
+    case BDT_BAT_ST:
+    case BDT_CLUB_ST:
+    case BDT_BOTTLE_ST:
+        if (down) m = EN_BDANM_XXS1 + back;
+        else m = EN_BDANM_DMS1 + back;
+        break;
+    case BDT_GUN:
+    case BDT_PIPE_ST:
+    case BDT_CUTTER_ST:
+    case BDT_BOTTLE:
+        if (down) m = EN_BDANM_XXP1 + back;
+        else m = EN_BDANM_DMP1 + back;
+        break;
+    case BDT_REVOLVER:
+    case BDT_SCOOP_ST:
+    case BDT_HATCHET_ST:
+    case BDT_PICK_ST:
+        m = EN_BDANM_XXG1 + back;
+        break;
+    case BDT_HATCHET:
+    case BDT_STUNGUN:
+        if (down) m = EN_BDANM_XXP3;
+        else m = EN_BDANM_DMP1 + back;
+        break;
+    case BDT_PICK:
+        m = EN_BDANM_XXP3;
+        break;
+    case BDT_CHAINSAW:
+    case BDT_CHAINSAW_ST:
+        if (down) m = EN_BDANM_XXC1 + back;
+        else m = EN_BDANM_DMC;
+        break;
+    }
+    return m;
+}
+
+// PC 0x00450c00
+int EnemyBattleAnimeIsDown(EnemyBattleDamageAnimeNumber anime)
+{
+    if (anime >= EN_BDANM_XXP1 && anime <= EN_BDANM_XXC2) return 1;
+    return 0;
+}
+
+/* 0: an ordinary attack, 1: a strong one, 2: neither (stun gun and others) */
+// PC 0x00450c20
+int EnemyBattleDamageStrength(BattleDamageType type)
+{
+    int r = 2;
+
+    switch (type) {
+    case BDT_GUN:
+    case BDT_PIPE:
+    case BDT_BAT:
+    case BDT_CLUB:
+    case BDT_CUTTER:
+    case BDT_BOTTLE:
+    case BDT_SCOOP:
+    case BDT_HATCHET:
+    case BDT_PICK:
+    case BDT_CHAINSAW:
+    case BDT_SMALL:
+        r = 0;
+        break;
+    case BDT_REVOLVER:
+    case BDT_PIPE_ST:
+    case BDT_BAT_ST:
+    case BDT_CLUB_ST:
+    case BDT_CUTTER_ST:
+    case BDT_BOTTLE_ST:
+    case BDT_SCOOP_ST:
+    case BDT_HATCHET_ST:
+    case BDT_PICK_ST:
+    case BDT_CHAINSAW_ST:
+        r = 1;
+        break;
+    }
+    return r;
+}
+
+// PC 0x00450c70
+int EnemyBattleDamageIsExorcism(BattleAttackKind kind)
+{
+    int r = 0;
+    if (kind == BAK_PLAYER_SILVER_BULLET) r = 1;
+    return r;
+}
+
+/* for the sound an enemy makes when it is hurt: 0 none or a quiet one, 1 a strike, 2 a shot, 3 the finishing attack (with shovel, pickaxe or
+   chain saw, and Eileen's: 1) */
+// PC 0x00450c90
+int EnemyBattleDamageSoundType(BattleAttackKind kind)
+{
+    int r = 1;
+
+    switch (kind) {
+    case BAK_PLAYER_HAND_GUN:
+    case BAK_PLAYER_REVOLVER:
+    case BAK_PLAYER_SILVER_BULLET:
+    case BAK_PLAYER_EIL_GUN_N:
+    case BAK_KILLER_SHOOT:
+    case BAK_KILLER_RAPIDFIRE:
+        r = 2;
+        break;
+    case BAK_PLAYER_STUNGUN:
+    case BAK_PLAYER_SPRAY:
+    case BAK_PLAYER_CHAINSAW:
+    case BAK_PLAYER_CHAINSAW_ST:
+    case BAK_MUSH_DEATH:
+    case BAK_BUZZ_PECK:
+    case BAK_BUZZ_DIVE:
+    case BAK_FAT_SING:
+    case BAK_KILLER_CHAINSAW_STAB:
+    case BAK_KILLER_CHAINSAW_SHAKE:
+    case BAK_GHOSTSTAIN_FLICK:
+        r = 0;
+        break;
+    case BAK_PLAYER_FINISH:
+        r = 3;
+        break;
+    }
+    return r;
+}
+
+/* how much it bleeds; 1200 is what EnemyBattleDataConstruct gives */
+// PC 0x00450d40
+void EnemyBattleSetHitSplashSize(sfObj *obj, float size)
+{
+    EnemyBattleData *pbd;
+
+    size *= 0.01f;
+    pbd = EnemyObjBattleData(obj);
+    pbd->splash_size = size;
+}
+
+// PC 0x00450d70
+BattleAttackKind EnemyBattleLastHitKind(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    if (!pbd) return BAK_NOTHING;
+    return pbd->last_damage_kind;
+}
+
+// PC 0x00450d90
+void EnemyBattleSetLastHitKind(sfObj *obj, BattleAttackKind kind)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pbd->last_damage_kind = kind;
+}
+
+/* For the result at the end of the game. Only Henry's weapons count, not Eileen's.
+   BUG (original): the finishing attacks with shovel, pickaxe and chain saw (BAK_PLAYER_SCOOP_FINISH to ...CHAINSAW_FINISH) stand behind
+   BAK_PLAYER_FINISH and do not count either. */
+// PC 0x00450db0
+void EnemyBattleKilledCountUpByLastHitKind(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    if (pbd->last_damage_kind >= BAK_PLAYER_TABLE_START && pbd->last_damage_kind <= BAK_PLAYER_FINISH) GameKilledEnemyCountUp();
+}
+
+/* the attack that hurt it last may hurt it once more */
+// PC 0x00450de0
+void EnemyBattleIgnoreLastDamageID(sfObj *obj)
+{
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+    if (!pbd) return;
+    pbd->last_damage_id = -1;
+}
+
+/* how the weapon sounds in flesh: 0 not at all, 2 the cutter, 3 the pickaxe, 1 everything else, bullets too */
+// PC 0x00450e00
+int EnemyBattleAttackSoundType(BattleAttackKind kind)
+{
+    int r = 1;
+
+    switch (kind) {
+    case BAK_PLAYER_CUTTER:
+    case BAK_PLAYER_CUTTER_ST:
+        r = 2;
+        break;
+    case BAK_PLAYER_PICK:
+    case BAK_PLAYER_PICK_ST:
+        r = 3;
+        break;
+    case BAK_PLAYER_STUNGUN:
+    case BAK_PLAYER_SPRAY:
+    case BAK_PLAYER_CHAINSAW:
+    case BAK_PLAYER_CHAINSAW_ST:
+    case BAK_MUSH_DEATH:
+    case BAK_BUZZ_PECK:
+    case BAK_BUZZ_DIVE:
+    case BAK_FAT_SING:
+    case BAK_KILLER_CHAINSAW_STAB:
+    case BAK_KILLER_CHAINSAW_SHAKE:
+    case BAK_GHOSTSTAIN_FLICK:
+        r = 0;
+        break;
+    }
+    return r;
+}
+
+// PC 0x00450eb0
+void EnemyBattleHitSoundCall(sfObj *obj, BattleAttackKind kind)
+{
+    switch (EnemyBattleAttackSoundType(kind)) {
+    case 1: EnemySoundCallTX(obj, SE_FLESH_PIPE); break;
+    case 2: EnemySoundCallTX(obj, SE_FLESH_KNIFE); break;
+    case 3: EnemySoundCallTX(obj, SE_FLESH_PICK); break;
+    }
+}
+
+/* EnemySoundCallFinishT lets the sound of a finishing attack be heard again after so many seconds; 0: only once */
+// PC 0x00450ef0
+float EnemyBattleGetFinishSoundDelay(sfObj *obj)
+{
+    float delay = 0.0f;
+    EnemyBattleData *pbd = EnemyObjBattleData(obj);
+
+    if (!pbd) return 0.0f;
+    switch (pbd->last_damage_kind) {
+    case BAK_PLAYER_SCOOP_FINISH:
+        delay = 0.6f;
+        break;
+    }
+    return delay;
+}
+
+/* The program's only copies of these inline functions of sg_math.h are the ones made for this file. The declarations here are for match.py */
+// PC 0x0044f2a0
+void sgVectorNormalize(float *dst, float *src);
+
+// PC 0x0044f340
+float sgMathMinF(float a, float b);
+
+// PC 0x0044f360
+int sgMathIsZeroF(float f);

@@ -1,0 +1,22 @@
+pc_address	name	why
+0x0045c670	EnemyObjDrawCommonHandle	called by EnemyGhostCommonDraw where the prototype calls it, with the object; does only what EnemySystemPrepare does and is merged with it
+0x0046cff0	EnemySearchPointTmpAllocate	called by en_ghost_common.c where the prototype calls it; gives the temporary point of en_search.c (0xfd0e20)
+0x00462a80	EnemyIKHandleWorkAllocate	called by EnemyGhostCommonFeetInit where the prototype calls it
+0x00462d10	EnemyIKHandleGetPos	called by EnemyGhostCommonAnimeUpdateHook where the prototype calls it
+0x00469ee0	EnemyFeetWorkAllocate	called by EnemyGhostCommonFeetInit where the prototype calls it
+0x00484350	EnemyGhostCommonWorkConstruct	matching source; no guess
+0x00482670	EnemyGhostCommonTargetPos	matching source; no guess
+0x00483980	EnemyGhostCommonSetEventMeasureTargetNearXZ	matching source; the guess was EnemyGhostCommonSetEventMeasure
+0x00484340	EnemyGhostCommonPlayerRelease	matching source; no guess
+0x00486070	EnemyGhostCommonAnotherConstruct	matching source; no guess
+0x00486030	EnemyGhostCommonAnotherHandle	matching source; no guess
+0x00486150	EnemyGhostCommonAnotherExecuteWaiting	matching source; no guess
+0x00487840	EnemyGhostStainConstruct	matching source; the guess was EnemyWallGhostDestruct
+0x00488720	EnemyWallGhostConstruct	matching source; the guess was EnemyWallGhostDisappear
+0x00487c60	EnemyWallGhostDestruct	matching source; no guess
+0x00488540	EnemyWallGhostHandle	matching source; the guess was step_disappear
+0x00487cd0	EnemyWallGhostDraw	matching source; no guess
+0x00487d00	EnemyWallGhostAnimeUpdateHook	matching source; no guess
+0x004883b0	step_dead	matching source; no guess
+0x00488470	step_disappear	matching source; no guess
+0x004886e0	EnemyWallGhostDisappear	matching source; no guess

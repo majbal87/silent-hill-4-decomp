@@ -1,0 +1,35 @@
+pc_address	name	why
+0x00419830	sgAnimeWorkBoneNeedSize	n * sizeof(sgBone); main.c calls it before sgAnimeWorkBoneSetBuffer, as the prototype does
+0x00422020	sgVu0QuatAdjustToNormal	place in sg_vu0_micro.c, its callers in the enemies' files
+0x0042c1e0	sgSotSetSub	called by sgSotSetGiftag; same steps as the prototype's
+0x0042c290	ot_qsort_asm	sorts whole entries; called by ot_link_sub. In C on the PC, assembly in the prototype
+0x0042c510	ot_qsort2_asm	sorts pairs (entry, depth); called by ot_link_sub
+0x0042c6c0	ot_check	called first by ot_link_main; same steps as the prototype's
+0x0042c7f0	ot_link_sub	called by ot_link_main
+0x0042cb50	ot_link_main	called by sgSotLink
+0x0042d180	StepQuit	name ours, PC only: step 7 of step.c: closes the window
+0x0042d1a0	MainStep	calls step_func[sfStepGet()], as in the prototype
+0x0044f340	sgMathMinF	copy of the inline function of enemy.h that the linker kept
+0x0044f360	sgMathIsZeroF	copy of the inline function of enemy.h that the linker kept
+0x00445960	sgVector3NormalizeLen	name ours; copy of the inline function of player.h that the linker kept
+0x0050d7a0	pcCursorDispOff	name ours, PC only: miscCursorDispOff; WinMain calls it on the way back to the title (miscUnknown4 in main.c)
+0x00564470	pc2dSetFilter	name ours, PC only: sets sf2dBase.filter
+0x00566ca0	set_virt	called by sfFilterNoiseSet; same steps as the prototype's
+0x00566dc0	count_virt	same
+0x00566e20	draw_virt	same
+0x00567040	sfFilterNoiseSet	place in the file; its two callers
+0x00574da0	pad_work_init2	kt_libpad.c; the prototype's symbol table and code
+0x00574df0	step_open	kt_libpad.c; first in the table of steps; same steps as the prototype's
+0x00574e60	step_close	kt_libpad.c; third in the table
+0x00574eb0	get_PadInfoAct	kt_libpad.c; same steps as the prototype's
+0x00574f40	get_PadInfoMode	kt_libpad.c; same steps as the prototype's
+0x00574fb0	pad_disc	kt_libpad.c; it only calls pad_work_init1, which is put in line; its place, behind get_PadInfoMode, is pad_disc's in the prototype
+0x00575000	analog_adjust_center	kt_libpad.c; same steps as the prototype's
+0x00575050	pad_ActAlign	kt_libpad.c; same steps as the prototype's. Reached only through pointers
+0x005751d0	pad_actu	kt_libpad.c; same steps as the prototype's
+0x00575330	detect_id	kt_libpad.c; same steps as the prototype's
+0x00575370	pad_SetMode	kt_libpad.c; same steps as the prototype's
+0x00575440	pad_PressMode	kt_libpad.c; same steps as the prototype's
+0x00575510	pad_read	kt_libpad.c; same steps as the prototype's
+0x005757b0	pad_stab_sub	kt_libpad.c; same steps as the prototype's
+0x005759b0	step_read	kt_libpad.c; second in the table; reached only through it

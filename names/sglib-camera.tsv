@@ -1,0 +1,28 @@
+pc_address	name	why
+0041c7a0	sgMathClampF	name ours; inline copy in sg_camera.c
+0041c7d0	GetPlaneFromVertices	sg_camera.c; the code fits the prototype's
+0041ca90	sgCameraMakeZoomProjectionMatrix	sg_camera.c; the code fits the prototype's
+0041cb60	sgCameraMakeZoomProjectionMatrixD3D	PC only, name ours: the same with Direct3D's depth
+0041cc30	sgCameraUpdateViewFrustum	sg_camera.c; the code fits the prototype's
+0041d0d0	UpdateView	sg_camera.c; the code fits the prototype's
+0041d150	sgCameraConstruct	sg_camera.c; the code fits the prototype's
+0041d1b0	sgCameraWorldViewMatrix	sg_camera.c; in its place, returns wvm
+0041c9e0	sgCameraViewAngle	sg_camera.c; in the prototype's order, the field fits
+0041c9f0	sgCameraSetNearZ	sg_camera.c; in the prototype's order, the field fits
+0041ca10	sgCameraNearZ	sg_camera.c; in the prototype's order, the field fits
+0041ca20	sgCameraSetFarZ	sg_camera.c; in the prototype's order, the field fits
+0041ca40	sgCameraFarZ	sg_camera.c; in the prototype's order, the field fits
+0041ca50	sgCameraSetAspect	sg_camera.c; sets aspect (the guess sgCameraSetFarZ was wrong)
+0041ca70	sgCameraSetZoomRatio	sg_camera.c; sets zoom_factor
+0041d200	sgCameraViewProjectionMatrix	sg_camera.c; in its place; sgTERenderStateSetCamera calls it as in the prototype
+0041d2a0	sgCameraGetWorldProjectionMatrixD3D	PC only, name ours: like the function before it, the other matrix
+0041d430	sgScreenSetSize	sg_screen.c; sets screen_width and screen_height
+0041d460	sgScreenSetCenter	sg_screen.c; sets screen_cx and screen_cy
+0041d4c0	sgScreenProjectionScreenMatrix	sg_screen.c; in the prototype's order, returns psm
+0041d510	sgScreenProjectionScreenMatrixD3D	PC only, name ours: like the function before it, the other matrix
+0041d570	sgScreenGetProjectionScreenMatrixZoom	sg_screen.c; in the prototype's order, the parameters fit
+0041d5a0	sgScreenWidth	sg_screen.c; in the prototype's order, the field fits
+0041d5b0	sgScreenHeight	sg_screen.c; in the prototype's order, the field fits
+0041d5c0	sgScreenZMin	sg_screen.c; in the prototype's order, the field fits
+0041d5d0	sgScreenZMax	sg_screen.c; in the prototype's order, the field fits
+0041d600	sgScreenWindowAspect	sg_screen.c; the last function in the prototype's order; sfCameraInit calls it as in the prototype. Its code was changed by hand

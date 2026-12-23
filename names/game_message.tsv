@@ -1,0 +1,49 @@
+pc_address	name	why
+0x0050c3c0	MessageReload	loads the font, packs 0 to 2 and message_stock, as the prototype's function; the guess was MessageLoad, which is always inlined
+0x0050c4d0	MessageYesNo	matching source: MessageAddress(0, yn ? 1 : 0)
+0x005230c0	miscOptionGetPtr	returns the address of the options; called where the prototype calls it
+0x00556a10	sfMessageSetFontDataID	MessageFontLoad calls it where the prototype does
+0x00556a20	sfMessageSetExternalCharacterTextureID	MessageFontLoadAll calls it where the prototype does
+0x00556a30	sfMessageSetSkipCharacterTextureID	MessageFontLoadAll calls it where the prototype does
+0x005588a0	sfMessageAddressInPack	MessageAddress calls it where the prototype does
+0x005588c0	sfMessageDataTextLength	MessageBacklogPush calls it where the prototype does
+0x00558a80	sfMessageDataCopyTextOnly	MessageBacklogPush calls it where the prototype does
+0x00558c80	sfMessageDataLineNumber	MessageBacklogPush calls it where the prototype does
+0x00401010	StageInfoGetStageGroup	returns 0, many merged; MessageDataFileLoad calls it where the prototype does
+0x00559ee0	sfMessageWorkInit	MessageInit calls it where the prototype does
+0x00559df0	sfMessageDefaultSetting	called at the same places as in the prototype's message_handle.c
+0x00556ae0	sfMessageSetAlpha	called at the same places as in the prototype's message_handle.c
+0x00556a40	sfMessageSetFontType	called at the same places as in the prototype's message_handle.c
+0x00557660	sfMessagePrintAlign	called at the same places as in the prototype's message_handle.c
+0x00559e70	sfMessagePrint	MessagePut calls it where the prototype does
+0x00558750	sfMessageSetSkipCharacterPosAtLastLine	called at the same places as in the prototype's message_handle.c
+0x005573d0	sfMessageSetSkipCharacterEnable	called at the same places as in the prototype's message_handle.c
+0x005587f0	sfMessageGetMaxWidth	called at the same places as in the prototype's message_handle.c
+0x00558800	sfMessageGetHeight	called at the same places as in the prototype's message_handle.c
+0x005587c0	sfMessageGetLastType	called at the same places as in the prototype's message_handle.c
+0x005587d0	sfMessageGetNextAddress	called at the same places as in the prototype's message_handle.c
+0x005587e0	sfMessageGetWait	called at the same places as in the prototype's message_handle.c
+0x00558820	sfMessageGetSelectMax	called at the same places as in the prototype's message_handle.c
+0x00558840	sfMessageGetSelectRect	called at the same places as in the prototype's message_handle.c
+0x00558830	sfMessageGetDefaultSelect	called at the same places as in the prototype's message_handle.c
+0x00558720	sfMessageGetLastLines	called at the same places as in the prototype's message_handle.c
+0x00558810	sfMessageGetLineHeight	called at the same places as in the prototype's message_handle.c
+0x00556b50	sfMessageSetExtraCharaNumber	MessageChangeButtonIcon calls it where the prototype does
+0x00556b20	sfMessageSetSelectColorAlpha	MessageHandle calls it where the prototype does
+0x00558d30	sfMessagePutSelectBarWithBlur	MessageHandle calls it where the prototype does
+0x004f82c0	GamePadGetWork	MessageChangeButtonIcon calls it where the prototype does
+0x00514a10	miscItemmenuIsDisp	returns bit 0 of the item menu's flags, as the prototype's function; place in the file fits
+0x0050adc0	rect_to_area	name ours, PC only; the guess was decision_sound_reset, which is always inlined
+0x0050b6e0	MessageKeyCheckSelect	does what the prototype's function does, with the mouse added
+0x0050adf0	MessageStatusCheck	returns the status; place in the file
+0x0050be50	MessageUiResume	clears bit 1 of the flags, as the prototype's
+0x0050c210	MessageNowSelect	returns the chosen answer
+0x00509ec0	MessageCtrlDtSearchCmdCategoly	compares with one category; the guess was MessageCtrlDtSearchCmdCategoly2, which is always inlined
+0x0050a440	MessageCtrlDtInitLastSel	sets last_yesno to 0; place in the file
+0x0050abc0	MessageCtrlDtSelectedAtLast	returns last_yesno
+0x0050abd0	MessageCtrlDtDispTimer	returns disp_timer
+0x004d0c60	EventPauseSet	MessageCtrlDtMain calls it where the prototype does; it returns a value on the PC
+0x004d0c80	EventPauseFuncSet	MessageCtrlDtMain gives it message_pause_func, as the prototype does
+0x004d0c90	EventPauseFuncEnd	message_pause_func calls it where the prototype does
+0x004d0ca0	EventPauseReset	MessageCtrlDtMain calls it where the prototype does
+0x0055ae50	sfSysEnvFPS	called at the same places as in the prototype's message_ctrl_dt.c

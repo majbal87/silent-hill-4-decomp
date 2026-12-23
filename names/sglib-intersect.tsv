@@ -1,0 +1,5 @@
+pc_address	name	why
+00573a20	ktRayTriIntersect	the prototype calls this name from the same place (its symbol table)
+00573bc0	ktRayAABBIntersect	the prototype calls this name from the same place (its symbol table)
+00573d20	ktRayOBBIntersect	the prototype calls this name from the same place (its symbol table)
+00573f20	ktOBBIntersect	the prototype calls this name from the same place (its symbol table)

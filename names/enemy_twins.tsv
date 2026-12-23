@@ -1,0 +1,3 @@
+pc_address	name	why
+0x004c9800	EnemyTwinsSetEventDamageCheck	the body is the prototype's; called from EnemyTwinsControl
+0x004c9870	EnemyTwinsControl	the body is the prototype's; called from EnemyTwinsHandle

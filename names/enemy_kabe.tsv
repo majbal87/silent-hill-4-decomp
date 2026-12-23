@@ -1,0 +1,2 @@
+pc_address	name	why
+0x0049f000	EnemyKabeBossSetTrueDead	sends ENEMY_COM_DEAD for 10 seconds, as the prototype's SetTrueDead; its SetTrueDamage (ENEMY_COM_DAMAGE, 0 seconds) is inlined in EnemyKabeBossControlDamage

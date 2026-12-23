@@ -1,0 +1,36 @@
+pc_address	name	why
+0x0046c610	EnemyRwWorkAllocate	called by EnemyKillerSubConstruct where the prototype calls it
+0x0046c9a0	EnemyFmWorkAllocate	the same
+0x004a4cd0	EnemyKillerControl	matching source; no guess
+0x004a4c10	EnemyKillerSetEventDamageCheck	matching source; no guess
+0x004a7720	EnemyKillerLastConstruct	matching source; no guess
+0x004a9780	EnemyKillerLastHandle	matching source; the guess was EnemyKillerLastIsReadying
+0x004a4e20	EnemyKillerLastDraw	matching source; the guess was check_flag_wait
+0x004a4e40	EnemyKillerLastDestruct	matching source; no guess
+0x004a96d0	EnemyKillerLastControl	matching source; no guess
+0x004a7870	EnemyKillerLastControlRoundI	matching source; no guess
+0x004a7c20	EnemyKillerLastControlAttackI	matching source; no guess
+0x004a7fe0	EnemyKillerLastControlReadyI	matching source; no guess
+0x004a4fd0	EnemyKillerLastControlWarpI	matching source; no guess
+0x004a52a0	EnemyKillerLastControlBlowI	matching source; no guess
+0x004a8690	EnemyKillerLastControlEvent3	matching source; no guess
+0x004a8850	EnemyKillerLastControlReady	matching source; no guess
+0x004a66d0	EnemyKillerLastControlInterval	matching source; no guess
+0x004a6a50	EnemyKillerLastControlBackStep	matching source; the guess was EnemyKillerLastControlDamage
+0x004a90d0	EnemyKillerLastControlDamage	matching source; no guess
+0x004a6df0	EnemyKillerLastControlFinish	matching source; no guess
+0x004a9190	EnemyKillerLastControlDead	matching source; no guess
+0x004a9670	EnemyKillerLastSetEventDamageCheck	matching source; no guess
+0x004a6fe0	EnemyKillerLastCheckWeaponHit	matching source; the guess was EnemyKillerLastControlDead
+0x004a7010	EnemyKillerLastCheckBack	matching source; no guess
+0x004a91c0	EnemyEDKillerLastDamage	matching source; no guess
+0x004a70b0	EnemyKillerLastRevival	matching source; no guess
+0x004a93e0	EnemyKillerBodyConstruct	matching source; no guess
+0x004a9470	EnemyKillerBodyHandle	matching source; no guess
+0x004a7200	EnemyKillerBodyControlNormal	matching source; no guess
+0x004a72c0	EnemyKillerBodyDestruct	matching source; no guess
+0x004a7310	EnemyKillerBodyAnimeChangeHook	matching source; no guess
+0x004a7360	EnemyKillerBodyStabSpear	matching source; no guess
+0x004a7610	EnemyKillerBodyDamage	matching source; no guess
+0x004a76b0	EnemyCheckStuckAllSpears	matching source; no guess
+0x004a76d0	EnemyKillerLastIsReadying	matching source; no guess

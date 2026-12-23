@@ -1,0 +1,7 @@
+pc_address	name	why
+0x00452320	check_cache	the body is the prototype's check_cache (searches the 16 kept lines); names2.tsv had given that name to its caller
+0x00452410	set_cache	the body is the prototype's set_cache; it calls check_cache first
+0x0045a410	sgVectorAbs	name ours: |x| of four numbers, an inline function of the math header; stands before the first function of en_collision2.c
+0x0045a470	EnemyExtendedPolygonConstruct	the body is the prototype's; names2.tsv had the name one function too early
+0x0045a4c0	EnemyExtendedPolygonDestruct	the body is the prototype's; names2.tsv had the name one function too early
+0x00462510	EnemyEffectObjSuicide	the body is the prototype's, and it stands between the same two functions

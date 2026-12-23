@@ -1,0 +1,41 @@
+/* The resources of drc.dll. The script in drc.rgs would enter the library in Windows' registry; no code of the library uses it.
+   The resource is that file as it is, with line ends of Windows (CR LF). */
+#include "resource.h"
+#include "winres.h"
+
+LANGUAGE LANG_JAPANESE, SUBLANG_DEFAULT
+#pragma code_page(932)
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1, 0, 0, 1
+PRODUCTVERSION 1, 0, 0, 1
+FILEFLAGSMASK 0x1f
+FILEFLAGS 0
+FILEOS VOS__WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041103a4"
+        BEGIN
+            VALUE "CompanyName", "KONAMI TYO"
+            VALUE "FileVersion", "1.0.0.1"
+            VALUE "InternalName", "drc.dll"
+            VALUE "LegalCopyright", "Copyright (C) 2004 KONAMI TYO. All rights reserved"
+            VALUE "OriginalFilename", "drc.dll"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x411, 932
+    END
+END
+
+IDR_DRC REGISTRY "drc.rgs"
+
+STRINGTABLE
+BEGIN
+    IDS_PROJNAME "drc"
+END

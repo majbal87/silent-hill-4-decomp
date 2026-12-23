@@ -1,0 +1,20 @@
+pc_address	name	why
+0x0052abd0	GameObjInit	does what the prototype function of that name does
+0x0052abb0	GameObjSetRenderOrder	name ours: PC only
+0x0052b380	GameObjRender	does what the prototype function of that name does
+0x0052ad70	GameObjRenderAfterChara	name ours: PC only
+0x0052ade0	GameObjRenderAfterShadow	name ours: PC only (the guess was GameObjRenderCharacters)
+0x0052b480	GameObjEffectRender	does what the prototype function of that name does (the guess was GameObjRender)
+0x0052b560	GameObjFogRender	name ours: PC only (the guess was GameObjRenderDemo)
+0x0052b4f0	GameObjRenderDemo	does what the prototype function of that name does (the guess was GameObjEffectRender)
+0x0052ae50	GameObjRenderCharacters	does what the prototype function of that name does (the guess was GameObjRenderCharactersDemo)
+0x0052aef0	GameObjRenderCharactersDemo	does what the prototype function of that name does
+0x0052af60	GameObjRenderCharactersShadow	does what the prototype function of that name does
+0x0052afc0	GameObjRenderCharactersShadowDemo	does what the prototype function of that name does
+0x0052b880	GameObjDontMoveRender	does what the prototype function of that name does
+0x0052b8a0	GameObjDontMoveDestruct	does what the prototype function of that name does
+0x0052cb60	GameObjSetSceneOnlyEnemy	does what the prototype function of that name does
+0x0052c9e0	GameObjAdd	does what the prototype function of that name does
+0x0052c490	ObjHitPlayerHitCheckDefault	does what the prototype function of that name does
+0x0052c2e0	ObjHitType	does what the prototype function of that name does (the guess was ObjHitSetCheckFanrot)
+0x0052c2f0	ObjHitAttr	does what the prototype function of that name does

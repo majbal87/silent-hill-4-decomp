@@ -1,0 +1,32 @@
+pc_address	name	why
+0044f2a0	sgVectorNormalize	name ours: sgVector3Normalize for four numbers; the prototype has it inline in sfCharacterInit
+00575bf0	ktSetFogColor	the name is in the prototype's symbol table; stores fog_col; called in ktInitScene's order
+00575c10	ktSetFogNearFar	the same; computes fog_a and fog_b
+00575cb0	ktSetFogPower	the same; stores fog_pow and computes fog_a and fog_b again
+00575d70	ktSetAtmosphereAmbient	the prototype's sfCharacterDraw calls it at the same places
+00429f70	sgTERenderStateResetNormalNormalize	the prototype's sfCharacterDraw calls it at the same place
+0x00422420	sgEMRenderStateSetCamera	was guessed sgEMRenderStateSetScreen; the prototype's sfCameraUpdate gives this one the camera and the next the screen
+0x00422430	sgEMRenderStateSetScreen	the same
+0x00422440	sgEMRenderStateSetFogEnable	the prototype's sfSceneSetFogEnable calls it at the same places
+0x0055d0d0	sfLightGetShadowLightId	was guessed sfLightSortPointLight; its three callers call this one in the prototype; the sorting is inlined
+0x0055b040	IKChangeStatusUpdate	was guessed IKHandleToRoot, which is inlined in it: it is what sfAnimeControlPL_SubLowerBody sets as status_update
+0x004f1620	DemoGetOffsetFlag	BoneAbsPositionLinearInterp and the two BoneAbsRot functions of the prototype call it at the same places
+0x004f1670	DemoGetAnotherOffsetFlag	BoneAbsPositionLinearInterp of the prototype calls it at the same place
+0x004f1680	DemoGetAnotherOffset	the same; was guessed DemoGetAnotherOffsetFlag
+0x004f19e0	DemoGetPlayHighSpeed	sfSqtAnimeProcess of the prototype calls it at the same place
+0x00401000	sfFrameSetSize	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetVRamAddr	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetPixelFormat	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetDither	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetZVRamAddr	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetZPixelFormat	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetZMode	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameSetDrawFrame	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sfFrameClearDrawFrameRGBA	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sgSVRenderLoadVU1MicroProgram	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sgDmaDrawPathWait	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00401000	sgDmaSetChannel	empty on the PC; called in sf_shadow.c where the prototype calls it
+0x00417620	cacheReleaseVertexBuffer	name ours: the brother of cacheReleaseTexture
+0x004f14f0	GetDemoID	was guessed SetDemoID; it gives the number of the demo or -1
+0x0055ffe0	sfShadowInit	the prototype's only caller of CreateShadowFrameBuffer; sets the density to 0x40 like it
+0x0055e610	ShadowFree	name ours, PC only; was guessed ScClipConstruct

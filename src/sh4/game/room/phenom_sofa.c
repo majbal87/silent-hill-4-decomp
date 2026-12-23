@@ -1,0 +1,141 @@
+/* sh4/game/room/phenom_sofa.c: the haunted sofa of the living room: something fades in there, once Henry has looked at the sofa (while it has at
+   least half its strength) or a holy candle or the saint medallion has worked on it, and fades out as it gets weak. */
+#include "game_room.h"
+#include "pc_d3d.h"
+#include "sys_storage.h"
+#include <d3d8.h>
+
+static sgEMModel em_model_work;
+static int phenom_sofa_timer;                   /* comes in: 0 to 128 */
+static int phenom_sofa_access;                  /* 0: not noticed yet, 1: it appears, 2: it is there */
+
+static int ev_sofa_check_trgchk(sfObj *obj);
+static int ev_sofa_check_init(sfObj *obj);
+static int ev_sofa_check_exec(sfObj *obj);
+_EventDriver ev_sofa_check = { 0, ev_sofa_check_trgchk, ev_sofa_check_init, ev_sofa_check_exec };       /* the player looks at the sofa */
+
+// PC 0x0054a620
+void PhenomSofaWhenSave(PhenomSofaSave *ss)
+{
+    ss->access = phenom_sofa_access;
+    ss->timer = phenom_sofa_timer;
+}
+
+// PC 0x0054a640
+void PhenomSofaWhenLoad(PhenomSofaSave *ss)
+{
+    phenom_sofa_access = ss->access;
+    phenom_sofa_timer = ss->timer;
+}
+
+// PC 0x0054a660
+int PhenomSofaAccessed(void) { return phenom_sofa_access; }
+
+// PC 0x0054a670
+void PhenomSofaAccess(void)
+{
+    phenom_sofa_access = 1;
+    phenom_sofa_timer = 0;
+}
+static void PhenomSofaMain(sfObj *obj);
+
+// PC 0x0054a8e0
+static int ev_sofa_check_trgchk(sfObj *obj)
+{
+    PhenomWork *pptr;
+
+    if (!sfObjSearchFunc(PhenomSofaMain)) return 0;
+    pptr = GetPhenomWork(PHENOM_SOFA);
+    if (pptr->stat != PHENOM_STAT_ON) return 0;
+    if (pptr->level < 5000.0f) return 0;
+    if (PhenomSofaAccessed()) return 0;
+    return 1;
+}
+
+static int ev_sofa_check_init(sfObj *obj) { return 1; }
+
+// PC 0x0054a690
+static int ev_sofa_check_exec(sfObj *obj)
+{
+    PhenomSofaAccess();
+    return 1;
+}
+
+// PC 0x0054a6b0
+static void PhenomSofaDraw(sfObj *obj)
+{
+    PhenomObj *ppptr = (PhenomObj *)obj->work_pt0;
+    PhenomWork *pptr = GetPhenomWork(ppptr->n);
+    int level = pptr->level;
+    sgEMModel *em_model = &em_model_work;
+    unsigned char c_level;
+
+    if (level < 0) level = 0;
+    c_level = 128;
+    if (phenom_sofa_access == 1) {
+        phenom_sofa_timer++;
+        if (phenom_sofa_timer >= 128) {
+            phenom_sofa_timer = 128;
+            phenom_sofa_access = 2;
+        }
+        c_level = phenom_sofa_timer;
+    }
+    if (level < 2000) c_level = level % 2000 * 255 / 2000 / 2;
+    if (phenom_sofa_access == 0) c_level = 0;
+    pcSetFadeColor(c_level, PIXEL_SHADER_FADE);
+    sgEMRenderStateSetGS_ALPHA((unsigned __int64)c_level << 32 | ALPHA_MIX_FIX);
+    sgEMRenderStateSetZValueOffset(1);
+    sgEMRenderDraw(em_model);
+    sgEMRenderStateSetZValueOffset(0);
+    sgEMRenderStateResetGS_ALPHA();
+    sgEMRenderStateResetGS_TEST();
+    shaderSetPixel(PIXEL_SHADER_NONE);
+    if (IsPhenomDebugMode()) {
+        GetPhenomDebugNum();
+        PhenomDebugDrawFunc(obj);
+    }
+}
+
+// PC 0x0054a7e0
+static void PhenomSofaMain(sfObj *obj)
+{
+    PhenomObj *ppptr = (PhenomObj *)obj->work_pt0;
+    PhenomWork *pptr = GetPhenomWork(ppptr->n);
+    sgEMModel *em_model = &em_model_work;
+
+    switch (pptr->stat) {
+    case PHENOM_STAT_ON:
+        switch (obj->step) {
+        case 0:
+            sgEMModelConstruct(em_model);
+            sgEMModelSetModelData(em_model, sfFileArcGetAddress(PHENOM_FILE(18)));
+            sgEMModelSetTexture(em_model, sfFileArcGetAddress(PHENOM_FILE(15)));
+            GameObjSetRenderFunc(obj, PhenomSofaDraw);
+            obj->step++;
+            break;
+        }
+        break;
+    case PHENOM_STAT_END:
+        obj->step = 0;
+        break;
+    }
+}
+
+// PC 0x0054a860
+void PhenomSofaStart(void) { phenom_sofa_access = 0; }
+
+// PC 0x0054a870
+void PhenomSofaInit(int n)
+{
+    PhenomObj *ppptr;
+    sfObj *optr;
+
+    optr = sfObjAllocate();
+    sfObjConstruct(optr, PhenomSofaMain);
+    ppptr = (PhenomObj *)sfObjWorkAllocateAlign16(optr, sizeof(PhenomObj));
+    optr->work_pt0 = (sfWork *)ppptr;
+    sgVectorCopy(ppptr->pos0, phenom_data[n].pos0);
+    ppptr->n = n;
+    GameObjConstruct(optr, GAME_OBJ_TYPE_EFFECT);
+    GameObjSetRenderFunc(optr, PhenomDebugDrawFunc);
+}

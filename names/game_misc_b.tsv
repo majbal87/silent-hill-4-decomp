@@ -1,0 +1,92 @@
+pc_address	name	why
+0x00523080	pcOptScreenIsBrightness	name ours: PC only; misc_opt_screen.c asks which of its two screens is wanted
+0x005230a0	pcOptScreenIsGamma	name ours: PC only; the same for the gamma
+0x005230c0	miscOptionGetPtr	returns the address of the options; first function of the file, as in the prototype
+0x005230d0	gammaGet	name ours (d3d_device.c): returns the gamma
+0x005230e0	miscOptionGetButtonMesId	matching source; the same table of 12 buttons
+0x00523110	get_expl_mes_id_bgm	stands in the menu's table at the background music's volume
+0x00523120	get_expl_mes_id_se	stands in the menu's table at the sound effects' volume
+0x00523130	get_expl_mes_id_keyconf	stands in the menu's table at the button settings
+0x00523140	get_expl_mes_id_brightness	stands in the menu's table at the brightness
+0x00523150	get_expl_mes_id_language	stands in the menu's table at the language
+0x00523a60	miscOptSetBuruCnt	matching source: rand() % 3 + 4 for the chosen line
+0x005240e0	miscMorphBgDraw	matching source
+0x005242a0	pcResolutionToSystem	name ours: PC only; hands the chosen resolution to src/pc/main.c
+0x00524470	miscOptionWorkColdInit	game_init.c calls it where the prototype does; on the PC it reads the saved options
+0x00524630	miscOptionWorkLoad	copies the options in; save_main.c calls it where the prototype does
+0x00524680	miscOptionStepInit	one jump to miscStepInit; game_pause.c calls it where the prototype does
+0x00524690	change_headmotion	stands in the menu's table at "Head Motion"
+0x00524760	change_hidegauge	stands in the menu's table at "Hide Gauge"
+0x00524830	change_hideicon	stands in the menu's table at "Hide Icon"
+0x00524900	change_brightness	stands in the menu's table at "Brightness"
+0x00524940	change_keyconf	stands in the menu's table at "Button Config"
+0x00524e40	change_noise_eff	stands in the menu's table at "Noise Effect"
+0x00524eb0	change_walk_or_run	stands in the menu's table at "Default Control"
+0x00524f20	change_realtime_shadow	name ours: PC only; stands in the menu's table at "Realtime Shadow"
+0x00524f90	change_end	stands in the menu's table at "Exit"
+0x00525030	change_resolution	name ours: PC only; stands in the menu's table at "Resolution"
+0x00525100	change_gamma	name ours: PC only; stands in the menu's table at "Gamma"
+0x00525140	change_move_parallel	name ours: PC only; "First Person Movement"
+0x005251e0	change_cam_reverse	name ours: PC only; "First Person Camera"; the guess was change_dummy_ext_003
+0x00525280	is_mono_wide	name ours: PC only; places the right arrow
+0x005252b0	is_resolution_wide	name ours: PC only
+0x005252e0	is_on_off_wide	name ours: PC only
+0x005253a0	is_on_off_wide_id	name ours: PC only
+0x005253f0	is_after_two_rows	name ours: PC only
+0x00525420	get_expl_mes_id_head_motion	stands in the menu's table
+0x00525430	get_expl_mes_id_gauge	stands in the menu's table
+0x00525440	get_expl_mes_id_icon	stands in the menu's table
+0x00525450	get_expl_mes_id_vibration	stands in the menu's table
+0x00525460	get_expl_mes_id_sound	stands in the menu's table
+0x00525470	get_expl_mes_id_realtime_shadow	name ours: PC only
+0x00525480	get_expl_mes_id_subtitles	stands in the menu's table
+0x00525490	get_expl_mes_id_blood	stands in the menu's table
+0x005254a0	get_expl_mes_id_noise	stands in the menu's table
+0x005254b0	get_expl_mes_id_walk_or_run	stands in the menu's table
+0x005254c0	get_expl_mes_id_gamma	name ours: PC only
+0x005254d0	get_expl_mes_id_move_parallel	name ours: PC only
+0x005254e0	get_expl_mes_id_cam_reverse	name ours: PC only
+0x005254f0	opt_OneItemDraw	matching source; opt_MenuDraw calls it for each line
+0x00525990	opt_MenuDraw	matching source
+0x00525aa0	opt_Select	matching source
+0x00526210	opt_Change	matching source
+0x00526490	opt_Exec	matching source
+0x00526810	opt_Confirm	matching source
+0x00526dc0	get_resolution	name ours: PC only; stands in the menu's table at "Resolution"
+0x00526dd0	get_expl_mes_id_resolution	name ours: PC only
+0x0050d7b0	draw_game_over_str	name ours: PC only; the letters of draw_game_over
+0x00518e30	misc_LogoDraw	stands in KonamiLogoDrawMain's table where the prototype has misc_LogoDraw
+0x00519160	KonamiLogoDrawMain	matching source
+0x00521140	IsMovieAbleToSkip	matching source: the same switch over McGetEndingInfo; src/pc/movie.c calls it movieMaySkip
+0x005211a0	MoviePlay	one jump to the PC's moviePlay; MovieDemoDrawMain calls it where the prototype calls MoviePlay
+0x00517560	now_action_no	name ours: PC only; page and line to the number of an action
+0x00517580	kcnf_IsChange	name ours: PC only; are the keys other than when the page was opened
+0x005176a0	kcnf_DrawList	name ours: PC only; draws a page of actions
+0x00517960	kcnf_ConfRead	name ours: PC only; calls padConfigRead
+0x005179d0	kcnf_ConfWrite	name ours: PC only; calls padConfigWrite
+0x00517a20	kcnf_ConfDefault	name ours: PC only; calls padConfigDefault
+0x00517e60	kcnf_Select	matching source
+0x005188e0	pcKeyNameMessage	name ours (sf_message.c): the text with the name of the key for the scrap book
+0x005212e0	gammaSet	name ours (d3d_device.c): sets the gamma
+0x00521980	OptBrightnessDispInfo	matching source
+0x00521e40	OptBrightnessCanceled	matching source
+0x00521ee0	OptBrightnessInit	matching source
+0x00521f90	OptBrightnessHandle	source matches but for the 5 bytes changed by hand
+0x00522810	OptScreenToSystem	matching source
+0x00526de0	miscResult_calc_killed_enemy	matching source
+0x005274b0	result_check_complete	matching source
+0x00527550	result_star_draw	matching source
+0x005276d0	result_star_construct	matching source
+0x00527750	result_star_print	matching source
+0x00527a50	miscTitlePreStepSet	matching source; step.c calls it where the prototype does
+0x00527a60	draw_font_level_select	matching source
+0x00528080	seq_draw_title_black_wait	matching source
+0x00529270	draw_logo2_end	name ours: PC only; draws the shapes draw_logo2 has gathered
+0x005292e0	draw_logo2	matching source
+0x00529650	draw_rights	matching source
+0x00529930	lp_all_update	matching source
+0x00529b90	lp_all_die	matching source; lp_end calls it; the guess was lp_all_update
+0x0052a170	exec_leak_mist	matching source
+0x0052a560	misc_TitleParticleDraw	matching source
+0x00523f30	pcOptionTexLoad	name ours: PC only; one jump to opt_tex_load of misc_option.c, for misc_keyconf.c
+0x005240a0	pcOptionBgDraw	name ours: PC only; one jump to opt_MenuBgDraw, for misc_keyconf.c

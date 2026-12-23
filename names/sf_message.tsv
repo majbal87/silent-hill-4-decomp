@@ -1,0 +1,59 @@
+pc_address	name	why
+0x005188e0	pcKeyNameMessage	name ours; reads the key settings and returns the message number of the name of key 19's setting
+0x00556770	sfMessageExpandTexture	name ours, PC only; 4 bits a dot to 8
+0x005567f0	sfMessageUploadTexture	name ours, PC only; writes the letters into the Direct3D texture
+0x00556880	sfMessagePcInit	name ours, PC only; makes the texture and the two shapes
+0x00556960	sfMessageSetDataAddress	matching source in the prototype's file
+0x00556a10	sfMessageSetFontDataID	matching source in the prototype's file
+0x00556a20	sfMessageSetExternalCharacterTextureID	matching source in the prototype's file
+0x00556a30	sfMessageSetSkipCharacterTextureID	matching source in the prototype's file
+0x00556a40	sfMessageSetFontType	matching source in the prototype's file
+0x00556a50	sfMessageSetColor	matching source in the prototype's file
+0x00556a90	sfMessageSetColorDirect	matching source in the prototype's file
+0x00556ab0	sfMessageSetColorDirect2	matching source in the prototype's file
+0x00556ae0	sfMessageSetAlpha	matching source in the prototype's file
+0x00556b20	sfMessageSetSelectColorAlpha	matching source in the prototype's file
+0x00556b30	sfMessageEnableDoubleMode	matching source in the prototype's file
+0x00556b40	sfMessageDisableDoubleMode	matching source in the prototype's file
+0x00556b50	sfMessageSetExtraCharaNumber	matching source in the prototype's file
+0x00556b60	sfMessageGetData	inlined in sfMessageLoadExec, which matches
+0x00556bc0	sfMessageLoadExec	matching source in the prototype's file
+0x00556f40	sfMessageLoad	matching source in the prototype's file
+0x00557050	color_mix	matching source in the prototype's file
+0x005570b0	sfMessageSetOne	matching source in the prototype's file
+0x005571a0	sfMessageSetExternalCharacter	matching source in the prototype's file
+0x00557300	sfMessageSetBlankBox	matching source in the prototype's file
+0x00557360	sfMessageSetHLine	matching source in the prototype's file
+0x005573d0	sfMessageSetSkipCharacterEnable	matching source in the prototype's file
+0x005573e0	sfMessageKeyNameWidth	name ours, PC only; the width of the key name printed for picture 2
+0x00557660	sfMessagePrintAlign	matching source in the prototype's file
+0x00558720	sfMessageGetLastLines	matching source in the prototype's file
+0x00558750	sfMessageSetSkipCharacterPosAtLastLine	matching source in the prototype's file
+0x005587c0	sfMessageGetLastType	matching source in the prototype's file
+0x005587d0	sfMessageGetNextAddress	matching source in the prototype's file
+0x005587e0	sfMessageGetWait	matching source in the prototype's file
+0x005587f0	sfMessageGetMaxWidth	matching source in the prototype's file
+0x00558800	sfMessageGetHeight	matching source in the prototype's file
+0x00558810	sfMessageGetLineHeight	matching source in the prototype's file
+0x00558820	sfMessageGetSelectMax	matching source in the prototype's file
+0x00558830	sfMessageGetDefaultSelect	matching source in the prototype's file
+0x00558840	sfMessageGetSelectRect	matching source in the prototype's file
+0x00558860	sfMessageSetFontTexture	matching source in the prototype's file
+0x005588a0	sfMessageAddressInPack	matching source in the prototype's file
+0x005588c0	sfMessageDataTextLength	matching source in the prototype's file
+0x00558a80	sfMessageDataCopyTextOnly	matching source in the prototype's file
+0x00558c80	sfMessageDataLineNumber	matching source in the prototype's file
+0x00558d30	sfMessagePutSelectBarWithBlur	matching source in the prototype's file
+0x00558d60	sfMessageDrawSelectBar	matching source in the prototype's file
+0x00558e00	sfMessageDrawSelectBarBlur	matching source in the prototype's file
+0x005591b0	sfMessageDrawExtra	matching source in the prototype's file
+0x005594c0	sfMessageDrawExternalCharacter	matching source in the prototype's file
+0x00559910	sfMessageDrawSkipCharacter	matching source in the prototype's file
+0x00559a10	sfMessageDrawFont	matching source in the prototype's file
+0x00559da0	sfMessageDraw	matching source in the prototype's file
+0x00559df0	sfMessageDefaultSetting	matching source in the prototype's file
+0x00559e70	sfMessagePrint	matching source in the prototype's file
+0x00559e90	sfMessageBufferClear	matching source in the prototype's file
+0x00559ee0	sfMessageWorkInit	matching source in the prototype's file
+0x00563b80	pcPrimInit	name ours; clears the list of points and its state
+0x00563dd0	pcPrimPoint	name ours; adds one point (type 0) to the list

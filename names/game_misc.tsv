@@ -1,0 +1,83 @@
+pc_address	name	why
+0x0051e6b0	miscStepPush	matching source; place in the file
+0x0051e6c0	miscStepPop	matching source; place in the file
+0x0051e6d0	miscStepGet	matching source; place in the file
+0x0051e790	miscMapMemoModeReset	matching source: sets misc_map_memo_mode to 0
+0x0051e7a0	pcMapMemoSwitchEnabled	name ours: PC only; returns a variable nothing ever sets. Map and memos ask it before the map key switches between them
+0x0051a340	miscMapRecordPlayerPosForceInit	miscMapMemoMain calls it where the prototype does
+0x0051e5e0	miscMapMain	stands in miscMapMemoMain's func table where the prototype has miscMapMain; the guess was 0x51e390
+0x00520fd0	miscMemoInit	stands in miscMapMemoMain's init table where the prototype has miscMemoInit
+0x0050c640	MakeSoftFocusTex	matching source; miscFrameDraw calls it where the prototype does
+0x0050c770	MakeSoftFocusPlane	second entry of DrawPlaneOt's table plane_pkt, as in the prototype; draws what MakeSoftFocusTex made
+0x0050c990	MakePktTransparentPlane	matching source; first entry of plane_pkt
+0x0050ca20	MakePktLineFrame	matching source; called by DrawFrameLine and DrawFrameLineWithBg
+0x0050cb80	DrawFrameLine	matching source; first entry of miscFrameDraw's table draw_frame
+0x0050cbd0	MakeBlurPkt	matching source; miscFrameDraw calls it (DrawBlurFrame is put inline) when the frame has moved
+0x0050d0d0	miscCursorSetXYWH	matching source: sets cx, cy, w, h; the guess was miscCursorSetColor
+0x0050d100	miscCursorSetTimer	matching source: sets the timer
+0x0050d110	miscCursorSetColor	matching source: sets argb
+0x0050d310	miscCursorIsActDone	matching source: timer >= 4
+0x0050d320	MakeQuadPkt	matching source; called by miscCursorMakePktForBlur
+0x0050d430	miscCursorMakePktForBlur	matching source; called by miscCursorDraw
+0x0050d730	miscCursorDispOn	matching source: disp_flag = 1 and the base alpha ratio 1
+0x0050d750	miscCursorDispOff	matching source: disp_flag = 0
+0x0050fbe0	pcMouseRectNo	name ours: which of a row of areas the mouse is in
+0x0050fc60	miscItemBoxGetActive	miscItemmenuUpdate_Box calls it where the prototype does; first function of misc_itembox.c in both
+0x005120e0	miscItemBoxIsBoxToMenuEnd	miscItemmenuUpdate_BoxAdd calls it where the prototype does
+0x005121a0	pcItemBoxMouseOk	name ours: returns a variable of the item box (0x108eb68); miscItemmenuHandle follows the mouse only if it is set
+0x00513230	miscItemBoxGetKind	miscItemmenuUpdate_Box calls it where the prototype does
+0x00514a00	miscItemmenuDispOn	matching source: disp_mode |= 1
+0x00514a20	miscItemmenuDispActive	matching source: disp_mode |= 2
+0x00514a30	miscItemmenuDispNotActive	matching source: disp_mode &= ~2
+0x00514a40	miscItemmenuIsHidden	matching source: is_hidden is 1, 2 or 3
+0x00514a60	miscItemmenuHandleLock	matching source: is_handle_ok = 0
+0x00514a70	miscItemmenuHandleUnlock	matching source: is_handle_ok = 1
+0x00514a80	miscItemmenuGetSMTimer	matching source: returns saint_medallion_timer
+0x00515160	miscItemmenuSetDefaultOfsY	matching source: miscItemmenuSetOfsY(0); the guess was miscItemmenuGetOfsY
+0x00515170	miscItemmenuGetOfsY	matching source: returns itemmenu_ofs_y
+0x00515180	miscItemmenuGetMenuId	matching source: returns cur_id
+0x005151f0	miscItemmenuPadToCmd	matching source; place in the file; called by miscItemmenuHandle
+0x005152a0	miscItemmenuForceBuruburuGo	matching source: BuruburuGo(&item_menu); place in the file
+0x00516ac0	miscItemmenuDraw	matching source; GameGuiDraw calls it where the prototype calls miscItemmenuDraw (miscItemmenuDrawItems is put inline)
+0x00517550	pcItemmenuDispOffNoCursor	name ours: PC only; miscItemmenuDispOff, and is_cursor_update = 0. Called from 0x414a50
+0x0050f8d0	pcMouseCenter	name ours: PC only; the mouse clicks on the item in the middle
+0x0050f930	pcMouseAttr	name ours: PC only; the mouse clicks on the word of the other ring
+0x0050f9e0	pcMouseSide	name ours: PC only; which of the items beside the middle one the mouse is on
+0x0050fa90	pcMouseArrow	name ours: PC only; which arrow the mouse is on
+0x0050fb20	pcMouseMenu	name ours: PC only; the mouse clicks in the lower half
+0x0050fb80	pcMouseBox	name ours: PC only; the mouse clicks in the upper half
+0x0050fc50	pcItemBoxEnd	name ours: PC only; sets end_ok; WinMain calls it
+0x0050fc70	get_ratio	matching source; place in the file
+0x0050fed0	MakeFreeRing	matching source; place in the file
+0x005101f0	ItemRingRoll	matching source; the guess was ItemRingCountHeadN
+0x00510970	miscItemBoxDestruct	matching source; place in the file
+0x0051eb10	miscMapDataGetFloorNo_dummy	matching source; place in the file
+0x005191a0	get_virtual_sb_scene	matching source; place in the file
+0x005191e0	get_virtual_fr_scene	matching source; place in the file
+0x005191f0	get_virtual_mz_scene	matching source; place in the file
+0x00519200	get_virtual_bd_scene	matching source; place in the file
+0x00519230	get_virtual_sb_door_no	matching source; place in the file
+0x005192a0	get_virtual_fr_door_no	matching source; place in the file
+0x005192e0	get_virtual_mz_door_no	matching source; place in the file
+0x005192f0	get_virtual_bd_door_no	matching source; place in the file
+0x00519320	get_virtual_cm_door_no	matching source; place in the file
+0x00519330	MapSbOn	matching source; place in the file
+0x00519360	MapSbPassGet	matching source; place in the file
+0x00519370	MapFrOn	matching source; place in the file
+0x005193b0	MapFrPassGet	matching source; place in the file
+0x005193d0	MapMzOn	matching source; place in the file
+0x00519410	MapMzPassGet	matching source; place in the file
+0x00519430	MapBdOn	matching source; place in the file
+0x00519470	MapBdPassGet	matching source; place in the file
+0x00519490	MapIeOn	matching source; place in the file
+0x005194d0	MapIePassGet	matching source; place in the file
+0x005194f0	MapHsOn	matching source; place in the file
+0x00519530	MapHsPassGet	matching source; place in the file
+0x00519550	MapCmOn	matching source; place in the file
+0x005195b0	DoorSetHistory	matching source; place in the file
+0x00519fa0	miscHoleRecord	matching source; place in the file
+0x0051a8e0	hs_scene_to_virtualscene	matching source; the guess was hs_scene_is_opposit
+0x0051a910	hs_scene_is_opposit	matching source; the guess was get_virtual_hs_parts
+0x0051d2a0	disp_mes_zoom	matching source; place in the file
+0x0051d5e0	miscMapCaptureDraw	matching source; place in the file
+0x0051e390	miscMapExec	matching source; the guess was miscMapMain

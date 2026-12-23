@@ -1,0 +1,8 @@
+/* sh4/game/effect/erode_crack_3ldk_data.c: nothing is left in it but a function that does nothing, in the prototype too. */
+#include "game_effect.h"
+#include "gamemain.h"
+
+/* the linker merged it with the other empty functions at 0x401000 */
+void ErodeCrack3LDK_FirstGameInit(void)
+{
+}

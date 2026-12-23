@@ -1,0 +1,31 @@
+pc_address	name	why
+0x005470c0	PhenomGetCameraDist	gives a distance; the guess was PhenomGetVolum, which is inlined
+0x005472f0	PhenomGetCurseLevel	called by Player3ldkRecoverLife where the prototype calls it
+0x00547850	IsPhenomDebugMode	called by PhenomPictDraw where the prototype calls it
+0x00547860	GetPhenomDebugNum	called by PhenomSofaDraw where the prototype calls it
+0x00507240	PhenomResetAlpha	the same code as another file's function; the linker kept that one
+0x00548290	PhenomMdlTexSet	called by all PhenomXxxInit where the prototype calls it
+0x00401000	PhenomDebugDrawFunc	empty; the linker made all empty functions one
+0x0054a660	PhenomSofaAccessed	called by PhenomControlSet where the prototype calls it
+0x0054a670	PhenomSofaAccess	called by PhenomControlSet where the prototype calls it
+0x0054a860	PhenomSofaStart	called by PhenomStartOne where the prototype calls it
+0x0042f140	GroupErodeCrack3LDK_AttackMotionRate	called by PhenomCrackMain where the prototype calls it; parameters fit
+0x0042f9e0	GroupErodeCrack3LDK_EffectInstanceCreate	called by PhenomCrackMain where the prototype calls it; parameters fit
+0x0042fb70	GroupErodeCrack3LDK_EffectInstanceRenewal	called by PhenomCrackMain in the prototype's place; parameters fit
+0x0042fbf0	GroupErodeCrack3LDK_EffectInstanceVanish	called by PhenomCrackMain in the prototype's place; parameter fits
+0x00488720	EnemyWallGhostConstruct	called by PhenomGhostMain where the prototype calls it; the guess was EnemyWallGhostDisappear
+0x004886e0	EnemyWallGhostDisappear	called by PhenomGhostMain when the ghost must go; sends it to step 5
+0x0054a8e0	ev_sofa_check_trgchk	stands in the event driver at 0x698304 where the prototype has it
+0x0054a690	ev_sofa_check_exec	the same
+0x0054b810	trgchk_fridge_is_open	stands as trgchk in event drivers (0x61b02c and others); returns rl00_fridge.open
+0x0054b320	RL00FridgeConstruct	calls RL00FridgeModelConstruct; in the scenes' object tables
+0x0054b360	RL00FridgeDraw	draws the same models as RL00FridgeModelDraw; in the scenes' object tables
+0x0054b820	RL01aTelephoneModelConstruct	called by RL01aTelephoneConstruct; the guess was 0x54b7e0, which is the table of a switch
+0x0054b8b0	RL01aTelephoneDraw	in the scenes' object tables; the same as RL01aTelephoneModelDraw
+0x0054fd80	RoomOutSideMobSetMax	called by RoomOutSideWindow with 40 where the prototype calls it; the guess was the tail of 0x54fd90
+0x0054cd80	RoomOutSideCarsSetMax	called by RoomOutSideWindow with 10 where the prototype calls it
+0x0054cc80	RoomOutSideCarStopJunction	called by RoomOutSideDemoMobAmbulEvent where the prototype calls it
+0x0054f2e0	RoomOutSideEventMovingCheck	called by MoveView and UpdataCamera where the prototype calls it
+0x0054f2f0	RoomOutSideEventMovingFlagSet	called by SetCharacters where the prototype calls it
+0x0054fcd0	RoomOutSideEtcInit	calls RoomOutSideUsaBallInit and clears kubi_move, as in the prototype
+0x004daab0	ev_3ldk0_rl00_window_trgchk	called by RoomOutSideWindowTrg where the prototype calls it; asks PhenomGetStatus(1), the window

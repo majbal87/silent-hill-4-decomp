@@ -1,0 +1,562 @@
+/* sh4/game/gamemain/game_misc.c: small things the whole game asks for. First those that set or read a field of gamew: the camera, the next scene and
+   stage, the play time, the level, the counts. Among them GamePlayEventConflictSolveAndExecute, which decides at the end of each frame which events
+   start and whether the player goes through a door.
+
+   Then the items that lie there only under some condition: help for a player who dies again and again, and the items of the two special kinds of
+   game (MC_GAME_..., sys_storage_mc.h). They all stand in the tables of the scenes, with a serial number, and are switched on and off here with the
+   bits of game_get_item.c. */
+#include "gamemain.h"
+#include "ev_forest0.h"
+#include "game_misc_map.h"
+#include "sys_storage_mc.h"
+
+#define EVENT_PIPE_TAKEN      1515              /* event 6: Henry has the iron pipe from the bathroom */
+#define WAKE_EVENT_MAX        5                 /* there is room for so many events of a frame */
+
+/* serial numbers of items (ITEM_SERIAL in scene_obj_data_*.c) */
+#define HELP_ITEM_DRINK       0x27              /* in the living room, scene 1 of the flat: a health drink */
+#define HELP_ITEM_AID_KIT     0x28              /* a first aid kit */
+#define HELP_ITEM_AMPLE       0x29              /* an ampoule */
+#define CHOICE_ITEM_FIRST     11                /* in scene 1 of the subway: eleven weapons side by side */
+#define CHOICE_ITEM_NUM       11
+
+static int helper_rank;                         /* which help the player gets: 0 none, 1 a drink, 2 a first aid kit, 3 and 4 an ampoule */
+
+// PC 0x004f7080
+void GameCameraMatrixSet(float vwm[4][4]) { sgMatrixCopy(gamew.next_camera_mtx, vwm); }
+
+// PC 0x004f70a0
+void GameCameraViewAngleSet(float angle) { gamew.game_view_angle = angle; }
+
+/* The same, but at once: it does not wait until next_camera_mtx is taken over. */
+// PC 0x004f70b0
+void GameCameraMatrixSetForce(float vwm[4][4])
+{
+    sgMatrixCopy(gamew.next_camera_mtx, vwm);
+    sgMatrixCopy(gamew.current_camera_mtx, vwm);
+    sfCameraSetViewWorldMatrix(gamew.current_camera_mtx);
+    sfCameraUpdate();
+}
+
+/* How dark the shadows are to be, until the scene ends. Without effect on the PC (ShadowDraw in sf_shadow.c). */
+// PC 0x004f70f0
+void GameShadowDensitySet(unsigned char density) { gamew.shadow_density = density; }
+
+/* The shadows are as dark as their light says. */
+// PC 0x004f7100
+void GameShadowDensitySetDisable(void) { gamew.shadow_density = -1; }
+
+/* Where a scene lies in its stage: what must be added to a place in the scene. */
+// PC 0x004f7110
+void GameGetSceneOffset(float *offset, int stage, int scene_no)
+{
+    float (*offset_tbl)[4];
+
+    if (stage < GAME_STAGE_3LDK || stage > GAME_STAGE_TEST) stage = GAME_STAGE_DUMMY;
+    offset_tbl = scene_offset_tbl[stage];
+    if (!offset_tbl) sgVectorCopy(offset, sg_vector_unit_w);
+    else sgVectorCopy(offset, offset_tbl[scene_no]);
+}
+
+/* This scene ends, and another one of this stage begins, or the same one again; not through a door. The places of Henry and Eileen are kept in
+   pos_bak and rot_bak. */
+// PC 0x004f7180
+void GameSetNextScene(int scene)
+{
+    int i;
+
+    gamew.next_scene = scene;
+    gamew.start_door = 0;
+    gamew.prev_scene = gamew.scene;
+    gamew.prev_stage = gamew.stage;
+    for (i = 0; i < 2; i++) {
+        sgVectorCopy(playerw[i].pos_bak, playerw[i].pos);
+        sgVectorCopy(playerw[i].rot_bak, playerw[i].rot);
+    }
+    PlayerSetSceneChange();
+}
+
+/* The same, through a door. */
+// PC 0x004f7220
+void GameSetNextSceneDoor(int scene, int door_no)
+{
+    int i;
+
+    gamew.next_scene = scene;
+    gamew.start_door = door_no;
+    gamew.prev_scene = gamew.scene;
+    gamew.prev_stage = gamew.stage;
+    for (i = 0; i < 2; i++) {
+        sgVectorCopy(playerw[i].pos_bak, playerw[i].pos);
+        sgVectorCopy(playerw[i].rot_bak, playerw[i].rot);
+    }
+    PlayerSetSceneChange();
+}
+
+/* Ends the stage and begins another one with this scene. */
+// PC 0x004f72b0
+void GameSetNextStage(int stage, int scene)
+{
+    gamew.next_stage = stage;
+    GameSetNextScene(scene);
+}
+
+static __inline void GameSetNextCancel(void)
+{
+    gamew.next_stage = GAME_STAGE_DUMMY;
+    gamew.next_scene = 0;
+    gamew.start_door = 0;
+}
+
+/* Returns 1 if the scene or the stage is about to end. */
+// PC 0x004f72d0
+int GameSetNextStageSceneCheck(void)
+{
+    if (gamew.next_stage || gamew.next_scene) return 1;
+    return 0;
+}
+
+/* Henry goes through the door that GameAccessCheck has found. Returns 0 if there is none, or if the door's own function refuses. */
+// PC 0x004f72f0
+static int GamePlayDoorMoveExecute(void)
+{
+    int *door = gamew.passing_door;
+    int next_scene;
+    int door_no;
+    int scene;
+
+    if (!door) return 0;
+    scene = gamew.scene;
+    next_scene = GameSceneLinkMoveExecute(door);
+    if (next_scene) {
+        door_no = GameSceneLinkDoorNo(door);
+        GameSetNextSceneDoor(next_scene, door_no);
+        DoorSeCallOpen(scene, door_no);
+
+        /* the next scene begins with the sound of this door closing */
+        gamew.open_door_sn = scene;
+        gamew.open_door_dn = door_no;
+        PlayerSetGotmode();
+        miscMapDoorSetHistory(gamew.stage, door_no, DOOR_HISTORY_PASSED);
+        GamePauseDisable();
+        return 1;
+    }
+    return 0;
+}
+
+/* Several events may want to start in the same frame (event_wake.c), and Henry may be at a door. Decides which of them do, and starts them:
+
+   an item or a memo     keeps back the door, texts and events with files
+   an event with files   (a demo) keeps back the door, texts, items and memos. If there is an item as well, neither starts
+   the door              keeps back texts
+   what runs already     a text, item or memo keeps back events with files; a demo keeps back texts, items and memos
+
+   All other events (EVENT_TYPE_ETC) always start. */
+// PC 0x004f7370
+void GamePlayEventConflictSolveAndExecute(void)
+{
+    int i;
+    int n_events;
+    int n_entry_events;
+    int event_type;
+
+    struct { int event_idx, event_type; } waked_events[WAKE_EVENT_MAX];
+    int door_move_disable = 0;
+    int text_event_disable = 0;
+    int item_event_disable = 0;
+    int fileload_event_disable = 0;
+    sfObj *obj;
+    _EventController *evctl;
+
+    /* Henry is dead: no event, no door */
+    if (player_ext_info[0].status == PLAYER_STAT_DEAD) {
+        GamePauseCancel();
+        GamePauseDisable();
+        GameSetNextCancel();
+        GameSetModePlay();
+        EventSetDisable();
+        return;
+    }
+
+    n_events = EventWakeGetAllNum();
+    if (n_events > WAKE_EVENT_MAX) n_events = WAKE_EVENT_MAX;
+    n_entry_events = 0;
+    for (i = 0; i < n_events; i++) {
+        event_type = EventWakeGetEventType(i);
+        if (event_type) {
+            waked_events[n_entry_events].event_idx = i;
+            waked_events[n_entry_events].event_type = event_type;
+            n_entry_events++;
+        }
+    }
+
+    /* what each of them keeps back */
+    for (i = 0; i < n_entry_events; i++) {
+        switch (waked_events[i].event_type) {
+        case EVENT_TYPE_ITEM:
+        case EVENT_TYPE_MEMO:
+            /* Henry is being hit, so the item is not to start. BUG (original): the loop at the end does not know EVENT_TYPE_INVALID and starts it all
+               the same; only the others are no longer kept back. get_item.c and memo_item.c then break it off if he is still hurt in the next
+               frame. */
+            if (player_ext_info[0].status == PLAYER_STAT_DAMAGE) {
+                waked_events[i].event_type = EVENT_TYPE_INVALID;
+                break;
+            }
+            door_move_disable = 1;
+            text_event_disable = 1;
+            fileload_event_disable = 1;
+            break;
+        case EVENT_TYPE_FILELOAD:
+            door_move_disable = 1;
+            text_event_disable = 1;
+            item_event_disable = 1;
+            break;
+        }
+    }
+
+    if (!door_move_disable && gamew.passing_door) {
+        if (GamePlayDoorMoveExecute()) text_event_disable = 1;
+    }
+
+    if (EventHandlerGet()->drive_text) fileload_event_disable = 1;
+    if (EventHandlerGet()->drive_demo) {
+        item_event_disable = 1;
+        text_event_disable = 1;
+    }
+
+    /* The events that the door has started just now, and all beyond the first five. BUG (original): nobody asks whether waked_events still has room,
+       so with more than five in one frame this writes behind it. Whether that ever happens in the game is not known. */
+    for (i = n_events; i < EventWakeGetAllNum(); i++) {
+        event_type = EventWakeGetEventType(i);
+        if (event_type) {
+            waked_events[n_entry_events].event_idx = i;
+            waked_events[n_entry_events].event_type = event_type;
+            n_entry_events++;
+        }
+    }
+
+    for (i = 0; i < n_entry_events; i++) {
+        if (waked_events[i].event_type == EVENT_TYPE_ITEM) {
+            if (item_event_disable) continue;
+        } else if (waked_events[i].event_type == EVENT_TYPE_MEMO) {
+            if (item_event_disable) continue;
+        } else if (waked_events[i].event_type == EVENT_TYPE_TEXT) {
+            if (text_event_disable) continue;
+        } else if (waked_events[i].event_type == EVENT_TYPE_FILELOAD) {
+            if (fileload_event_disable) continue;
+        }
+
+        obj = EventWakeEventObjCreate(waked_events[i].event_idx);
+        if (gamew.stage == GAME_STAGE_FOREST && obj) {          /* Jasper is spoken to: Henry stands still at once */
+            evctl = (_EventController *)obj->event_work;
+            if (evctl && evctl->evdriver == &ev_forest0_fr09_025_action) PlayerUIMotionStop();
+        }
+    }
+    EventWakeListClear();
+}
+
+// PC 0x004f7550
+void GameGetMapOffset(float *ofs) { sgVectorCopy(ofs, gamew.map_offset); }
+
+// PC 0x004f7580
+void GameSetGameOver(void)
+{
+    sfPadActuatorStopAll();
+    gamew.gameover = 1;
+}
+
+/* The game is won. It ends in the same way, but without "game over". */
+// PC 0x004f7590
+void GameSetGameClear(void)
+{
+    gamew.game_complete = 1;
+    GameSetGameOver();
+}
+
+// PC 0x004f75b0
+void GameSetPlayTime(unsigned int time) { gamew.play_time = time; }
+
+// PC 0x004f75c0
+unsigned int GameGetPlayTime(void) { return gamew.play_time; }
+
+// PC 0x004f75d0
+float GameGetPlayTimeSec(void)
+{
+    float sec;
+    float n_frames = (int)gamew.play_time;
+    sec = n_frames / sfSysEnvFPS();
+    return sec;
+}
+
+// PC 0x004f7600
+float GameGetPlayTimeSecByFrame(unsigned int time)
+{
+    float sec;
+    float n_frames = (int)time;
+    sec = n_frames / sfSysEnvFPS();
+    return sec;
+}
+
+// PC 0x004f7620
+void GameSetGameLevel(int lv)
+{
+    if (lv > 0) {
+        gamew.level = lv;
+        if (lv <= 3) return;
+    }
+    gamew.level = 2;
+}
+
+// PC 0x004f7640
+int GameGetGameLevel(void) { return gamew.level; }
+
+// PC 0x004f7650
+void GameSetContinueCountUp(void) { gamew.continue_count++; }
+// PC 0x004f7660
+unsigned int GameGetContinueCount(void) { return gamew.continue_count; }
+// PC 0x004f7670
+void GameSetContinueCount(unsigned int num) { gamew.continue_count = num; }
+
+// PC 0x004f7680
+void GameKilledEnemyCountUp(void) { gamew.killed_enemy++; }
+// PC 0x004f7690
+unsigned int GameGetKilledEnemy(void) { return gamew.killed_enemy; }
+// PC 0x004f76a0
+void GameSetKilledEnemy(unsigned int num) { gamew.killed_enemy = num; }
+
+/* The place for a "continue" is to be here. GameUpdateContinueData does it when the scene runs. */
+// PC 0x004f76b0
+void GameSetContinue(void) { gamew.update_continue = 1; }
+
+/* Called in every frame. Before Henry has woken up for the first time there is no "continue". */
+// PC 0x004f76c0
+void GameUpdateContinueData(void)
+{
+    if (EVENT_FLAG_CHECK(EVENT_FIRST_WAKE_OVER) && gamew.update_continue) {
+        MakeSaveData();
+        gamew.update_continue = 0;
+    }
+}
+
+/* ---------------------------------------------------------------- help for a player who dies again and again
+
+   Three things lie in the living room, but not for everybody. The first time that the flat or the tunnel begins after a start of the game, one of
+   them is put there, if all of this is true: it is the second half of the game, Henry has nothing that heals, neither with him nor in the box, the
+   player has died and gone on with "continue" often enough, and Henry has lost more than half of his life. After still more deaths he gets a drink
+   without that, and otherwise the next better thing. */
+
+/* The game starts, as a new one, a saved one or a "continue": nothing lies there yet (a saved game brings its own bits afterwards), and the count
+   goes up or back to 0. game_overed is set by the first death or ending, and nothing clears it until the program ends. */
+// PC 0x004f76f0
+void GameHelpClumsyItemGameStartCheck(void)
+{
+    _GAME_WORK *w = &gamew;
+    unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
+
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_DRINK);
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AID_KIT);
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AMPLE);
+
+    if (!w->continue_play) {
+        w->risky_continue_count = 0;
+        return;
+    }
+    if (w->game_overed) w->risky_continue_count++;
+}
+
+/* The flat or the tunnel begins: which help is due? On "Hard" there is none. */
+// PC 0x004f7750
+void GameHelpClumsyItemCheck(void)
+{
+    _GAME_WORK *w = &gamew;
+    int game_level;
+    int has_recover_item;
+    int rank = 0;
+    float hp_ratio;
+    float hp_max;
+    float hp;
+
+    helper_rank = 0;
+    if (!StageInfoIsLatterHalf()) {
+        w->risky_continue_count = 0;
+        return;
+    }
+    game_level = GameGetGameLevel();
+    has_recover_item = GameItemHaveARecoveryItem();
+    if (has_recover_item) {
+        w->risky_continue_count = 0;
+        return;
+    }
+    if (w->continue_item) {
+        helper_rank = 0;
+        return;
+    }
+
+    hp_max = playerw[0].life_max;
+    hp = playerw[0].life;
+    if (hp_max == 0.0f) hp_max = 100.0f;
+    hp_ratio = hp / hp_max;
+    switch (game_level) {
+    case 1:                                     /* easy */
+        if (w->risky_continue_count >= 1) {
+            if (hp_ratio < 0.5f) rank = 2;
+            if (hp_ratio < 0.25f) rank = 3;
+            if (w->risky_continue_count >= 3) rank++;
+        }
+        break;
+    case 2:                                     /* normal */
+        if (w->risky_continue_count >= 3) {
+            if (hp_ratio < 0.5f) rank = 1;
+            if (hp_ratio < 0.25f) rank = 2;
+            if (w->risky_continue_count >= 5) rank++;
+        }
+        break;
+    }
+    helper_rank = rank;
+}
+
+/* Puts the help there. Only once after each start of the game, also if there was nothing to give. */
+// PC 0x004f7850
+void GameHelpClumsyItemSet(void)
+{
+    unsigned char *item_set_table;
+
+    if (gamew.continue_item) return;
+    item_set_table = GameGetItemDiasableDataFlagPtr();
+    switch (helper_rank) {
+    case 0:
+        break;
+    case 1:
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_DRINK);
+        break;
+    case 2:
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AID_KIT);
+        break;
+    default:
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AMPLE);
+        break;
+    }
+    gamew.continue_item = 1;
+}
+
+/* ---------------------------------------------------------------- the two special kinds of game */
+
+/* MC_GAME_ALL_WEAPONS: whenever the flat or the tunnel begins, ten health drinks stand in the refrigerator and six packs of bullets for the
+   handgun lie in the store room, unless the box holds plenty of them already. In other games they are never there. The bullets' number 0x1a does
+   not exist; that it is only switched on, and never off, makes no difference. */
+// PC 0x004f78a0
+void GamePrize3LDKItemSet(void)
+{
+    int set_items = 0;
+    unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
+
+    if (McGetGameMode() == MC_GAME_ALL_WEAPONS) set_items = 1;
+
+    if (set_items) {
+        if (GameItemBoxNumberSum(ITEM_HEALTH_DRINK) < 900) {
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x14);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x15);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x16);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x17);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x18);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x19);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1a);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1b);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1c);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1d);
+        }
+        if (GameItemBoxNumberSum(ITEM_SMALL_BULLET) < 500) {
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x14);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x15);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x16);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x17);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x18);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x19);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x1a);
+        }
+    } else {
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x14);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x15);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x16);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x17);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x18);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x19);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1a);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1b);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1c);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1d);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x14);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x15);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x16);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x17);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x18);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x19);
+    }
+}
+
+/* Takes away the items that this kind of game does not have. Called at every start of the game; a saved game brings its own bits afterwards.
+   With MC_GAME_ONE_WEAPON eleven weapons are missing at their usual places. The same eleven lie side by side in the subway, and Henry may take one
+   of them (GameSpecialModeItemSelect). In an ordinary game it is the other way round, and with MC_GAME_ALL_WEAPONS he can have them all. */
+// PC 0x004f7a90
+void GameSpecialModeItemInit(void)
+{
+    unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
+
+    if (McGetGameMode() == MC_GAME_ONE_WEAPON) {
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 3, 1);                /* iron pipe */
+        event_flag.flag[EVENT_PIPE_TAKEN / 8] |= 1 << (EVENT_PIPE_TAKEN & 7);           /* so that the story goes on without it */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 6);                /* wine bottle */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_WATER, 14, 0x3f);           /* stun gun */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 8, 0x3f);         /* metal bat */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 13, 0x3d);        /* scoop */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 14, 0x32);        /* rusty hatchet */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 13, 0x3f);            /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 13, 0x3f);       /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 17, 1);               /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 17, 1);          /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOSPITAL, 5, 0x3f);         /* cutter knife */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 11, 2);             /* pick of despair */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 5, 10);             /* chainsaw */
+    }
+    if (McGetGameMode() == MC_GAME_NORMAL) {
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 11);             /* iron pipe */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 12);             /* wine bottle */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 13);             /* stun gun */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 14);             /* metal bat */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 15);             /* scoop */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 16);             /* rusty hatchet */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 17);             /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 18);             /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 19);             /* cutter knife */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 20);             /* pick of despair */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 21);             /* chainsaw */
+    }
+}
+
+/* Called in every frame in scene 1 of the subway, for the eleven weapons there. In an ordinary game they are not there. With MC_GAME_ONE_WEAPON
+   all of them disappear as soon as Henry has taken one. */
+// PC 0x004f7c00
+void GameSpecialModeItemSelect(void)
+{
+    int i;
+    int n;
+    unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
+
+    if (McGetGameMode() == MC_GAME_NORMAL) {
+        for (i = 0; i < CHOICE_ITEM_NUM; i++) {
+            n = i + CHOICE_ITEM_FIRST;
+            GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n);
+        }
+    } else if (McGetGameMode() == MC_GAME_ONE_WEAPON) {
+        for (i = 0; i < CHOICE_ITEM_NUM; i++) {                 /* is one of them gone? */
+            n = i + CHOICE_ITEM_FIRST;
+            if (!GameGetItemCheckPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n)) break;
+        }
+        if (i != CHOICE_ITEM_NUM) {
+            for (i = 0; i < CHOICE_ITEM_NUM; i++) {
+                n = i + CHOICE_ITEM_FIRST;
+                GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n);
+            }
+        }
+    }
+}

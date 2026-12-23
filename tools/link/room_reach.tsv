@@ -1,0 +1,68 @@
+# What was read in the source about the variables near the rooms where the code itself gives no limit (tools/link/room_reach.py --read). One line for a variable: every
+# address that the program makes from it stays between the two distances (bytes from its start), for the reason given. The third column is a sum over the bytes of all
+# functions with such an access to it: when one of them changes, the line is void and must be read again. Read in the source and the game's files.
+variable	name	functions	from	to	why
+0x69f698	sf_file_table	660239ffc4	0	end	729 files; every file number in the program is below 729 (in the code the highest is 712)
+0x6e7db8	modes	6f20eea8e9	0	end	d3dListModes adds a size of the screen only while n_modes is below 255; there is room for 256
+0x6e8fd8	sound_engine	08ae1e5346	0	end	the last of its lists are effects[60], filled only while n_effects is below 60 (makeEffect, playSeq, setOutput), and pretended[2], whose number is the music track: 0 or 1 in the code, and in all 283 rows of the sound databases (data/*_sdb.bin) 3 = choose or 2 = both, which sdTrackAutoSelect and two loops turn into 0 and 1. Its other lists end 15,000 bytes and more before its end; an effect has at most 4 parts in effect_data and 6 in playSeq; there is room for 6
+0xecb190	pictures	b0c14ff436	0	8	movieFrame: the number comes from movieGraphGetPicture, `current ^ 1`; current begins as 0 and only ever changes by ^ 1. Direct3D writes one pointer of 4 bytes into each
+0xecb218	frame_skipped	8251f5d9b5	8	268	the instruction belongs to movie_path behind it: movie_path[size - 2], and size is 2 to 260 there (RegQueryValueExA gets 260 as the limit, and the source asks for size > 1)
+0xed7518	hit_work	37cfd6f515	0	end	sgPolyPoolTestResultPolygon gets 0 or the number of a loop that begins at 0 and ends at the count of hits (all callers read; one counts down to 0); HitWorkAdd stops at 256
+0xf28f70	default_light	21dd334d90	0	80	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (sgLight, 80 bytes)
+0xf28fc0	sv_work	439ce0e98d	0	up	pushed_matirices is numbered from 0 up; the count is the bones of a shadow model
+0xf2a880	shadow_volume	0d5a0d49a3	0	up	every list in it is numbered from 0 up
+0xfce5c0	arms_hit	6ed8a794f5	0	64	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (BattleHit, 64 bytes)
+0xfce600	eil_thigh_cld	85a03f45aa	0	80	EilWeaponInit gives it exactly one part (sfCldObjectSetNParts(cld_obj, 1)); a sfCldObject has room for six and is 80 bytes
+0xfce650	arms_cld	6ed8a794f5	0	80	its number of parts is the number of hit shapes in the model of her weapon. Read in the files (eil.bin, eol.bin, eil_arms.bin, the seven models of eil_model_data_tbl): one shape each, the gun none; there is room for six in the 80 bytes
+0xfce6c4	message_data of EileenEventTalk	9e74e2d5a4	0	12	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (three numbers)
+0xfd198c	evhandler	6d29226378	0	24	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (EventHandler, 24 bytes; its lists go on in objects of their own)
+0xfd5a60	gamew	5fb6de2e53	0	512	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (_GAME_WORK, 512 bytes)
+0xfd6b80	camera_cld	ecbda3b3da	0	80	GameCommonSceneSet gives it exactly one part; a sfCldObject has room for six and is 80 bytes. What follows up to 208 is cam3_work, which nothing uses here
+0xfd6c90	read_buffer	2a7863a618	0	end	two halves of 0x50000 bytes, numbered 0 and 1 (disc_current_buffer_num begins as 0 and only changes by ^ 1); each read asks for exactly 0x50000 bytes, and adxFileReadWithCallback only ever makes that less
+0x1076c9c	data_ctrl	15e67c69e0	0	52	its lists have three places, numbered by read_buffer and current_buffer: 0, or (n + 1) % 3; both begin as 0. So the remainder is never negative
+0x1076ce0	demowork	8f4d15428d	0	up	light and obj are numbered from 0 up. Counted in all 210 demo files: at most 5 lights (one more each if it is doubled for the shadows) and 6 figures, 11 things in all; there is room for 6 and 16
+0x1077610	enforce_item_data	f4128e42a8	0	up	numbered from 0 up; pointers to its entries are used as pointers to an entry
+0x107a1a0	g_pad	7f069891de	0	84	the number is a key, KEY_... of gamemain.h, 0 to 18: every caller names one, or takes one of key_num, or counts from 0 (all read)
+0x107a1f8	vib_buf	b5a836021e	0	end	the queues have 1,800 steps: (head + size) % 1800 with both never below 0, and nothing is added when 1,800 wait
+0x107be80	cm21_light	d0faea355f	0	80	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (sgLight, 80 bytes)
+0x107c150	playing_info	4e9ad996bc	0	68	its address is kept as a pointer to its own type, and the source uses only fields of that type through it
+0x107c1a0	common_save_data	6dd8736114	0	up	the number is a memory card, 0 (all callers) of 2; inside, last_selected and the numbers of games count from 0
+0x1084350	ceW	38d38d0ce5	0	end	ObstPolyAry has 32 places and ObstPolygon_AddData adds only while ObstPolyNum is below 32, else it replaces the farthest; the functions called through pointers read and write a sgVec4
+0x1084bc8	message_data of DemoMessage	8290a5cf29	0	8	its address is kept as a pointer to its own type, and the source uses only fields of that type through it
+0x108cf60	m_handle_work	be3be5403b	0	end	the number is an answer of a message. Counted in all 100 message files of the game: at most 4 answers on a page, and select_rect and decision_sound have 4 places; MessageChangeDecisionSound gets 0, 1 or 2
+0x108d6c8	menu_cursor	bfd3555e23	0	up	param_index is (n + 1) % 2 from 0 on
+0x108d950	src of MakeBlurPkt	dd6b5b208a	0	32	the number is a corner, 0 to 3, from the table `line`
+0x108d970	dst of MakeBlurPkt	dd6b5b208a	0	32	the number is a corner, 0 to 3, from the table `line`
+0x108e068	item_box	9b05f4f634	0	end	its address is kept as a pointer to its own type, and the source uses only fields of that type through it; the ring is linked through its own entries
+0x108eb20	alpha_tbl	8306884f52	0	36	from and to are 0 to 8 (i + 1 and i + 2 with i below ICON_NUM, 7, and the constants 7 and 8)
+0x108ec80	item_menu	f8265bf047	0	end	miscItemmenuSlide and its twin begin at start_index (0 to 9, asked) and end at ITEMMENU_NUM: the two limits hang together, which the tool does not see
+0x108f7a8	def_conf	f7212eeb63	0	216	loops over ACT_NUM keys and buttons, the length of its two lists
+0x108f880	sys_conf	6f1d3c5243	0	216	loops over ACT_NUM keys and buttons, the length of its two lists
+0x108fd20	map_work	7f1268fd32	0	end	head and tail are remainders of MAP_HISTORY, which is 1
+0x1090a10	memo_work	14a0362553	0	304	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (MemoWork)
+0x1090b48	menu_disp_work	e6a7eba9aa	0	132	memo_MenuInit writes a line only while item_cnt is below DISP_NUM, 10; the list has 11 lines and memo_DispMenuObjScroll goes over 11
+0x1092238	next_menu_id of opt_Change	d1e88933f1	0	12	the number is a page of the options: 0, 1 or 2 (next_active is brought back to 0 or 2 at both ends)
+0x1092260	lstr	a8f57a6321	0	end	sprintf of three numbers with "%2d:%02d:%02d" or two with "%2d / %2d": at most 35 characters even for the largest numbers, so inside its 128 bytes
+0x10a0e80	def_data	2b24470cfe	0	up	the instruction belongs to player_ext_info behind it, numbered 0 or 1 (trans_to_gtype)
+0x10a2ef0	spot_data	b20748ea93	0	1024	PlayerCurseSetDamageSpot adds only while spot_data_num is below 32; the others go up to spot_data_num
+0x1204860	pkbuff	63cb282f01	0	up	sfMessagePrintAlign and three more: an address before a table in message_work, with a letter code 0xffe0 to 0xffe9 (asked just before) as the number: it lands in message_work
+0x1236d14	blue_path	47ea467d98	0	16	its address is kept as a pointer to its own type, and the source uses only fields of that type through it (16 bytes)
+0x1236d48	sf_step_work	6a9051eb92	0	28	the level is the depth of sfStepPush: every function that pushes also pops on every way out (followed through the code of all 30), and they never stand more than 5 deep in each other (StepGame, GameMain, GameStageMain, Game3ldkMain and one more); sfStepSetLevel gets 0 to 3
+0x1237208	message_work	13b975c9ac	0	up	the glyph numbers of sfMessageLoad come from the list of free glyphs, never below 0; everything else counts from 0 up
+0x12f6de0	vertex_array	13e7e35900	0	450000	two lists of 10,000 points. The second list (from 280,000 on) is used only when two kinds of shapes are collected for one drawing: letters (at most 800 letters, two triangles each: 4,800 points), a picture that morphs (384), sparks. The first gets at most 9,600 (letters with their shadows)
+0x137f998	v of sfFilterFadeColorWithBelt	609ff8ab97	0	80	DrawPrimitiveUP reads four points of 20 bytes
+0x137fa30	vertex	decdf1debd	0	up	vertex_num begins as 0 and goes up
+0x13cce30	dir_path of SetupHostFileSystem	9c1630df9c	0	100	a copy of sfFilePathData(), a fixed text of a few letters; nobody reads the pointer that is kept
+0x13cce98	dvd_cash_buf	0f8cec0047	0	1980	its address is put into a structure for ADXPS2_LoadFcacheDvd, which is empty on the PC; nobody reads or writes there
+0x13cd654	ap_work	5d4007f7d3	0	20	the number is a music track, 0 or 1: the only caller is a loop over two
+0x13cd790	seqAdxMan	7826a5f7fe	0	208	the number is a music track: 0 or 1 (see sound_engine)
+0x13cdbf0	enemyID	48d29e06e0	0	0	its count, enTotal, is 0 for ever: nothing writes to it. So nothing is read
+0x13cdc40	realPath of ToolDataUpdate	8bc761f146	0	128	two fixed texts, "demo\\" and the name of a sound database (at most 12 letters); adxFileRead gets it as a name
+0x13cde50	sdb_buf	8042a435bb	0	9600	both ways of filling it take 9,600 bytes; the largest database is 7,680 bytes and ends with its own mark
+0x13d1a5c	file_start	26a3fab6c6	0	8	the number is a memory card: 0 in every call
+0x13d1aac	fade_depth	f1632907d2	4	8	the instruction belongs to file_cursor behind it: file_cursor[save_draw - 1], asked only when save_draw is not 0, and it is 0 or 1
+0x13d1ab0	file_cursor	1965d4079e	0	8	the number is a memory card: 0 in every call
+0x13d1abc	short_count of McCheckStart	3390673508	0	4	the address of one number that CheckMemoryCardExist fills in
+0x13d1bf0	hash_table	5bee88a253	0	2560	the number is key % 128 of an unsigned key, then up by one and back to 0 at 128
+0x13d25f8	file_tbl	2f48738ee2	0	0	sfFileGetTblDataFromID would take this table for a file number with bit 27 set. None of the some 7,000 file numbers in the program has it (5,973 in tables, 1,056 in instructions), and nothing ever fills the table
+0x13d28f8	fileload_root_path	cd489a0680	0	256	a copy of a fixed text (sfFileLoadSetPath), read up to its end

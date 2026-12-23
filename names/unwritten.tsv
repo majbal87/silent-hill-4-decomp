@@ -1,0 +1,10 @@
+pc_address	name	why
+0x0044e930	EnemyEDAnimeIsEnd	proven in en_anime.c; a jump to EnemyAnimeIsEnd, the enemies' tables point to it
+0x00452260	EnemyClIgnorePlayer	proven in en_collision.c; the counterpart of EnemyClExistPlayer, which follows it
+0x00453ca0	EnemyClHitResultPolygon	proven in en_collision.c, where it stands; one function with EnemyClHitResultObject and sgClutDataNPalettes
+0x0046c9d0	EnemyFmFrameReset	proven in en_realwalk.c
+0x00463570	EnemyItemObjDestruct	proven in en_item.c; a jump to GameObjDestruct
+0x00492fc0	EnemyHyenaTongueDeleteWork	proven in en_hyena_tangue.c; a jump to sfMemorySmallFree, called by EnemyHyenaDestruct
+0x0050ee20	pcGaugeDispOff	name ours, PC only; proven in misc_gauge.c; a jump to miscGaugeDispOff
+0x00519220	get_virtual_ie_scene	proven in misc_map.c, where it stands; one function with seven more that return their argument, sfFileFree among them
+0x0044e940	EnemyEDAnimeIsOver	proven in en_anime.c; a jump to EnemyAnimeIsOver

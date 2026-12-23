@@ -1,0 +1,2 @@
+pc_address	name	why
+0x00451090	sgVector3Abs	our name: an inline function of a header, the program's one copy; EnemyHilControlFall calls it (the prototype: three times fabsf)
