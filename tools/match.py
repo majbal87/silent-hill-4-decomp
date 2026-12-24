@@ -23,8 +23,8 @@ Nothing writes the list by itself: --accept does, in a run without file names, a
 Usage: python3 -I tools/match.py [-v] [--ties] [--flags "/O2 ..."] [file.c ...]
        python3 -I tools/match.py --accept
 Exit status: 0 nothing wrong was found: every function matches, no table is wrong, none that matched before is lost, tools/matched.txt is whole and all names are defined once. The functions named in a line
-// TIE: count as open all the same; the last lines name them. 1 something does not match (the lines above the last ones say what). 2 nothing was
-compared: the compiler, wibo, the game's program or a file named is missing or the wrong one."""
+// TIE: count as open all the same; the last lines name them. 1 something does not match or a file does not compile (the lines above the last ones say what). 2 nothing was
+compared: the compiler, wibo or the game's program is missing or the wrong one, or a file named is missing, is no .c or .cpp file or does not lie in this project."""
 import sys,re,struct,subprocess,pathlib,argparse,collections,concurrent.futures as cf
 R=pathlib.Path(__file__).resolve().parent.parent
 import os; os.nice(10)   # low priority: a full run takes minutes
@@ -33,6 +33,8 @@ if A.accept and A.files: print('--accept writes the list of all functions that m
 sys.path.append(str(R/'tools')); from setup import need; need('toolchain',*([] if A.cl=='7.0' else [f'toolchain/msvc{A.cl}/Bin']),'work/sh4.exe',status=2)
 for f in A.files:
   if not pathlib.Path(f).is_file(): print(f'{f}: there is no such file',file=sys.stderr); sys.exit(2)
+  if R not in pathlib.Path(f).resolve().parents: print(f'{f}: does not lie in this project ({R}), and only files in it can be compared',file=sys.stderr); sys.exit(2)
+  if pathlib.Path(f).suffix.lower() not in ('.c','.cpp'): print(f'{f}: is no .c or .cpp file',file=sys.stderr); sys.exit(2)
 CL=next(p for p in (R/f'toolchain/msvc{A.cl}/Bin').iterdir() if p.name.lower()=='cl.exe'); W=R/'toolchain/wibo/wibo'
 exe=bytearray((R/'work/sh4.exe').read_bytes()); u=lambda b,f,o:struct.unpack_from('<'+f,b,o)
 pe=u(exe,'I',60)[0]; so=pe+24+u(exe,'H',pe+20)[0]
@@ -53,8 +55,8 @@ def extra(c):
 def build(c,n=0):
   o=R/'build'/A.cl/c.relative_to(R).with_suffix(f'.tie{n}.obj' if n else '.obj'); o.parent.mkdir(parents=True,exist_ok=True); tmp=o.with_suffix(f'.{os.getpid()}.tmp.obj')   # so two runs at once cannot meet half-written
   p=subprocess.run([W,CL,'/nologo','/c',*A.flags.split(),*extra(c),*(['/I.',f'/FIbuild/tie/{n}.h'] if n else []),'/Iinclude','/I'+str(CL.parent.parent.relative_to(R)/'Include'),f'/Fo{tmp.relative_to(R)}',str(c.relative_to(R))],cwd=R,capture_output=True,text=True,errors='replace')
-  if tmp.exists(): os.replace(tmp,o)
-  else: o.unlink(missing_ok=True)
+  if p.returncode==0 and tmp.exists(): os.replace(tmp,o)
+  else: tmp.unlink(missing_ok=True); o.unlink(missing_ok=True)
   return (o,p.stdout+p.stderr)
 LAB={}
 def plain(n):   # the compiler's name for a function or variable -> ours: _f, @f@8 (fastcall), _f@8 (stdcall), ?m@Class@@QAEXXZ (C++) -> Class::m
@@ -158,8 +160,8 @@ def judge(f,o,log):
   return ok,tot,okb,L
 (R/'build/tie').mkdir(parents=True,exist_ok=True)
 for n in range(1,65):
-  h=R/f'build/tie/{n}.h'
-  if not h.exists(): h.write_text(''.join(f'int tie_{i}(int a, int b);\n' for i in range(n)))
+  h=R/f'build/tie/{n}.h'; text=''.join(f'int tie_{i}(int a, int b);\n' for i in range(n))
+  if not h.exists() or h.read_text()!=text: tmp=h.with_suffix(f'.{os.getpid()}.tmp'); tmp.write_text(text); os.replace(tmp,h)
 filler=0; FILL=[]; DONE=collections.Counter(); TIES=[]   # TIES: `// TIE: name`: functions whose bytes depend on how many declarations stand before them, right today or not
 for f,(o,log) in zip(files,built):
   best=judge(f,o,log); plainok=best[0]
@@ -275,12 +277,14 @@ if not A.files:   # nothing that matched before may vanish from the count, not e
     lost=[lst]; print('LOST     tools/matched.txt is not there. It lists the functions that matched before, and without it nobody sees when one of them is gone. git checkout tools/matched.txt brings it back; --accept makes a new one from what matches today')
   else:
     lost=gone+new; print(*[f'LOST     {a} {n}: it matched before (tools/matched.txt)' for a,n in gone],*[f'LIST     {a} {n} matches, but tools/matched.txt does not name it: if the function is new, --accept puts it in; if not, the list has lost it' for a,n in new],sep='\n',end='\n' if lost else '')
-named=True
+named=True; broken=[(str(f.relative_to(R)),log) for f,(o,log) in zip(files,built) if not o.exists()]
 if not A.files:   # is every name defined somewhere? The bytes do not show it
-  if all(o.exists() for o,log in built):
+  if not broken:
     sys.path.insert(0,str(R/'tools/link')); from defined import look; from coff import Obj
     named,L=look([(str(f.relative_to(R)),Obj(o)) for f,(o,log) in zip(files,built)],place=lambda n:syms.get(plain(n),(None,))[0]); print(*L,sep='\n')
-  else: print('names: not looked at, because a file does not compile')
+  else: named=False; print('names: not looked at, because a file does not compile')
+for f,log in broken[:20]: print(f'BUILD FAILED {f}: '+next((l.strip() for l in log.splitlines() if re.search(r'\berror\b',l)),' '.join(log.split())[-300:] or 'the compiler gave no object and said nothing'))
+if len(broken)>20: print(f'BUILD FAILED ... and {len(broken)-20} more, all in the lines above')
 if filler: print(f'{filler} of them only with meaningless declarations in front of the file (// TIE), so not as the source stands: '+', '.join(FILL))
 if TIES: print(f'{len(TIES)} of them are ties: their bytes come out only with the right number of declarations in front, which nobody knows any more: '+', '.join(TIES))
-print(f'{ok} of {tot} functions match, {okb} bytes'+(f'; {ok-filler-len(TIES)} by their own text alone' if filler or TIES else '')+f'; tools/hand-edits.tsv is taken on trust: {len(EDITS)-SPARE} places changed after Konami, and new code in {SPARE} stretches of spare bytes'); sys.exit(ok!=tot or bool(dl) or bool(hid) or bool(lost) or bool(filler) or not named)
+print(f'{ok} of {tot} functions match, {okb} bytes'+(f'; {ok-filler-len(TIES)} by their own text alone' if filler or TIES else '')+f'; tools/hand-edits.tsv is taken on trust: {len(EDITS)-SPARE} places changed after Konami, and new code in {SPARE} stretches of spare bytes'+(f'; BUT {len(broken)} FILE{"S DO" if len(broken)>1 else " DOES"} NOT COMPILE (the lines BUILD FAILED above)' if broken else '')); sys.exit(ok!=tot or bool(broken) or bool(dl) or bool(hid) or bool(lost) or bool(filler) or not named)

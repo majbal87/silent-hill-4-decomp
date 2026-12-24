@@ -28,7 +28,7 @@ python3 -I tools/setup.py --fetch --check --game "<the folder with SILENT HILL 4
 The last command sets the project up, builds everything and compares it with your game. **It worked if it ends with exit status 0 and its last line begins
 `IT WORKED: work/link/final.exe is the game's file in all 2,793,472 bytes`.** One step in between, `konami.py`, says `exit 1`: that is a measurement, not a failure. The full output lies in `work/check/`.
 
-The program then lies in `work/link/final.exe`. It is the same file as the game's program, and it runs where the game runs: in the game's folder, on Windows.
+The program then lies in `work/link/final.exe`. It is the same file as the game's program, and it runs: tried on a Mac in CrossOver.
 
 Setting up without the second repository, other systems, and what the reading tools need: [docs/setting-up.md](docs/setting-up.md).
 

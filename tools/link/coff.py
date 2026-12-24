@@ -17,6 +17,21 @@ R = pathlib.Path(__file__).resolve().parent.parent.parent
 import os as _os
 WORK = R / ('work/link' + ('-' + _os.environ['SH4_LINK'] if _os.environ.get('SH4_LINK') else ''))   # a folder of your own: SH4_LINK=name
 BASE = 0x400000
+_lock = None
+def lock():
+    """One run at a time in WORK: two would write over each other's objects, and one could take the other's for its own. A second run waits here until the first has ended, and so
+    does the next one after a run was killed whose build.py still works. -> what subprocess.run needs so that a tool started from here shares the lock."""
+    global _lock
+    import fcntl
+    if _lock is None:
+        WORK.mkdir(parents=True, exist_ok=True); f = WORK / 'lock'; fd = _os.environ.get('SH4_LOCK', '')
+        try: mine = fd.isdigit() and f.exists() and _os.path.samestat(_os.fstat(int(fd)), f.stat())          # the tool that started this one has it already
+        except OSError: mine = False
+        _lock = int(fd) if mine else _os.open(f, _os.O_RDWR | _os.O_CREAT, 0o644)
+        try: fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f'(another run of the link tools is at work in {WORK.relative_to(R)}; waiting for its end)', file=sys.stderr, flush=True); fcntl.flock(_lock, fcntl.LOCK_EX)
+    return dict(pass_fds=(_lock,), env={**_os.environ, 'SH4_LOCK': str(_lock)})
 crc = lambda d: zlib.crc32(d, 0xffffffff) ^ 0xffffffff        # the checksum the compiler writes for a section, and the linker into the .pdb
 
 class Sec:

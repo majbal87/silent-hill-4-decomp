@@ -1,6 +1,7 @@
 # The second repository: what this project needs besides and what is not ours (START-HERE.md, "What you need from the second repository").
 # tools/setup.py --fetch reads this file; the address stands here and nowhere else.
 #   base   the web address under which its files can be downloaded one by one: base + "/files.tsv" must give its list.
+#          If it is one of GitHub's, all files come in one archive first.
 #          A folder on this computer goes too: file:///path/to/the/folder
 #   list   the SHA-256 of its files.tsv, which names every file with size and SHA-256. Whoever changes a file there writes the new sum here.
 base = https://raw.githubusercontent.com/majbal87/silent-hill-4-needed/main

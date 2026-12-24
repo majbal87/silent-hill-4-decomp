@@ -763,7 +763,7 @@ def main(A):
     (OUT / (name + '.txt')).write_text('\n'.join([f'{name}.exe, {time.strftime("%Y-%m-%d %H:%M")}, sources: {tree}'] + text + [''] + lines) + '\n')
     (OUT / (name + '.tsv')).write_text('address\tbytes\tin_the_game\tstate\tname\tfile\n' + ''.join(f'{a:#x}\t{z}\t{short(g)}\t{w}\t{n}\t{r}\n' for a, z, g, w, n, r in sorted(K.rows, key=lambda q: q[0])))
     print('\n'.join(l[:230] for l in lines[:90]) + (f'\n... {len(lines) - 90} more lines in work/own/{name}.txt' if len(lines) > 90 else ''))
-    e = OUT / (name + '.exe'); print(f'MADE: work/own/{name}.exe, {e.stat().st_size:,} bytes, sha256 {hashlib.sha256(e.read_bytes()).hexdigest()[:16]}...  Lay it into a copy of the game\'s folder, beside SILENT HILL 4.exe. Whether it runs, only Windows shows.')
+    e = OUT / (name + '.exe'); print(f'MADE: work/own/{name}.exe, {e.stat().st_size:,} bytes, sha256 {hashlib.sha256(e.read_bytes()).hexdigest()[:16]}...  Lay it into a copy of the game\'s folder, beside SILENT HILL 4.exe.')
     return 1 if faults else 0
 
 if __name__ == '__main__':

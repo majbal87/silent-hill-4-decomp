@@ -1,6 +1,6 @@
 """The one command: make the program file from what we have and compare it with the game's, byte by byte.
   python3 -I tools/link/final.py            take a new copy of the sources and compile what changed (build.py), then the steps below
-  python3 -I tools/link/final.py --keep     use the copy that is there
+  python3 -I tools/link/final.py --keep     use the copy that is there; if the sources are others by now, it says so and does not say EQUAL
   python3 -I tools/link/final.py --no-libs  as if the original libraries were not here (see below)
   python3 -I tools/link/final.py --accept   also write tools/link/ready.txt again, the list of the files that are ready. Nothing else ever writes it
 Steps:
@@ -26,8 +26,9 @@ Steps:
 Equal alone says little: a file of ours that does not fit is replaced by the original's bytes. So a file of src/ that is not linked is a fault,
 whatever the comparison says, and so is a stretch of the game's own part that comes from no file. What counts is `built`.
 Exit status: 0 only when the file is made, equals the game's in every byte, every file of src/ is linked, none is LOST (gone since tools/link/ready.txt
-was written), that list is whole, all names are defined once, and no merged function and no shared number or text is wrong. 1: made, but one of these is
-not so (the last lines say which). 2: not made (a tool failed, or the compiler, wibo or the game's program is missing; nothing printed before is a result)."""
+was written), that list is whole, all names are defined once, no merged function and no shared number or text is wrong, and (--keep) the copy is the sources of today. 1: made, but one of these is
+not so (the last lines say which). 2: not made (a file does not compile, a tool failed, the compiler, wibo or the game's program is missing, or the command was not understood; nothing printed
+before is a result)."""
 import sys, os, subprocess, pathlib, collections, shutil
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import *
@@ -68,12 +69,12 @@ def constants(M):
 def fail(msg): print('FAILED, NO RESULT:', msg, flush=True); sys.exit(2)
 
 def main():
+    if set(sys.argv[1:]) - {'--keep', '--no-libs', '--accept'}: print('not understood. The first lines of tools/link/final.py say how it is used', file=sys.stderr); return 2
+    lock(); keep = '--keep' in sys.argv
     (WORK / 'final.exe').unlink(missing_ok=True)   # an old result must not pass for a new one
-    if '--keep' not in sys.argv:
-        r = subprocess.run([sys.executable, '-I', str(R / 'tools/link/build.py')], cwd=R, capture_output=True, text=True)
-        last = (r.stdout.strip().splitlines() or [''])[-1]
-        if r.returncode or ' 0 failed' not in last: fail('build.py: ' + (last or r.stderr[-800:]))
-        print(last[:160])
+    last, wrong = build_sources(keep)
+    if wrong: fail(wrong)
+    print(last[:160]); old = older() if keep else []
     M = Model(None if '--no-libs' in sys.argv else LB.find()); exe = M.exe; g = exe.now
     D = WORK / 'real/whole'; shutil.rmtree(D, ignore_errors=True); D.mkdir(parents=True)
     live, left = reallink.choose(M, M.order)
@@ -178,7 +179,9 @@ def main():
     diff = [o for o in range(n) if out[o] != g[o]]
     if bad: print(f'{len(bad)} pieces of ours did not land at the game\'s address (first ones above)')
     if not diff and not bad:
-        print(f'EQUAL: {WORK.relative_to(R)}/final.exe is the game\'s file in all {n:,} bytes; {tot[ord("b")] / n:.1%} of them come from our sources, {tot[ord("t")] / n:.1%} were taken from the original')
+        faults = bool(stand_in or lost or short or bare or wrong or wrongc or old or not named)
+        print(('NOT PROVEN: see BUT below. ' if faults else 'EQUAL: ') + f'{WORK.relative_to(R)}/final.exe is the game\'s file in all {n:,} bytes; {tot[ord("b")] / n:.1%} of them come from our sources, {tot[ord("t")] / n:.1%} were taken from the original')
+        if old: print(f'BUT THE SOURCES ARE OTHERS THAN THIS COPY OF THEM (--keep): {", ".join(old[:5])}{f" and {len(old) - 5} more" if len(old) > 5 else ""}. Without --keep the sources of today are looked at')
         if stand_in: print(f'BUT NOT EVERY FILE OF src/ IS LINKED. The original\'s bytes stand in for {", ".join(stand_in[:5])}{f" and {len(stand_in) - 5} more" if len(stand_in) > 5 else ""} and hide what is wrong there; the reasons are above')
         if set(lost) - set(stand_in): print(f'BUT FILES WERE LOST: {", ".join(sorted(set(lost) - set(stand_in))[:5])}{" ..." if len(set(lost) - set(stand_in)) > 5 else ""}. tools/link/ready.txt names them, and src/ has them no longer')
         if short: print('BUT THE LIST tools/link/ready.txt IS NOT WHOLE: the line LIST above says what it lacks')
@@ -186,7 +189,7 @@ def main():
         if not named: print('BUT NOT EVERY NAME IS DEFINED ONCE: the lines NAMES above say which, and where they are used. The bytes hide it')
         if wrong: print(f'BUT {len(wrong)} MERGED FUNCTION{"S ARE" if len(wrong) > 1 else " IS"} WRONG: ' + ', '.join(f'{p.nice()[:60]} in {p.unit.rel}' for p, w in wrong[:5]) + (' ...' if len(wrong) > 5 else '') + '. The file does not show it, for it holds another copy, one with the game\'s bytes; the lines MERGED above say what differs')
         if wrongc: print(f'BUT {len(wrongc)} SHARED NUMBER{"S OR TEXTS ARE" if len(wrongc) > 1 else " OR TEXT IS"} WRONG: the lines SHARED above say which')
-        return 1 if stand_in or lost or short or bare or wrong or wrongc or not named else 0
+        return int(faults)
     print(f'DIFFERENT: {WORK.relative_to(R)}/final.exe differs from the game\'s file in {len(diff):,} bytes:')
     # say where: by piece of ours, else by region
     spans = sorted((exe.off(p.addr), exe.off(p.addr) + p.size, p) for p, got in res.pieces if p.data is not None and exe.off(p.addr) is not None); st = [s[0] for s in spans]

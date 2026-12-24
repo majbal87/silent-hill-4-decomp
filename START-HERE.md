@@ -74,6 +74,5 @@ Not done here. **[docs/porting.md](docs/porting.md) is the page for it:** every 
 - Names and order of static and global variables, and new declarations in headers: they can move things in memory. `#define`, comments and empty lines are free.
 
 ## What nobody knows
-- Whether a program built with a change in it runs: none has been started yet. The unchanged one is the same file as the game's.
 - What the four functions called ties hang on (`docs/open-functions.md`), and what stood in 53 places of memory that nothing uses, most of them a few bytes, the largest 8,476 (`docs/final-link.md`, "The rooms").
 - Comments say what the code shows. No tool can prove them. If you find a wrong one, the code is right.

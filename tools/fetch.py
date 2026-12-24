@@ -3,8 +3,10 @@
 Its files.tsv says for each file: path, bytes, sha256, owner, from, needed for, goes to. The list is used only if it has the checksum of
 tools/needed.txt, and a file is put into its place only if it has the size and the checksum of the list. So nothing gets in that this
 project does not know, whoever keeps the second repository. Nothing is started or unpacked here; setup.py does that afterwards.
+If many files are missing, all of them come in one archive (GitHub stops whoever asks for many single files); else, or if that fails, one by one. A file that the archive
+lacks, or has in another form, is also asked for alone.
 What is here already is not loaded again, and nothing of yours is overwritten: another file in the place of one of these is named and left."""
-import csv, hashlib, io, os, pathlib, re, ssl, urllib.error, urllib.parse, urllib.request
+import csv, hashlib, io, os, pathlib, re, ssl, tarfile, tempfile, urllib.error, urllib.parse, urllib.request
 R = pathlib.Path(__file__).resolve().parent.parent
 PLACE = R / 'tools/needed.txt'
 COLUMNS = ['path', 'bytes', 'sha256', 'owner', 'from', 'needed for', 'goes to']
@@ -55,6 +57,23 @@ def the_list(base, digest):
         if list(r) != COLUMNS or not to.startswith('toolchain/') or '..' in to.split('/') or not r['bytes'].isdigit(): raise Stop(f'the list of the second repository has a line this tool does not understand: {r.get("path")}')
     return L
 
+def archive(base, folder):
+    """the whole second repository in one download, laid into folder -> the folder as an address, or None: then the files come one by one"""
+    m = re.fullmatch(r'https://raw\.githubusercontent\.com/([^/]+/[^/]+)/(.+)', base)
+    if not m: return None
+    try:
+        with tempfile.TemporaryFile() as f:
+            with urllib.request.urlopen(urllib.request.Request(f'https://github.com/{m[1]}/archive/{m[2]}.tar.gz', headers={'User-Agent': 'setup.py'}), timeout=60) as a:
+                while b := a.read(1 << 16): f.write(b)
+            f.seek(0)
+            with tarfile.open(fileobj=f, mode='r:gz') as t:
+                for e in t:
+                    parts = e.name.split('/')[1:]          # the first is GitHub's folder around everything
+                    if not e.isreg() or not parts or not all(parts) or '..' in parts: continue
+                    to = pathlib.Path(folder, *parts); to.parent.mkdir(parents=True, exist_ok=True); to.write_bytes(t.extractfile(e).read())
+    except Exception: return None
+    return pathlib.Path(folder).resolve().as_uri()
+
 def right(p, r): return p.is_file() and p.stat().st_size == int(r['bytes']) and hashlib.sha256(p.read_bytes()).hexdigest() == r['sha256']
 
 def elsewhere(L):
@@ -68,7 +87,22 @@ def elsewhere(L):
 
 def fetch():
     """-> [(state, what)], the last one the result; True or False: all of it is here"""
-    try: base, digest = settings(); L = the_list(base, digest)
+    with tempfile.TemporaryDirectory() as folder: return fetch_with(folder)
+
+def fetch_with(folder):
+    try:
+        base, digest = settings(); L = no = None; bases = [base]          # where the files are asked for, in this order
+        try: L = the_list(base, digest)
+        except Stop as e: no = e
+        if no or len({r['path'] for r in L if not right(R / r['goes to'], r)} - elsewhere(L)) > 20:
+            whole = archive(base, folder)
+            if whole:
+                try: L = the_list(whole, digest); bases = [whole] if no else [whole, base]
+                except Stop:
+                    if no: raise no          # the first answer tells more
+                    print('         the archive came without the right list; loading the files one by one, which takes some minutes', flush=True)
+            elif no: raise no
+            elif base.startswith('https://raw.githubusercontent.com/'): print('         the archive did not come; loading the files one by one, which takes some minutes', flush=True)
     except Stop as e: return [('WRONG', f'{e}. {ELSE}')], False
     there = elsewhere(L); say = []; new = old = size = 0; lost = False
     for r in L:
@@ -78,7 +112,12 @@ def fetch():
         part = to.with_name(to.name + '.part')
         try:
             to.parent.mkdir(parents=True, exist_ok=True)
-            with open(part, 'wb') as o: load(base, r['path'], int(r['bytes']), r['sha256'], o)
+            for b in bases:
+                try:
+                    with open(part, 'wb') as o: load(b, r['path'], int(r['bytes']), r['sha256'], o)
+                    break
+                except Bad:
+                    if b == bases[-1]: raise
             os.replace(part, to); new += 1; size += int(r['bytes'])
         except Bad as e: say.append(('WRONG', f'{r["path"]}: {e}')); lost = True
         except Stop as e: say.append(('WRONG', f'{e}. {ELSE}')); return say, False

@@ -23,9 +23,9 @@ never single variables, so "one address per piece" is the whole layout of the pr
   M.trios, M.trio_runs, Unit.trio, Unit.room    the 12 bytes: see fit_order
 The game's bytes are Konami's: coff.Exe() takes the later changes by hand back (tools/hand-edits.tsv).
 Nothing here writes into the source tree."""
-import sys, re, struct, pathlib, collections, bisect
+import sys, re, struct, subprocess, pathlib, collections, bisect
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from coff import R, Obj, Exe, plain, u, WORK, insert_pieces, crc
+from coff import R, Obj, Exe, plain, u, WORK, insert_pieces, crc, lock
 sys.path.append(str(R / 'tools')); from setup import need; need('toolchain', 'work/sh4.exe', status=2)      # every tool that links comes by here
 from mkobj import obj_bytes, TEXT
 F = WORK / 'frozen'
@@ -45,6 +45,22 @@ KINDS = ('.text', '.rdata', '.data', '.bss', '.data1')
 # A list, not a tuple: with the libraries (Model(libs=...)) their groups are put in at their places (.rdata$r, .rtc$IAA, .CRT$XCA ...).
 GROUPS = ['.text', '.text$x', '.text$yc', '.text$yd', '.rdata', '.xdata$x', '.CRT$XCU', '.data', '.bss']
 _SECTION = {'.text': 0, '.rdata': 1, '.rtc': 2, '.xdata': 3, '.CRT': 4, '.data': 5, '.bss': 6, '.data1': 7}
+def build_sources(keep):
+    """final.py and konami.py begin with this: build.py, and from here to their end nobody else works in WORK -> (its last line, what went wrong or ''). With keep no new copy of
+    the sources is taken, but the objects are made to fit the copy that is there: the run before may have been broken off."""
+    r = subprocess.run([sys.executable, '-I', str(R / 'tools/link/build.py'), *(['--keep'] if keep else [])], cwd=R, capture_output=True, text=True, errors='replace', **lock())
+    last = (r.stdout.strip().splitlines() or [''])[-1]
+    if r.returncode: return last, 'build.py: ' + (r.stderr.strip()[-800:] or last or f'it ended with {r.returncode} and said nothing')
+    if ' 0 failed' in last: return last, ''
+    L = re.findall(r'^FAILED (\S+) ?(.*?)(?=^FAILED |^\d+ (?:done|objects)\b|\Z)', r.stdout, re.M | re.S); out = [f'{len(L)} of the source files do{"es" * (len(L) == 1)} not compile:']
+    for rel, log in L[:10]:
+        e = [l.strip() for l in log.splitlines() if re.search(r'\berror\b', l)] or [' '.join(log.split())[-300:] or 'the compiler gave no object and said nothing']
+        out.append(f'   FAILED {rel}: {e[0]}' + (f'   (and {len(e) - 1} more)' if len(e) > 1 else ''))
+    return last, '\n'.join(out + ([f'   ... and {len(L) - 10} more; python3 -I tools/match.py names them all'] if len(L) > 10 else []))
+def older():
+    """the files of the project that the copy has not, or has in another form"""
+    A, B = ({str(p.relative_to(t)): p for d in ('src', 'include', 'names') for p in (t / d).rglob('*') if p.is_file() and p.name[0] != '.'} for t in (R, F))
+    return sorted(n for n in A.keys() | B.keys() if n not in A or n not in B or A[n].read_bytes() != B[n].read_bytes())
 def group_key(g):
     """where a group stands in the program: its section's place, then its name behind the $ (the linker sorts those by name; seen in its map)"""
     b, _, x = g.partition('$'); return (_SECTION[b], x)
@@ -106,7 +122,7 @@ class Model:
         pe = u(s.exe.b, 'I', 60)[0]; s.entry = 0x400000 + u(s.exe.b, 'I', pe + 40)[0]      # the program's entry point (0x5778cd)
         if not (WORK / 'objs.tsv').exists(): raise SystemExit(f'{(WORK / "objs.tsv").relative_to(R)} is not there: python3 -I tools/link/build.py makes it (with SH4_LINK=<name> in front, a folder of your own)')
         rows = [l.split('\t') for l in (WORK / 'objs.tsv').read_text().splitlines()[1:]]
-        for src, obj, flags, tie, res, st in rows:
+        for src, obj, flags, tie, res, *_ in rows:
             if res != 'ok': continue
             un = Unit(); un.rel = src; un.src = F / src; un.obj = Obj(LB.with_headers(F, src, flags.split()) or F / obj if libs else F / obj); un.tie = int(tie); un.flags = flags
             text = un.src.read_text(errors='replace')

@@ -108,7 +108,7 @@ def need(*files, status=1):
                 if state == 'made': print(f'(making {f})', file=sys.stderr)
                 if state not in ('ok', 'made'): stop(f'{state}: {what}. python3 -I tools/setup.py --game "<the folder with SILENT HILL 4.exe>" sets it up (README.md, "Build it").', status)
             continue
-        if f == PROTO and p.exists() and sha(p) != PROTO_SUM: stop(f'{f} is another file than the one README.md names (SHA-256 {sha(p)}, wanted {PROTO_SUM}).', status)
+        if f == PROTO and p.exists() and sha(p) != PROTO_SUM: stop(f'{f} is another file than the one docs/setting-up.md names (SHA-256 {sha(p)}, wanted {PROTO_SUM}).', status)
         if p.exists(): continue
         if f in MAKE:
             need(*MAKE[f][0], status=status); p.parent.mkdir(parents=True, exist_ok=True); print(f'(making {f})', file=sys.stderr); MAKE[f][1]()
@@ -147,7 +147,7 @@ def compiler():
     d = R / 'toolchain/msvc7.0'; t = R / 'toolchain/downloads/msvc7.0.tar.gz'
     if not (d / 'Bin').exists() and t.exists():
         import tarfile
-        if sha(t) != MSVC_ARCHIVE: return 'WRONG', f'{t.relative_to(R)}: another file than the one in README.md, or not all of it; it was not unpacked. Download it again. SHA-256 {sha(t)}, wanted {MSVC_ARCHIVE}'
+        if sha(t) != MSVC_ARCHIVE: return 'WRONG', f'{t.relative_to(R)}: another file than the one in docs/setting-up.md, or not all of it; it was not unpacked. Download it again. SHA-256 {sha(t)}, wanted {MSVC_ARCHIVE}'
         with tarfile.open(t) as z:
             if any(m.name.startswith('/') or '..' in m.name.split('/') for m in z): return 'WRONG', f'{t}: has paths that lead out of the folder'
             d.mkdir(parents=True, exist_ok=True); z.extractall(d)
@@ -228,7 +228,7 @@ def main():
 
 def checks():
     codes = []; named = []; D = R / 'work/check'; D.mkdir(exist_ok=True)
-    for t, what in (('match', r'^(?:DIFFERENT|MISSING|DATA|HIDDEN|LOST|BUILD|NAMES|names|functions without|data:|\d+ of)'), ('link/final', r'LOST|ELSEWHERE|EQUAL|DIFFERENT|FAILED|^BUT|^NAMES|^names|^whole file|^built'), ('link/konami', r'^names|^right apart|^merging|^the original lib|^all sections|FAILED')):
+    for t, what in (('match', r'^(?:DIFFERENT|MISSING|DATA|HIDDEN|LOST|BUILD|NAMES|names|functions without|data:|\d+ of)'), ('link/final', r'LOST|ELSEWHERE|EQUAL|NOT PROVEN|DIFFERENT|FAILED|^BUT|^NAMES|^names|^whole file|^built'), ('link/konami', r'^names|^right apart|^merging|^the original lib|^all sections|FAILED')):
         print(f'\n--- tools/{t}.py ...', flush=True); f = D / (t.split('/')[-1] + '.txt')
         with open(f, 'w') as o: r = subprocess.run([sys.executable, '-I', str(R / f'tools/{t}.py')], cwd=R, stdout=o, stderr=subprocess.STDOUT)
         L = f.read_text(errors='replace').splitlines(); print(*[l if len(l) <= 230 else l[:230] + ' ... (cut: the whole line is in the file named below)' for l in L if re.search(what, l)][-40:], sep='\n'); print(f'exit {r.returncode}; all of it: {f.relative_to(R)}', flush=True); codes.append(r.returncode)

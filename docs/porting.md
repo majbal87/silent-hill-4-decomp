@@ -187,5 +187,5 @@ Each step can be tested before the next one begins.
 what is a mistake of the original stays one: before you call something broken, look into [faults.md](faults.md).
 
 ## What was not looked into
-Whether the program built from these sources runs at all; what GOG's three DLLs do to picture, sound and input on the way; how fast anything is; other versions of the game's files; systems with the
+What GOG's three DLLs do to picture, sound and input on the way; how fast anything is; other versions of the game's files; systems with the
 bytes the other way round.

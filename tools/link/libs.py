@@ -70,7 +70,7 @@ def unpack():
     out = []; have = roots(); bad = lambda n: n.startswith('/') or '..' in n.split('/')
     f = DOWN / SDK_ZIP[0]
     if f.exists() and (DX not in have or not (have[DX] / SAMPLES_DIR).is_dir()):
-        if sha(f) != SDK_ZIP[1]: out.append(f'{f.relative_to(R)}: another file than the {DX} used here, or not all of it; it was not unpacked. Download it again (README.md, "The original libraries"). SHA-256 {sha(f)}, wanted {SDK_ZIP[1]}')
+        if sha(f) != SDK_ZIP[1]: out.append(f'{f.relative_to(R)}: another file than the {DX} used here, or not all of it; it was not unpacked. Download it again (docs/setting-up.md, "The original libraries"). SHA-256 {sha(f)}, wanted {SDK_ZIP[1]}')
         else:
             with zipfile.ZipFile(f) as z: z.extractall(f.parent / 'sdk', [n for n in z.namelist() if n.startswith(SDK_PARTS) and not bad(n)])
             out.append(f'unpacked {f.relative_to(R)}')
@@ -166,7 +166,7 @@ def build_sample(dx, vs, f):
     src = dx / SAMPLES_DIR / 'src'; inc = [dx / SAMPLES_DIR / 'include', dx / 'include', vs / 'Vc7/include', vs / 'Vc7/PlatformSDK/Include']
     now = stamp_of(cl, SAMPLES_FLAGS, src / (f + '.cpp'), *sorted((dx / SAMPLES_DIR / 'include').iterdir())); o = OUT / (f + '.obj'); stamp = OUT / (f + '.stamp')
     if o.exists() and stamp.exists() and stamp.read_text() == now: return o, what
-    OUT.mkdir(parents=True, exist_ok=True); o.unlink(missing_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True); stamp.unlink(missing_ok=True); o.unlink(missing_ok=True)          # the stamp first: broken off here, it would speak for another object
     p = subprocess.run([W, cl, *SAMPLES_FLAGS, *[f'/I{i}' for i in inc], f'/Fo{o}', f + '.cpp'], cwd=src, capture_output=True, text=True, errors='replace')
     if p.returncode or not o.exists(): return None, f'{f}.obj: {f}.cpp does not compile: ' + (p.stdout + p.stderr).strip()[-300:]
     stamp.write_text(now); return o, what
@@ -217,12 +217,13 @@ REAL_HEADERS = {'src/pc/movie_graph.cpp': ('pc_dshow_base.h', '#include <streams
 def with_headers(F, src, flags):
     """the object of a file of ours (in the frozen copy F) compiled with Microsoft's own headers -> its path; None if src is no such file"""
     if src not in REAL_HEADERS: return None
+    from coff import lock
     name, text = REAL_HEADERS[src]; Rt = roots(); dx, vs = Rt[DX], Rt[VS]; cl = compiler(vs); o = F / 'obj' / (src.rsplit('.', 1)[0] + '.real.obj'); stamp = o.with_suffix('.stamp')
     now = stamp_of(cl, [text, *flags], F / src, *sorted(p for p in (F / 'include').rglob('*') if p.is_file()))
     if o.exists() and stamp.exists() and stamp.read_text() == now: return o
-    H = OUT / 'headers'; H.mkdir(parents=True, exist_ok=True); (H / name).write_text(text); o.unlink(missing_ok=True)
+    H = OUT / 'headers'; H.mkdir(parents=True, exist_ok=True); (H / name).write_text(text); stamp.unlink(missing_ok=True); o.unlink(missing_ok=True)          # the stamp first, as in build_sample
     inc = [H, F / 'include', dx / BASECLASSES, dx / 'include', vs / 'Vc7/atlmfc/include', R / 'toolchain/msvc7.0/Include']
-    p = subprocess.run([W, cl, '/nologo', '/c', *flags, *[f'/I{i}' for i in inc], f'/Fo{o}', src], cwd=F, capture_output=True, text=True, errors='replace')
+    p = subprocess.run([W, cl, '/nologo', '/c', *flags, *[f'/I{i}' for i in inc], f'/Fo{o}', src], cwd=F, capture_output=True, text=True, errors='replace', pass_fds=lock()['pass_fds'])
     if p.returncode or not o.exists(): raise SystemExit(f'{src} does not compile with Microsoft\'s own headers in place of {name}: ' + (p.stdout + p.stderr).strip()[-400:])
     stamp.write_text(now); return o
 
@@ -308,6 +309,7 @@ def take(objects, L, entry='_WinMainCRTStartup', read=None):
     return out, [n for n, who in todo if n not in have]
 
 if __name__ == '__main__':
+    if set(sys.argv[1:]) - {'--short'}: print('not understood. The first lines of tools/link/libs.py say how it is used', file=sys.stderr); sys.exit(2)
     for l in unpack(): print(l)
     S = state(); all_ = find() is not None
     if '--short' in sys.argv and all_: print(f'ok       all {len(S)}: {len(FILES)} library files, and what is built from Microsoft\'s source in work/libs'); sys.exit(0)

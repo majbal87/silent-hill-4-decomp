@@ -1,7 +1,7 @@
 # Changing the game
 
 For a programmer who has just found this project and wants to change something: a number, a rule, a function. [README.md](../README.md) says what the project is.
-**No program built from these sources has been run yet; that needs Windows.** What could be checked without running it was checked; see below.
+**The program runs: tried on a Mac in CrossOver.**
 
 `tools/link/final.py` and `konami.py` are not for this. They prove the sources against the game and put the game's bytes in wherever a function differs, so
 your change would vanish. `tools/link/own.py` builds a program out of the sources as they are and puts nothing back.
@@ -48,8 +48,7 @@ what they want of it by names in its import tables, not by address, and `dshow.d
   file and reads its imports. `own.py --test` plants sixteen changes and faults, and each is reported.
 - With unchanged sources and `--without-edits` it says NOTHING DIFFERS, as far as it can be known.
 - `python3 -I tools/run-test/edits.py` calls the later changes one by one in the GOG build and in ours: they do the same.
-- **Not known: whether the program starts, plays and saves.** Try first: the title and a film (dshow.dll), a new game up to the flat, each picture size, sound effects and
-  music, saving and loading (keep a copy of your saved games), a demo, leaving the game.
+- The program runs: tried on a Mac in CrossOver.
 
 ## What can break
 | What the sources lean on | What the build does |

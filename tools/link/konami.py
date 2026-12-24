@@ -6,7 +6,7 @@
 Writes work/link/real/konami/ (objects, link.rsp, out.exe, out.map, out.pdb), work/link/konami.txt (every finding) and
 work/link/konami.tsv (every piece: where the game has it, where the link put it). Prints one screen.
 Exit status: 0 the link's file is the game's in every byte.  1 a link was made and it differs (the screen says how far it agrees). That is
-so today, and no fault of the sources: final.py is the proof.  2 no link (a tool failed, the linker refused, or the compiler, wibo or the game's program is missing): then nothing printed before is a result.
+so today, and no fault of the sources: final.py is the proof.  2 no link (a file does not compile, a tool failed, the linker refused, or the compiler, wibo or the game's program is missing, or the command was not understood): then nothing printed before is a result.
 
 What is different from final.py (reallink.py). There a file that does not fit is replaced by the original's bytes, names of outside
 things are handed over as addresses, merging of identical functions is switched off and pieces the game lacks are taken out beforehand.
@@ -793,10 +793,9 @@ def text_of(M, K, N):
 
 def main():
     t0 = time.time(); say = lambda *a: print(*a, flush=True)
-    if '--keep' not in sys.argv:
-        r = subprocess.run([sys.executable, '-I', str(R / 'tools/link/build.py')], cwd=R, capture_output=True, text=True)
-        last = (r.stdout.strip().splitlines() or [''])[-1]
-        if r.returncode or ' 0 failed' not in last: raise Failed('build.py: ' + (last or r.stderr[-800:]))
+    if set(sys.argv[1:]) - {'--keep', '--no-libs'}: print('not understood. The first lines of tools/link/konami.py say how it is used', file=sys.stderr); return 2
+    lock(); last, wrong = build_sources('--keep' in sys.argv)
+    if wrong: raise Failed(wrong)
     M = Model(None if '--no-libs' in sys.argv else LB.find()); exe = M.exe
     D = WORK / 'real' / OUTNAME; shutil.rmtree(D, ignore_errors=True); D.mkdir(parents=True)
     for f in ('konami.txt', 'konami.tsv', 'konami.exe'): (WORK / f).unlink(missing_ok=True)       # an old result must not pass for a new one

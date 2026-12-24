@@ -13,7 +13,7 @@ right: `match.py` then names the functions and tables that are no longer Konami'
 game's bytes back wherever something differs. **A program with your change in it is made by `python3 -I tools/link/own.py`:** [docs/changing-the-game.md](changing-the-game.md) tells how, and what can
 break. It needs the original libraries.
 
-**How do I test one scene?** No program built from these sources has been run yet; that needs Windows. The first two of these work now, the third is untried:
+**How do I test one scene?** The program runs: tried on a Mac in CrossOver. The first two of these work now, the third is untried:
 - `python3 -I tools/tests/run.py` runs small programs that call single functions of the source and check what they give. A new one is a file in `tools/tests/`; the first
   lines of `run.py` say how.
 - `game/objs/scene_obj_data_<stage>.c` lists everything that stands in a scene, so you can read what a scene does without running it.
