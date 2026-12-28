@@ -266,7 +266,7 @@ def main():
     print('\nFor a build with the library source (README.md, "Build it with the library source"), not needed for the checks:', flush=True)
     line('ok' if (R / 'libs/README.md').is_file() else 'not here', 'libs/, the source of Microsoft\'s library code' + ('' if (R / 'libs/README.md').is_file() else f'; python3 -I tools/setup.py --fetch {a.fetch + " " if a.fetch else ""}--library-source brings it'))
     dis = subprocess.run([*XCRUN, '--find', 'llvm-objdump'], capture_output=True, text=True).returncode == 0 if XCRUN else bool(shutil.which('llvm-objdump'))
-    line('ok' if dis else 'not here', "llvm-objdump (on a Mac: Apple's command line tools, xcode-select --install; on Linux: the package llvm; on Windows: python -I tools/windows.py --llvm), which reads instructions: this build needs it, and every tool that shows instructions")
+    line('ok' if dis else 'not here', "llvm-objdump (on a Mac: Apple's command line tools, xcode-select --install; on Windows: python -I tools/windows.py --llvm; on Linux this build does not work yet: docs/setting-up.md), which reads instructions: this build needs it, and every tool that shows instructions")
     print('\nFor reading and for work on functions, not needed for the checks:', flush=True)
     p = R / PROTO; l = R / LISTING
     if not p.exists(): line('not here', f'the PS2 prototype: {PROTO}')

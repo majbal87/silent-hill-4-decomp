@@ -53,7 +53,7 @@ The first loads `libs/` and what a build with it needs, the second writes `work/
 
 **The disc's other files** (`data`, `demo`, `movie`) are only needed to compare them with the PC's and to run the game in an emulator. `python3 -I tools/xbox/xdvdfs.py extract "<the disc image>" work/disc` takes all of them out (3.2 GB); then copy these three folders to `original/xbox-us/`.
 
-**What of this was tried** (Dec 27, 2026): the command of step 2 in an empty copy of the project, with the second repository read from a folder on the same Mac and not from the web; and the commands of "With the library source" in such a copy. Out of a disc image: with small images made for the test. Other systems than a Mac were not tried.
+**What of this was tried** (Dec 27, 2026): the command of step 2 in an empty copy of the project, with the second repository read from a folder on the same Mac and not from the web; and the commands of "With the library source" in such a copy. Out of a disc image: with small images made for the test. Windows 10 was tried once, on Dec 28, 2026 ([docs/setting-up.md](../docs/setting-up.md)); on Linux the two checks were tried once, and the build with the library source does not work there yet.
 
 **For some tools you need more:** the behaviour tests want a Python environment with Unicorn (`docs/xbox/behaviour-tests.md`, "To run it"); `ghidra.py` and `tools/xbox/show.py` want Ghidra; `pcbytes.py` and the PC's own checks want the PC game's program; `tools/show.py` and `tools/ps2_lines.py` want the PS2 prototype (`docs/setting-up.md`).
 
