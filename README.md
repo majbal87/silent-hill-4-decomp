@@ -104,7 +104,7 @@ python -I tools/windows.py --llvm
 python -I tools/link/complete.py
 python -I tools/xbox/link/complete.py
 ```
-The line with `--llvm` is the one that only Windows needs, once: it loads `llvm-objdump.exe`, a free program that reads instructions (50 MB). The two builds end as "Build it with the library source" says. Everything else on this page holds on Windows too. More, and what was tried: [docs/setting-up.md](docs/setting-up.md).
+The line with `--llvm` is the one that only Windows needs, once: it loads `llvm-objdump.exe`, a free program that reads instructions (50 MB). The two builds end as "Build it with the library source" says. More, and what was tried: [docs/setting-up.md](docs/setting-up.md).
 
 ## Where things are
 **To read, change or port the code, begin with [START-HERE.md](START-HERE.md):** one page that says what is where, and what to read for what you want to do.
