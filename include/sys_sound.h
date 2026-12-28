@@ -21,6 +21,7 @@
 #define SD_NO_BGM     10000
 #define SD_NO_LONG_SE 20000
 #define SD_NO_VOICE   30000
+#define SD_NO_SE      40000                     /* no stream any more: from here on effects and the sequences */
 #define SD_STREET     20078                     /* the noise of the street before the windows of room 302 */
 
 /* a kind of fade, fadeType: a place in track_fade_time (sound.c) */
@@ -68,6 +69,29 @@
 #define SD_PART_STAGE 1                         /* the stage's own, demo\??.sh4 */
 #define SD_PART_BGM   2                         /* bgm.sh4: music and voices */
 #define SD_PART_SE    3                         /* se.sh4 */
+#define SD_PART_OTR   5                         /* only from sd_merge.c, which is never reached: otr.sh4, the streams that are in no stage's own file */
+
+/* pan of adxSetPan, if it is not -15, left, to 15, right. The PC then leaves the balance as it is (SoundStreams::setPan) */
+#define SD_PAN_AS_RECORDED (-128)
+
+/* what adxGetStat says of a stream: the names and numbers of CRI's library ADX. pc_sound.h has STREAM_PLAYS to STREAM_OVER for 3 to 5 */
+#define ADXT_STAT_STOP     0
+#define ADXT_STAT_DECINFO  1                    /* this and the next: getting ready */
+#define ADXT_STAT_PREP     2
+#define ADXT_STAT_PLAYING  3
+#define ADXT_STAT_DECEND   4                    /* the last of it plays */
+#define ADXT_STAT_PLAYEND  5
+#define ADXT_STAT_ERROR    6
+/* what sdSysGetAdxState makes of them */
+#define ADX_STATE_STOPPED  0
+#define ADX_STATE_READYING 1                    /* nobody asks for this one and the last */
+#define ADX_STATE_PLAYING  2
+#define ADX_STATE_RUNS_OUT 3
+
+/* mode of sfSePosCallEx and sfSePosChangeEx: which distance makes the effect quieter. Without effect with 3D sound */
+#define SE_DISTANCE_CAMERA 0                    /* that to the player and that from him to the camera. Silent at radius + 3 m */
+#define SE_DISTANCE_NONE   1                    /* always as loud */
+#define SE_DISTANCE_GROUND 2                    /* that to the player on the ground; the same number as SD_VOL_DISTANCE */
 
 /* mode of sfSdPause */
 #define SD_PAUSE_END       (-1)
@@ -300,7 +324,7 @@ enum { SE_SELECT = 40000, SE_CANCEL = 40002, SE_REFUSED = 40004, SE_PAUSE = 4000
 
 int sfSeCallEx(int se_no, float volume, float pan, int pitch, int overwrite);           /* returns the slot, for sfSeChangeEx and sfSeStop */
 int sfSeSysCallEx(int se_no);                /* of a menu: as loud as ever while one is open */
-int sfSeChangeEx(int se_no, float volume, float pan, int pitch, int slot);                  /* pitch: PC only, unused */
+int sfSeChangeEx(int se_no, float volume, float pan, int pitch, int slot);                  /* pitch: not in the PS2 prototype, unused */
 void sfSeStop(int se_no, int slot);          /* slot 0: all effects of this number */
 void sdSysSetReverb(void);
 int sdSysGetAdxState(int track_no);
@@ -317,7 +341,7 @@ void sdInitTrackReserve(void);
 void sdInitReverb(void);
 int sdChangeReverb(int stage_no, int scene_no);
 int sdChangeStage2TrgNo(int stage_no);
-void sfSdCallEx(int no, int track, float volume, float pan, int volType, int stopType);   /* pan: PC only, unused */
+void sfSdCallEx(int no, int track, float volume, float pan, int volType, int stopType);   /* pan: not in the PS2 prototype, unused */
 void sfSdStop(int no, int fadeType);
 void sfSdStopAllForce(void);
 void sfSdSetPan(int no, float pan);
@@ -370,12 +394,12 @@ int sfSoundDataSetEndCheck(void);
 
 int sdTrgPlay(int id, int no, int vol, int pan, int bend, int overwrite);
 int sdTrgPlayPan(int id, int no, int vol, int pan, int bend, int overwrite);                /* PC only */
-int sdTrgPlayPos(int id, int no, int vol, float *pos, int bend, int overwrite);             /* PC only, for 3D sound */
+int sdTrgPlayPos(int id, int no, int vol, float *pos, int bend, int overwrite);             /* not in the PS2 prototype; for 3D sound */
 int sdTrgStop(int id, int no, int ctl_id);
 int sdTrgStopVab(int id);
 int sdTrgStopAll(void);
 int sdTrgSetVol(int id, int no, int ctl_id, int vol, int pan);
-int sdTrgSetVolPos(int id, int no, int ctl_id, int vol, float *pos);                         /* PC only, for 3D sound */
+int sdTrgSetVolPos(int id, int no, int ctl_id, int vol, float *pos);                         /* not in the PS2 prototype; for 3D sound */
 int sdTrgSetVolVab(int id, int vol);
 int sdTrgSetMidiVol(int id, int no, int ctl_id, int chan, int vol, int pan);
 int sdSetMVol(int vol);
@@ -394,7 +418,7 @@ int sdMergeGetAdxNoFromBgmNo(int *pt, int *id, int bgm_no);
 int adxDemoFileOpen(int id, char *name);
 int adxDemoFileRead(int sector, void *buf);
 int adxDemoFileSyncCheck(void);
-int adxDemoFileAllReadEnd(void);                /* PC only */
+int adxDemoFileAllReadEnd(void);                /* not in the PS2 prototype */
 void adxDemoFileClose(void);
 void adxFileSystemColdInit(void);
 void adxFileSystemHotInit(void);
@@ -407,8 +431,7 @@ void adxFileReadQuitAll(void);
 
 /* ---------------------------------------------------------------- more of sf_sound.c, sd_track.c, adx_main.c, adx_file_partition.c and sound.c */
 
-/* mode 0: quieter with the distance, silent at radius + 3 m; 1: the same everywhere; 2: by the distance on the ground. With 3D sound, the usual option,
-   neither mode nor radius counts */
+/* mode: SE_DISTANCE_..., in nearly every call SE_DISTANCE_CAMERA (0). With 3D sound, the usual option, neither mode nor radius counts */
 int sfSePosCallEx(int se_no, float volume, float *pos, int pitch, int mode, float radius, int overwrite);
 int sfSePosChangeEx(int se_no, float volume, float *pos, int pitch, int mode, float radius, int slot);
 void sdSysPlayADXWithTrackMan(int adx_no, int track, int volType, int stopType, float volume);

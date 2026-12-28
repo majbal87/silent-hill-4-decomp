@@ -7,7 +7,10 @@
 
 static sgEMModel em_model_work;
 static int phenom_sofa_timer;                   /* comes in: 0 to 128 */
-static int phenom_sofa_access;                  /* 0: not noticed yet, 1: it appears, 2: it is there */
+static int phenom_sofa_access;                  /* one of these: */
+#define SOFA_NOT_NOTICED        0
+#define SOFA_APPEARS            1
+#define SOFA_THERE              2
 
 static int ev_sofa_check_trgchk(sfObj *obj);
 static int ev_sofa_check_init(sfObj *obj);
@@ -34,7 +37,7 @@ int PhenomSofaAccessed(void) { return phenom_sofa_access; }
 // PC 0x0054a670
 void PhenomSofaAccess(void)
 {
-    phenom_sofa_access = 1;
+    phenom_sofa_access = SOFA_APPEARS;
     phenom_sofa_timer = 0;
 }
 static void PhenomSofaMain(sfObj *obj);
@@ -72,16 +75,16 @@ static void PhenomSofaDraw(sfObj *obj)
 
     if (level < 0) level = 0;
     c_level = 128;
-    if (phenom_sofa_access == 1) {
+    if (phenom_sofa_access == SOFA_APPEARS) {
         phenom_sofa_timer++;
         if (phenom_sofa_timer >= 128) {
             phenom_sofa_timer = 128;
-            phenom_sofa_access = 2;
+            phenom_sofa_access = SOFA_THERE;
         }
         c_level = phenom_sofa_timer;
     }
     if (level < 2000) c_level = level % 2000 * 255 / 2000 / 2;
-    if (phenom_sofa_access == 0) c_level = 0;
+    if (phenom_sofa_access == SOFA_NOT_NOTICED) c_level = 0;
     pcSetFadeColor(c_level, PIXEL_SHADER_FADE);
     sgEMRenderStateSetGS_ALPHA((unsigned __int64)c_level << 32 | ALPHA_MIX_FIX);
     sgEMRenderStateSetZValueOffset(1);
@@ -106,7 +109,7 @@ static void PhenomSofaMain(sfObj *obj)
     switch (pptr->stat) {
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             sgEMModelConstruct(em_model);
             sgEMModelSetModelData(em_model, sfFileArcGetAddress(PHENOM_FILE(18)));
             sgEMModelSetTexture(em_model, sfFileArcGetAddress(PHENOM_FILE(15)));
@@ -116,13 +119,13 @@ static void PhenomSofaMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         break;
     }
 }
 
 // PC 0x0054a860
-void PhenomSofaStart(void) { phenom_sofa_access = 0; }
+void PhenomSofaStart(void) { phenom_sofa_access = SOFA_NOT_NOTICED; }
 
 // PC 0x0054a870
 void PhenomSofaInit(int n)

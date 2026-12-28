@@ -57,6 +57,14 @@ _EventDriver ev_building0_msg_1016_07 = EV_TEXT(0, MsgBuilding0_1016_07);
 _EventDriver ev_building0_msg_1016_08 = EV_TEXT(0, MsgBuilding0_1016_08);
 
 /* the lift: sfObj.kind says which of the two */
+#define ELV_MENU_STEP_BEGIN 0                   /* sfObj.step */
+#define ELV_MENU_STEP_ASK 1
+#define ELV_MENU_STEP_NOT_MOVE 2                /* the text that it does not move */
+#define ELV_ANSWER_HIGHEST 0                    /* the answers; the floors count the other way, 0 is the lowest */
+#define ELV_ANSWER_MIDDLE 1
+#define ELV_ANSWER_LOWEST 2
+#define ELV_ANSWER_NONE 3
+
 static int ev_building0_bd12_elv_menu_init(sfObj *obj) { return 1; }
 
 // PC 0x004ddc00
@@ -66,54 +74,54 @@ static int ev_building0_bd12_elv_menu_exec(sfObj *obj)
     int no;
 
     switch (obj->step) {
-    case 0:
+    case ELV_MENU_STEP_BEGIN:
         MessageCtrlDtInit((McdData *)MsgBuilding0_elv);
         obj->step++;
         break;
-    case 1:
+    case ELV_MENU_STEP_ASK:
         if (MessageCtrlDtMain()) {
             no = obj->kind;
-            switch (MessageCtrlDtSelectedAtLast()) {        /* the highest floor is asked first */
-            case 2:
+            switch (MessageCtrlDtSelectedAtLast()) {
+            case ELV_ANSWER_LOWEST:
                 if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][0])) {
                     if (EVENT_FLAG_CHECK(EVENT_LIFT_USABLE)) ev_building0_bd12_elv_select_floor(no, 0);
                     else EventDriverWakeUpEvent(&ev_building0_bd12_036, 0);
                     ret = 1;
                 } else {
                     MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
-                    obj->step = 2;
+                    obj->step = ELV_MENU_STEP_NOT_MOVE;
                 }
                 break;
-            case 1:
+            case ELV_ANSWER_MIDDLE:
                 if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][1])) {
                     if (EVENT_FLAG_CHECK(EVENT_LIFT_USABLE)) {
                         ev_building0_bd12_elv_select_floor(no, 1);
                         ret = 1;
                     } else {
                         MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
-                        obj->step = 2;
+                        obj->step = ELV_MENU_STEP_NOT_MOVE;
                     }
                 } else {
                     MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
-                    obj->step = 2;
+                    obj->step = ELV_MENU_STEP_NOT_MOVE;
                 }
                 break;
-            case 0:
+            case ELV_ANSWER_HIGHEST:
                 if (!EVENT_FLAG_CHECK(ev_building0_elvflag[no][2])) {
                     ev_building0_bd12_elv_select_floor(no, 2);
                     ret = 1;
                 } else {
                     MessageCtrlDtInit((McdData *)MsgBuilding0_elv_notmove);
-                    obj->step = 2;
+                    obj->step = ELV_MENU_STEP_NOT_MOVE;
                 }
                 break;
-            case 3:
+            case ELV_ANSWER_NONE:
                 ret = 1;
                 break;
             }
         }
         break;
-    case 2:
+    case ELV_MENU_STEP_NOT_MOVE:
         ret = MessageCtrlDtMain();
         break;
     }

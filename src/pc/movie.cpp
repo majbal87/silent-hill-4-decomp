@@ -98,9 +98,9 @@ void movieStart(int no)
     }
     movieGraphSetPictures(movie, memory);
     soundStopForDevice();
-    movieGraphSetVolume(movie, -10000);
+    movieGraphSetVolume(movie, SILENCE);
     old_brightness = gammaGet();
-    gammaSet(0xa0a0a);
+    gammaSet(0xa0a0a);                      /* 1.0 for each color, which changes nothing */
     ending = 0;
     fade = 0.0f;
     fade_step = 30.0f / sfSysEnvFPS() * (1.0f / 36.0f);

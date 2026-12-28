@@ -25,7 +25,7 @@ static void (*preserve_func[ENEMY_KIND_MAX])(sfObj *) = {
     EnemyMultiDataPreserve, EnemyPickgirlDataPreserve, EnemyFlamesDataPreserve, EnemyFatDataPreserve, EnemyScratchDataPreserve,
     EnemyKillerDataPreserve, EnemyNurseDataPreserve, EnemySampleDataPreserve
 };
-/* the reverse, when the player comes back. Nobody uses this table: each constructor calls its own. PC only */
+/* the reverse, when the player comes back. Nobody uses this table: each constructor calls its own */
 static void (*extract_func[ENEMY_KIND_MAX])(sfObj *) = {
     0, EnemyCellDataExtract, EnemyMushDataExtract, EnemyBuzzDataExtract, EnemyMmDataExtract, EnemyKabeDataExtract,
     EnemyWheelDataExtract, EnemyJinmenDataExtract, EnemyTwinsDataExtract, EnemyHilDataExtract, EnemyHyenaDataExtract,

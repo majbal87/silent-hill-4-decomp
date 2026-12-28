@@ -24,6 +24,7 @@ extern "C" {
 #define FIRST_HALF_DATA ((STREAM_READ_SIZE - STREAM_HEAD_SIZE) / (2 * FRAME_SIZE) * (2 * FRAME_SIZE))
 #define FIRST_HALF_REST ((STREAM_READ_SIZE - STREAM_HEAD_SIZE) % (2 * FRAME_SIZE))
 
+#define AGE_MAX 0x80                    /* SoundStream::age counts no further */
 #define HALF_IN_FIRST 2                 /* SoundStream::half: the data are still in SoundStreams::first */
 
 // PC 0x0040a500
@@ -31,7 +32,7 @@ SoundStreams::SoundStreams()
 {
     for (int i = 0; i < STREAMS; i++) {
         streams[i].used = 0;
-        streams[i].age = 0x80;
+        streams[i].age = AGE_MAX;
         streams[i].buffer = NULL;
     }
     first_busy = 0;
@@ -69,7 +70,7 @@ int SoundStreams::find(int *n, int number)
 void SoundStreams::makeOlder()
 {
     for (int i = 0; i < STREAMS; i++) {
-        if (!streams[i].used && streams[i].age < 0x80) streams[i].age++;
+        if (!streams[i].used && streams[i].age < AGE_MAX) streams[i].age++;
     }
 }
 
@@ -79,7 +80,7 @@ int SoundStreams::createBuffer(char n)
 {
     DSBUFFERDESC desc;
     WAVEFORMATEX format;
-    u16 channels;
+    u16 channels;                       /* never used */
 
     ZeroMemory(&desc, sizeof desc);
     ZeroMemory(&format, sizeof format);
@@ -473,8 +474,8 @@ void SoundStreams::setVolume(int n, int volume)
     streams[n].volume = volume;
 }
 
-/* -15 (left) to 15 (right) for each channel, but only `left` is used, for the whole stream. If one of them is anything else, like the game's -128, the
-   balance stays as it is. */
+/* -15 (left) to 15 (right) for each channel, but only `left` is used, for the whole stream. If one of them is anything else, like
+   SD_PAN_AS_RECORDED, the balance stays as it is. */
 // PC 0x0040b2f0
 void SoundStreams::setPan(int n, int left, int right)
 {
@@ -513,8 +514,8 @@ int SoundStreams::open(int number, char *name, int file_id, u8 age)
         streams[n].step = STREAM_AGAIN;
     }
 
-    /* PIECE_SE(33) plays in the forest together with the music, see SoundEngine::exec; it leaves `first` to that */
-    if (!first_busy && streams[n].number != PIECE_SE(33)) {
+    /* PIECE_FOREST_NOISE plays in the forest together with the music, see SoundEngine::exec; it leaves `first` to that */
+    if (!first_busy && streams[n].number != PIECE_FOREST_NOISE) {
         streams[n].half = HALF_IN_FIRST;
         first_busy = 1;
         adxFileReadWithCallback(streams[n].file_id, streams[n].name, first, sizeof first, NULL, 1,
@@ -554,7 +555,7 @@ int SoundStreams::start(int number, char *name, int file_id, u8 age)
 
 /* Hands volume and balance to DirectSound. `changed` is never set back to 0, so play calls this in every frame.
 
-   PIECE_SE(100), the policemen whom Henry hears through the hole in the wall (SD_EVENT_43 in ev_3ldk0_peeproom.c), is raised by 5 decibels each time.
+   PIECE_POLICEMEN, the policemen whom Henry hears through the hole in the wall (SD_EVENT_43 in ev_3ldk0_peeproom.c), is raised by 5 decibels each time.
    While it plays the game sets its volume again in every frame (adxVolumeControl), so it does not get louder and louder.
 
    Changed by hand after Konami's build, like SoundPack::setVolume: the jump behind `output == OUTPUT_3D` (0x40b59c) was replaced by two empty
@@ -564,7 +565,7 @@ void SoundStreams::applyVolume(int n)
 {
     int volume;
 
-    if (streams[n].number == PIECE_SE(100)) {
+    if (streams[n].number == PIECE_POLICEMEN) {
         streams[n].volume += 500;
         if (streams[n].volume > 0) streams[n].volume = 0;
     }

@@ -34,7 +34,8 @@ static EnemySoundWork en_sound_work;        /* 0xfd0e60 */
 /* how many of a type are heard at once; EnemySoundTypeControlData.call_no of that type has as many places. No enemy uses FOOTSTEPS, HYENA and
    TWINS */
 static char sound_type_limit[EN_SOUND_TYPE_MAX] = { 3, 3, 1, 3, 2, 1, 1, 2, 1, 2 };
-/* by what the floor is made of (sfMaphitMaterialType); 0: no sound */
+/* By what the floor is made of (sfMaphitMaterialType): nothing, concrete, earth, grass, iron, water, wood, carpet, wire netting, glass, curtain,
+   flesh, rubble. 0: no sound. The same sounds as Henry's steps (foot_se in player_sound.c). */
 static int footstep_sounds[13] = { 0, 40010, 40014, 40013, 40012, 40015, 40016, 40017, 40018, 40019, 0, 40011, 40020 };
 
 // PC 0x0046e730
@@ -67,7 +68,7 @@ int EnemySoundCall(int call_no, float vol, float *pos)
 {
     if (!call_no) return -1;
     if (EnemyManageInPause()) return -1;
-    return sfSePosCallEx(call_no, vol, pos, 0, 0, SOUND_RADIUS, 1);
+    return sfSePosCallEx(call_no, vol, pos, 0, SE_DISTANCE_CAMERA, SOUND_RADIUS, 1);
 }
 
 /* the enemy's last sound stops */
@@ -118,7 +119,7 @@ int EnemySoundCallFixTX(sfObj *obj, int call_no) { return EnemySoundCall(call_no
 // PC 0x0046e8a0
 void EnemySoundCallChange(int call_no, int slot, float vol, float *pos)
 {
-    if (slot >= 0 && !EnemyManageInPause()) sfSePosChangeEx(call_no, vol, pos, 0, 0, SOUND_RADIUS, slot);
+    if (slot >= 0 && !EnemyManageInPause()) sfSePosChangeEx(call_no, vol, pos, 0, SE_DISTANCE_CAMERA, SOUND_RADIUS, slot);
 }
 
 // PC 0x0046e8e0
@@ -196,7 +197,7 @@ void EnemySoundADXStopSudden(int call_no) { sfSdStop(call_no, SD_FADE_AT_ONCE); 
 // PC 0x0046e9d0
 void EnemySoundADXChange(int call_no, float volume, float *pos)
 {
-    if (!EnemyManageInPause()) sfSdSetVolume(call_no, sdCalcVolumeForAdxSe(pos, SOUND_RADIUS, 2) * volume);
+    if (!EnemyManageInPause()) sfSdSetVolume(call_no, sdCalcVolumeForAdxSe(pos, SOUND_RADIUS, SE_DISTANCE_GROUND) * volume);
 }
 
 // PC 0x0046ea10
@@ -221,7 +222,7 @@ void EnemySoundCallFootStep(float *pos, float volume)
     if (!EnemyMeasureFloor(0, pos)) return;
     material = sfMaphitPolygonMaterial(EnemyClGetLastHitPolygon());
     sd = 0;
-    if (material > 0 && material <= 12) sd = footstep_sounds[material];
+    if (material > MH_MATERIAL_MUON && material <= MH_MATERIAL_GAREKI) sd = footstep_sounds[material];
     if (sd) EnemySoundCall(sd, volume, pos);
 }
 

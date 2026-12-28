@@ -28,6 +28,12 @@
 #define REGISTRY_KEY "SOFTWARE\\Konami\\SILENT HILL 4\\1.00.000"
 #define TITLE "SILENT HILL 4"
 #define WINDOW_CLASS "SILENT HILL 4:The Room"
+#define RESOURCE_ICON 5                         /* the window's icon, among the program's resources */
+
+/* cpuId's `number`: what the processor is asked for */
+#define CPUID_FEATURES     1                    /* bit 25 of d: it has SSE */
+#define CPUID_EXT_HIGHEST  0x80000000           /* the first number of a second range; a: the highest of them that it knows */
+#define CPUID_EXT_FEATURES 0x80000001           /* bit 31 of d: it has 3DNow */
 
 /* The lines of a language's messages (error_text) that are shown. The others never are: 0 a fatal error, 2 and 3 a file cannot be read, 5 and 6 the
    disc drive, 7 "(NO USE)", 8 and 9 DirectX has to be updated or installed again. */
@@ -60,7 +66,7 @@ int pcFrameSkip = 0;                            /* 1: this frame of a demo is no
                                                    build */
 static int use_counter = 0;                     /* the time comes from QueryPerformanceCounter, not from timeGetTime */
 static __int64 next_time = 0;                   /* when the next frame is due */
-int language = 0;                               /* LANG_...; -1: the game is not installed properly */
+int language = 0;                               /* LANG_... */
 char error_text[N_LANGUAGES][N_ERROR_LINES][512] = { 0 };
 unsigned int cpu_class = 0;                     /* 0 to 4, from slow to fast; the options, the sound and Direct3D's start ask for it. Set by
                                                    checkSpec, so always 0 in the GOG build */
@@ -102,8 +108,7 @@ void settingsReadMoviePath(void)
     }
 }
 
-/* The mark "SafeMode" is written at the start and deleted at the end. If it is there at the start, the last run broke off. Returns 1 if it is there,
-   else -1. */
+/* The mark "SafeMode" is written at the start and deleted at the end. If it is there at the start, the last run broke off. Returns SAFE_MODE_... */
 // PC 0x00413db0
 int settingsReadSafeMode(void)
 {
@@ -114,10 +119,10 @@ int settingsReadSafeMode(void)
     LONG result;
 
     RegOpenKeyA(HKEY_LOCAL_MACHINE, REGISTRY_KEY, &key);
-    if (!key) return -1;
+    if (!key) return SAFE_MODE_NO_MARK;
     result = RegQueryValueExA(key, "SafeMode", NULL, &type, (BYTE *)&value, &size);
     RegCloseKey(key);
-    return result == ERROR_SUCCESS ? 1 : -1;
+    return result == ERROR_SUCCESS ? SAFE_MODE_MARK : SAFE_MODE_NO_MARK;
 }
 
 /* Returns 1 if it was written, else 0. */
@@ -147,7 +152,8 @@ void settingsDeleteSafeMode(void)
     }
 }
 
-/* Returns the language chosen when the game was installed, LANG_...: English if it is none of the six, -1 if the game has no entry in the registry. */
+/* Returns the language chosen when the game was installed, LANG_...: English if it is none of the six, LANG_NOT_INSTALLED
+   if the game has no entry in the registry. */
 // PC 0x00413ed0
 int settingsReadLanguage(void)
 {
@@ -159,13 +165,13 @@ int settingsReadLanguage(void)
     DWORD i;
 
     RegOpenKeyA(HKEY_LOCAL_MACHINE, REGISTRY_KEY, &key);
-    if (!key) return -1;
+    if (!key) return LANG_NOT_INSTALLED;
     RegQueryValueExA(key, "Install Language", NULL, &type, (BYTE *)value, &size);
     RegCloseKey(key);
     for (i = 0; i < N_LANGUAGES; i++) {
         if (strcmp(names[i], value) == 0) return i;
     }
-    return 0;
+    return LANG_ENGLISH_;
 }
 
 /* ---------------------------------------------------------------- the messages for a failed start */
@@ -209,18 +215,18 @@ void errorTextInit(void)
 {
     void *text;
 
-    text = errorTextFind(0);
-    errorTextSplit(text, 0);
-    text = errorTextFind(1);
-    errorTextSplit(text, 1);
-    text = errorTextFind(2);
-    errorTextSplit(text, 2);
-    text = errorTextFind(3);
-    errorTextSplit(text, 3);
-    text = errorTextFind(4);
-    errorTextSplit(text, 4);
-    text = errorTextFind(5);
-    errorTextSplit(text, 5);
+    text = errorTextFind(LANG_ENGLISH_);
+    errorTextSplit(text, LANG_ENGLISH_);
+    text = errorTextFind(LANG_JAPANESE_);
+    errorTextSplit(text, LANG_JAPANESE_);
+    text = errorTextFind(LANG_FRENCH_);
+    errorTextSplit(text, LANG_FRENCH_);
+    text = errorTextFind(LANG_GERMAN_);
+    errorTextSplit(text, LANG_GERMAN_);
+    text = errorTextFind(LANG_ITALIAN_);
+    errorTextSplit(text, LANG_ITALIAN_);
+    text = errorTextFind(LANG_SPANISH_);
+    errorTextSplit(text, LANG_SPANISH_);
 }
 
 /* ---------------------------------------------------------------- settings of the program and of Windows */
@@ -231,13 +237,13 @@ void settingsInit(void)
     boot_status.t10000_mode = 1;
     boot_status.usb_boot = 0;
     boot_status.windows_path = 1;
-    boot_status.data_path_type = 1;
+    boot_status.data_path_type = DATA_PATH_HARD_DISK;
     d3d_fullscreen = 1;
     d3d_width = 1024;
     d3d_height = 768;
 }
 
-/* Always 1: the data are read from the hard disk, not from a DVD. */
+/* Always DATA_PATH_HARD_DISK: the data are not read from a DVD. */
 // PC 0x00414190
 int DataPathType(void) { return boot_status.data_path_type; }
 
@@ -325,8 +331,8 @@ DWORD cpuHas3DNow(void)
 {
     DWORD unused, value;
 
-    if (cpuId(0x80000000, &value, &unused, &unused, &unused) && value > 0x80000000) {
-        if (cpuId(0x80000001, &unused, &unused, &unused, &value)) return value >> 31;
+    if (cpuId(CPUID_EXT_HIGHEST, &value, &unused, &unused, &unused) && value > CPUID_EXT_HIGHEST) {
+        if (cpuId(CPUID_EXT_FEATURES, &unused, &unused, &unused, &value)) return value >> 31;
     }
     return 0;
 }
@@ -521,20 +527,20 @@ static __inline int cpuHasSSE(void)
 {
     DWORD a, b, c, d;
 
-    if (!cpuId(1, &a, &b, &c, &d)) return 0;
+    if (!cpuId(CPUID_FEATURES, &a, &b, &c, &d)) return 0;
     return d >> 25 & 1;
 }
 
 DWORD frame_ticks = 33;                         /* how long a frame lasts: 33 milliseconds, or a 30th of a second in the counter's steps */
 int unused_610de0 = 1;                          /* never read */
 
-/* The whole program. Changed after it was built (0x414bbe): the jump of `if (safe_mode == 1)` is always taken. So the message about a crash and the
-   safe graphics never come; the mark is just written again. */
+/* The whole program. Changed after it was built (0x414bbe): the jump of `if (safe_mode == SAFE_MODE_MARK)` is always taken. So the message about a
+   crash and the safe graphics never come; the mark is just written again. */
 // PC-EDITED 0x00414a50
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE unused, LPSTR command_line, int show)
 {
-    WNDCLASSEXA wc = { sizeof wc, CS_CLASSDC, windowProc, 0, 0, GetModuleHandleA(NULL), LoadIconA(instance, MAKEINTRESOURCEA(5)), NULL, NULL, NULL,
-        WINDOW_CLASS, NULL };
+    WNDCLASSEXA wc = { sizeof wc, CS_CLASSDC, windowProc, 0, 0, GetModuleHandleA(NULL), LoadIconA(instance, MAKEINTRESOURCEA(RESOURCE_ICON)),
+        NULL, NULL, NULL, WINDOW_CLASS, NULL };
     BOOL screen_saver;
     MSG msg;
     void *addr;
@@ -555,21 +561,21 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE unused, LPSTR command_line, int
 
     only_one = CreateMutexA(NULL, TRUE, "Silent Hill 4 Application");
     if (GetLastError() == ERROR_ALREADY_EXISTS) return 0;
-    if (language == -1) {
+    if (language == LANG_NOT_INSTALLED) {
         MessageBoxA(main_window, error_text[LANG_ENGLISH_][ERRTEXT_NOT_INSTALLED], TITLE, MB_OK);
         CloseHandle(only_one);
         return -1;
     }
 
     safe_mode = settingsReadSafeMode();
-    if (safe_mode == -1) {
+    if (safe_mode == SAFE_MODE_NO_MARK) {
         if (settingsWriteSafeMode() == -1) return -1;           /* never true: it returns 0 or 1 */
 #ifndef GOG_EDITS                       /* without this branch nobody is asked about safe graphics after a crash */
-    } else if (safe_mode == 1) {
+    } else if (safe_mode == SAFE_MODE_MARK) {
         safe_graphics = 1;
         MessageBoxA(main_window, error_text[language][ERRTEXT_CRASHED], TITLE, MB_OK);
 #endif
-    } else {                                    /* never reached as Konami built it: settingsReadSafeMode returns 1 or -1 */
+    } else {                                    /* never reached as Konami built it: settingsReadSafeMode returns one of the two */
         settingsWriteSafeMode();
     }
 
@@ -595,7 +601,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE unused, LPSTR command_line, int
     accessKeysOff();
 
     /* ---- the prototype's ColdInit */
-    if (!DataPathType()) sfTurnOnDVD(1);
+    if (DataPathType() == DATA_PATH_DISC) sfTurnOnDVD(1);
     else sfTurnOnDVD(0);
     sfTurnOnSound(1);
     sfSdInit();

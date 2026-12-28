@@ -16,8 +16,66 @@
 enum { KLB_ANM_NORMAL, KLB_ANM_ROAR, KLB_ANM_NORMAL_MAX = 5, KLB_ANM_SPEAR1 = 7, KLB_ANM_SPEAR2, KLB_ANM_DAMAGE };
 enum { KLB_STEP_NORMAL, KLB_STEP_DAMAGE };
 #define KLB_BONE_CHEST 10
-#define KLL_MODEL 99                        /* model and texture types of the two */
-#define KLB_MODEL 98
+
+/* Walter's sub steps (EnemyObjSubStep). The names begin with the step's, without its _I: READY_I and READY share theirs. A step begins with
+   ENEMY_SUB_STEP_BEGIN; only BACKSTEP, when it has raised the gun, starts READY at READY_SHOOT, and INTERVAL starts DASH at DASH_RUN. DAMAGE begins
+   with DAMAGE_STAGGER or DAMAGE_DIE */
+#define ROUND_PICK_GOAL           1
+#define ROUND_WALK                2
+#define ATTACK_STRIKE             1
+#define ATTACK_HIT                2         /* he has hit the player */
+#define ATTACK_IN_EVENT           3         /* ATTACK_I: an event has begun: this strike no longer hurts, and he strikes again after it */
+#define READY_RAISE               1
+#define READY_AIM                 2
+#define READY_SHOOT               3
+#define READY_HURTS               4         /* the shot can still hurt */
+#define READY_HIT                 5         /* it has hit something */
+#define READY_MISSED              6
+/* READY_LOWER...: he lets the gun down, because ... */
+#define READY_LOWER               7         /* ... the player has turned his back; READY_I also: he dodges, or it is enough */
+#define READY_LOWER_OUT           8         /* ... the player is no longer before him, or more than 15 m away */
+#define READY_LOWER_FINISH        9         /* ... the player is dead */
+#define READY_UNSEEN              10        /* the player has turned his back during the shot */
+#define READY_LOWER_DODGED        11        /* ... the player has dodged and is near; this and the next two only in READY */
+#define READY_LOWER_DONE          12        /* ... it is enough */
+#define READY_LOWER_THREAT        13        /* ... the player, close to him, charges or makes a strong attack */
+#define WARP_BEHIND               1         /* to a place behind the player's back */
+#define WARP_BEFORE               2         /* to one on this side of the player */
+#define BLOW_TURN                 1
+#define BLOW_HIT                  2         /* he has hit the player; BLOW_I does not use it */
+#define EVENT1_LIE                1
+#define EVENT1_GET_UP             2
+#define EVENT2_FALL               1
+#define EVENT2_LIE                2
+#define EVENT2_GET_UP             3
+#define EVENT3_FALL_U             1         /* U: on his back, D: on his face */
+#define EVENT3_LIE_U              2
+#define EVENT3_GET_UP             3         /* from both */
+#define EVENT3_FALL_D             4
+#define EVENT3_LIE_D              5
+#define APPROACH_WALK             1
+#define DASH_RUN                  1
+#define DASH_BLOW                 2         /* the turn, as in BLOW */
+#define DASH_REST                 3         /* catches his breath */
+#define CAUTION_TURN              1
+#define INTERVAL_RUN              1
+#define INTERVAL_STOP             2         /* stops running: goes over to the walk, turning to the player */
+#define INTERVAL_TURN_FIRST       3         /* the first stride: he does not decide yet */
+#define INTERVAL_TURN             4
+#define BACKSTEP_JUMP             1         /* nothing hits him */
+#define BACKSTEP_LAND             2
+#define BACKSTEP_RAISE_SHOOT      3         /* raises the gun and shoots at once */
+#define BACKSTEP_REST             4
+#define BACKSTEP_RAISE_AIM        5         /* raises it, then AIM */
+#define BACKSTEP_AIM              6         /* waits until a shot can hit */
+#define DAMAGE_STAGGER            0         /* the same number as ENEMY_SUB_STEP_BEGIN */
+#define DAMAGE_DIE                1         /* no health is left */
+#define DAMAGE_FALL               2
+#define DAMAGE_FALLEN             3         /* the sound of the fall has been heard */
+#define FINISH_WALK_FIRST         1         /* the first stride: he does not shoot yet */
+#define FINISH_WALK               2
+#define FINISH_SHOOT              3
+#define BODY_NORMAL_MOVE          1         /* the body, step NORMAL: goes on with its movement; the step's beginning picks one */
 
 static void EnemyKillerLastControl(sfObj *obj);
 static void EnemyKillerLastControlRoundI(sfObj *obj);
@@ -70,10 +128,10 @@ void EnemyKillerLastConstruct(sfObj *obj)
     EnemyObjConstruct(obj, ENEMY_KIND_KILLER);
     etype = EnemyManageEntry(obj);
     EnemyObjCharaConstruct(obj, KLL_MODEL, KLL_MODEL);
-    EnemyObjSetParameterType(obj, 1);
+    EnemyObjSetParameterType(obj, KIL_PARAM_LAST);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyKillerLastWork));
     EnemyBattleDataConstruct(obj);
-    EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_KILLER, 1), EnemyParameterEndurance(ENEMY_KIND_KILLER, 1));
+    EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_KILLER, KIL_PARAM_LAST), EnemyParameterEndurance(ENEMY_KIND_KILLER, KIL_PARAM_LAST));
     EnemyObjSetCenterHeight(obj, METER(1.0f));
     EnemyObjSetTargetHeight(obj, METER(1.5f));
     EnemyClConstruct(obj, 0, 0, EN_CL_PRIO_HEAVY, EN_CL_TYPE_NORMAL_H, METER(0.5f));
@@ -241,7 +299,7 @@ static void EnemyKillerLastControlRoundI(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerHandControlEnd(obj);
@@ -249,7 +307,7 @@ static void EnemyKillerLastControlRoundI(sfObj *obj)
         EnemySearchPathReset(ew->search);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* to the other side of base_pos */
+    case ROUND_PICK_GOAL:                   /* to the other side of base_pos */
         sgVectorCopy(tpos, (float *)base_pos);
         tpos[1] -= METER(0.2f);
         sgVector3Sub(vec, tpos, pos);
@@ -259,10 +317,10 @@ static void EnemyKillerLastControlRoundI(sfObj *obj)
         sgQuatMulVector(vec, trot, vec);
         sgVector3Scale(vec, vec, METER(3.0f));
         sgVector3Add(ew->target_pos, tpos, vec);
-        EnemyClCheckRepelWallLine(ew->target_pos, tpos, 0);
+        EnemyClCheckRepelWallLine(ew->target_pos, tpos, EN_CL_POLY_ANY);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 2:
+    case ROUND_WALK:
         search_path(obj, tpos);
         d = dt * RAD(90);
         if (EnemyClCheckLastCollideMap(obj)) d *= 4.0f;
@@ -278,7 +336,7 @@ static void EnemyKillerLastControlRoundI(sfObj *obj)
         } else if (EnemyMeasureTargetDistXZ((float *)dead_body_pos, ppos) < SPEAR_DIST && EnemyDoPlayerHaveSpear()) {
             if (d < METER(1.0f)) EnemyObjSetStep(obj, KLL_STEP_BLOW_I);
             else EnemyObjSetStep(obj, KLL_STEP_WARP_I);
-        } else if (EnemyKillerCheckShootRange(obj) && (EnemyIsPlayerFighting(PLAYER, obj) == 1 ||
+        } else if (EnemyKillerCheckShootRange(obj) && (EnemyIsPlayerFighting(PLAYER, obj) == EN_FIGHT_THIS ||
                    EnemyMeasureTargetDistXZ((float *)dead_body_pos, ppos) < SPEAR_DIST || EnemyDoPlayerHaveSpear())) {
             EnemyObjSetStep(obj, KLL_STEP_READY_I);
         } else if (EnemyMeasureTargetDistXZ(pos, ew->target_pos) < 120.0f) {
@@ -310,7 +368,7 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerHandControlEnd(obj);
@@ -327,15 +385,15 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
         EnemySoundCallFixT(obj, SE_KILLER_VOICE2);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
-    case 2:                                 /* 2: he has hit */
+    case ATTACK_STRIKE:
+    case ATTACK_HIT:
         if (EnemyIsPlayerInEvent()) {
             EnemyBattleAttackEnd(obj, 0);
             ew->attack_kind = BAK_NOTHING;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, ATTACK_IN_EVENT);
         }
         /* fall through */
-    case 3:
+    case ATTACK_IN_EVENT:
         if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_PIPEA) {
             sf = 30;
             ef = 50;
@@ -344,9 +402,9 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
             ef = 102;
         }
         if (ew->attack_kind && EnemyAnimeNowFrame(obj) >= sf) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 pcp = EnemyBattleAttackGetCld(obj, 0);
                 sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
                 psp = &sfCldPartLocalBody(pcp)->sphere;
@@ -358,7 +416,7 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
                     ew->revenge = 0;
                     EnemyBattleAttackEnd(obj, 0);
                     ew->attack_kind = BAK_NOTHING;
-                    EnemyObjSetSubStep(obj, 2);
+                    EnemyObjSetSubStep(obj, ATTACK_HIT);
                 }
                 break;
             }
@@ -378,9 +436,9 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
             d = EnemyPlayerDistanceXZ(obj, PLAYER);
             if (EnemyKillerCanFinish(obj)) {
                 EnemyObjSetStep(obj, KLL_STEP_FINISH);
-            } else if (EnemyObjSubStep(obj) == 3) {
-                EnemyObjSetSubStep(obj, 0);
-            } else if (EnemyObjSubStep(obj) == 2) {
+            } else if (EnemyObjSubStep(obj) == ATTACK_IN_EVENT) {
+                EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
+            } else if (EnemyObjSubStep(obj) == ATTACK_HIT) {
                 if (d < METER(1.0f) && EnemyDoPlayerHaveSpear() && EnemyMeasureTargetDistXZ((float *)dead_body_pos, ppos) < SPEAR_DIST) {
                     EnemyObjSetStep(obj, KLL_STEP_BLOW_I);
                 } else {
@@ -388,7 +446,7 @@ static void EnemyKillerLastControlAttackI(sfObj *obj)
                 }
             } else {
                 if (d < METER(1.0f) && (EnemyDoPlayerHaveSpear() || sgMathRandF() < 0.3f)) EnemyObjSetStep(obj, KLL_STEP_BLOW_I);
-                else if (d < METER(2.0f)) EnemyObjSetSubStep(obj, 0);
+                else if (d < METER(2.0f)) EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
                 else EnemyObjSetStep(obj, KLL_STEP_ROUND_I);
             }
         }
@@ -418,7 +476,7 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyKillerCanFinish(obj)) {
             EnemyObjSetStep(obj, KLL_STEP_FINISH);
             return;
@@ -431,7 +489,7 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
         EnemySoundCallFixT(obj, SE_KILLER_VOICE1);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case READY_RAISE:
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(30));
         EnemyObjSetCharaRot(obj, rot);
         if (EnemyAnimeIsEnd(obj)) {
@@ -442,7 +500,7 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* aims; in the last tenth of a second he no longer follows the player */
+    case READY_AIM:                         /* in the last tenth of a second he no longer follows the player */
         if (ew->timer >= 0.1f) EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(5));
         EnemyObjSetCharaRot(obj, rot);
         if (EnemyIsPlayerInEvent()) {
@@ -461,14 +519,14 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
         if (d > METER(15.0f) * METER(15.0f)) {
             EnemyKillerHandControlEnd(obj);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-            EnemyObjSetSubStep(obj, 8);
+            EnemyObjSetSubStep(obj, READY_LOWER_OUT);
             break;
         }
         df = EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj));
         if (df < COS75) {
             EnemyKillerHandControlEnd(obj);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-            EnemyObjSetSubStep(obj, 8);
+            EnemyObjSetSubStep(obj, READY_LOWER_OUT);
             break;
         }
         if (EnemyGetPlayerDirDiff(PLAYER, pos) < -COS30 && EnemyMeasureTargetDistXZ((float *)dead_body_pos, ppos) > SPEAR_DIST) {
@@ -477,7 +535,7 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
             if (d >= 0.5f + sgMathRandF()) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-                EnemyObjSetSubStep(obj, 7);
+                EnemyObjSetSubStep(obj, READY_LOWER);
                 break;
             }
         } else {
@@ -486,35 +544,35 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
         if (EnemyIsPlayerAvoiding(PLAYER)) {
             EnemyKillerHandControlEnd(obj);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-            EnemyObjSetSubStep(obj, 7);
+            EnemyObjSetSubStep(obj, READY_LOWER);
         }
         break;
-    case 3:
+    case READY_SHOOT:
         EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL3);
-        EnemyKillerShoot(obj, 1, BAK_KILLER_SHOOT);
+        EnemyKillerShoot(obj, KIL_HAND_L, BAK_KILLER_SHOOT);
         ew->timer = 0.1f;
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 4:
+    case READY_HURTS:
         if (EnemyBattleAttackResult(obj, 0)) {
             EnemyBattleAttackEnd(obj, 0);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, READY_HIT);
         } else if ((ew->timer -= dt) <= 0.0f) {
             EnemyBattleAttackEnd(obj, 0);
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, READY_MISSED);
         }
         /* fall through */
-    case 5:                                 /* he has hit something */
-    case 6:                                 /* ... or not */
-    case 10:                                /* the player has looked away */
+    case READY_HIT:
+    case READY_MISSED:
+    case READY_UNSEEN:
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(5));
-        if (EnemyObjSubStep(obj) == 4 || EnemyObjSubStep(obj) == 6) {
+        if (EnemyObjSubStep(obj) == READY_HURTS || EnemyObjSubStep(obj) == READY_MISSED) {
             if (EnemyGetPlayerDirDiff(PLAYER, pos) < -COS30 && EnemyMeasureTargetDistXZ((float *)dead_body_pos, ppos) > SPEAR_DIST) {
                 d = ew->timer2 + dt;
                 ew->timer2 = d;
                 if (d >= 0.5f + sgMathRandF()) {
-                    EnemyObjSetSubStep(obj, 10);
+                    EnemyObjSetSubStep(obj, READY_UNSEEN);
                     break;
                 }
             } else {
@@ -522,55 +580,55 @@ static void EnemyKillerLastControlReadyI(sfObj *obj)
             }
         }
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyObjSubStep(obj) == 10) {
+            if (EnemyObjSubStep(obj) == READY_UNSEEN) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-                EnemyObjSetSubStep(obj, 7);
+                EnemyObjSetSubStep(obj, READY_LOWER);
                 break;
             }
             sgVector3Sub(vec, ppos, pos);
             df = EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj));
             f = 0;
-            if (EnemyObjSubStep(obj) == 6 && EnemyKillerBulletRest(obj, 1) > sgMathRandI() % 10) f = 1;
+            if (EnemyObjSubStep(obj) == READY_MISSED && EnemyKillerBulletRest(obj, KIL_HAND_L) > sgMathRandI() % 10) f = 1;
             if (EnemyKillerCanFinish(obj)) {
-                ns = 9;
+                ns = READY_LOWER_FINISH;
             } else if (f && df >= COS60) {
                 EnemyKillerHandControlRestart(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL2);
                 set_shoot_wait(obj);
                 ew->timer2 = 0.0f;
-                ns = 2;
+                ns = READY_AIM;
             } else if (df < COS60) {
-                ns = 8;
+                ns = READY_LOWER_OUT;
             } else {
-                ns = 7;
+                ns = READY_LOWER;
             }
-            if (ns != 2) {
+            if (ns != READY_AIM) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
             }
             EnemyObjSetSubStep(obj, ns);
         }
         break;
-    case 7:                                 /* these three: lets the gun down. 7: goes about, 8: strikes, 9: the player is dead */
-    case 8:
-    case 9:
+    case READY_LOWER:
+    case READY_LOWER_OUT:
+    case READY_LOWER_FINISH:
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(30));
         EnemyObjSetCharaRot(obj, rot);
         if (EnemyAnimeIsEndSoon(obj, 0.2f)) {
             switch (EnemyObjSubStep(obj)) {
-            case 7:
+            case READY_LOWER:
                 if (EnemyDoPlayerHaveSpear()) EnemyObjSetStep(obj, KLL_STEP_WARP_I);
                 else EnemyObjSetStep(obj, KLL_STEP_ROUND_I);
                 break;
-            case 8:
+            case READY_LOWER_OUT:
                 d = EnemyPlayerDistanceXZ(obj, PLAYER);
                 if (d < METER(1.0f)) EnemyObjSetStep(obj, KLL_STEP_BLOW_I);
                 else if (d < METER(2.0f)) EnemyObjSetStep(obj, KLL_STEP_ATTACK_I);
                 else if (EnemyDoPlayerHaveSpear()) EnemyObjSetStep(obj, KLL_STEP_WARP_I);
                 else EnemyObjSetStep(obj, KLL_STEP_ROUND_I);
                 break;
-            case 9:
+            case READY_LOWER_FINISH:
                 EnemyObjSetStep(obj, KLL_STEP_FINISH);
                 break;
             }
@@ -601,7 +659,7 @@ static void EnemyKillerLastControlWarpI(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyEffectSetAfterimage(obj, pos, EnemyObjCharaRot(obj), 0.0f, 1.0f);
         EnemySoundCallFixT(obj, SE_KILLER_VOICE2);
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_CHARA);
@@ -611,18 +669,18 @@ static void EnemyKillerLastControlWarpI(sfObj *obj)
         EnemySearchPathReset(ew->search);
         ew->timer = 0.0f;
         if (EnemyPlayerDistanceXZ(obj, PLAYER) < METER(5.0f)) EnemyObjNextSubStep(obj);
-        else EnemyObjSetSubStep(obj, 2);
+        else EnemyObjSetSubStep(obj, WARP_BEFORE);
         /* fall through */
-    case 1:
-    case 2:
+    case WARP_BEHIND:
+    case WARP_BEFORE:
         ew->timer = sgMathMinF(ew->timer + dt * 2.0f, 1.0f);
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(180));
-        if (EnemyObjSubStep(obj) == 1) EnemyQuatToVectorZ(vec, EnemyGetPlayerRot(PLAYER));
+        if (EnemyObjSubStep(obj) == WARP_BEHIND) EnemyQuatToVectorZ(vec, EnemyGetPlayerRot(PLAYER));
         else EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
         sgVector3Scale(vec, vec, -METER(1.0f));
         sgVectorCopy(tpos, ppos);
         tpos[1] -= METER(1.0f);
-        EnemyClCheckRepelWall(tpos, METER(0.5f), vec, 0);
+        EnemyClCheckRepelWall(tpos, METER(0.5f), vec, EN_CL_POLY_ANY);
         sgVectorCopy(ew->target_pos, tpos);
         search_path(obj, tpos);
         sgVector3Sub(vec, tpos, pos);
@@ -654,7 +712,7 @@ static void EnemyKillerLastControlBlowI(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyKillerHandControlEndForce(obj);
         EnemyKillerHeadControlEndForce(obj);
@@ -663,12 +721,12 @@ static void EnemyKillerLastControlBlowI(sfObj *obj)
         ew->blow_range = METER(1.0f);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case BLOW_TURN:
         if (ew->attack_kind && EnemyAnimeNowFrame(obj) >= 12) {
             ew->blow_range = sgMathMinF(METER(1.5f), ew->blow_range + dt * METER(0.75f));
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 1)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 EnemyBattleAttackChangePos(obj, 0, EnemyObjCharaCenterPos(obj), ew->blow_range);
                 if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                     ew->revenge = 0;
@@ -701,7 +759,7 @@ static void EnemyKillerLastControlEvent1(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyObjSetAnimeNum(obj, ANIME_NONE);
         EnemyKillerAnimeSet(obj, EN_KIL_ANM_DNTD);
@@ -711,14 +769,14 @@ static void EnemyKillerLastControlEvent1(sfObj *obj)
         ew->timer = 3.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT1_LIE:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_UPD);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case EVENT1_GET_UP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, KLL_STEP_ROUND_I);
         break;
     }
@@ -734,12 +792,12 @@ static void EnemyKillerLastControlEvent2(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_UPD || EnemyObjAnimeNum(obj) == EN_KIL_ANM_DNTD) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_DNTD);
             ew->timer += 3.0f * sgMathRandF();
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, EVENT2_LIE);
         } else {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_XXD);
             EnemyKillerHandControlEndForce(obj);
@@ -749,20 +807,20 @@ static void EnemyKillerLastControlEvent2(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:
+    case EVENT2_FALL:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_DNTD);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case EVENT2_LIE:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_UPD);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
+    case EVENT2_GET_UP:
         if (EnemyAnimeIsEnd(obj)) {
             d = EnemyPlayerDistanceXZ(obj, PLAYER);
             if (d < METER(1.0f)) {
@@ -785,7 +843,7 @@ static void EnemyKillerLastControlEvent3(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyKillerHandControlEndForce(obj);
         EnemyKillerHeadControlEnd(obj);
@@ -793,45 +851,45 @@ static void EnemyKillerLastControlEvent3(sfObj *obj)
         EnemyBattleAttackEndAll(obj);
         ew->timer = 3.0f + 2.0f * sgMathRandF();
         if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_XXD) {
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, EVENT3_FALL_D);
         } else if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_DNTD) {
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, EVENT3_LIE_D);
         } else {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_XXU);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:                                 /* on his back */
+    case EVENT3_FALL_U:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_DNTU);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case EVENT3_LIE_U:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_UPU);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
+    case EVENT3_GET_UP:
         if (EnemyAnimeIsEnd(obj)) {
             sfCharacterSetLightingOff(EnemyObjChara(obj), 0);
             sfCharacterSetLightingAllOff(EnemyObjChara(obj), 0);
             EnemyKillerLastRevival(obj);
         }
         break;
-    case 4:                                 /* on his face */
+    case EVENT3_FALL_D:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_DNTD);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 5:
+    case EVENT3_LIE_D:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_UPD);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, EVENT3_GET_UP);
         }
         break;
     }
@@ -857,7 +915,7 @@ static void EnemyKillerLastControlApproach(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerHandControlEnd(obj);
@@ -865,7 +923,7 @@ static void EnemyKillerLastControlApproach(sfObj *obj)
         EnemySearchPathReset(ew->search);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case APPROACH_WALK:
         sgVectorCopy(ew->target_pos, ppos);
         search_path(obj, tpos);
         d = dt * RAD(90);
@@ -874,7 +932,7 @@ static void EnemyKillerLastControlApproach(sfObj *obj)
         EnemyObjSetCharaRot(obj, rot);
         if (EnemyAnimeFrameRatio(obj) > 0.8f) {
             if (EnemyPlayerDistanceXZ(obj, PLAYER) < METER(2.0f)) EnemyObjSetStep(obj, KLL_STEP_ATTACK);
-            else if (EnemyKillerCheckShootRange(obj) == 1) EnemyObjSetStep(obj, KLL_STEP_READY);
+            else if (EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) EnemyObjSetStep(obj, KLL_STEP_READY);
         }
         break;
     }
@@ -901,7 +959,7 @@ static void EnemyKillerLastControlAttack(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerHandControlEnd(obj);
@@ -918,8 +976,8 @@ static void EnemyKillerLastControlAttack(sfObj *obj)
         EnemySoundCallFixT(obj, SE_KILLER_VOICE2);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
-    case 2:                                 /* 2: he has hit */
+    case ATTACK_STRIKE:
+    case ATTACK_HIT:
         if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_PIPEA) {
             sf = 30;
             ef = 50;
@@ -928,9 +986,9 @@ static void EnemyKillerLastControlAttack(sfObj *obj)
             ef = 102;
         }
         if (ew->attack_kind && EnemyAnimeNowFrame(obj) >= sf) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 pcp = EnemyBattleAttackGetCld(obj, 0);
                 sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
                 psp = &sfCldPartLocalBody(pcp)->sphere;
@@ -942,7 +1000,7 @@ static void EnemyKillerLastControlAttack(sfObj *obj)
                     ew->revenge = 0;
                     EnemyBattleAttackEnd(obj, 0);
                     ew->attack_kind = BAK_NOTHING;
-                    EnemyObjSetSubStep(obj, 2);
+                    EnemyObjSetSubStep(obj, ATTACK_HIT);
                 }
                 break;
             }
@@ -957,8 +1015,8 @@ static void EnemyKillerLastControlAttack(sfObj *obj)
             if (EnemyKillerCanFinish(obj)) EnemyObjSetStep(obj, KLL_STEP_FINISH);
             else if (EnemyIsPlayerStrengthAttacking(PLAYER, obj)) EnemyObjSetStep(obj, KLL_STEP_BACKSTEP);
             else if (d < METER(1.0f) && sgMathRandF() < 0.4f) EnemyObjSetStep(obj, KLL_STEP_BLOW);
-            else if (d < METER(2.0f)) EnemyObjSetSubStep(obj, 0);
-            else if (EnemyKillerCheckShootRange(obj) == 1) EnemyObjSetStep(obj, KLL_STEP_READY);
+            else if (d < METER(2.0f)) EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
+            else if (EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) EnemyObjSetStep(obj, KLL_STEP_READY);
             else if (d > METER(15.0f) || EnemyIsPlayerFighting(PLAYER, obj)) EnemyObjSetStep(obj, KLL_STEP_DASH);
             else EnemyObjSetStep(obj, KLL_STEP_APPROACH);
         }
@@ -988,7 +1046,7 @@ static void EnemyKillerLastControlReady(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyKillerCanFinish(obj)) {
             EnemyObjSetStep(obj, KLL_STEP_FINISH);
             break;
@@ -999,10 +1057,10 @@ static void EnemyKillerLastControlReady(sfObj *obj)
         EnemyKillerLeftHandControlStart(obj);
         EnemyKillerReload(obj);
         EnemySoundCallFixT(obj, SE_KILLER_VOICE1);
-        ew->avoid_check = 0;
+        ew->avoid_check = KLL_AVOID_NONE;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case READY_RAISE:
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(30));
         EnemyObjSetCharaRot(obj, rot);
         if (EnemyAnimeIsEnd(obj)) {
@@ -1017,20 +1075,20 @@ static void EnemyKillerLastControlReady(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* aims */
+    case READY_AIM:
         if (ew->timer >= 0.1f) {
             EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(5));
-            if (ew->timer >= 0.5f && EnemyActionLevelNow() >= 2 && EnemyPlayerDistanceXZ(obj, PLAYER) < METER(2.0f) &&
+            if (ew->timer >= 0.5f && EnemyActionLevelNow() >= ACTION_LEVEL_NORMAL && EnemyPlayerDistanceXZ(obj, PLAYER) < METER(2.0f) &&
                 (EnemyIsPlayerStrengthAttacking(PLAYER, obj) || EnemyIsPlayerCharging(PLAYER))) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-                EnemyObjSetSubStep(obj, 13);
+                EnemyObjSetSubStep(obj, READY_LOWER_THREAT);
                 break;
             }
         }
         EnemyObjSetCharaRot(obj, rot);
-        if (ew->avoid_check != 1 && EnemyIsPlayerAvoiding(PLAYER)) {
-            ew->avoid_check = 1;
+        if (ew->avoid_check != KLL_AVOID_NOW && EnemyIsPlayerAvoiding(PLAYER)) {
+            ew->avoid_check = KLL_AVOID_NOW;
             ew->timer -= 1.0f;
         }
         if ((ew->timer -= dt) <= 0.0f) {
@@ -1045,52 +1103,52 @@ static void EnemyKillerLastControlReady(sfObj *obj)
         if (d > METER(15.0f) * METER(15.0f)) {
             EnemyKillerHandControlEnd(obj);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-            EnemyObjSetSubStep(obj, 8);
+            EnemyObjSetSubStep(obj, READY_LOWER_OUT);
             break;
         }
         df = EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj));
         if (df < COS75) {
             EnemyKillerHandControlEnd(obj);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-            EnemyObjSetSubStep(obj, 8);
+            EnemyObjSetSubStep(obj, READY_LOWER_OUT);
             break;
         }
         if (EnemyGetPlayerDirDiff(PLAYER, pos) < -COS30) {
             if ((ew->timer2 += dt) >= 0.5f + sgMathRandF()) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-                EnemyObjSetSubStep(obj, 7);
+                EnemyObjSetSubStep(obj, READY_LOWER);
             }
         } else {
             ew->timer2 = 0.0f;
         }
         break;
-    case 3:
+    case READY_SHOOT:
         EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL3);
-        EnemyKillerShoot(obj, 1, BAK_KILLER_SHOOT);
+        EnemyKillerShoot(obj, KIL_HAND_L, BAK_KILLER_SHOOT);
         ew->timer = 0.1f;
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 4:
+    case READY_HURTS:
         if (EnemyBattleAttackResult(obj, 0)) {
             if (ew->revenge > 0) ew->revenge--;
             EnemyBattleAttackEnd(obj, 0);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, READY_HIT);
         } else if ((ew->timer -= dt) <= 0.0f) {
             EnemyBattleAttackEnd(obj, 0);
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, READY_MISSED);
         }
         /* fall through */
-    case 5:                                 /* he has hit something */
-    case 6:                                 /* ... or not */
-    case 10:                                /* the player has looked away */
-        if (ew->avoid_check == 1 && !EnemyIsPlayerAvoiding(PLAYER)) ew->avoid_check = 2;
+    case READY_HIT:
+    case READY_MISSED:
+    case READY_UNSEEN:
+        if (ew->avoid_check == KLL_AVOID_NOW && !EnemyIsPlayerAvoiding(PLAYER)) ew->avoid_check = KLL_AVOID_OVER;
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(5));
-        if (EnemyObjSubStep(obj) != 10) {
+        if (EnemyObjSubStep(obj) != READY_UNSEEN) {
             if (EnemyGetPlayerDirDiff(PLAYER, pos) < -COS30) {
                 if ((ew->timer2 += dt) >= 0.5f + sgMathRandF()) {
-                    EnemyObjSetSubStep(obj, 10);
+                    EnemyObjSetSubStep(obj, READY_UNSEEN);
                     break;
                 }
             } else {
@@ -1098,56 +1156,56 @@ static void EnemyKillerLastControlReady(sfObj *obj)
             }
         }
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyObjSubStep(obj) == 10) {
+            if (EnemyObjSubStep(obj) == READY_UNSEEN) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
-                EnemyObjSetSubStep(obj, 7);
+                EnemyObjSetSubStep(obj, READY_LOWER);
                 break;
             }
             sgVector3Sub(vec, ppos, pos);
             df = EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj));
             f = 0;
-            if ((EnemyObjSubStep(obj) == 6 || (EnemyObjSubStep(obj) == 5 && EnemyGetPlayerHPRate(PLAYER) >= 50.0f)) &&
-                EnemyKillerBulletRest(obj, 1) > sgMathRandI() % 10) {
+            if ((EnemyObjSubStep(obj) == READY_MISSED || (EnemyObjSubStep(obj) == READY_HIT && EnemyGetPlayerHPRate(PLAYER) >= 50.0f)) &&
+                EnemyKillerBulletRest(obj, KIL_HAND_L) > sgMathRandI() % 10) {
                 f = 1;
             }
             if (EnemyKillerCanFinish(obj)) {
-                ns = 9;
+                ns = READY_LOWER_FINISH;
             } else if (ew->avoid_check && sgMathRandF() < 0.8f && EnemyPlayerDistanceXZ(obj, PLAYER) < METER(5.0f)) {
-                ns = 11;
+                ns = READY_LOWER_DODGED;
             } else if (f && df >= COS60) {
                 EnemyKillerHandControlRestart(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL2);
                 set_shoot_wait(obj);
                 ew->timer2 = 0.0f;
-                ns = 2;
+                ns = READY_AIM;
             } else if (df < COS60) {
-                ns = 8;
+                ns = READY_LOWER_OUT;
             } else {
-                ns = 12;
+                ns = READY_LOWER_DONE;
             }
-            if (ns != 2) {
+            if (ns != READY_AIM) {
                 EnemyKillerHandControlEnd(obj);
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL4);
             }
             EnemyObjSetSubStep(obj, ns);
         }
         break;
-    case 7:                                 /* from here on: lets the gun down; the number says what comes then */
-    case 9:
-    case 11:
-    case 12:
-    case 13:
+    case READY_LOWER:
+    case READY_LOWER_FINISH:
+    case READY_LOWER_DODGED:
+    case READY_LOWER_DONE:
+    case READY_LOWER_THREAT:
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * RAD(30));
         EnemyObjSetCharaRot(obj, rot);
         /* fall through */
-    case 8:
+    case READY_LOWER_OUT:
         if (EnemyAnimeIsEndSoon(obj, 0.2f)) {
             switch (EnemyObjSubStep(obj)) {
-            case 7:
+            case READY_LOWER:
                 EnemyObjSetStep(obj, KLL_STEP_DASH);
                 break;
-            case 8:
+            case READY_LOWER_OUT:
                 d = EnemyPlayerDistanceXZ(obj, PLAYER);
                 if (d < METER(1.0f)) {
                     if (EnemyIsPlayerInvincible(PLAYER) && EnemyKillerLastCheckBack(obj)) EnemyObjSetStep(obj, KLL_STEP_BACKSTEP);
@@ -1156,20 +1214,20 @@ static void EnemyKillerLastControlReady(sfObj *obj)
                     EnemyObjSetStep(obj, KLL_STEP_INTERVAL);
                 }
                 break;
-            case 9:
+            case READY_LOWER_FINISH:
                 EnemyObjSetStep(obj, KLL_STEP_FINISH);
                 break;
-            case 11:
+            case READY_LOWER_DODGED:
                 EnemyObjSetStep(obj, KLL_STEP_APPROACH);
                 break;
-            case 12:
+            case READY_LOWER_DONE:
                 sgVector3Sub(vec, ppos, pos);
                 df = EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj));
                 if (df < 0.0f) EnemyObjSetStep(obj, KLL_STEP_INTERVAL);
                 else if (EnemyKillerLastCheckBack(obj)) EnemyObjSetStep(obj, KLL_STEP_BACKSTEP);
                 else EnemyObjSetStep(obj, KLL_STEP_DASH);
                 break;
-            case 13:
+            case READY_LOWER_THREAT:
                 d = EnemyPlayerDistanceXZ(obj, PLAYER);
                 if (d < METER(1.0f)) {
                     if (EnemyIsPlayerInvincible(PLAYER)) EnemyObjSetStep(obj, KLL_STEP_BACKSTEP);
@@ -1196,7 +1254,7 @@ static void EnemyKillerLastControlBlow(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyKillerHandControlEndForce(obj);
         EnemyKillerHeadControlEndForce(obj);
@@ -1205,18 +1263,18 @@ static void EnemyKillerLastControlBlow(sfObj *obj)
         ew->blow_range = METER(1.0f);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
-    case 2:                                 /* 2: he has hit */
+    case BLOW_TURN:
+    case BLOW_HIT:
         if (ew->attack_kind && EnemyAnimeNowFrame(obj) >= 12) {
             ew->blow_range = sgMathMinF(METER(1.5f), ew->blow_range + dt * METER(0.75f));
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 1)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 EnemyBattleAttackChangePos(obj, 0, EnemyObjCharaCenterPos(obj), ew->blow_range);
                 if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                     EnemyBattleAttackEnd(obj, 0);
                     ew->attack_kind = BAK_NOTHING;
-                    EnemyObjSetSubStep(obj, 2);
+                    EnemyObjSetSubStep(obj, BLOW_HIT);
                     if (ew->revenge > 2) ew->revenge -= 2;
                     else ew->revenge = 0;
                 }
@@ -1228,7 +1286,7 @@ static void EnemyKillerLastControlBlow(sfObj *obj)
             ew->attack_kind = BAK_NOTHING;
         }
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyObjSubStep(obj) == 2) EnemyObjSetStep(obj, KLL_STEP_CAUTION);
+            if (EnemyObjSubStep(obj) == BLOW_HIT) EnemyObjSetStep(obj, KLL_STEP_CAUTION);
             else if (ew->revenge > rand_int((5 - EnemyActionLevelNow()) * 2)) EnemyObjSetStep(obj, KLL_STEP_DASH);
             else EnemyObjSetStep(obj, KLL_STEP_APPROACH);
         }
@@ -1236,7 +1294,7 @@ static void EnemyKillerLastControlBlow(sfObj *obj)
     }
 }
 
-/* runs at the player; after a second of that he attacks with a turn (2), as in BLOW, while he still slides on. 3: catches his breath */
+/* runs at the player; after a second of that he attacks with a turn (DASH_BLOW) while he still slides on, then rests */
 // PC 0x004a5e70
 static void EnemyKillerLastControlDash(sfObj *obj)
 {
@@ -1255,7 +1313,7 @@ static void EnemyKillerLastControlDash(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         d = EnemyPlayerDistanceXZ(obj, PLAYER);
         if (!EnemyIsPlayerFighting(PLAYER, obj) && d < METER(2.0f)) {
             if (d < METER(1.0f)) EnemyObjSetStep(obj, KLL_STEP_BLOW);
@@ -1270,7 +1328,7 @@ static void EnemyKillerLastControlDash(sfObj *obj)
         ew->timer = 0.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case DASH_RUN:
         sgVectorCopy(ew->target_pos, ppos);
         search_path(obj, tpos);
         d = dt * RAD(180);
@@ -1294,7 +1352,7 @@ static void EnemyKillerLastControlDash(sfObj *obj)
             }
         }
         break;
-    case 2:
+    case DASH_BLOW:
         d = 1.0f - 2.0f * EnemyAnimeFrameRatio(obj);
         if (d > 0.0f) {
             EnemyQuatToVectorZ(vec, rot);
@@ -1303,9 +1361,9 @@ static void EnemyKillerLastControlDash(sfObj *obj)
         }
         if (ew->attack_kind && EnemyAnimeNowFrame(obj) >= 12) {
             ew->blow_range = sgMathMinF(METER(1.5f), ew->blow_range + dt * METER(0.75f));
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 1)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 EnemyBattleAttackChangePos(obj, 0, EnemyObjCharaCenterPos(obj), ew->blow_range);
                 if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                     EnemyBattleAttackEnd(obj, 0);
@@ -1330,11 +1388,11 @@ static void EnemyKillerLastControlDash(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
+    case DASH_REST:
         if ((ew->timer -= dt * (1.0f + 2.0f * sgMathRandF())) <= 0.0f) {
             sgVector3Sub(vec, ppos, pos);
             d = EnemyCalcDirDiff(vec, rot);
-            if (sgSquareSum2(vec[0], vec[2]) > 1000.0f * 1000.0f && EnemyKillerCheckShootRange(obj) == 1) {
+            if (sgSquareSum2(vec[0], vec[2]) > 1000.0f * 1000.0f && EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) {
                 EnemyObjSetStep(obj, KLL_STEP_READY);
             } else if (d < 0.0f) {
                 EnemyObjSetStep(obj, KLL_STEP_CAUTION);
@@ -1367,10 +1425,10 @@ static void EnemyKillerLastControlCaution(sfObj *obj)
     ppos = EnemyGetPlayerPos(PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyKillerHeadControlStart(obj);
-        if (EnemyKillerCheckShootRange(obj) == 1) {
+        if (EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) {
             EnemyObjSetStep(obj, KLL_STEP_READY);
             break;
         }
@@ -1379,7 +1437,7 @@ static void EnemyKillerLastControlCaution(sfObj *obj)
         EnemySearchPathReset(ew->search);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case CAUTION_TURN:
         sgVectorCopy(ew->target_pos, ppos);
         search_path(obj, tpos);
         d = dt * RAD(180);
@@ -1393,7 +1451,7 @@ static void EnemyKillerLastControlCaution(sfObj *obj)
             EnemyObjSetStep(obj, KLL_STEP_BLOW);
         } else if (df > 0.9914449f) {       /* 7.5 degrees */
             if (d < METER(2.0f) * METER(2.0f)) EnemyObjSetStep(obj, KLL_STEP_ATTACK);
-            else if (EnemyKillerCheckShootRange(obj) == 1) EnemyObjSetStep(obj, KLL_STEP_READY);
+            else if (EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) EnemyObjSetStep(obj, KLL_STEP_READY);
             else EnemyObjSetStep(obj, KLL_STEP_APPROACH);
         }
         break;
@@ -1452,7 +1510,7 @@ static void EnemyKillerLastControlInterval(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerHandControlEnd(obj);
@@ -1463,7 +1521,7 @@ static void EnemyKillerLastControlInterval(sfObj *obj)
         set_interval_target(obj);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case INTERVAL_RUN:
         search_path(obj, tpos);
         d = dt * RAD(180);
         if (EnemyClCheckLastCollideMap(obj)) d *= 4.0f;
@@ -1477,14 +1535,14 @@ static void EnemyKillerLastControlInterval(sfObj *obj)
         }
         if (d < METER(2.0f)) {              /* cannot shake him off */
             if ((ew->timer2 += dt) >= 2.0f) {
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, INTERVAL_STOP);
                 break;
             }
             if (ew->timer >= 2.0f) {
                 sgVector3Sub(vec, EnemyGetPlayerPos(PLAYER), pos);
                 if (EnemyCalcDirDiff(vec, rot) >= COS60) {
                     EnemyObjSetStep(obj, KLL_STEP_DASH);
-                    EnemyObjSetSubStep(obj, 1);
+                    EnemyObjSetSubStep(obj, DASH_RUN);
                     break;
                 }
             }
@@ -1492,7 +1550,7 @@ static void EnemyKillerLastControlInterval(sfObj *obj)
         if (EnemyObjAnimeNum(obj) == EN_KIL_ANM_WALK && EnemyAnimeFrameRatio(obj) > 0.2f) EnemyKillerAnimeSet(obj, EN_KIL_ANM_RUN);
         if (EnemyMeasureTargetDistXZSq(ew->target_pos, pos) < 120.0f * 120.0f) set_interval_target(obj);
         break;
-    case 2:                                 /* stops running and turns to him */
+    case INTERVAL_STOP:
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(45));
         d = EnemyAnimeFrameRatio(obj);
         if (d > 0.2f && d < 0.5f) {
@@ -1500,10 +1558,10 @@ static void EnemyKillerLastControlInterval(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
-    case 4:
+    case INTERVAL_TURN_FIRST:
+    case INTERVAL_TURN:
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(45));
-        if (EnemyObjSubStep(obj) == 3) {
+        if (EnemyObjSubStep(obj) == INTERVAL_TURN_FIRST) {
             if (EnemyAnimeIsOver(obj)) EnemyObjNextSubStep(obj);
         } else if (EnemyAnimeFrameRatio(obj) > 0.8f) {
             d = EnemyPlayerDistanceXZ(obj, PLAYER);
@@ -1527,7 +1585,7 @@ static void EnemyKillerLastControlBackStep(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_INVINCIBLE);
         EnemyKillerEraseHit(obj);
         EnemyKillerHeadControlEnd(obj);
@@ -1535,14 +1593,14 @@ static void EnemyKillerLastControlBackStep(sfObj *obj)
         EnemyKillerAnimeSet(obj, EN_KIL_ANM_BACK);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case BACKSTEP_JUMP:
         if (EnemyAnimeFrameRatio(obj) > 0.5f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
             EnemyKillerSetHit(obj);
             EnemyObjNextSubStep(obj);
         }
         /* fall through */
-    case 2:
+    case BACKSTEP_LAND:
         if (EnemyAnimeIsEndSoon(obj, 0.2f)) {
             EnemyKillerSetHit(obj);
             if (EnemyIsPlayerInvincible(PLAYER) || (EnemyIsPlayerStrengthAttacking(PLAYER, obj) && EnemyKillerCheckShootRange(obj))) {
@@ -1550,7 +1608,7 @@ static void EnemyKillerLastControlBackStep(sfObj *obj)
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL1);
                 EnemyKillerLeftHandControlStart(obj);
                 EnemyKillerReload(obj);
-                EnemyObjSetSubStep(obj, 5);
+                EnemyObjSetSubStep(obj, BACKSTEP_RAISE_AIM);
                 break;
             }
             d = EnemyPlayerDistanceXZ(obj, PLAYER);
@@ -1560,7 +1618,7 @@ static void EnemyKillerLastControlBackStep(sfObj *obj)
                     EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL1);
                     EnemyKillerLeftHandControlStart(obj);
                     EnemyKillerReload(obj);
-                    EnemyObjSetSubStep(obj, 3);
+                    EnemyObjSetSubStep(obj, BACKSTEP_RAISE_SHOOT);
                     break;
                 }
             } else if (d < METER(1.0f)) {
@@ -1584,64 +1642,64 @@ static void EnemyKillerLastControlBackStep(sfObj *obj)
                     EnemyKillerAnimeSet(obj, EN_KIL_ANM_BAS1);
                     ew->timer = 1.0f + 2.0f * sgMathRandF();
                 }
-                EnemyObjSetSubStep(obj, 4);
+                EnemyObjSetSubStep(obj, BACKSTEP_REST);
             }
         }
         break;
-    case 3:                                 /* these two: takes up his gun. 3: and shoots at once */
+    case BACKSTEP_RAISE_SHOOT:
         if (EnemyAnimeIsOverFrame(obj, 40)) EnemySoundCallFixTX(obj, SE_REVOLVER_READY);
         /* fall through */
-    case 5:
+    case BACKSTEP_RAISE_AIM:
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, EnemyObjCharaPos(obj), dt * RAD(30));
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyObjSubStep(obj) == 5) {
+            if (EnemyObjSubStep(obj) == BACKSTEP_RAISE_AIM) {
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL2);
                 EnemySoundCallFixTX(obj, SE_REVOLVER_READY);
-                EnemyObjSetSubStep(obj, 6);
+                EnemyObjSetSubStep(obj, BACKSTEP_AIM);
                 ew->timer = 0.1f + 0.2f * sgMathRandF();
             } else {
                 EnemyObjSetStep(obj, KLL_STEP_READY);
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, READY_SHOOT);
             }
         }
         break;
-    case 4:                                 /* rests */
+    case BACKSTEP_REST:
         if ((ew->timer -= dt) <= 0.0f) {
             if (EnemyKillerCheckShootRange(obj)) EnemyObjSetStep(obj, KLL_STEP_READY);
             else EnemyObjSetStep(obj, KLL_STEP_APPROACH);
         }
         break;
-    case 6:                                 /* waits until a shot can hit */
+    case BACKSTEP_AIM:
         if (!EnemyIsPlayerInvincible(PLAYER) && !EnemyIsPlayerAvoiding(PLAYER) && (ew->timer -= dt) <= 0.0f) {
             EnemyObjSetStep(obj, KLL_STEP_READY);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, READY_SHOOT);
         }
         break;
     }
 }
 
-/* 0: hurt, 1: and that was the end */
+/* EnemyEDKillerLastDamage has started the animation, and has set DAMAGE_DIE if that was the end */
 // PC 0x004a90d0
 static void EnemyKillerLastControlDamage(sfObj *obj)
 {
     EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case DAMAGE_STAGGER:
         if (EnemyAnimeFrameRatio(obj) >= 0.8f) EnemyKillerLastRevival(obj);
         break;
-    case 1:
+    case DAMAGE_DIE:
         if (EnemyAnimeFrameRatio(obj) >= 0.8f) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_XXG);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case DAMAGE_FALL:
         if (EnemyAnimeNowFrame(obj) >= 198) {
             EnemySoundCallFixT(obj, SE_KILLER_FALL);
             EnemyObjNextSubStep(obj);
         }
         /* fall through */
-    case 3:
+    case DAMAGE_FALLEN:
         if (EnemyAnimeIsEnd(obj)) EnemyObjSetStep(obj, KLL_STEP_DEAD);
         break;
     }
@@ -1663,7 +1721,7 @@ static void EnemyKillerLastControlFinish(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyKillerHeadControlStart(obj);
         EnemyKillerAnimeSet(obj, EN_KIL_ANM_WALK);
@@ -1672,28 +1730,28 @@ static void EnemyKillerLastControlFinish(sfObj *obj)
         ew->timer = 2.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
-    case 2:
+    case FINISH_WALK_FIRST:
+    case FINISH_WALK:
         search_path(obj, tpos);
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, tpos, dt * RAD(180));
         EnemyObjSetCharaRot(obj, rot);
-        if (EnemyAnimeIsOver(obj)) EnemyObjSetSubStep(obj, 2);
-        if (EnemyObjSubStep(obj) == 2 && EnemyKillerCheckShootRange(obj)) {
+        if (EnemyAnimeIsOver(obj)) EnemyObjSetSubStep(obj, FINISH_WALK);
+        if (EnemyObjSubStep(obj) == FINISH_WALK && EnemyKillerCheckShootRange(obj)) {
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL1);
             EnemyKillerLeftHandControlStart(obj);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISH_SHOOT);
         }
         break;
-    case 3:
+    case FINISH_SHOOT:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyKillerReload(obj);
             EnemyBattleAttackEnd(obj, 0);
             EnemyKillerAnimeSet(obj, EN_KIL_ANM_GUNL3);
-            EnemyKillerShoot(obj, 1, BAK_KILLER_SHOOT);
+            EnemyKillerShoot(obj, KIL_HAND_L, BAK_KILLER_SHOOT);
         }
         break;
     }
-    if (EnemyObjSubStep(obj) >= 3) {
+    if (EnemyObjSubStep(obj) >= FINISH_SHOOT) {
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, PLAYER, pos, dt * RAD(15));
         EnemyObjSetCharaRot(obj, rot);
     }
@@ -1707,7 +1765,7 @@ static void EnemyKillerLastControlFinish(sfObj *obj)
 static void EnemyKillerLastControlDead(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyKillerDead(obj);
         EnemyObjNextSubStep(obj);
         break;
@@ -1722,7 +1780,7 @@ static void EnemyKillerLastSetEventDamageCheck(sfObj *obj)
     EnemyObjWork(obj);
     switch (EnemyObjStep(obj)) {
     case KLL_STEP_DAMAGE:
-        if (EnemyObjSubStep(obj) >= 1) break;
+        if (EnemyObjSubStep(obj) >= DAMAGE_DIE) break;
         /* fall through */
     case KLL_STEP_APPROACH:
     case KLL_STEP_ATTACK:
@@ -1803,7 +1861,7 @@ static void EnemyEDKillerLastDamage(void *obj)
         case BDT_BOTTLE_ST:
             break;
         default:
-            d = d || EnemyBattleDamageStrength(bd.type) == 1;
+            d = d || EnemyBattleDamageStrength(bd.type) == BATTLE_STRENGTH_CHARGED;
             break;
         }
     }
@@ -1826,7 +1884,7 @@ static void EnemyEDKillerLastDamage(void *obj)
             EnemyKillerBodyDamage();
             if (EnemyBattleHP(obj) <= 0.0f) {
                 EnemyKillerAnimeSet(obj, EN_KIL_ANM_XXG);
-                EnemyObjSetSubStep(obj, 1);
+                EnemyObjSetSubStep(obj, DAMAGE_DIE);
             }
         }
     }
@@ -1852,7 +1910,7 @@ static void EnemyKillerLastRevival(sfObj *obj)
         EnemyObjSetStep(obj, KLL_STEP_BACKSTEP);
     } else if (d < METER(2.0f)) {
         EnemyObjSetStep(obj, KLL_STEP_ATTACK);
-    } else if (EnemyKillerCheckShootRange(obj) == 1) {
+    } else if (EnemyKillerCheckShootRange(obj) == KIL_SHOOT_RANGE_IN) {
         EnemyObjSetStep(obj, KLL_STEP_READY);
     } else {
         EnemyObjSetStep(obj, KLL_STEP_CAUTION);
@@ -1869,7 +1927,7 @@ void EnemyKillerBodyConstruct(sfObj *obj)
     EnemyObjConstruct(obj, ENEMY_KIND_KILLER);
     EnemyManageEntry(obj);
     EnemyObjCharaConstruct(obj, KLB_MODEL, KLB_MODEL);
-    EnemyObjSetParameterType(obj, 2);
+    EnemyObjSetParameterType(obj, KIL_PARAM_BODY);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyKillerBodyWork));
     if (!EnemyAnimeConstruct(obj, KLB_ANM_NORMAL)) {
         EnemyObjCommitSuicide(obj);
@@ -1959,12 +2017,12 @@ static void EnemyKillerBodyControlNormal(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyKillerBodyAnimeSet(obj, rand_int(KLB_ANM_NORMAL_MAX));
         ew->timer = 5.0f * (1.0f + sgMathRandF());
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case BODY_NORMAL_MOVE:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) EnemyObjPrevSubStep(obj);
         break;
     }

@@ -33,7 +33,7 @@ static struct {                                              /* set up as on the
     int density;                                             /* 6dc set by the game, but not used: see ShadowDraw */
 } shadow_work;                                               /* 0x6e0 bytes */
 
-/* PC only */
+/* not in the PS2 prototype */
 #define SHADOW_FVF (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
 typedef struct { float x, y, z, rhw; D3DCOLOR color; float u, v; } ShadowVertex;     /* a corner on the screen */
 /* half of the background's color; its strength (alpha) is a / 2, or more if the background has an alpha */
@@ -168,8 +168,8 @@ static void ShadowMakeVertices(void)
 
 /* First shadow_tex is cleared and gets the shadow's color where the stencil buffer has a count. Then shadow_tex is blended over the screen twice,
    the second time moved by two pixels, so that the edges are softer.
-   With the option "realtime shadows" off there are shadows only in these places: scenes 1 and 31 of the hospital, scene 2 of the flat (not during
-   demos), and the water stage's scenes 2 to 30 without 3, 11, 13, 21 and 23. sfCharacterShadowDraw has the same list. */
+   With the option "realtime shadows" off there are shadows only in these places: two scenes of the hospital, the flat's bedroom (not during
+   demos), and the cells of the water prison: scenes 2 to 30 without 3, 11, 13, 21 and 23. sfCharacterShadowDraw has the same list. */
 // PC 0x0055f660
 static void ShadowDraw(void)
 {
@@ -180,12 +180,13 @@ static void ShadowDraw(void)
 
     if (!miscOptionGetPtr()->realtime_shadow && !shadow_first_draw) {
         if (gamew.stage == GAME_STAGE_HOSPITAL) {
-            if (gamew.scene != 31 && gamew.scene != 1) return;
+            if (gamew.scene != SCENE_HS31_WHEELCHAIR && gamew.scene != SCENE_HS01_ARRIVAL) return;
         } else {
             if (gamew.stage == GAME_STAGE_3LDK) {
-                if (gamew.scene != 2) return;
+                if (gamew.scene != SCENE_RL01_BEDROOM) return;
                 if (!DemoPlayFlag()) draw = 1;
             }
+            /* the cells: all scenes of the three floors but the corridors around them and the rooms in the middle */
             if (gamew.stage == GAME_STAGE_WATER
                 && (gamew.scene == 2 || gamew.scene == 4 || gamew.scene == 5 || gamew.scene == 6 || gamew.scene == 7 || gamew.scene == 8
                     || gamew.scene == 9 || gamew.scene == 10 || gamew.scene == 12 || gamew.scene == 14 || gamew.scene == 15
@@ -249,7 +250,7 @@ static void ShadowDraw(void)
         IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x3c000000);
         break;
     case GAME_STAGE_WATER:
-        if (gamew.scene == 31) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0);
+        if (gamew.scene == SCENE_MZ31_TOWER) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0);
         else IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x50000000);
         break;
     case GAME_STAGE_BUILDING:
@@ -260,7 +261,7 @@ static void ShadowDraw(void)
         IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x34000000);
         break;
     case GAME_STAGE_LAST:
-        if (gamew.scene == 1) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, SHADOW_COLOR(0x5a));
+        if (gamew.scene == SCENE_LS01_ARRIVAL) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, SHADOW_COLOR(0x5a));
         else IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x3c000000);
         /* BUG (original): the break is missing, so what was set just now has no effect: every scene of this stage gets the color meant for scene 1 */
         /* fall through */
@@ -276,9 +277,9 @@ static void ShadowDraw(void)
         break;
     }
     if (DemoPlayFlag()) {                                    /* some demos have a strength of their own; 0: no shadows to be seen */
-        if (GetDemoID() == 2 || GetDemoID() == 50) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x14000000);
-        if (GetDemoID() == 9) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x78000000);
-        if (GetDemoID() == 67) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0);
+        if (GetDemoID() == DEMO_SB01_CYNTHIA || GetDemoID() == DEMO_DOOR_TEXT) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x14000000);
+        if (GetDemoID() == DEMO_FR01_ARRIVAL) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0x78000000);
+        if (GetDemoID() == DEMO_MZ33_GATE) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_TEXTUREFACTOR, 0);
     }
     IDirect3DDevice8_SetVertexShader(d3d_device, SHADOW_FVF);
     IDirect3DDevice8_SetPixelShader(d3d_device, 0);

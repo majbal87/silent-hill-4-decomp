@@ -29,7 +29,7 @@ static int ev_hospital0_hs14_161e_trgchk(sfObj *obj)
 // PC 0x004e4840
 static int ev_hospital0_hs14_161e_end(sfObj *obj)
 {
-    if (!MessageCtrlDtSelectedAtLast()) ev_hospital0_hs14_cage_fall_start(obj);
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) ev_hospital0_hs14_cage_fall_start(obj);
     return 1;
 }
 

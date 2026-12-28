@@ -1,5 +1,5 @@
 /* sh4/game/room/rl01_tel.c: the telephone of the bedroom and the stand it is on, as models of their own beside the room's map. The object of the
-   scene's list draws the telephone only in the map gamew.real_scene 2, the bedroom from the end of the prologue to that of the water prison. Demos
+   scene's list draws the telephone only in RL_MAP_BEDROOM_DAYTIME, the bedroom from the end of the prologue to that of the water prison. Demos
    draw what they need of the two themselves (ev_3ldk0_demo.c, ev_3ldk0_demowake.c); only event 2 needs the stand. */
 #include "game_room.h"
 #include "sys_storage.h"
@@ -24,7 +24,7 @@ void RL01aTelephoneModelDraw(void) { sgEMRenderDraw(&telephone); }
 // PC 0x0054b880
 void RL01aTelephoneConstruct(sfObj *obj)
 {
-    if (gamew.real_scene != 2) {                /* no telephone of its own here: the object goes */
+    if (gamew.real_scene != RL_MAP_BEDROOM_DAYTIME) {           /* no telephone of its own here: the object goes */
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;

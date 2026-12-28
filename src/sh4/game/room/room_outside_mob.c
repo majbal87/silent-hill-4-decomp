@@ -6,6 +6,16 @@
 #include "sg_intersect.h"
 #include "sys_storage.h"
 
+/* the steps of the object that lets the people come (RoomOutSideMobControl) */
+#define MOBS_STEP_INIT          0
+#define MOBS_STEP_FILL          1               /* the street is not empty at first */
+#define MOBS_STEP_RUN           2
+/* and of each of them (RoomOutSideMob) */
+#define MOB_STEP_INIT           0
+#define MOB_STEP_WALK           1
+#define MOB_ACTION_RUN          4               /* MobWork.action, a place in action_table: he runs */
+#define MOB_TYPE_SLOW           8               /* MobWork.type, a place in mob_table: from here on they walk slowly */
+
 typedef struct MobWork {
     sfCharacter character;                      /* 000 */
     sgVec4 move_dir;                            /* 0f0 */
@@ -15,8 +25,8 @@ typedef struct MobWork {
     int n_dests;                                /* 170 */
     int current_dest;                           /* 174 */
     short way_no;                               /* 178 */
-    short type;                                 /* 17a */
-    short action;                               /* 17c */
+    short type;                                 /* 17a place in mob_table */
+    short action;                               /* 17c place in action_table */
     short pair_follower;                        /* 17e 1: walks beside paired */
     float current_speed;                        /* 180 */
     int round_dir;                              /* 184 1: from p0 to p2, 0: the other way */
@@ -88,7 +98,7 @@ static void SetMobObj(int fast_forward)
         if (optr) {
             MobWork *work;
             sfObjConstruct(optr, RoomOutSideMob);
-            sfObjSetThread(optr, 0x20);
+            sfObjSetThread(optr, GAME_THREAD_DEMO);
             optr->work_pt0 = sfObjWorkAllocate(optr, sizeof(MobWork));
             work = (MobWork *)optr->work_pt0;
             work->type = type;
@@ -106,7 +116,7 @@ static void SetMobObj(int fast_forward)
                 if (optr2) {
                     MobWork *work2;
                     sfObjConstruct(optr2, RoomOutSideMob);
-                    sfObjSetThread(optr2, 0x20);
+                    sfObjSetThread(optr2, GAME_THREAD_DEMO);
                     optr2->work_pt0 = sfObjWorkAllocate(optr2, sizeof(MobWork));
                     work2 = (MobWork *)optr2->work_pt0;
                     work2->type = type;
@@ -159,7 +169,7 @@ void RoomOutSideMobControl(sfObj *obj)
     MobWork *head;
 
     switch (obj->step) {
-    case 0:
+    case MOBS_STEP_INIT:
         n = control_work.n_max_mob;
         sgQzero(&control_work, sizeof(control_work));
         control_work.n_max_mob = n;
@@ -173,7 +183,7 @@ void RoomOutSideMobControl(sfObj *obj)
         sfObjSetDestructor(obj, RoomOutSideMobControlDestruct);
         obj->step++;
     /* fall through */
-    case 1:                                     /* the street is not empty at first */
+    case MOBS_STEP_FILL:
         n = 1024;
         do {
             SetMobObj(n);
@@ -182,7 +192,7 @@ void RoomOutSideMobControl(sfObj *obj)
         } while (n > 0);
         obj->step++;
     /* fall through */
-    case 2:
+    case MOBS_STEP_RUN:
         if (obj->work->si-- <= 0) {
             if (control_work.time == 0) obj->work->si = rand() % 31 + 32;
             else obj->work->si = rand() % 63 + 32;
@@ -271,7 +281,7 @@ static void InitWork(MobWork *work)
     anm = sfCharacterAnime(chara);
     sgAnimeSetPlayData(anm, sfFileArcGetAddress(action->anime_file));
     sgAnimeSetPlaySpeedRatio(anm, r);
-    if (work->type >= 8) r *= 0.7f;             /* the last four walk slowly */
+    if (work->type >= MOB_TYPE_SLOW) r *= 0.7f;
     work->current_speed = action->speed * r;
     way = &ways_table[work->way_no];
     work->round_dir = rand() & 1;
@@ -339,7 +349,7 @@ static void RoomOutSideMob(sfObj *obj)
         return;
     }
     switch (obj->step) {
-    case 0: {
+    case MOB_STEP_INIT: {
         MobType *mob = &mob_table[work->type];
         void *mdl_data = sfFileArcGetAddress(mob->model_file);
         void *tex_data = sfFileArcGetAddress(mob->texture_file);
@@ -361,7 +371,7 @@ static void RoomOutSideMob(sfObj *obj)
         obj->step++;
         break;
     }
-    case 1: {
+    case MOB_STEP_WALK: {
         sgVectorCardinalKey current;
         sgVectorCardinalKey next;
         if (work->pair_follower) work->current_dest = work->paired->current_dest;
@@ -377,7 +387,7 @@ static void RoomOutSideMob(sfObj *obj)
         n = work->current_dest + 1;
         if (n >= work->n_dests) n = work->n_dests - 1;
         sgVectorSub(v, work->dests[n], work->pos);
-        if (work->action != 4) {
+        if (work->action != MOB_ACTION_RUN) {
             sgVector3Normalize(v, v);
             sgVector3Scale(next.Tsd, v, work->current_speed * 15.0f);
         } else {

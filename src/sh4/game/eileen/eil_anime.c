@@ -11,12 +11,14 @@
 /* What a foot does. While she walks it is ON (stands, and stays where it came down) or OFF (in the air), by the frame of the animation; with
    ON_TO_OFF, because the leg is not long enough to stay there, and with every other animation the foot is only kept out of the ground (NORMAL). */
 enum LandingStatus { LANDING_NORMAL, LANDING_ON, LANDING_ON_TO_OFF, LANDING_OFF };
+#define LANDING_STEP_BEGIN      0               /* EilFootWork.landing_step: `landing` is new */
+#define LANDING_STEP_GO         1               /* every frame after that, and the first too */
 
 typedef struct EilFootWork {                    /* a foot */
     float handle_dy;                            /* 00 how far it is moved from where the animation has it; below 0: up */
     float handle_dy_aim;                        /* 04 nobody asks */
     int landing;                                /* 08 LandingStatus */
-    int landing_step;                           /* 0c 0: `landing` is new */
+    int landing_step;                           /* 0c LANDING_STEP_... */
     sgIKHandle *handle;                         /* 10 */
     sgBone *handle_bone;                        /* 14 where the handle is: above the sole */
     sgBone *heel;                               /* 18 the bone that turns the foot */
@@ -49,7 +51,7 @@ static void EilFootWorkLandLeave(EilFootWork *footwork)
 {
     if (footwork->landing != LANDING_NORMAL) {
         footwork->landing = LANDING_NORMAL;
-        footwork->landing_step = 0;
+        footwork->landing_step = LANDING_STEP_BEGIN;
     }
 }
 
@@ -57,7 +59,7 @@ static void EilFootWorkLandOn(EilFootWork *footwork)
 {
     if (footwork->landing != LANDING_ON && footwork->landing != LANDING_ON_TO_OFF) {
         footwork->landing = LANDING_ON;
-        footwork->landing_step = 0;
+        footwork->landing_step = LANDING_STEP_BEGIN;
     }
 }
 
@@ -65,7 +67,7 @@ static void EilFootWorkLandOnToOff(EilFootWork *footwork)
 {
     if (footwork->landing != LANDING_ON_TO_OFF) {
         footwork->landing = LANDING_ON_TO_OFF;
-        footwork->landing_step = 0;
+        footwork->landing_step = LANDING_STEP_BEGIN;
     }
 }
 
@@ -73,7 +75,7 @@ static void EilFootWorkLandOff(EilFootWork *footwork)
 {
     if (footwork->landing != LANDING_OFF) {
         footwork->landing = LANDING_OFF;
-        footwork->landing_step = 0;
+        footwork->landing_step = LANDING_STEP_BEGIN;
     }
 }
 
@@ -107,11 +109,11 @@ static void EilFootWorkWhenOff(EilFootWork *footwork, EileenWork *eil)
     float h;
 
     switch (footwork->landing_step) {
-    case 0:
+    case LANDING_STEP_BEGIN:
         footwork->interp_rate = 0.0f;
         footwork->landing_step++;
         /* fall through */
-    case 1:
+    case LANDING_STEP_GO:
         footwork->on_land = 0;
         footwork->interp_rate += 0.3f;
         if (footwork->interp_rate > 1.0f) footwork->interp_rate = 1.0f;
@@ -142,7 +144,7 @@ static void EilFootWorkWhenOn(EilFootWork *footwork, EileenWork *eil)
     float h;
 
     switch (footwork->landing_step) {
-    case 0:                                     /* it comes down: where to? */
+    case LANDING_STEP_BEGIN:                    /* it comes down: where to? */
         sgBoneGetAbsTrans(footwork->handle_bone, goal_pos);
         goal_pos[1] += footwork->handle_dy;
         h = CheckPointSlope(goal_pos, &footwork->land_plane) - FOOT_HEIGHT;
@@ -151,7 +153,7 @@ static void EilFootWorkWhenOn(EilFootWork *footwork, EileenWork *eil)
         footwork->land_height = h;
         footwork->landing_step++;
         /* fall through */
-    case 1:
+    case LANDING_STEP_GO:
         if (foot_handle_result(footwork->handle) == SG_IK_RESULT_BEYOND) {
             sgBoneSetAbsTrans(footwork->handle_bone, footwork->foot_point);
             EilFootWorkLandOnToOff(footwork);
@@ -171,12 +173,12 @@ static void EilFootWorkNormal(EilFootWork *footwork, EileenWork *eil)
     float dy;
 
     switch (footwork->landing_step) {
-    case 0:
+    case LANDING_STEP_BEGIN:
         footwork->handle_dy = 0.0f;
         footwork->interp_rate = 0.0f;
         footwork->landing_step++;
         /* fall through */
-    case 1:
+    case LANDING_STEP_GO:
         footwork->interp_rate += 0.2f;
         if (footwork->interp_rate > 1.0f) footwork->interp_rate = 1.0f;
         sgBoneGetAbsTrans(footwork->handle_bone, goal_pos);
@@ -250,7 +252,7 @@ static float EilFootWorkProcess(EilFootWork *footwork, EileenWork *eil)
 static void EilFootAdjustToGround(EileenWork *eil)
 {
     sfCharacter *chara = eil->chara;
-    sgAnime *anm, *anime;
+    sgAnime *anm, *anime;                       /* anm is never read */
     float h;
     sgVec4 v;
     int frame_no;
@@ -444,7 +446,7 @@ static void EilMachineGunAimingByIK(EileenWork *eil)
 
 /* ---------------------------------------------------------------- for eileen.c and cynthia.c */
 
-/* type: whose skeleton it is, 0 Eileen's (with both of her models), 1 Cynthia's. */
+/* type: whose skeleton it is, EIL_SKELETON_EILEEN (with both of her models) or EIL_SKELETON_CYNTHIA. */
 // PC 0x0043df30
 void EilAnimeInit(EileenWork *eil, void *defailt_anime, int type)
 {
@@ -462,7 +464,7 @@ void EilAnimeInit(EileenWork *eil, void *defailt_anime, int type)
     sgAnimeSetPlayData(anime, defailt_anime);
     sgAnimeUpdateAnimation(anime);
 
-    if (type == 0) {
+    if (type == EIL_SKELETON_EILEEN) {
         handle_no = EIL_BONE_IK_FOOT_L;
         foot_no = EIL_BONE_FOOT_L;
     } else {
@@ -473,7 +475,7 @@ void EilAnimeInit(EileenWork *eil, void *defailt_anime, int type)
     EilFootWorkConstruct(&left_footwork, handle, sgAnimeBone(anime, foot_no));
     sgIKHandleSetReachConstraint(handle, 0.98f);
 
-    if (type == 0) {
+    if (type == EIL_SKELETON_EILEEN) {
         handle_no = EIL_BONE_IK_FOOT_R;
         foot_no = EIL_BONE_FOOT_R;
     } else {
@@ -593,6 +595,13 @@ void EilAnimeSetLink(EileenWork *eil, int anime_no0, int anime_no1)
     eil->anime_end = 0;
 }
 
+/* the steps of EilAnimeTest (sfObj.step_s), after EIL_STEP_BEGIN: each waits for the button, or begins what the next one shows */
+#define TEST_WAIT               1
+#define TEST_BEGIN_WALK         2
+#define TEST_WALK               3
+#define TEST_BEGIN_LIMP         4
+#define TEST_LIMP               5
+
 /* The developers' test: a button goes on from one animation to the next. Never runs: nothing asks for EIL_ACTION_ANIME_TEST. */
 // PC 0x0043e2f0
 void EilAnimeTest(sfObj *obj)
@@ -601,24 +610,24 @@ void EilAnimeTest(sfObj *obj)
     sfAnimeControl *anm_ctrl = eil->anm_ctrl;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         EilAnimeSet(eil, EIL_ANIME_WAIT);
         /* fall through */
-    case 1:
+    case TEST_WAIT:
         if (sfPadGetTrigger(0) & SF_PAD_DECIDE) obj->step_s++;
         break;
-    case 2:
+    case TEST_BEGIN_WALK:
         eil->anm_slot = sfAnimeControlLinkMix(anm_ctrl, EilDataAnime(EIL_ANIME_WALK), EilDataAnime(EIL_ANIME_RUN));
         obj->step_s++;
         /* fall through */
-    case 3:
+    case TEST_WALK:
         if (sfPadGetTrigger(0) & SF_PAD_DECIDE) obj->step_s++;
         break;
-    case 4:
+    case TEST_BEGIN_LIMP:
         eil->anm_slot = sfAnimeControlLinkMix(anm_ctrl, EilDataAnime(EIL_ANIME_LIMP), EilDataAnime(EIL_ANIME_LIMP_RUN));
         obj->step_s++;
         /* fall through */
-    case 5:
+    case TEST_LIMP:
         if (sfPadGetTrigger(0) & SF_PAD_DECIDE) obj->step_s++;
         break;
     }

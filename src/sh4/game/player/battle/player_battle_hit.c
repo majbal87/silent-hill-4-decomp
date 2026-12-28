@@ -12,7 +12,8 @@
 
 typedef struct {                                /* what a kind of hit does to him */
     int front;                                  /* 00 his motion when it comes from in front of him ... */
-    int back;                                   /* 04 ... and from behind: numbers of motions, as in PLAYER_ANIME_... */
+    int back;                                   /* 04 ... and from behind. Numbers of motions, counted as PLAYER_ANIME_... (player.h), but those of dam_tbl,
+                                                   0x41 to 0x57, have no names there: only the first has one, PLAYER_ANIME_HIT */
     float stag_dist;                            /* 08 how far he is pushed, for each second */
     float stag_time;                            /* 0c for how many seconds */
 } DamageTable;                                  /* 0x10 bytes */
@@ -38,14 +39,14 @@ static int damage_type_to_se[17] = {
     PLAYER_SE_HURT, 0
 };
 static DamageTable dam_tbl[17] = {
-    { 0x0, 0x0, 0.0f, 0.0f },                   /* 0 no attack of an enemy */
-    { 0x41, 0x43, METER(0.75f), 0.766f },       /* 1 he staggers: a twin's jump, a shot */
-    { 0x42, 0x44, 0.0f, 0.0f },                 /* 2 */
-    { 0x45, 0x47, METER(0.75f), 0.766f },       /* 3 staggers: a twin's hand, Walter's pipe */
-    { 0x46, 0x48, 0.0f, 0.0f },                 /* 4 */
-    { 0x49, 0x4b, METER(0.75f), 0.7f },         /* 5 staggers: a dog's bite */
-    { 0x4a, 0x4c, 0.0f, 0.0f },                 /* 6 */
-    { 0x4d, 0x4e, 0.0f, 0.0f },                 /* 7 a Buzz pecks him or sucks his blood */
+    { 0x0, 0x0, 0.0f, 0.0f },                   /* HIT_TYPE_NONE: no attack of an enemy */
+    { 0x41, 0x43, METER(0.75f), 0.766f },       /* STAGGER_1: a twin's jump, a shot */
+    { 0x42, 0x44, 0.0f, 0.0f },                 /* FLINCH_1: a leech, the dive of a Buzz */
+    { 0x45, 0x47, METER(0.75f), 0.766f },       /* STAGGER_2: a twin's hand, Walter's pipe */
+    { 0x46, 0x48, 0.0f, 0.0f },                 /* FLINCH_2: a twin's turn */
+    { 0x49, 0x4b, METER(0.75f), 0.7f },         /* STAGGER_3: a dog's bite */
+    { 0x4a, 0x4c, 0.0f, 0.0f },                 /* FLINCH_3: the headbutt of a ghost (MULTI), Walter's chainsaw */
+    { 0x4d, 0x4e, 0.0f, 0.0f },                 /* PECK: a Buzz pecks him or sucks his blood */
     { 0x41, 0x43, METER(1.75f), 0.8f },         /* HIT_TYPE_BLAST: BAK_FAT_BOMB, BAK_GHOSTSTAIN_FLICK */
     { 0x4f, 0x55, METER(2.5f), 1.266f },        /* HIT_TYPE_THROWN: BAK_KABE_STRIKE */
     { 0x50, 0x56, METER(2.25f), 1.7f },         /* 10 BAK_KABE_HEADBUTT */
@@ -64,6 +65,8 @@ static int range_data_num;
 static RangeData range_data[32];
 
 /* the last hit, for player_battle_damage.c */
+#define HIT_FROM_FRONT  0
+#define HIT_FROM_BEHIND 1
 static int stag_hit_num;                        /* set to 0 and never read */
 static float stag_time[PLAYER_MAX];             /* seconds he is still pushed */
 static int dam_type[PLAYER_MAX];                /* HIT_TYPE_... */
@@ -71,7 +74,7 @@ static float stag_dir[PLAYER_MAX];              /* the direction he is pushed in
 static sgVec4 dam_pos[PLAYER_MAX];              /* where it came from; never read */
 static float stag_dist;                         /* how far he is pushed, for each second */
 static float total_bak[PLAYER_MAX];             /* what PlayerBattleHitRangeProc returned last */
-static int dam_dir[PLAYER_MAX];                 /* 0: from in front, 1: from behind */
+static int dam_dir[PLAYER_MAX];                 /* HIT_FROM_...: where the hit came from */
 
 /* Returns 1 for the attacks whose direction is counted from where they come from, even if they have one of their own. */
 static int dir_from_origin(BattleAttackKind kind)
@@ -88,7 +91,7 @@ void PlayerBattleHitInitLWork(void)
     lwork.attack_num = 0;
     lwork.nohit_time = 0.0f;
     stag_time[0] = 0.0f;
-    dam_type[0] = 0;
+    dam_type[0] = HIT_TYPE_NONE;
 }
 
 /* For so many seconds nothing hits him or takes hold of him, except the bite of the dogs. 1.6 times as long at the easy level and below.
@@ -96,7 +99,7 @@ void PlayerBattleHitInitLWork(void)
 // PC 0x0053e380
 void PlayerBattleHitSetNoHitTime(float time)
 {
-    if (GameGetGameLevel() <= 1) lwork.nohit_time = 1.6f * time;
+    if (GameGetGameLevel() <= ACTION_LEVEL_EASY) lwork.nohit_time = 1.6f * time;
     else lwork.nohit_time = time;
 }
 
@@ -171,8 +174,8 @@ static int battle_hit(BattleHit *b_hit, int hit_type)
     dir_is = BattleHitGetDirection(b_hit, bh_dir);
     if (from || !dir_is) atn = sgMathAtan2F(p->v_pos[0] - pos[0], p->v_pos[2] - pos[2]);
     else atn = sgMathAtan2F(bh_dir[0], bh_dir[2]);
-    if (sgMathCosF(p->rot[1] - atn) < 0.0f) dam_dir[0] = 0;
-    else dam_dir[0] = 1;
+    if (sgMathCosF(p->rot[1] - atn) < 0.0f) dam_dir[0] = HIT_FROM_FRONT;
+    else dam_dir[0] = HIT_FROM_BEHIND;
     stag_dir[0] = sgMathAngleRegulateF(atn);
     stag_time[0] = dam_tbl[hit_type].stag_time;
     stag_hit_num = 0;
@@ -181,7 +184,7 @@ static int battle_hit(BattleHit *b_hit, int hit_type)
     else shock = 1.0f;
     stag_dist = shock * dam_tbl[hit_type].stag_dist;
 
-    r = PlayerDamage(0, BattleHitGetDamage(b_hit));
+    r = PlayerDamage(PLAYER_HENRY, BattleHitGetDamage(b_hit));
     if (BattleHitGetKind(b_hit) != BAK_FAT_SING && BattleHitGetKind(b_hit) != BAK_GHOSTSTAIN_FLICK) hit_blood(p, pos, BattleHitGetShock(b_hit));
     if (BattleHitGetKind(b_hit) == BAK_BUZZ_BLOODSUCK) {        /* a Buzz begins to suck; PlayerBattleDamageBuzzBloodsuck goes on with the blood */
         player_battle_work.special_obj = BattleHitGetOrigin(b_hit);
@@ -205,7 +208,7 @@ static int battle_hit(BattleHit *b_hit, int hit_type)
 int PlayerBattleHitSearchAttack(void)
 {
     int ret = 0;
-    int hit;
+    int hit;                                    /* never read */
     int i;
     float near_dist = 999999.9f;
     BattleHit *b_hit;
@@ -264,17 +267,18 @@ int PlayerBattleHitByType(float damage, int hit_type, float *origin)
     dam_type[0] = hit_type;
 
     atn = sgMathAtan2F(p->v_pos[0] - origin[0], p->v_pos[2] - origin[2]);
-    if (sgMathCosF(p->rot[1] - atn) < 0.0f) dam_dir[0] = 0;
-    else dam_dir[0] = 1;
+    if (sgMathCosF(p->rot[1] - atn) < 0.0f) dam_dir[0] = HIT_FROM_FRONT;
+    else dam_dir[0] = HIT_FROM_BEHIND;
     stag_dir[0] = sgMathAngleRegulateF(atn);
     stag_time[0] = dam_tbl[hit_type].stag_time;
     stag_hit_num = 0;
     stag_dist = dam_tbl[hit_type].stag_dist;
 
-    r = PlayerDamage(0, damage);
-    if (hit_type == 1 || hit_type == 3 || hit_type == 5 || (hit_type >= HIT_TYPE_BLAST && hit_type <= HIT_TYPE_THROWN_LAST)) {
+    r = PlayerDamage(PLAYER_HENRY, damage);
+    if (hit_type == HIT_TYPE_STAGGER_1 || hit_type == HIT_TYPE_STAGGER_2 || hit_type == HIT_TYPE_STAGGER_3
+        || (hit_type >= HIT_TYPE_BLAST && hit_type <= HIT_TYPE_THROWN_LAST)) {
         hit_blood(p, origin, 100.0f);
-    } else if (hit_type <= 7) {
+    } else if (hit_type <= HIT_TYPE_PECK) {
         hit_blood(p, origin, 50.0f);
     }
 
@@ -661,6 +665,6 @@ int PlayerBattleHitGetType(int player_type) { return dam_type[player_type]; }
 // PC 0x0053f770
 int PlayerBattleHitGetMotion(int player_type)
 {
-    if (dam_dir[player_type]) return dam_tbl[dam_type[player_type]].back;
+    if (dam_dir[player_type] != HIT_FROM_FRONT) return dam_tbl[dam_type[player_type]].back;
     else return dam_tbl[dam_type[player_type]].front;
 }

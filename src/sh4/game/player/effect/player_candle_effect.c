@@ -226,12 +226,12 @@ int PlayerCandleEffectDraw(float *pos, int id_flame, int id_glow, int alpha, flo
     }
     col = alpha << 24 | 0x808080;
 
-    if (gamew.stage != GAME_STAGE_PAST_HOME || (gamew.scene != 21 && gamew.scene != 25)) {     /* two scenes have no glow */
+    if (gamew.stage != GAME_STAGE_PAST_HOME || (gamew.scene != SCENE_CM21_OLD_ROOM_302 && gamew.scene != 25)) {     /* two scenes have no glow */
         for (i = 0; i < 2; i++) {
             g_vec[i][0] = SCR_X(g_vec[i][0]);
             g_vec[i][1] = SCR_Y(g_vec[i][1]);
         }
-        pcPrimNoZWrite = 1;                     /* below, 0x44 is ALPHA_MIX of sf_filter.h */
+        pcPrimNoZWrite = 1;
         pcPrimClear();
         pcPrimRect(g_vec[0][0], g_vec[0][1], g_vec[1][0], g_vec[1][1], guv->u0, guv->v0, guv->u1, guv->v1, col, col);
         pcPrimDraw(ALPHA_MIX, PRIM_RECT_TEX, TEST_NEAR_ALPHA, 1, tex, -1.0f, -1.0f, 0, g_vec[0][2], 1, PC_SPACE_PS2);

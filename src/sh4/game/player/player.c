@@ -66,7 +66,7 @@ void PlayerInitParam(void)
     playerw[1].wp_last = ITEM_EMPTY;
     PlayerSwordInitAtGameStart();
     PlayerBattleHolyInitAtGameStart();
-    PlayerCurseStepSet(0);
+    PlayerCurseStepSet(0);                      /* CURSE_STEP_NONE in player_battle_curse.c */
 }
 
 /* He leaves the scene, or an event ends it: the player moves him no more, and the fight is over. */
@@ -190,7 +190,7 @@ void PlayerRotNormalize(void)
 }
 
 /* Takes health from him: between 90 and 110 percent of the damage, divided by his defense. Returns 1 if that killed him; what follows from it
-   (PB_STAT_DEAD) is up to the caller. Nothing at level 0, which GameSetGameLevel never sets. */
+   (PB_STAT_DEAD) is up to the caller. Nothing at ACTION_LEVEL_BEGINNER, which GameSetGameLevel never sets. */
 // PC 0x0052d0b0
 int PlayerDamage(int num, float damage)
 {
@@ -199,7 +199,7 @@ int PlayerDamage(int num, float damage)
     float mult;
 
     if (playerw[num].invincible) return 0;
-    if (GameGetGameLevel() == 0) return 0;
+    if (GameGetGameLevel() == ACTION_LEVEL_BEGINNER) return 0;
     mult = sgMathRandF() * 0.2f + 0.9f;
     life -= damage * mult / def;
     if (life < 0.0f || life == 0.0f) {
@@ -254,8 +254,8 @@ void PlayerRecover(int num, float recov)
 void PlayerRecoverByAmpule(int num)
 {
     PlayerRecover(num, 50.0f);
-    if (GameGetGameLevel() <= 1) playerw[num].ampule_time = 80.0f;
-    else if (GameGetGameLevel() >= 3) playerw[num].ampule_time = 50.0f;
+    if (GameGetGameLevel() <= ACTION_LEVEL_EASY) playerw[num].ampule_time = 80.0f;
+    else if (GameGetGameLevel() >= ACTION_LEVEL_HARD) playerw[num].ampule_time = 50.0f;
     else playerw[num].ampule_time = 60.0f;
 }
 
@@ -268,10 +268,10 @@ void PlayerRecoverByAidKit(int num)
     float minimum;
     float recov;
 
-    if (GameGetGameLevel() <= 1) {
+    if (GameGetGameLevel() <= ACTION_LEVEL_EASY) {
         minimum = 50.0f;
         recov = lst * 0.75f;
-    } else if (GameGetGameLevel() >= 3) {
+    } else if (GameGetGameLevel() >= ACTION_LEVEL_HARD) {
         minimum = 30.0f;
         recov = lst * 0.45f;
     } else {

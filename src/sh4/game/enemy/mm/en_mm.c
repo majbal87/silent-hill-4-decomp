@@ -1,10 +1,11 @@
 /* sh4/game/enemy/mm/en_mm.c: MM, the worm. It does not attack; it lies where it is and is in the way, for in every frame its body becomes walls of
    the map (EnemyMmPostincludeWall). It cannot be killed: its health always comes back. The less it has, the slower and quieter it is.
 
-   EnemyObjType2 says how it behaves. 0 and 1 are the usual worms, in the subway and in the forest; a hit disturbs them, and 1 loses blood (subway,
-   scene 5). 2, 3 and 4 lie together in scene 32 of the water prison; there a hit plays no animation of its own, but makes 4 go in. 4 comes out of one
-   of six places and goes in again after a while. EnemyObjType tells apart the worms of one scene, which have animations of their own
-   (en_modeldata.c). They all wear the same made picture as their skin (texture/en_tex_earthworm.c); the one with type 0 moves and draws it. */
+   EnemyObjType2 says how it behaves (en_mm.h). MM_USUAL and MM_BLEEDS are the usual worms, in the subway and in the forest; a hit disturbs them, and
+   MM_BLEEDS loses blood (subway, scene 5). The other three lie together in scene 32 of the water prison; there a hit plays no animation of its own,
+   but makes MM_COMES_AND_GOES go in. That one comes out of one of six places and goes in again after a while. EnemyObjType tells apart the worms of
+   one scene, which have animations of their own (en_modeldata.c). They all wear the same made picture as their skin (texture/en_tex_earthworm.c);
+   the one of MM_TYPE_SKIN moves and draws it. */
 #include "en_mm.h"
 #include "sg_utility.h"
 #include "en_hit_effect.h"
@@ -15,8 +16,24 @@
 
 #define HIT_SIZE METER(0.6f)                /* radius of the spheres that can be hit */
 
+/* sub steps of STAY, after ENEMY_SUB_STEP_BEGIN: the first two for MM_USUAL, MM_BLEEDS and MM_CALM, the next two for MM_CALM_PAUSES, the last four
+   for MM_COMES_AND_GOES */
+#define STAY_CHOOSE     1
+#define STAY_KEEP       2
+#define STAY_PLAY       3
+#define STAY_PAUSE      4
+#define STAY_APPEAR     5
+#define STAY_COMING_OUT 6
+#define STAY_LIE        7
+#define STAY_GOING_IN   8
+/* sub steps of DAMAGE, after ENEMY_SUB_STEP_BEGIN */
+#define DAMAGE_HURT       1
+#define DAMAGE_NO_HEALTH  2                 /* the same, but its health is gone */
+#define DAMAGE_WEAK_BEGIN 3
+#define DAMAGE_WEAK       4
+
 static const EnemySoundTypeControlData mmz_sound = { EN_SOUND_TYPE_MMZ, 1.5f, 1.5f, { SE_MM_LOOP } };
-static const sgVec4 mz32_appear_pos[6] = {              /* where the worm with EnemyObjType2 4 comes out */
+static const sgVec4 mz32_appear_pos[6] = {              /* where the worm of MM_COMES_AND_GOES comes out */
     { -1100.0f, 0.0f, 800.0f, 0.0f }, { -700.0f, 0.0f, 1800.0f, 0.0f }, { -200.0f, 0.0f, 2300.0f, 0.0f }, { -400.0f, 0.0f, 2300.0f, 0.0f },
     { 700.0f, 0.0f, 2000.0f, 0.0f }, { 700.0f, 0.0f, 1300.0f, 0.0f }
 };
@@ -91,7 +108,7 @@ void EnemyMmConstruct(sfObj *obj)
     if (etype == ENEMY_MANAGE_ENTRY_TYPE_ALREADY) EnemyMmDataExtract(obj);
     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
     EnemySoundTypeEntry(obj, EN_SOUND_TYPE_MMZ);
-    if (EnemyObjType2(obj) == 4) EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
+    if (EnemyObjType2(obj) == MM_COMES_AND_GOES) EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
     i = block_hit_type();
     if (i) ew->block_hit = EnemyBlockHitMake(block_hit_list[i], MH_MATERIAL_NIKU);
 }
@@ -105,7 +122,7 @@ void EnemyMmHandle(sfObj *obj)
     EnemyMmPostincludeWall(obj);
     EnemyMmSetHitParts(obj);
     EnemyClExecMove(obj);
-    if (EnemyObjType(obj) == 0) EnemyTexEarthwormMove();
+    if (EnemyObjType(obj) == MM_TYPE_SKIN) EnemyTexEarthwormMove();
     EnemySystemPutAway();
 }
 
@@ -115,7 +132,7 @@ void EnemyMmDraw(sfObj *obj)
     if (EnemyCheckConditionForDraw(obj)) {
         EnemyObjDrawCommonHandle(obj);
         EnemyTexEarthwormSetModelData(EnemyObjCharaModel(obj));
-        if (EnemyObjType(obj) == 0) EnemyTexEarthwormLoad();
+        if (EnemyObjType(obj) == MM_TYPE_SKIN) EnemyTexEarthwormLoad();
         EnemySystemPutAway();
         EnemyCharaDrawDirectNN(EnemyObjChara(obj));
     } else {
@@ -174,7 +191,7 @@ static void EnemyMmControl(sfObj *obj)
     case EN_MM_STEP_STAY: EnemyMmControlStay(obj); break;
     case EN_MM_STEP_DAMAGE: EnemyMmControlDamage(obj); break;
     }
-    if (EnemyObjType2(obj) >= 2) EnemyMmScaleControl(obj);
+    if (EnemyObjType2(obj) >= MM_CALM) EnemyMmScaleControl(obj);
     if (EnemyObjCondition(obj) != ENEMY_CONDITION_DAMAGE) {
         EnemyBattleAddHPDT(obj, EnemyParameterAutoRecover(ENEMY_KIND_MM, 0));
         d = sgMathMaxF(EnemyBattleHPRate(obj) * 0.01f, 0.1f);           /* the weaker, the slower and quieter */
@@ -197,7 +214,7 @@ static void EnemyMmControlInit(sfObj *obj)
     EnemyObjSetStep(obj, EN_MM_STEP_STAY);
 }
 
-/* It lies there and moves. Sub steps 1 and 2 are for EnemyObjType2 0 to 2, 3 and 4 for the worm with number 3, 5 to 8 for the one with number 4. */
+/* It lies there and moves; the three sorts of worms each in their own way, see STAY_... */
 // PC 0x004ab8a0
 static void EnemyMmControlStay(sfObj *obj)
 {
@@ -209,21 +226,21 @@ static void EnemyMmControlStay(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyMmSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         switch (EnemyObjType2(obj)) {
-        case 3:
-            EnemyObjSetSubStep(obj, 3);
+        case MM_CALM_PAUSES:
+            EnemyObjSetSubStep(obj, STAY_PLAY);
             return;
-        case 4:
-            EnemyObjSetSubStep(obj, 5);
+        case MM_COMES_AND_GOES:
+            EnemyObjSetSubStep(obj, STAY_APPEAR);
             return;
         }
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* chooses an animation; a new one begins somewhere in the middle */
-        if (EnemyObjType2(obj) < 2) n = ftoi(sgMathRandF() * 3.0f);
-        else n = sgMathRandF() < 0.2f ? 1 : 0;
+    case STAY_CHOOSE:                       /* an animation, EN_MM_ANM_NT1 to NT3; a new one begins somewhere in the middle */
+        if (EnemyObjType2(obj) < MM_CALM) n = ftoi(sgMathRandF() * 3.0f);
+        else n = sgMathRandF() < 0.2f ? EN_MM_ANM_NT2 : EN_MM_ANM_NT1;
         if (EnemyObjAnimeNum(obj) != n) {
             EnemyMmAnimeSet(obj, n);
             n = EnemyAnimeEndFrame(obj);
@@ -232,23 +249,23 @@ static void EnemyMmControlStay(sfObj *obj)
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 2:                                 /* keeps it for five seconds or more */
+    case STAY_KEEP:                         /* keeps it for five seconds or more */
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             ew->timer = 0.0f;
             if (sgMathRandF() < 0.01f) EnemyObjPrevSubStep(obj);
         }
         break;
-    case 3:                                 /* plays one from its beginning */
-        n = sgMathRandF() < 0.1f ? 1 : 0;
+    case STAY_PLAY:                         /* plays one from its beginning */
+        n = sgMathRandF() < 0.1f ? EN_MM_ANM_NT2 : EN_MM_ANM_NT1;
         EnemyMmAnimeSet(obj, n);
         ew->timer = sgMathRandF() * 5.0f + 1.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 4:                                 /* to its end, then waits 1 to 6 seconds */
+    case STAY_PAUSE:                        /* to its end, then waits 1 to 6 seconds */
         if (EnemyAnimeIsEnd(obj) && (ew->timer -= dt) <= 0.0f) EnemyObjPrevSubStep(obj);
         break;
-    case 5:                                 /* comes out at one of the places, with full health */
+    case STAY_APPEAR:                       /* comes out at one of the places, with full health */
         EnemyBattleAddHP(obj, EnemyBattleMaxHP(obj));
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyMmAnimeSet(obj, EN_MM_ANM_NT3);
@@ -256,27 +273,27 @@ static void EnemyMmControlStay(sfObj *obj)
         EnemyClResetPos(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 6:
+    case STAY_COMING_OUT:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyMmAnimeSet(obj, EN_MM_ANM_NT1);
             ew->timer = sgMathRandF() * 20.0f + 10.0f;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 7:                                 /* lies there for 10 to 30 seconds, or until it is hit; then goes in */
+    case STAY_LIE:                          /* lies there for 10 to 30 seconds, or until it is hit; then goes in */
         if ((ew->timer -= dt) <= 0.0f || EnemyBattleHPRate(obj) < 100.0f) {
             EnemyMmAnimeSet(obj, EN_MM_ANM_NT2);
             ew->timer = sgMathRandF() * 5.0f + 1.0f;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 8:                                 /* when it has gone in, stays away for 1 to 6 seconds */
-        if (EnemyAnimeIsEnd(obj) && (ew->timer -= dt) <= 0.0f) EnemyObjSetSubStep(obj, 5);
+    case STAY_GOING_IN:                     /* when it has gone in, stays away for 1 to 6 seconds */
+        if (EnemyAnimeIsEnd(obj) && (ew->timer -= dt) <= 0.0f) EnemyObjSetSubStep(obj, STAY_APPEAR);
         break;
     }
 }
 
-/* It has been hit (EnemyObjType2 0 and 1 only). Without health it goes through sub steps 2 to 4; it only gets health again after that. */
+/* It has been hit (MM_USUAL and MM_BLEEDS only). Without health it goes from DAMAGE_NO_HEALTH to DAMAGE_WEAK; it only gets health again after that. */
 // PC 0x004abbe0
 static void EnemyMmControlDamage(sfObj *obj)
 {
@@ -287,7 +304,7 @@ static void EnemyMmControlDamage(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyMmSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyBattleDamageSynthesize(&bd, obj);
@@ -297,10 +314,10 @@ static void EnemyMmControlDamage(sfObj *obj)
         else EnemyMmAnimeSet(obj, EN_MM_ANM_DAMAGE);
         ew->timer = (100.0f - EnemyBattleHPRate(obj)) * 0.03f + 2.0f;
         if (EnemyBattleHP(obj) > 0.0f) EnemyObjNextSubStep(obj);
-        else EnemyObjSetSubStep(obj, 2);
+        else EnemyObjSetSubStep(obj, DAMAGE_NO_HEALTH);
         break;
     }
-    case 1:                                 /* hurt for 2 to 5 seconds, the longer the weaker it is, or as long as the animation lasts */
+    case DAMAGE_HURT:                       /* for 2 to 5 seconds, the longer the weaker it is, or as long as the animation lasts */
         if (EnemyAnimeIsLoop(obj)) {
             ew->timer -= dt;
             if (ew->timer <= 0.0f) EnemyObjSetStep(obj, EN_MM_STEP_STAY);
@@ -308,7 +325,7 @@ static void EnemyMmControlDamage(sfObj *obj)
             EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_MM_STEP_STAY);
         }
         break;
-    case 2:                                             /* its hp are gone */
+    case DAMAGE_NO_HEALTH:
         if (EnemyAnimeIsLoop(obj)) {
             ew->timer -= dt;
             if (ew->timer <= 0.0f) EnemyObjNextSubStep(obj);
@@ -316,9 +333,9 @@ static void EnemyMmControlDamage(sfObj *obj)
             EnemyEventSetNextSubStep(EnemyEDAnimeIsEnd, obj, obj);
         }
         break;
-    case 3:                                 /* then it hardly moves, for 5 to 20 seconds (sub step 4) */
+    case DAMAGE_WEAK_BEGIN:                 /* then it hardly moves, for 5 to 20 seconds (DAMAGE_WEAK) */
         ew->timer = sgMathRandF() * 15.0f + 5.0f;
-        if (EnemyObjType2(obj) == 1 && ew->bloodpool < 3) {
+        if (EnemyObjType2(obj) == MM_BLEEDS && ew->bloodpool < 3) {
             float *pos;
             sgVec4 vec;
             EnemyMeasureResult mres;
@@ -332,7 +349,7 @@ static void EnemyMmControlDamage(sfObj *obj)
         EnemyMmAnimeSet(obj, ftoi(sgMathRandF() * 3.0f));
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 4:
+    case DAMAGE_WEAK:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) EnemyObjSetStep(obj, EN_MM_STEP_STAY);
         break;
@@ -350,8 +367,8 @@ static void EnemyMmAnimeSet(sfObj *obj, int anime)
 
     old_anime = EnemyObjAnimeNum(obj);
     type = EnemyObjType2(obj);
-    if (type == 4 && anime == EN_MM_ANM_NT2) EnemyAnimeSetInterWithTime(obj, anime, 0.5f);
-    else if (type == 3 || type == 4) EnemyAnimeSetForce(obj, anime);
+    if (type == MM_COMES_AND_GOES && anime == EN_MM_ANM_NT2) EnemyAnimeSetInterWithTime(obj, anime, 0.5f);
+    else if (type == MM_CALM_PAUSES || type == MM_COMES_AND_GOES) EnemyAnimeSetForce(obj, anime);
     else if (anime < EN_MM_ANM_DAMAGE && old_anime < EN_MM_ANM_DAMAGE) EnemyAnimeSetInterWithTime(obj, anime, 2.0f);
     else if (EnemyAnimeMixerRatio(obj) >= 0.1f) EnemyAnimeSetInterWithTime(obj, anime, 0.5f);
     d = sgMathMaxF(EnemyBattleHPRate(obj) * 0.01f, 0.1f);
@@ -359,7 +376,7 @@ static void EnemyMmAnimeSet(sfObj *obj, int anime)
     EnemySoundTypeChangeVolume(obj, EN_SOUND_TYPE_MMZ, d);
 }
 
-/* Gives its parts their thickness, which is always 1 (EnemyMmControlInit), in EnemyObjType2 2 to 4. */
+/* Gives its parts their thickness, which is always 1 (EnemyMmControlInit), from MM_CALM on. */
 // PC 0x004ab1d0
 static void EnemyMmAnimeUpdateHook(sfObj *obj)
 {
@@ -370,9 +387,9 @@ static void EnemyMmAnimeUpdateHook(sfObj *obj)
     float f;
 
     switch (EnemyObjType2(obj)) {
-    case 0: case 1:
+    case MM_USUAL: case MM_BLEEDS:
         return;
-    case 4:
+    case MM_COMES_AND_GOES:
         f = EnemyAnimeNowFrameF(obj);
         if (EnemyObjAnimeNum(obj) == EN_MM_ANM_NT2 && f > 71.0f && f < 72.0f) {     /* never shown between these two frames */
             EnemyAnimeSetFrame(obj, 72);
@@ -400,7 +417,7 @@ static void EnemyMmScaleControl(sfObj *obj)
 
 static void EnemyMmSetEventDamageCheck(sfObj *obj)
 {
-    if (EnemyObjType2(obj) < 2) EnemyEventSetChangeStep(EnemyEDBattleDamageCheck, obj, obj, EN_MM_STEP_DAMAGE);
+    if (EnemyObjType2(obj) < MM_CALM) EnemyEventSetChangeStep(EnemyEDBattleDamageCheck, obj, obj, EN_MM_STEP_DAMAGE);
     else EnemyEventSet(EnemyEDBattleDamageCheck, obj, EnemyEDMmDamage, obj);
 }
 
@@ -510,7 +527,7 @@ static void EnemyMmSetHitParts(sfObj *obj)
     sgFree(0, pos_base);
 }
 
-/* A hit that only takes health; number 4 goes in because of it (EnemyMmControlStay). */
+/* A hit that only takes health; MM_COMES_AND_GOES goes in because of it (EnemyMmControlStay). */
 // PC 0x004ab650
 static void EnemyEDMmDamage(void *obj, int result)
 {

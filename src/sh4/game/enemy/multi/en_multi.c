@@ -26,21 +26,67 @@ enum { MULTI_BONE_BODY = 8, MULTI_BONE_CHEST = 9, MULTI_BONE_HEAD = 0xb, MULTI_B
 #define FLOAT_HEIGHT METER(0.9f)                        /* its middle floats this high above the floor, at full size ... */
 #define NORMAL_HEIGHT (-FLOAT_HEIGHT)                   /* ... and as EnemyGhostCommonResetHeight wants it: y points down */
 #define CHEST_HEIGHT METER(-1.0f)                       /* from Henry's feet: the way to him is tested at this height */
-#define BODY_SIZE 80.0f                                 /* 40 cm: radius of the ball it bumps into others with; also how high its middle is when it lies */
+#define BODY_SIZE 80.0f                                 /* 40 cm: radius of the ball it bumps into others with; also the height of its middle when
+                                                           it lies */
 #define BODY_SIZE_SEIZE 120.0f                          /* the same while it holds him */
 
-/* sub steps that other functions ask for too (those of DAMAGE: EnemyMultiSubStepDamage) */
-#define ATTACK_MISSED   4                               /* also of ATTACK2 */
-#define THROUGH_INSIDE  999                             /* it is in the wall */
-#define DOWN_LIE        1
-#define DOWN_RISE       2                               /* too late for the sword */
-#define DOWN_GET_UP     3
-#define DOWN_REMEMBERED 98                              /* these two begin the step: it lay here already ... */
-#define DOWN_RELEASED   99                              /* ... or the sword has been pulled out */
-#define EXORCISM_FALL   1
-#define EXORCISM_LIE    2
-#define EXORCISM_RISE   3
-#define FINISHED_NOW    99                              /* begins the step: he has just begun to pin it down. 0: it is found like that */
+/* EnemyParameterAttackPoint: which of its numbers */
+#define ATTACK_POINT_SEIZE 1                            /* ATTACK, by the heart */
+#define ATTACK_POINT_BITE  2                            /* ATTACK2 */
+
+/* how it moves in this frame: in WANDER ... */
+#define WANDER_MOVE_ON   0                              /* toward target */
+#define WANDER_MOVE_NONE 1
+#define WANDER_MOVE_BACK 2
+/* ... and in CHASE */
+#define CHASE_MOVE_TURN  0                              /* turns to him and goes forwards */
+#define CHASE_MOVE_NONE  1
+#define CHASE_MOVE_AHEAD 2                              /* forwards, as it is turned already */
+#define CHASE_MOVE_BACK  3
+
+/* sub steps (EnemyObjSubStep), named after their step; those of DAMAGE: EnemyMultiSubStepDamage. EnemyObjNextSubStep and ...PrevSubStep go to the
+   number after and before. THROUGH_WALL (but for THROUGH_INSIDE), CHASE_IN_WALL and APPEAR_FROM_WALL have those of en_ghost_common_control.c */
+#define INIT_AT_POINT         1                         /* never: begins at a ghost point (EnemyMultiConstruct), but no MULTI is placed so */
+#define WANDER_CHOOSE         1
+#define WANDER_FORWARDS       2
+#define WANDER_STAY           3
+#define WANDER_BACKWARDS      4
+#define CHASE_STRAIGHT        1
+#define CHASE_STAY            2
+#define CHASE_BACKWARDS       3
+#define CHASE_PATH            4
+#define CHASE_ROUND_ROOM      5                         /* never used: only for a round room of the water prison */
+#define CHASE_HEIGHT          6
+#define CHASE_TO_SHAFT        7                         /* these two: IS_SHAFT_SCENE */
+#define CHASE_SHAFT           8
+#define RISE_GO               1
+#define RISE_WAIT             2
+#define ATTACK_REACH          1                         /* these four also of ATTACK2 */
+#define ATTACK_HOLD           2
+#define ATTACK_LET_GO         3
+#define ATTACK_MISSED         4
+#define LEAVE_TO_HIS_BACK     1
+#define LEAVE_STRAIGHT        2
+#define LEAVE_BACKWARDS       3
+#define PUSH_FLINCH           1
+#define PUSH_END              2
+#define ESCAPE_BACKWARDS      1
+#define ROUND_GO              1
+#define THROUGH_INSIDE        999                       /* it is in the wall */
+#define DOWN_LIE              1
+#define DOWN_RISE             2                         /* too late for the sword */
+#define DOWN_GET_UP           3
+#define DOWN_REMEMBERED       98                        /* these two begin the step: it lay here already ... */
+#define DOWN_RELEASED         99                        /* ... or the sword has been pulled out */
+#define EXORCISM_FALL         1
+#define EXORCISM_LIE          2
+#define EXORCISM_RISE         3                         /* like DOWN_RISE */
+#define EXORCISM_GET_UP       4
+#define FINISHED_WRITHE       1
+#define FINISHED_LIE          2
+#define FINISHED_FIRST_SECOND 3                         /* after FINISHED_NOW: a second later it writhes for the first time */
+#define FINISHED_NOW          99                        /* begins the step: he has just begun to pin it down. ..._BEGIN: it is pinned down already */
+#define EVENT_HOLD_KEY        1
 
 static void EnemyMultiSwing(sfObj *obj);
 static void EnemyMultiAnimeSet(sfObj *obj, int anime);
@@ -96,7 +142,7 @@ static EnemyEffectStickyBone multi_sticky_bone[32] = {                      /* t
     { 0x13, { 0, 0, 0 }, 0, 1 }, { 0x13, { 0, 0, 0 }, 0, 1 }, { 0x15, { 0, 0, 0 }, 0, 1 }, { 0x15, { 0, 0, 0 }, 0, 1 }
 };
 static EnemyGhostFeetParameter multi_feet = {
-    { 0x23, 0x24 }, { 7, 4 }, { 0x16, 0xf }, 8,
+    { 0x23, 0x24 }, { 7, 4 }, { 0x16, 0xf }, MULTI_BONE_BODY,
     { 160.0f, 20.0f, 20.0f, PI / 3, PI / 3, PI / 6, PI * 5 / 9, 80.0f, 20.0f, 60.0f, 0.5f, 0.05f, 200.0f }
 };
 static EnemyGhostStainParameter multi_stain_parameter = { METER(0.6f), 200.0f, 3.0f, 1.0f, 2.0f, 6.0f, 1.0f };
@@ -108,11 +154,11 @@ static EnemyGhostWallThroughParameter multi_through_parameter = {           /* i
 };
 static EnemyGhostInWallParameter multi_in_wall_parameter = { 0.5f, 0.02f, 0.1f, 0.0f, METER(8.0f), METER(2.0f), 80.0f };
 static EnemyGhostAppearFromWallParameter multi_appear_parameter = {
-    EN_MULTI_ANM_WA, 0, EN_MULTI_ANM_NT, 3, 0.0f, 100.0f, 100.0f, 400.0f, 200.0f, 0.1f, NORMAL_HEIGHT, 260, SE_GHOST_WALL
+    EN_MULTI_ANM_WA, GHOST_ANIME_COMES_OUT, EN_MULTI_ANM_NT, 3, 0.0f, 100.0f, 100.0f, 400.0f, 200.0f, 0.1f, NORMAL_HEIGHT, 260, SE_GHOST_WALL
 };
 
 /* in the order of EnemyMultiStep */
-static void (*multi_jump_table[18])(sfObj *) = {
+static void (*multi_jump_table[MULTI_STEP_END])(sfObj *) = {
     EnemyMultiControlInit, EnemyMultiControlWander, EnemyMultiControlChase, EnemyMultiControlRise, EnemyMultiControlAttack,
     EnemyMultiControlAttack2, EnemyMultiControlLeave, EnemyMultiControlThroughWall, EnemyMultiControlChaseInWall,
     EnemyMultiControlAppearFromWall, EnemyMultiControlPush, EnemyMultiControlDamage, EnemyMultiControlEscape, EnemyMultiControlRound,
@@ -194,7 +240,7 @@ void EnemyMultiConstruct(sfObj *obj)
             }
             break;
         }
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {          /* the one that holds a key */
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {            /* the one that holds a key */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyObjSetStep(obj, MULTI_STEP_EVENT);
     } else if ((EnemyObjFirstStatus(obj) & ENEMY_PLACE_MASK) == ENEMY_PLACE_WAIT) {     /* in the wall. No MULTI is placed so, or as in the next case */
@@ -204,12 +250,12 @@ void EnemyMultiConstruct(sfObj *obj)
         EnemyObjGetDefaultPos(obj, pos);
         if (pos[1] >= 65536.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
-            EnemyObjSetSubStep(obj, 1);     /* it would come out at the ghost point with the number EnemyObjType2 */
+            EnemyObjSetSubStep(obj, INIT_AT_POINT);      /* it would come out at the ghost point with the number EnemyObjType2 */
         }
     }
     /* it has come after him from another scene, or its place is inside a wall */
     if (EnemyObjCondition(obj) != ENEMY_CONDITION_HIDDEN &&
-        ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj)))) {
+        ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj)))) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyObjSetStep(obj, MULTI_STEP_CHASE_IN_WALL);
@@ -421,7 +467,7 @@ static void EnemyMultiAnimeSet(sfObj *obj, int anime)
         case EN_MULTI_ANM_ROTD:
             if (!cf) {
                 if (EnemyAnimeMixerRatio(obj) < 0.2f) return;
-                EnemyObjSetAnimeNum(obj, -2);   /* a number no animation has: the same one starts again */
+                EnemyObjSetAnimeNum(obj, ANIME_RESTART);
             }
         /* fall through */
         case EN_MULTI_ANM_XXP1:
@@ -616,7 +662,7 @@ static void EnemyMultiControl(sfObj *obj)
 // PC 0x004ad9c0
 static void EnemyMultiControlInit(sfObj *obj)
 {
-    EnemyMultiWork *ew;
+    EnemyMultiWork *ew;                     /* never read */
     float *pos, *ppos;
     EnemySearchPoint *esp;
 
@@ -626,7 +672,7 @@ static void EnemyMultiControlInit(sfObj *obj)
     if (EnemyObjCondition(obj) == ENEMY_CONDITION_HIDDEN) {
         sgVec4 tpos, vec;
         ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
-        if (EnemyObjSubStep(obj) != 0) {    /* never, nor below: only for a ghost point of its own (EnemyMultiConstruct) */
+        if (EnemyObjSubStep(obj) != ENEMY_SUB_STEP_BEGIN) { /* never, nor below: only for a ghost point of its own (EnemyMultiConstruct) */
             esp = EnemySearchPointTmpAllocate();
             EnemySearchAppearPointGet(esp, EnemyObjType2(obj));
             EnemySearchPointGetPos(esp, tpos);
@@ -634,7 +680,7 @@ static void EnemyMultiControlInit(sfObj *obj)
             sgVectorCopy(tpos, pos);
         }
         if (EnemyMeasureTargetDistXZSq(ppos, tpos) < 600.0f * 600.0f && sgMathAbsF(ppos[1] - tpos[1]) < METER(1.6f)) {
-            if (EnemyObjSubStep(obj) != 0 && EnemyGhostCommonSetEnterPointByNum(obj, EnemyObjType2(obj))) {
+            if (EnemyObjSubStep(obj) != ENEMY_SUB_STEP_BEGIN && EnemyGhostCommonSetEnterPointByNum(obj, EnemyObjType2(obj))) {
                 EnemyGhostCommonGetEnterPos(obj, tpos);
                 EnemyGhostCommonGetWallNormal(obj, vec);
                 sgVector3Scale(vec, vec, METER(-2.0f));
@@ -662,16 +708,16 @@ static void EnemyMultiControlWander(sfObj *obj)
     float *pos, *target;
     sgVec4 vec, vec2, rot, trot;
     float dt, r;
-    int nomove;                             /* 0: forwards, 1: stays, 2: backwards */
+    int nomove;                             /* a WANDER_MOVE_... */
 
     ew = EnemyObjWork(obj);
     pos = EnemyObjCharaCenterPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
-    nomove = 0;
+    nomove = WANDER_MOVE_ON;
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStart(obj);
@@ -680,11 +726,11 @@ static void EnemyMultiControlWander(sfObj *obj)
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, EnemyObjCharaScale(obj) * NORMAL_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* chooses where to go: a turn of up to 60 degrees, mostly a small one */
+    case WANDER_CHOOSE:                     /* where to go: a turn of up to 60 degrees, mostly a small one */
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(20.0f) && EnemyGhostCommonCheckNearGhostPoint(pos, METER(5.0f))) {
             EnemyObjSetStep(obj, MULTI_STEP_THROUGH_WALL);
             return;
@@ -697,7 +743,7 @@ static void EnemyMultiControlWander(sfObj *obj)
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 2:                                 /* forwards. After some seconds something else may follow, at random in each frame */
+    case WANDER_FORWARDS:                   /* after some seconds something else may follow, at random in each frame */
         if (ew->timer <= 0.0f) {
             r = sgMathRandF();
             if (r > 0.99f || EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(10.0f)) {
@@ -708,58 +754,58 @@ static void EnemyMultiControlWander(sfObj *obj)
             } else if (r < 0.001f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT);
                 ew->timer = sgMathRandFs() * 2.0f + 4.0f;
-                EnemyObjSetSubStep(obj, 3);
-                nomove = 1;
+                EnemyObjSetSubStep(obj, WANDER_STAY);
+                nomove = WANDER_MOVE_NONE;
             } else if (r < 0.0015f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT2);
                 ew->timer = sgMathRandFs() * 3.0f + 5.0f;
-                EnemyObjSetSubStep(obj, 3);
-                nomove = 1;
+                EnemyObjSetSubStep(obj, WANDER_STAY);
+                nomove = WANDER_MOVE_NONE;
             } else if (r < 0.002f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT3);
                 ew->timer = sgMathRandFs() * 3.0f + 5.0f;
-                EnemyObjSetSubStep(obj, 3);
-                nomove = 1;
+                EnemyObjSetSubStep(obj, WANDER_STAY);
+                nomove = WANDER_MOVE_NONE;
             } else if (r < 0.003f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLKB);
                 EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
                 ew->timer = sgMathRandFs() * 5.0f + 10.0f;
                 ew->timer2 = sgMathRandFs() * 3.0f + 5.0f;
-                EnemyObjSetSubStep(obj, 4);
-                nomove = 2;
+                EnemyObjSetSubStep(obj, WANDER_BACKWARDS);
+                nomove = WANDER_MOVE_BACK;
             }
         }
         break;
-    case 3:                                 /* stays where it is */
-        nomove = 1;
+    case WANDER_STAY:
+        nomove = WANDER_MOVE_NONE;
         if (ew->timer <= 0.0f) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
             ew->timer = sgMathRandFs() * 3.0f + 5.0f;
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, WANDER_FORWARDS);
         } else if (sgMathRandF() < 0.001f) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLKB);
             ew->timer = sgMathRandFs() * 5.0f + 10.0f;
             ew->timer2 = sgMathRandFs() * 3.0f + 5.0f;
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, WANDER_BACKWARDS);
         }
         break;
-    case 4:                                 /* backwards, until the time is over or, after a few seconds, there is a wall behind it */
-        nomove = 2;
-        if (ew->timer <= 0.0f) nomove = 0;
+    case WANDER_BACKWARDS:                  /* until the time is over or, after a few seconds, there is a wall behind it */
+        nomove = WANDER_MOVE_BACK;
+        if (ew->timer <= 0.0f) nomove = WANDER_MOVE_ON;
         EnemyQuatToVectorZ(vec, rot);
         sgVector3Scale(vec, vec, BODY_SIZE);
         sgVector3Sub(vec2, pos, vec);
-        if (ew->timer2 <= 0.0f && EnemyClCheckHitOnlyWall(0, pos, vec2)) nomove = 0;
-        if (!nomove) {
+        if (ew->timer2 <= 0.0f && EnemyClCheckHitOnlyWall(0, pos, vec2)) nomove = WANDER_MOVE_ON;
+        if (nomove == WANDER_MOVE_ON) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
             EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
             ew->timer = sgMathRandFs() * 3.0f + 5.0f;
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, WANDER_FORWARDS);
         }
         break;
     }
 
-    if (!nomove) {                          /* within 1 m of the place: chooses the next one */
+    if (nomove == WANDER_MOVE_ON) {         /* within 1 m of the place: chooses the next one */
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, target, dt * (PI / 3));
         EnemyObjSetCharaRot(obj, rot);
         EnemyGhostCommonSetEventMeasureTargetNearXZ(obj, target, pos, METER(1.0f), EnemyEDMultiWanderResetTarget);
@@ -768,10 +814,10 @@ static void EnemyMultiControlWander(sfObj *obj)
 
     r = EnemyParameterMoveSpeed(ENEMY_KIND_MULTI, EnemyObjParameterType(obj)) * ew->move_speed * dt;
     switch (nomove) {
-    case 1:
+    case WANDER_MOVE_NONE:
         r = 0.0f;
         break;
-    case 2:
+    case WANDER_MOVE_BACK:
         r = -r;
         break;
     }
@@ -780,18 +826,18 @@ static void EnemyMultiControlWander(sfObj *obj)
     EnemyClAddMove(obj, vec);
 }
 
-/* scenes of the building world where it goes up and down in a shaft (sub steps 7 and 8). No MULTI is ever in scene 27 */
+/* scenes of the building world where it goes up and down in a shaft (CHASE_TO_SHAFT, CHASE_SHAFT). No MULTI is ever in scene 27 */
 #define IS_SHAFT_SCENE() (EnemyNowStage() == GAME_STAGE_BUILDING && (EnemyNowScene() == 16 || EnemyNowScene() == 27))
 
-/* Follows the player: straight toward him (sub step 1), or, if there is a wall in between, by the way through the room (4). If he is more than 3 m
-   higher or lower it first has to get to his height (5 to 8). Near him it attacks (EnemyMultiSetEventAttackCheck). */
+/* Follows the player: straight toward him (CHASE_STRAIGHT), or, if there is a wall in between, by the way through the room (CHASE_PATH). If he is more
+   than 3 m higher or lower it first has to get to his height (CHASE_ROUND_ROOM to CHASE_SHAFT). Near him it attacks (EnemyMultiSetEventAttackCheck). */
 // PC 0x004b04d0
 static void EnemyMultiControlChase(sfObj *obj)
 {
     EnemyMultiWork *ew;
     float *pos, *ppos, *target;
     sgVec4 vec, tpos, pposf, rot;
-    int movemode, pt;                       /* movemode 0: turns to him and goes forwards, 1: stays, 2: forwards as it is turned, 3: backwards */
+    int movemode, pt;                       /* movemode: a CHASE_MOVE_... */
     float r, dt, dh;                        /* dh: how much higher or lower he is */
 
     ew = EnemyObjWork(obj);
@@ -804,10 +850,10 @@ static void EnemyMultiControlChase(sfObj *obj)
     dt = EnemySecondPerFrame();
     dh = sgMathAbsF(EnemyObjCharaPos(obj)[1] - ppos[1]);
     pt = EnemyObjParameterType(obj);
-    movemode = 0;
+    movemode = CHASE_MOVE_TURN;
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
@@ -816,45 +862,46 @@ static void EnemyMultiControlChase(sfObj *obj)
         EnemyGhostCommonFeetSwingStart(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, EnemyObjCharaScale(obj) * NORMAL_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         if (dh > METER(3.0f)) {
             if (IS_SHAFT_SCENE() && EnemyClCheckHitOnlyWall(0, pos, pposf)) {
                 EnemyGhostCommonResetHeightTarget(obj, pos[1]);
-                EnemyObjSetSubStep(obj, 7);
-                movemode = 2;
+                EnemyObjSetSubStep(obj, CHASE_TO_SHAFT);
+                movemode = CHASE_MOVE_AHEAD;
                 break;
             }
-            if (EnemyGetFloorNumber(EnemyNowScene()) == 0 && EnemyGetCylinderCenterPos(tpos)) {      /* never: a round room of the water prison */
+            if (EnemyGetFloorNumber(EnemyNowScene()) == GHOST_FLOOR_ANY && EnemyGetCylinderCenterPos(tpos)) {
+                /* never: a round room of the water prison */
                 EnemyGhostCommonResetHeight(obj, METER(-2.0f));
-                EnemyObjSetSubStep(obj, 5);
-                movemode = 2;
+                EnemyObjSetSubStep(obj, CHASE_ROUND_ROOM);
+                movemode = CHASE_MOVE_AHEAD;
                 break;
             }
             sgVectorCopy(tpos, pos);
             tpos[1] = pposf[1];
             if (!EnemyClCheckHitOnlyWall(0, pos, tpos) && !EnemyClCheckHitOnlyWall(0, tpos, pposf)) {
                 EnemyGhostCommonResetHeightTarget(obj, ppos[1] - FLOAT_HEIGHT);
-                EnemyObjSetSubStep(obj, 6);
-                movemode = 2;
+                EnemyObjSetSubStep(obj, CHASE_HEIGHT);
+                movemode = CHASE_MOVE_AHEAD;
                 break;
             }
         }
         ew->timer = 3.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* straight toward him. After three seconds it looks whether the way is free */
+    case CHASE_STRAIGHT:                    /* after three seconds it looks whether the way is free */
         if (ew->timer <= 0.0f) {
             if (dh > METER(3.0f) || !EnemyCheckPlayerArrival(ENEMY_PLAYER_TYPE_PLAYER, pos, CHEST_HEIGHT)) {
                 if (IS_SHAFT_SCENE()) {
                     EnemyGhostCommonResetHeightTarget(obj, pos[1]);
-                    EnemyObjSetSubStep(obj, 7);
-                    movemode = 2;
+                    EnemyObjSetSubStep(obj, CHASE_TO_SHAFT);
+                    movemode = CHASE_MOVE_AHEAD;
                     break;
                 }
-                if (EnemyGetFloorNumber(EnemyNowScene()) == 0 && EnemyGetCylinderCenterPos(tpos)) {  /* never */
+                if (EnemyGetFloorNumber(EnemyNowScene()) == GHOST_FLOOR_ANY && EnemyGetCylinderCenterPos(tpos)) { /* never */
                     EnemyGhostCommonResetHeight(obj, METER(-2.0f));
-                    EnemyObjSetSubStep(obj, 5);
-                    movemode = 2;
+                    EnemyObjSetSubStep(obj, CHASE_ROUND_ROOM);
+                    movemode = CHASE_MOVE_AHEAD;
                     break;
                 }
                 if (dh > METER(3.0f)) {
@@ -862,8 +909,8 @@ static void EnemyMultiControlChase(sfObj *obj)
                     tpos[1] = pposf[1];
                     if (!EnemyClCheckHitOnlyWall(0, pos, tpos) && !EnemyClCheckHitOnlyWall(0, tpos, pposf)) {
                         EnemyGhostCommonResetHeightTarget(obj, ppos[1] - FLOAT_HEIGHT);
-                        EnemyObjSetSubStep(obj, 6);
-                        movemode = 2;
+                        EnemyObjSetSubStep(obj, CHASE_HEIGHT);
+                        movemode = CHASE_MOVE_AHEAD;
                         break;
                     }
                 }
@@ -873,11 +920,11 @@ static void EnemyMultiControlChase(sfObj *obj)
             if (EnemyClCheckHitOnlyWall(0, tpos, pos)) {
                 if (IS_SHAFT_SCENE()) {
                     EnemyGhostCommonResetHeightTarget(obj, pos[1]);
-                    EnemyObjSetSubStep(obj, 7);
-                    movemode = 2;
+                    EnemyObjSetSubStep(obj, CHASE_TO_SHAFT);
+                    movemode = CHASE_MOVE_AHEAD;
                     break;
                 }
-                EnemyObjSetSubStep(obj, 4);
+                EnemyObjSetSubStep(obj, CHASE_PATH);
                 break;
             }
 
@@ -887,38 +934,38 @@ static void EnemyMultiControlChase(sfObj *obj)
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT);
                 ew->timer = sgMathRandFs() * 2.0f + 3.0f;
                 EnemyObjNextSubStep(obj);
-                movemode = 1;
+                movemode = CHASE_MOVE_NONE;
                 break;
             }
             if (r < 0.0015f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT2);
                 ew->timer = sgMathRandFs() * 2.0f + 3.0f;
                 EnemyObjNextSubStep(obj);
-                movemode = 1;
+                movemode = CHASE_MOVE_NONE;
                 break;
             }
             if (r < 0.002f) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_NT3);
                 ew->timer = sgMathRandFs() * 2.0f + 3.0f;
                 EnemyObjNextSubStep(obj);
-                movemode = 1;
+                movemode = CHASE_MOVE_NONE;
                 break;
             }
-            if (r < 0.005f && EnemyGhostCommonMoveMode(obj) != 2) {
+            if (r < 0.005f && EnemyGhostCommonMoveMode(obj) != GHOST_MOVE_FAST) {
                 EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLKB);
                 EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
                 ew->timer = sgMathRandFs() * 3.0f + 7.0f;
                 ew->timer2 = sgMathRandFs() * 2.0f + 5.0f;
-                EnemyObjSetSubStep(obj, 3);
-                movemode = 3;
+                EnemyObjSetSubStep(obj, CHASE_BACKWARDS);
+                movemode = CHASE_MOVE_BACK;
                 break;
             }
         }
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - FLOAT_HEIGHT);
         EnemyMultiSetEventAttackCheck(obj);
         break;
-    case 2:                                 /* stays where it is */
-        movemode = 1;
+    case CHASE_STAY:
+        movemode = CHASE_MOVE_NONE;
         if (ew->timer <= 0.0f) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
             ew->timer = 3.0f;
@@ -930,28 +977,28 @@ static void EnemyMultiControlChase(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* backwards */
-        movemode = 3;
-        if (ew->timer <= 0.0f) movemode = 0;
+    case CHASE_BACKWARDS:
+        movemode = CHASE_MOVE_BACK;
+        if (ew->timer <= 0.0f) movemode = CHASE_MOVE_TURN;
         EnemyQuatToVectorZ(vec, rot);
         sgVector3Scale(vec, vec, BODY_SIZE);
         sgVector3Sub(tpos, pos, vec);
-        if (ew->timer2 <= 0.0f && EnemyClCheckHitOnlyWall(0, pos, tpos)) movemode = 0;
-        if (movemode == 0) {
+        if (ew->timer2 <= 0.0f && EnemyClCheckHitOnlyWall(0, pos, tpos)) movemode = CHASE_MOVE_TURN;
+        if (movemode == CHASE_MOVE_TURN) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
             EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
             ew->timer = 3.0f;
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CHASE_STRAIGHT);
         }
         break;
-    case 4: {                               /* by the way through the room; through a wall if there is none, or if the way leads through one */
+    case CHASE_PATH: {                      /* by the way through the room; through a wall if there is none, or if the way leads through one */
         EnemyMeasureResult mres;
         switch (EnemyGhostCommonSearchPath(obj, target, ppos, pos, BODY_SIZE, METER(2.0f))) {
-        case -1:
-        case 1:
+        case GHOST_PATH_NONE:
+        case GHOST_PATH_WALL_NEAR:
             EnemyObjSetStep(obj, MULTI_STEP_THROUGH_WALL);
             return;
-        case 2:
+        case GHOST_PATH_WALL_FAR:
             if (EnemyObjPlayerDistance(obj) > METER(5.0f)) EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL_H);
             break;
         }
@@ -971,11 +1018,11 @@ static void EnemyMultiControlChase(sfObj *obj)
         if (dh > METER(3.0f)) {
             sgVectorCopy(tpos, pos);
             tpos[1] = ppos[1];
-            if (!EnemyClCheckHitOnlyWall(0, pos, tpos) && !EnemyClCheckHitOnlyWall(0, tpos, pposf)) EnemyObjSetSubStep(obj, 6);
+            if (!EnemyClCheckHitOnlyWall(0, pos, tpos) && !EnemyClCheckHitOnlyWall(0, tpos, pposf)) EnemyObjSetSubStep(obj, CHASE_HEIGHT);
         }
         return;
     }
-    case 5:                                 /* never. In a round room: away from the axis, until nothing is above or below it any more; then RISE */
+    case CHASE_ROUND_ROOM:                  /* never. In a round room: away from the axis, until nothing is above or below it any more; then RISE */
         EnemyGetCylinderCenterPos(tpos);
         tpos[1] = pos[1];
         sgVector3Sub(vec, pos, tpos);
@@ -983,7 +1030,7 @@ static void EnemyMultiControlChase(sfObj *obj)
         sgVector3Scale(vec, vec, 2880.0f);
         sgVector3Add(target, tpos, vec);
         if (dh < METER(2.5f)) {
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CHASE_STRAIGHT);
             return;
         }
         if (r > 2800.0f) {
@@ -996,46 +1043,46 @@ static void EnemyMultiControlChase(sfObj *obj)
         }
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, target, dt * (PI / 2));
         EnemyObjSetCharaRot(obj, rot);
-        movemode = 2;
+        movemode = CHASE_MOVE_AHEAD;
         break;
-    case 6:                                 /* up or down to his height, and on toward him */
+    case CHASE_HEIGHT:                      /* up or down to his height, and on toward him */
         if (dh < METER(2.0f)) {
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CHASE_STRAIGHT);
             return;
         }
-        if (EnemyClCheckHitOnlyWall(0, pos, pposf)) EnemyObjSetSubStep(obj, 4);
+        if (EnemyClCheckHitOnlyWall(0, pos, pposf)) EnemyObjSetSubStep(obj, CHASE_PATH);
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, dt * (PI / 2));
         EnemyObjSetCharaRot(obj, rot);
-        movemode = 2;
+        movemode = CHASE_MOVE_AHEAD;
         break;
-    case 7:                                 /* to the shaft */
+    case CHASE_TO_SHAFT:
         sgVectorCopy(target, pos);
         target[0] = 880.0f;
         target[2] = -880.0f;
         if (EnemyClCheckHitOnlyWall(0, target, pos)) EnemyGhostCommonSetHeightTarget(obj, pos[1] - METER(1.0f));
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, target, dt * (PI / 2));
         EnemyObjSetCharaRot(obj, rot);
-        movemode = 2;
+        movemode = CHASE_MOVE_AHEAD;
         if (pos[0] > 380.0f && pos[0] < 1380.0f && pos[2] > -1380.0f && pos[2] < -380.0f) EnemyObjNextSubStep(obj);
         break;
-    case 8: {                               /* up or down in the shaft. This height does not count: it is set again below */
+    case CHASE_SHAFT: {                     /* up or down in the shaft. This height does not count: it is set again below */
         EnemyMeasureResult mres;
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - METER(1.5f));
         if (EnemyCheckPlayerArrival(ENEMY_PLAYER_TYPE_PLAYER, pos, CHEST_HEIGHT) && dh < METER(2.0f) && EnemyMeasureMyFloor(&mres, obj) &&
             mres.dist < METER(2.0f)) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CHASE_STRAIGHT);
         }
         break;
     }
     }
 
-    if (movemode != 2) EnemyGhostCommonSetHeightTarget(obj, ppos[1] - EnemyObjCharaScale(obj) * FLOAT_HEIGHT);
+    if (movemode != CHASE_MOVE_AHEAD) EnemyGhostCommonSetHeightTarget(obj, ppos[1] - EnemyObjCharaScale(obj) * FLOAT_HEIGHT);
     switch (movemode) {
-    case 0:                                 /* faster while he looks away */
+    case CHASE_MOVE_TURN:                   /* faster while he looks away */
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 3));
         switch (EnemyGhostCommonMoveMode(obj)) {
-        case 2:
+        case GHOST_MOVE_FAST:
             r = EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, pt);
             break;
         default:
@@ -1046,9 +1093,9 @@ static void EnemyMultiControlChase(sfObj *obj)
         sgVector3Scale(vec, vec, r * ew->move_speed * dt);
         EnemyClAddMove(obj, vec);
         break;
-    case 2:
-    case 3:
-        if (movemode == 2) {
+    case CHASE_MOVE_AHEAD:
+    case CHASE_MOVE_BACK:
+        if (movemode == CHASE_MOVE_AHEAD) {
             r = EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, pt);
         } else {
             r = -EnemyParameterMoveSpeed(ENEMY_KIND_MULTI, pt);
@@ -1061,7 +1108,7 @@ static void EnemyMultiControlChase(sfObj *obj)
 }
 
 /* Straight up or down in a round room, to 2 m above the player's feet. Never used: no MULTI is placed in the water prison (EnemyMultiControlChase,
-   sub step 5). */
+   CHASE_ROUND_ROOM). */
 // PC 0x004adb60
 static void EnemyMultiControlRise(sfObj *obj)
 {
@@ -1077,16 +1124,16 @@ static void EnemyMultiControlRise(sfObj *obj)
     dt = EnemySecondPerFrame();
     theight = ppos[1] - METER(2.0f);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL_IW);
         ew->timer = sgMathRandF() * 2.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case RISE_GO:
         if (sgMathAbsF(pos[1] - theight) < METER(1.0f)) EnemyObjNextSubStep(obj);
         break;
-    case 2:
+    case RISE_WAIT:
         ew->timer -= dt;                    /* a second time: EnemyMultiControl does it too */
         if (ew->timer <= 0.0f) EnemyObjSetStep(obj, MULTI_STEP_CHASE);
         break;
@@ -1113,7 +1160,7 @@ static void EnemyMultiControlAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyEventAnnul((int (*)(void *))EnemyClCheckLastCollidePlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
@@ -1138,7 +1185,7 @@ static void EnemyMultiControlAttack(sfObj *obj)
         EnemySoundCallT(obj, SE_GHOST_VOICE);
         EnemyObjSetMode(obj, MULTI_MODE_ATTACK);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStop(obj);
         if (ew->counter) {
@@ -1149,7 +1196,7 @@ static void EnemyMultiControlAttack(sfObj *obj)
         EnemyMultiSetAttackCommand(obj, 2.0f);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* reaches out, and goes on toward him */
+    case ATTACK_REACH:                      /* goes on toward him */
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - METER(1.0f));
         d = dt * (PI / 2);
         if (ew->counter) d *= 4.0f;
@@ -1164,7 +1211,7 @@ static void EnemyMultiControlAttack(sfObj *obj)
         EnemyClAddMove(obj, vec);
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDMultiAttackStep1, obj);
         break;
-    case 2:                                 /* holds him, until he gets free */
+    case ATTACK_HOLD:                       /* until he gets free */
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), ew->attack_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
         if (!EnemyGhostCommonPlayerBattleHitSetHeartPos(tpos)) {
@@ -1174,7 +1221,7 @@ static void EnemyMultiControlAttack(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* lets go */
+    case ATTACK_LET_GO:
     case ATTACK_MISSED:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDMultiAttackEnd, obj);
         break;
@@ -1197,7 +1244,7 @@ static void EnemyMultiControlAttack2(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyEventAnnul((int (*)(void *))EnemyClCheckLastCollidePlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         id = EnemyCommunicationSearch(ENEMY_KIND_ALL, ENEMY_COM_ATTACK, EnemyObjCharaPos(obj));
         if (id && EnemyCommunicationGetObj(id) != obj) {
             EnemyObjSetStep(obj, MULTI_STEP_LEAVE);
@@ -1206,14 +1253,14 @@ static void EnemyMultiControlAttack2(sfObj *obj)
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_ATT2A);
         EnemyObjSetMode(obj, MULTI_MODE_ATTACK);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyMultiSetAttackCommand(obj, 2.0f);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* goes for him */
+    case ATTACK_REACH:                      /* goes for him */
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - METER(1.0f));
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 2));
         EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
@@ -1228,7 +1275,7 @@ static void EnemyMultiControlAttack2(sfObj *obj)
         EnemyClAddMove(obj, vec);
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDMultiAttack2Step1, obj);
         break;
-    case 2:                                 /* holds him, until he gets free */
+    case ATTACK_HOLD:                       /* until he gets free */
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), ew->attack_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
         if (!EnemyGhostCommonPlayerBattleHitSetHeartPos(tpos)) {
@@ -1242,7 +1289,7 @@ static void EnemyMultiControlAttack2(sfObj *obj)
         EnemyObjGetCharaBonePos(obj, MULTI_BONE_HEAD, tpos);
         EnemyBattleAttackChangePos(obj, 0, pos, METER(0.5f));
     /* fall through */
-    case 3:                                 /* lets go */
+    case ATTACK_LET_GO:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDMultiAttackEnd, obj);
         break;
     }
@@ -1267,13 +1314,13 @@ static void EnemyMultiControlLeave(sfObj *obj)
     prot = EnemyGetPlayerRot(ENEMY_PLAYER_TYPE_PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, EnemyObjCharaScale(obj) * NORMAL_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
         EnemyGhostCommonFeetSwingStart(obj);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
@@ -1281,7 +1328,7 @@ static void EnemyMultiControlLeave(sfObj *obj)
         ew->timer2 = 5.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* to behind him, mostly on the side where the ghost is: measuring the room there fails
+    case LEAVE_TO_HIS_BACK:                 /* mostly on the side where the ghost is: measuring the room there fails
                                                    (EnemyClWhichRoundRightOrLeft) */
         sgVector3Sub(vec, ppos, pos);
         vec[1] = 0.0f;
@@ -1298,10 +1345,10 @@ static void EnemyMultiControlLeave(sfObj *obj)
         }
         sgVector3Add(tpos, ppos, vec);
         break;
-    case 2:                                 /* straight on */
+    case LEAVE_STRAIGHT:
         EnemyClSetTargetEvadeWall(tpos, pos, rot, METER(2.0f));
         break;
-    case 3:                                 /* backwards */
+    case LEAVE_BACKWARDS:
         if (EnemyClCheckLastCollidePlayer(obj)) ew->timer2 -= EnemySecondPerFrame() * 2.0f;
         if (ew->timer <= 0.0f) {
             if (EnemyBattleDiceHP(obj, 0.0f, 100.0f) || !EnemyCheckCharaClip(obj)) {
@@ -1329,7 +1376,7 @@ static void EnemyMultiControlLeave(sfObj *obj)
         ew->timer = (sgMathRandF() + 1.0f) * 5.0f;
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLKB);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
-        EnemyObjSetSubStep(obj, 3);
+        EnemyObjSetSubStep(obj, LEAVE_BACKWARDS);
     } else if (ew->timer2 <= 0.0f) {
         EnemyMultiSetEventAttackCheck(obj);
     }
@@ -1351,7 +1398,7 @@ static void EnemyMultiControlThroughWall(sfObj *obj)
     int r;
 
     ew = EnemyObjWork(obj);
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_WLK);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
@@ -1362,43 +1409,45 @@ static void EnemyMultiControlThroughWall(sfObj *obj)
     multi_through_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, EnemyObjParameterType(obj));
     r = EnemyGhostCommonThroughWall(obj, &multi_through_parameter);
     switch (r) {
-    case -1:
+    case GHOST_THROUGH_NO_WAY:
         EnemyObjSetStep(obj, MULTI_STEP_WANDER);
         break;
-    case 1:
+    case GHOST_THROUGH_ON_WAY:
         if (ew->attack_success == 0) EnemyMultiSetEventPlayerCheck(obj);
         break;
-    case 2:
+    case GHOST_THROUGH_INSIDE:
         ew->timer = sgMathRandF() * 2.0f + 1.0f;
         EnemyObjSetSubStep(obj, THROUGH_INSIDE);
         break;
-    case 3:
+    case GHOST_THROUGH_BEHIND:
         EnemyObjSetStep(obj, MULTI_STEP_CHASE);
         break;
     }
 }
 
-/* Moves about inside the wall, ten times as fast as outside, to where it can come out in front of the player. Nothing can hit it meanwhile. */
+/* Moves about inside the wall: at 2.5 times MoveSpeed2, the faster of its two speeds in enemy_parameter.c, until it has found a place to come out in
+   front of the player, then at ten times. (Outside it hunts him at about twice the speed in that table: EnemyMultiMoveSpeedControl.) Nothing can hit
+   it meanwhile. */
 // PC 0x004adc80
 static void EnemyMultiControlChaseInWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjSetMode(obj, MULTI_MODE_IN_WALL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
     }
     multi_in_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, EnemyObjParameterType(obj)) * 10.0f;
     r = EnemyGhostCommonInWall(obj, &multi_in_wall_parameter);
     switch (r) {
-    case 1:
+    case GHOST_IN_WALL_READY:
         EnemyObjSetStep(obj, MULTI_STEP_APPEAR_FROM_WALL);
         break;
-    case 2:
+    case GHOST_IN_WALL_THIN:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, MULTI_STEP_THROUGH_WALL);
         break;
-    case 3:                                 /* never: for points in the room, and no scene has any */
+    case GHOST_IN_WALL_ROOM:                /* never: for points in the room, and no scene has any */
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, MULTI_STEP_CHASE);
         break;
@@ -1413,20 +1462,20 @@ static void EnemyMultiControlAppearFromWall(sfObj *obj)
     int r;
 
     ew = EnemyObjWork(obj);
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjSetMode(obj, MULTI_MODE_APPEAR);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
     }
     multi_appear_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, EnemyObjParameterType(obj));
     r = EnemyGhostCommonAppearFromWall(obj, &multi_appear_parameter);
     switch (r) {
-    case 1:
+    case GHOST_APPEAR_COMING:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         break;
-    case 2:
+    case GHOST_APPEAR_OUT:
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
         break;
-    case 3:
+    case GHOST_APPEAR_FINISHED:
         ew->attack_success = 0;
         EnemyClSetPriority(obj, EN_CL_PRIO_MIDDLE);
         EnemyObjSetStep(obj, MULTI_STEP_CHASE);
@@ -1434,7 +1483,7 @@ static void EnemyMultiControlAppearFromWall(sfObj *obj)
     }
 }
 
-/* The player has bumped into it, which counts only on the two easiest levels. If he is in front of it, it mostly attacks at once; otherwise it
+/* The player has bumped into it, which counts only at the easy level. If he is in front of it, it mostly attacks at once; otherwise it
    flinches and turns to him. */
 // PC 0x004b1ed0
 static void EnemyMultiControlPush(sfObj *obj)
@@ -1443,7 +1492,7 @@ static void EnemyMultiControlPush(sfObj *obj)
     sgVec4 vec, rrot;
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonStainDisappear(obj);
         pos = EnemyObjCharaCenterPos(obj);
         rot = EnemyObjCharaRot(obj);
@@ -1463,15 +1512,15 @@ static void EnemyMultiControlPush(sfObj *obj)
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, EnemyObjCharaScale(obj) * NORMAL_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case PUSH_FLINCH:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDMultiPushEnd, obj);
         break;
-    case 2:
+    case PUSH_END:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, MULTI_STEP_CHASE);
         break;
     }
@@ -1489,7 +1538,7 @@ static void EnemyMultiControlPush(sfObj *obj)
 static void EnemyMultiControlDamage(sfObj *obj)
 {
     EnemyMultiWork *ew;
-    float tlimit, dt;
+    float tlimit, dt;                       /* dt: never read */
     EnemyBattleDamage bd;
     sgVec4 dir, rrot;
     int motion, d;
@@ -1506,7 +1555,7 @@ static void EnemyMultiControlDamage(sfObj *obj)
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonEnterPointUnlock(obj);
         EnemyBattleAttackEndAll(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
@@ -1538,10 +1587,10 @@ static void EnemyMultiControlDamage(sfObj *obj)
         case EN_BDANM_XXS1:
         case EN_BDANM_XXG1:
         case EN_BDANM_XXC1:
-            ew->falling_direction = 0;
+            ew->falling_direction = MULTI_ON_BACK;
             break;
         default:
-            ew->falling_direction = 1;
+            ew->falling_direction = MULTI_ON_FACE;
             break;
         }
 
@@ -1642,7 +1691,7 @@ static void EnemyMultiControlEscape(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
             EnemyObjSetStep(obj, MULTI_STEP_ROUND);
             return;
@@ -1654,13 +1703,13 @@ static void EnemyMultiControlEscape(sfObj *obj)
         EnemyObjSetMode(obj, MULTI_MODE_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, EnemyObjCharaScale(obj) * NORMAL_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         ew->timer = sgMathRandF() * 5.0f + 3.0f;
         ew->timer2 = 1.5f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case ESCAPE_BACKWARDS:
         if (ew->timer2 <= 0.0f && EnemyClCheckLastCollidePlayer(obj)) {
             EnemyObjSetStep(obj, MULTI_STEP_CHASE);
             return;
@@ -1703,7 +1752,7 @@ static void EnemyMultiControlRound(sfObj *obj)
     ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
@@ -1716,7 +1765,7 @@ static void EnemyMultiControlRound(sfObj *obj)
         ew->timer = 2.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* r1: where it is, from the way he looks: 0 in front of him. The next place is 60 degrees further on */
+    case ROUND_GO:                          /* r1: where it is, from the way he looks: 0 in front of him. The next place is 60 degrees further on */
         sgVector3Sub(vec, pos, ppos);
         r1 = sgVu0Atan(vec);
         r2 = EnemyQuatToAngle(EnemyGetPlayerRot(ENEMY_PLAYER_TYPE_PLAYER));
@@ -1731,7 +1780,7 @@ static void EnemyMultiControlRound(sfObj *obj)
         sgVu0SinCos(vec, d + r2);
         sgVector3Scale(vec, vec, METER(2.0f));
         sgVector3Add(tpos, ppos, vec);
-        EnemyClCheckRepelWallLine(tpos, ppos, 0);
+        EnemyClCheckRepelWallLine(tpos, ppos, EN_CL_POLY_ANY);
         if (EnemyClCheckHitSphereEnemyTarget(0, tpos, BODY_SIZE, obj)) {          /* somebody else is there */
             EnemyObjSetStep(obj, MULTI_STEP_CHASE);
             break;
@@ -1741,7 +1790,7 @@ static void EnemyMultiControlRound(sfObj *obj)
         vec[1] = 0.0f;
         sgVector3Normalize(vec, vec);
         /* BUG (original): the speed of type 0, whatever type it is, so the others are slower here than they should be */
-        sgVector3Scale(vec, vec, EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, 0) * dt);
+        sgVector3Scale(vec, vec, EnemyParameterMoveSpeed2(ENEMY_KIND_MULTI, MULTI_TYPE_COMMON) * dt);
         EnemyClAddMove(obj, vec);
         EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
         df = EnemyGetPlayerDirDiff2XZ(ENEMY_PLAYER_TYPE_PLAYER, vec);
@@ -1753,7 +1802,7 @@ static void EnemyMultiControlRound(sfObj *obj)
     EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * PI);
 }
 
-/* It lies on the floor. Without health it stays there for one or two minutes; with some left it gets up at once if it still has endurance or, by
+/* It lies on the floor. Without health it stays there for one to two minutes; with some left it gets up at once if it still has endurance or, by
    chance, if it has much health (above half always), otherwise after 3 to 10 seconds. As long as it lies (DYING) the player can pin it down with a
    sword (EnemyEDMultiFinish). */
 // PC 0x004b23a0
@@ -1764,7 +1813,7 @@ static void EnemyMultiControlDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     EnemyEventAnnul((int (*)(void *))EnemyClCheckLastCollidePlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DOWN_REMEMBERED:
     case DOWN_RELEASED:
         if (EnemyObjSubStep(obj) == DOWN_RELEASED) {
@@ -1826,7 +1875,7 @@ static void EnemyMultiControlExorcismDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     EnemyEventAnnul((int (*)(void *))EnemyClCheckLastCollidePlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClExistPlayerMove(obj);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
@@ -1834,7 +1883,7 @@ static void EnemyMultiControlExorcismDown(sfObj *obj)
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
         EnemyGhostCommonPlayerRelease();
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyBattleAttackEndAll(obj);
         EnemyClSetPriority(obj, EN_CL_PRIO_HEAVY);
         EnemySoundCallT(obj, SE_GHOST_DAMAGE_S);
@@ -1848,7 +1897,7 @@ static void EnemyMultiControlExorcismDown(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CLOSE);
         EnemyGhostCommonFeetSwingStop(obj);
-        ew->falling_direction = sgMathRandF() < 0.5f ? 1 : 0;
+        ew->falling_direction = sgMathRandF() < 0.5f ? MULTI_ON_FACE : MULTI_ON_BACK;
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_XXC1 + ew->falling_direction);
         EnemyObjSetCenterHeight(obj, BODY_SIZE);
         EnemyObjTargetPosIsMovePart(obj, METER(0.2f));
@@ -1883,7 +1932,7 @@ static void EnemyMultiControlExorcismDown(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 4:                                 /* gets up */
+    case EXORCISM_GET_UP:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDMultiRevival, obj);
         break;
     }
@@ -1897,7 +1946,7 @@ static void EnemyMultiControlFinished(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
     /* fall through */
     case FINISHED_NOW:
@@ -1910,29 +1959,29 @@ static void EnemyMultiControlFinished(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         if (EnemyObjSubStep(obj) == FINISHED_NOW) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISHED_FIRST_SECOND);
             break;
         }
         switch (EnemyObjAnimeNum(obj)) {
         case EN_MULTI_ANM_DNT2:
         case EN_MULTI_ANM_ROTD:
         case EN_MULTI_ANM_TDMD:
-            ew->falling_direction = 1;
+            ew->falling_direction = MULTI_ON_FACE;
             break;
         default:
-            ew->falling_direction = 0;
+            ew->falling_direction = MULTI_ON_BACK;
             break;
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* writhes, or has begun to lie there */
+    case FINISHED_WRITHE:                   /* writhes, or has begun to lie there */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_DNT1 + ew->falling_direction);
             EnemyObjNextSubStep(obj);
         }
     /* fall through */
-    case 2:                                 /* lies */
+    case FINISHED_LIE:
         if (EnemyGhostCheckRemoveSword(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_ROTU + ew->falling_direction);
@@ -1946,14 +1995,14 @@ static void EnemyMultiControlFinished(sfObj *obj)
         }
         if (EnemyObjAnimeNum(obj) < EN_MULTI_ANM_TDMU && sgMathRandF() < 0.001f) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_TDMU + ew->falling_direction);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
-    case 3:                                 /* a second after he began */
+    case FINISHED_FIRST_SECOND:
         if (ew->timer <= 0.0f) {
             EnemyMultiAnimeSet(obj, EN_MULTI_ANM_TDMU + ew->falling_direction);
             EnemySoundCallT(obj, SE_GHOST_DAMAGE);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
     }
@@ -1968,7 +2017,7 @@ static void EnemyMultiControlEvent(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyMultiAnimeSet(obj, EN_MULTI_ANM_KEY);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
@@ -1982,11 +2031,11 @@ static void EnemyMultiControlEvent(sfObj *obj)
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_FALL);
         EnemyClMovePartUpdateByCenter(obj);
         EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
-        ew->falling_direction = 0;
+        ew->falling_direction = MULTI_ON_BACK;
         EnemyGhostCommonSetBlockHit(obj, METER(1.0f), METER(0.5f));             /* no effect: see set_block_hit in en_ghost_common.c */
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT_HOLD_KEY:
         if (EnemyCheckEventHappen(ENEMY_EVENT_GET_GHOSTS_KEY)) {
             EnemyEventClear(ENEMY_EVENT_GET_GHOSTS_KEY);
             EnemyClMovePartChangeSize(obj, BODY_SIZE);
@@ -2039,8 +2088,9 @@ static void EnemyMultiSetExtentDamage(sfObj *obj)
 }
 
 /* What candles and the medallion do to it (exorcism_damage): it loses health, thirty times that number, and is slowed down. Without health it falls
-   (EXORCISM_DOWN), except inside a wall or while it is just coming out of one; if it lies there already, it stays down for at least five minutes
-   more. BUG (original): the slower animation at the end does not last for the floating forwards and backwards: EnemyMultiAnimeSpeedControl, which
+   (EXORCISM_DOWN), except inside a wall or while it is just coming out of one. Near one that lies there nothing happens (EnemyMultiSetExtentDamage);
+   one that is about to get up lies down again, for five minutes or longer (not if it is in EXORCISM_DOWN already and its animation of getting up has
+   begun). BUG (original): the slower animation at the end does not last for the floating forwards and backwards: EnemyMultiAnimeSpeedControl, which
    comes later in the frame, sets their speed again. */
 // PC 0x004aea50
 static void EnemyMultiCheckExorcismDamage(sfObj *obj)
@@ -2203,7 +2253,8 @@ static void EnemyMultiSetEventDamageCheck(sfObj *obj)
     case MULTI_STEP_ESCAPE:
     case MULTI_STEP_ROUND:
         EnemyEventSetChangeStep(EnemyEDBattleDamageCheck, obj, obj, MULTI_STEP_DAMAGE);
-        if (EnemyActionLevelNow() < 2) EnemyEventSetChangeStep((int (*)(void *))EnemyClCheckLastCollidePlayer, obj, obj, MULTI_STEP_PUSH);
+        if (EnemyActionLevelNow() < GAME_LEVEL_NORMAL)
+            EnemyEventSetChangeStep((int (*)(void *))EnemyClCheckLastCollidePlayer, obj, obj, MULTI_STEP_PUSH);
         break;
     case MULTI_STEP_ATTACK:
     case MULTI_STEP_ATTACK2:
@@ -2250,7 +2301,7 @@ static void EnemyMultiSetEventDamageCheck(sfObj *obj)
 /* It has arrived: a new place to go to. */
 static void EnemyEDMultiWanderResetTarget(void *obj, int result) { if (!EnemyObjCheckAndSetStepChangeFlag(obj)) EnemyObjPrevSubStep(obj); }
 /* It has reached out: does it get hold of him? Its hand must be past his heart or within 70 cm of it, and he must have his face or his back to it.
-   He is turned that way exactly. The grip lasts 4 seconds at most and costs him ATTACK_POINT 1. */
+   He is turned that way exactly. The grip lasts 4 seconds at most and costs him ATTACK_POINT_SEIZE. */
 // PC 0x004aedc0
 static void EnemyEDMultiAttackStep1(void *obj, int result)
 {
@@ -2270,7 +2321,8 @@ static void EnemyEDMultiAttackStep1(void *obj, int result)
         sgVector3Sub(vec, ppos, tpos);
         d2 = vec[0] * dir[0] + vec[1] * dir[1] + vec[2] * dir[2];
         if ((d2 <= 0.0f || EnemyMeasureTargetDistXZSq(ppos, tpos) <= METER(0.7f) * METER(0.7f)) &&
-            EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f, EnemyParameterAttackPoint(ENEMY_KIND_MULTI, EnemyObjParameterType(obj), 1))) {
+            EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f,
+                                                         EnemyParameterAttackPoint(ENEMY_KIND_MULTI, EnemyObjParameterType(obj), ATTACK_POINT_SEIZE))) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_SEIZE);
             if (d < 0.0f) d = PI;
             else d = 0.0f;
@@ -2297,8 +2349,8 @@ static void EnemyEDMultiAttackStep1(void *obj, int result)
     EnemyObjSetSubStep(obj, ATTACK_MISSED);
 }
 
-/* The same for the bite: his heart must be within 50 cm of its mouth, and he must have his face to it. It costs him ATTACK_POINT 2 and gives the
-   ghost 50 health. If it misses, the attack with its head begins (BAK_MULTI_HEADBUTT). */
+/* The same for the bite: his heart must be within 50 cm of its mouth, and he must have his face to it. It costs him ATTACK_POINT_BITE and gives
+   the ghost 50 health. If it misses, the attack with its head begins (BAK_MULTI_HEADBUTT). */
 // PC 0x004af090
 static void EnemyEDMultiAttack2Step1(void *obj, int result)
 {
@@ -2314,7 +2366,8 @@ static void EnemyEDMultiAttack2Step1(void *obj, int result)
     EnemyGhostCommonPlayerBattleHitGetHeartPos(ppos);
     if (!EnemyIsPlayerInDamage(ENEMY_PLAYER_TYPE_PLAYER) && EnemyGhostCommonCheckPlayerArrival(obj, CHEST_HEIGHT) &&
         EnemyMeasureTargetDistSq(ppos, tpos) <= METER(0.5f) * METER(0.5f) && EnemyGetPlayerDirDiff2XZ(ENEMY_PLAYER_TYPE_PLAYER, dir) <= -COS45 &&
-        EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f, EnemyParameterAttackPoint(ENEMY_KIND_MULTI, EnemyObjParameterType(obj), 2))) {
+        EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f,
+                                                     EnemyParameterAttackPoint(ENEMY_KIND_MULTI, EnemyObjParameterType(obj), ATTACK_POINT_BITE))) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_SEIZE);
         EnemyPlayerTurnAngle(ENEMY_PLAYER_TYPE_PLAYER, sgMathAngleRegulateF(EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER) + PI));
         EnemyGhostCommonPlayerBattleHitSetHeartPos(tpos);
@@ -2332,7 +2385,7 @@ static void EnemyEDMultiAttack2Step1(void *obj, int result)
         EnemyObjNextSubStep(obj);
         return;
     }
-    EnemyBattleAttackStart(obj, 0, BAK_MULTI_HEADBUTT, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0);
+    EnemyBattleAttackStart(obj, 0, BAK_MULTI_HEADBUTT, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE);
     EnemyMultiAnimeSet(obj, EN_MULTI_ANM_ATT2C);
     EnemyMultiSetAttackCommand(obj, 3.0f);
     EnemyObjSetSubStep(obj, ATTACK_MISSED);
@@ -2358,7 +2411,7 @@ static void EnemyEDMultiAttackEnd(void *obj, int result)
     }
 }
 
-/* Both ways lead to the same: it was in sub step 1. */
+/* Both ways lead to the same: it was in PUSH_FLINCH. */
 // PC 0x004af400
 static void EnemyEDMultiPushEnd(void *obj, int result)
 {
@@ -2366,7 +2419,7 @@ static void EnemyEDMultiPushEnd(void *obj, int result)
     if (EnemyClCheckLastCollidePlayer(obj)) {
         EnemyObjNextSubStep(obj);
     } else {
-        EnemyObjSetSubStep(obj, 2);
+        EnemyObjSetSubStep(obj, PUSH_END);
     }
 }
 
@@ -2417,10 +2470,10 @@ static void EnemyEDMultiAdditionalDamage(void *obj, int result)
     case EN_BDANM_XXS1:
     case EN_BDANM_XXG1:
     case EN_BDANM_XXC1:
-        ew->falling_direction = 0;
+        ew->falling_direction = MULTI_ON_BACK;
         break;
     default:
-        ew->falling_direction = 1;
+        ew->falling_direction = MULTI_ON_FACE;
         break;
     }
 
@@ -2502,10 +2555,10 @@ static void EnemyEDMultiAdditionalDamageDown(void *obj, int result)
         EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
     }
     switch (EnemyBattleDamageSoundType(bd.kind)) {
-    case 0:
+    case EN_DAMAGE_SOUND_QUIET:
         EnemySoundCallTR(obj, SE_GHOST_DAMAGE_S, 1.0f);
         break;
-    case 3:
+    case EN_DAMAGE_SOUND_FINISH:
         EnemySoundCallFinishT(obj, SE_GHOST_DAMAGE);
         break;
     default:
@@ -2537,7 +2590,7 @@ static void EnemyEDMultiAdditionalDamageDown(void *obj, int result)
 // PC 0x004af980
 static void EnemyEDMultiFinish(void *obj, int result)
 {
-    EnemyMultiWork *ew;
+    EnemyMultiWork *ew;                     /* never read */
 
     ew = EnemyObjWork(obj);
     EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));

@@ -36,8 +36,8 @@ int ev_hospital0_eil_medal_init(sfObj *obj)
         ev_cmn_bg_char_init(obj, &dat);
     }
     chara = ev_cmn_bg_char_GetInst(obj);
-    sgTEModelSetPartUnHide(&chara->model_work, 1);
-    sgTEModelSetPartHide(&chara->model_work, 2);
+    sgTEModelSetPartUnHide(&chara->model_work, EIL_PART_NO_WEAPON);
+    sgTEModelSetPartHide(&chara->model_work, EIL_PART_WEAPON);
     return 1;
 }
 
@@ -132,7 +132,7 @@ int ev_hospital0_eil_eye_exec(sfObj *obj)
     pos[0] = objfg->x;
     pos[1] = objfg->y;
     pos[2] = objfg->z;
-    PlayerGetPos(pos_d, 0);
+    PlayerGetPos(pos_d, PLAYER_HENRY);
     pos_d[1] -= METER(0.825f);
     pos_d[0] = -(pos_d[0] - pos[0]);
     pos_d[1] = pos_d[1] - pos[1];
@@ -179,6 +179,7 @@ typedef struct {
     int se_slot;                                /* 90 */
 } _hs20_eilwig;                                 /* 0xa0 bytes */
 #define EIL_SE 0xc931                           /* the sound that comes from the head */
+#define EIL_WIG_STEP_BEGIN 0                    /* sfObj.step: the sound has not begun yet */
 
 /* The hair, and the sound of the head. */
 // PC 0x004e3070
@@ -206,7 +207,7 @@ int ev_hospital0_eil_wig_exec(sfObj *obj)
     static sgVec4 postbl = { 1027.4177f, -639.463f, 40.86963f, 0.0f };
     sgVec4 eil_pos = { 785.895f, -80.787964f, 5.5522466f, 0.0f };
 
-    if (obj->step == 0) {
+    if (obj->step == EIL_WIG_STEP_BEGIN) {
         _hs20_eilwig *wk = (_hs20_eilwig *)obj->work_pt0;
         wk->se_slot = sfSePosCallEx(EIL_SE, 1.0f, eil_pos, 0, 0, SE_RANGE, 1);
         obj->step++;
@@ -620,6 +621,10 @@ int ev_hospital0_hs14_cage_fall_end(sfObj *obj)
 }
 
 /* Through the unlocked door, while the picture is dark. sfObj.kind 0: Henry goes out of the cage, 1: into it. */
+#define CAGE_DOOR_STEP_BEGIN 0                  /* sfObj.step */
+#define CAGE_DOOR_STEP_FADE_OUT 1
+#define CAGE_DOOR_STEP_FADE_IN 2
+
 // PC 0x004e3a90
 static int ev_hospital0_hs14_cage_door_exec(sfObj *obj)
 {
@@ -628,22 +633,22 @@ static int ev_hospital0_hs14_cage_door_exec(sfObj *obj)
     float rot[2] = { -1.536f, 1.536f };
 
     switch (obj->step) {
-    case 0:                                     /* the picture goes dark, in a second */
+    case CAGE_DOOR_STEP_BEGIN:                  /* the picture goes dark, in a second */
         sfFilterAutoFadeSetTarget(128, (int)(128.0f / (float)sfSysEnvFPS()));
         sfSeCallEx(SE_CAGE_DOOR, 1.0f, 0.0f, 0, 1);
         PlayerUIMotionStop();
         PlayerSetGotmode();
         obj->step++;
         break;
-    case 1:                                     /* it is dark: he stands on the other side */
+    case CAGE_DOOR_STEP_FADE_OUT:               /* it is dark: he stands on the other side */
         if (!sfFilterAutoFadeCheckEnd()) break;
-        PlayerSetLocalPos(pos[obj->kind], 0);
-        PlayerSetAngleY(rot[obj->kind], 0);
+        PlayerSetLocalPos(pos[obj->kind], PLAYER_HENRY);
+        PlayerSetAngleY(rot[obj->kind], PLAYER_HENRY);
         PlayerUIMotionStart();
         PlayerStopGotmode();
         obj->step++;
     /* fall through */
-    case 2:                                     /* and light again */
+    case CAGE_DOOR_STEP_FADE_IN:                /* and light again */
         sfFilterAutoFadeSetTarget(0, (int)(128.0f / (float)sfSysEnvFPS()));
         ret = 1;
         break;
@@ -870,8 +875,10 @@ int ev_hospital0_hs32_is_door_close(sfObj *obj)
 }
 
 /* ---------------------------------------------------------------- a tray of wire mesh that hangs on a chain and swings, once round in 40 seconds.
-   sfObj.kind 0: in scene 21; 1: in scene 1. Both have pieces of bodies on them, that of scene 1 also bloody cloths */
+   Both have pieces of bodies on them, that of scene 1 also bloody cloths */
 
+#define CHAIN_KIND_HS21 0                       /* sfObj.kind: the scene in which it hangs */
+#define CHAIN_KIND_HS01 1
 #define SWING_R 30.0f                           /* how far it swings: 15 cm */
 #define SWING_LEN METER(2.0f)                   /* for the tilt: half the swing on 2 m of height */
 typedef struct {
@@ -892,17 +899,17 @@ int ev_hospital0_hs21_chain_init(sfObj *obj)
     wk = (_hs21_chainWork *)sfObjWorkAllocateAlign16(obj, sizeof(_hs21_chainWork));
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
-        if (obj->kind == 0) {
+        if (obj->kind == CHAIN_KIND_HS21) {
             model = HOSPITAL_FILE(0x15b, 5);
             tex = HOSPITAL_FILE(0x15b, 7);
             model2 = HOSPITAL_FILE(0x15b, 6);
             tex2 = HOSPITAL_FILE(0x15b, 7);
-        } else if (obj->kind == 1) {
+        } else if (obj->kind == CHAIN_KIND_HS01) {
             model = HOSPITAL_FILE(0x147, 5);
             tex = HOSPITAL_FILE(0x147, 7);
             model2 = HOSPITAL_FILE(0x147, 6);
             tex2 = HOSPITAL_FILE(0x147, 7);
-        } else {                                /* the same as kind 0 */
+        } else {                                /* the same as CHAIN_KIND_HS21 */
             model = HOSPITAL_FILE(0x15b, 5);
             tex = HOSPITAL_FILE(0x15b, 7);
             model2 = HOSPITAL_FILE(0x15b, 6);
@@ -1096,6 +1103,10 @@ int ev_hospital0_hs04_elvdoor_end(sfObj *obj)
 /* 3077, in scene 32: "It's probably for calling the elevator. Should I press the button?" If the answer is yes, a sound follows, for which it waits
    1.8 seconds; then EVENT_HS04_LIFT_OPEN is set. With no the flag stays as it is (EventObjDestruct). The driver below, _2, has the same number but
    nothing to do: it sets the flag as soon as Henry is in scene 33. */
+#define LIFT_CALL_STEP_ASK 0                    /* sfObj.step */
+#define LIFT_CALL_STEP_SOUND 1
+#define LIFT_CALL_STEP_WAIT 2
+
 // PC 0x004e4500
 static int ev_hospital0_fr32_159_5_exec(sfObj *obj)
 {
@@ -1103,20 +1114,20 @@ static int ev_hospital0_fr32_159_5_exec(sfObj *obj)
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case LIFT_CALL_STEP_ASK:
         if (!MessageCtrlDtMain()) break;
-        if (MessageCtrlDtSelectedAtLast() == 1) {                       /* no */
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_NO) {
             ret = 1;
             break;
         }
         obj->step++;
     /* fall through */
-    case 1:
+    case LIFT_CALL_STEP_SOUND:
         sfSeCallEx(SE_ELEVATOR_CALLED, 1.0f, 0.0f, 0, 1);
         obj->step++;
         counter = 0.0f;
     /* fall through */
-    case 2:
+    case LIFT_CALL_STEP_WAIT:
         counter += sfSysEnvSPF();
         if (counter < 1.8f) break;
         obj->step++;
@@ -1221,7 +1232,7 @@ int ev_hospital0_hs11_rain_construct(sfObj *obj)
 // PC 0x004e4800
 static int ev_hospital0_hs04_elv_pass_end(sfObj *obj)
 {
-    miscMapDoorSetHistory(gamew.stage, 99, DOOR_HISTORY_PASSED);
+    miscMapDoorSetHistory(gamew.stage, HS_MAP_DOOR_LIFT, DOOR_HISTORY_PASSED);
     return 1;
 }
 /* The table asks for event flag 2081 before it starts this again, but it sets 2131, for which nothing asks: so it runs again and again while Henry

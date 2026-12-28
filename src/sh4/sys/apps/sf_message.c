@@ -35,6 +35,7 @@
 #define FONT_MAX     800                        /* the lengths of the lists */
 #define EXTRA_MAX    64
 #define EXTC_MAX     64
+#define EXTC_STAND_IN 90                         /* pictures from this number on stand for others, see sfMessageSetExtraCharaNumber */
 #define LINE_MAX     20
 #define SELECT_MAX   5
 
@@ -667,8 +668,8 @@ void sfMessageSetExternalCharacter(int extc_code, int x, int y)
     int oh, h;
 
     if (message_work.extc_count < EXTC_MAX) {
-        if (extc_code >= 90) extc_code = message_work.extra_chara_map[extc_code - 90];
-        if (extc_code == 2) {
+        if (extc_code >= EXTC_STAND_IN) extc_code = message_work.extra_chara_map[extc_code - EXTC_STAND_IN];
+        if (extc_code == MES_EXTC_KEY - MES_EXTC) {
             int id = pcKeyNameMessage();
             MessagePutAlign(MES_PACK_COMMON, id, (int)(x * 0.8f), (int)(y * (448.0f / 480.0f)), SF_MES_ALIGN_LEFT, SF_MES_ALIGN_TOP);
             return;
@@ -749,10 +750,11 @@ void sfMessageSetSkipCharacterEnable(int enable)
 /* ---------------------------------------------------------------- printing */
 
 /* The next code of a packed text (MES_BYTES in sf_message.h). */
+#define BYTES_CODE 0xe0                     /* a whole 16-bit code follows, the low byte first */
 #define GET_BYTES(d, p) \
     { unsigned short c_ = *p++; \
-      if (c_ == 0xe0) { c_ = *p++; c_ |= *p++ << 8; } \
-      else if (c_ > 0xe0) c_ = (c_ << 8) | *p++; \
+      if (c_ == BYTES_CODE) { c_ = *p++; c_ |= *p++ << 8; } \
+      else if (c_ > BYTES_CODE) c_ = (c_ << 8) | *p++; \
       d = c_; }
 /* 16-bit codes always begin at an even address */
 #define EVEN(p) ((unsigned short *)(((int)(p) + 1) & ~1))
@@ -1222,13 +1224,13 @@ void sfMessagePrintAlign(unsigned short *mes, int pos_x, int pos_y, sfMessageAli
     message_work.select_max = sn;
     if (type == SF_MES_TYPE_NORMAL) {
         switch (MES_TYPE(d)) {
-        case 1:
+        case SF_MES_TYPE_KEY:
             type = SF_MES_TYPE_KEY;
             break;
-        case 2:
+        case SF_MES_TYPE_TIME:
             type = SF_MES_TYPE_TIME;
             break;
-        case 3:
+        case SF_MES_TYPE_BOTH:
             type = SF_MES_TYPE_BOTH;
             break;
         }
@@ -1418,8 +1420,8 @@ int sfMessageDataTextLength(unsigned short *mes)
 /* As GET_BYTES, but the code is also copied to dst. */
 #define COPY_BYTES(d, p, dst) \
     { unsigned short c_ = *p++; \
-      if (c_ == 0xe0) { c_ = *p++; c_ |= *p++ << 8; *dst++ = 0xe0; *dst++ = (unsigned char)c_; *dst++ = c_ >> 8; } \
-      else if (c_ > 0xe0) { c_ = (c_ << 8) | *p++; *dst++ = c_ >> 8; *dst++ = (unsigned char)c_; } \
+      if (c_ == BYTES_CODE) { c_ = *p++; c_ |= *p++ << 8; *dst++ = BYTES_CODE; *dst++ = (unsigned char)c_; *dst++ = c_ >> 8; } \
+      else if (c_ > BYTES_CODE) { c_ = (c_ << 8) | *p++; *dst++ = c_ >> 8; *dst++ = (unsigned char)c_; } \
       else *dst++ = (unsigned char)c_; \
       d = c_; }
 #define DST_C (*(unsigned char **)&dst)     /* dst counted in bytes */

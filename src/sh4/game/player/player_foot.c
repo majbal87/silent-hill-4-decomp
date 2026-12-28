@@ -163,14 +163,14 @@ int PlayerFootControlSlip(void)
     foot_r = -sgMathAngleRegulateF(sgMathAtan2F(loc_r[0], loc_r[2]) - playerw[0].v_rot[1] - 1.5707964f);
     foot_l = sgMathAngleRegulateF(sgMathAtan2F(loc_l[0], loc_l[2]) - playerw[0].v_rot[1] + 1.5707964f);
 
-    /* which foot is in front: how far each is turned forward from his side. lr: 1 the right one, 2 the left one, 0 neither */
+    /* which foot is in front: how far each is turned forward from his side. lr: SLIP_FOOT_... */
     lr_dif = foot_r - foot_l;
-    if (sgMathAbsF(lr_dif) < 0.3f) lr = 0;
-    else if (lr_dif > 0.0f) lr = 1;
-    else lr = 2;
+    if (sgMathAbsF(lr_dif) < 0.3f) lr = SLIP_FOOT_NONE;
+    else if (lr_dif > 0.0f) lr = SLIP_FOOT_RIGHT;
+    else lr = SLIP_FOOT_LEFT;
     {
         sgVec4 push_vec;
-        if (lr == 1) {
+        if (lr == SLIP_FOOT_RIGHT) {
             float len_p;
             push_vec[0] = -dif_r[0];
             push_vec[1] = 0.0f;
@@ -183,7 +183,7 @@ int PlayerFootControlSlip(void)
                 PlayerUISetPushTarget(push_vec);
                 return 1;
             }
-        } else if (lr == 2) {
+        } else if (lr == SLIP_FOOT_LEFT) {
             float len_p;
             push_vec[0] = -dif_l[0];
             push_vec[1] = 0.0f;
@@ -201,8 +201,7 @@ int PlayerFootControlSlip(void)
     return 0;
 }
 
-/* The same during attacks and jumps, where the caller knows on which foot he stands, and against the whole way it slid. mode: 0 none, 1 the right
-   foot, else the left. */
+/* The same during attacks and jumps, where the caller knows on which foot he stands, and against the whole way it slid. mode: SLIP_FOOT_... */
 // PC 0x005313e0
 int PlayerFootControlBattleSlip(int mode)
 {
@@ -213,9 +212,9 @@ int PlayerFootControlBattleSlip(int mode)
     sgVec4 pos_pl;
 
     if (sgVector3Length(player_battle_work.foot_r) < 0.001f) return 0;
-    if (mode == 0) return 0;
+    if (mode == SLIP_FOOT_NONE) return 0;
     sfCharacterGetTrans(playerw[0].obj, pos_pl);
-    if (mode == 1) {
+    if (mode == SLIP_FOOT_RIGHT) {
         bone = sfCharacterBone(playerw[0].obj, PLAYER_BONE_ANKLE_R);
         sgBoneGetAbsTrans(bone, pos);
         sgVector3Sub(pos, pos, pos_pl);
@@ -372,7 +371,7 @@ void PlayerFootAboveFloor(void)
         foot_l[1] = pos_l[1];
         if (PlayerUIGet()->move > 0.2f) {       /* the floor a step ahead; nothing uses it */
             sgVec4 drc;
-            float h_p, h_s;
+            float h_p, h_s;                     /* never read */
             drc[0] = 100.0f * sgMathSinF(playerw[0].v_rot[1]);
             drc[1] = 0.0f;
             drc[2] = 100.0f * sgMathCosF(playerw[0].v_rot[1]);

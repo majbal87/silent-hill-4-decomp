@@ -13,9 +13,16 @@
 #define CHANNEL_ENEMIES   3
 #define CHANNEL_OF_EFFECT 15            /* the game asks for this: the effect's own one */
 
-/* the numbers of the music in seq?.pac, among those of the effects */
-#define SEQ_FIRST 43000
-#define SEQ_LAST  43006
+/* the numbers of the music in seq?.pac, among those of the effects: each stage's (seqMan in sf_sound.c) */
+#define SEQ_WATER     43000
+#define SEQ_HOME      43001
+#define SEQ_HOSPITAL  43002
+#define SEQ_PAST_HOME 43003
+#define SEQ_FOREST    43004
+#define SEQ_BUILDING  43005
+#define SEQ_SUBWAY    43006
+#define SEQ_FIRST SEQ_WATER
+#define SEQ_LAST  SEQ_SUBWAY
 #define IS_SEQ(number) ((number) >= SEQ_FIRST && (number) <= SEQ_LAST)
 
 /* what pcTrgPlay and its like return, if not the ctl_id of the same effect, which plays already */
@@ -45,6 +52,14 @@ enum { OUTPUT_MONO, OUTPUT_STEREO, OUTPUT_3D };
    The sound effects (sound.pac) and the stage's music in parts (seq?.pac); each sound is a WAV file. */
 #define PACK_SOUNDS 355                 /* in sound.pac */
 #define PACK_SEQ_SOUNDS 6               /* room for the sounds of one seq?.pac */
+/* SoundEngine::seq_pack, the number in seq?.pac: the stage it belongs to. There is no number 3 */
+#define SEQ_PACK_NONE     (-1)
+#define SEQ_PACK_WATER    0
+#define SEQ_PACK_HOME     1             /* the past home too */
+#define SEQ_PACK_HOSPITAL 2
+#define SEQ_PACK_FOREST   4
+#define SEQ_PACK_BUILDING 5
+#define SEQ_PACK_SUBWAY   6
 #define PACK_VOICES 60
 #define VOICE_BLOCKS 4                  /* a voice's DirectSound buffer is a ring of four blocks */
 #define VOICE_BLOCK_SIZE 0x20000
@@ -129,11 +144,25 @@ enum { STREAM_PLAYS = 3, STREAM_RUNS_OUT, STREAM_OVER };        /* SoundStream::
 enum { PCM_EMPTY, PCM_FULL, PCM_PLAYS, PCM_PART, PCM_LAST_FULL, PCM_LAST_PLAYS };       /* SoundStream::pcm_state; LAST: the piece ends in it */
 #define STREAM_ENDED 100                /* returned when a stream has come to its end */
 
-/* The pieces of all files, counted through: SoundTrack::number, SoundStream::number. n: the number in the file. The stages' files begin where
-   SoundEngine::stageFileBase says; only mz.sh4 is asked for by name. */
-#define PIECE_BGM(n) (n)
-#define PIECE_SE(n) (10000 + (n))
-#define PIECE_MZ(n) (90000 + (n))
+/* The pieces of all files, counted through: SoundTrack::number, SoundStream::number. n: the number in the file. PIECE_BGM and
+   PIECE_SE are bgm.sh4 and se.sh4, the others the stages' files (SoundEngine::stageFileBase). */
+#define PIECE_BGM(n)   (n)
+#define PIECE_SE(n)    (10000 + (n))
+#define PIECE_BD(n)    (20000 + (n))    /* the building */
+#define PIECE_CM(n)    (30000 + (n))    /* the past home */
+#define PIECE_FR(n)    (40000 + (n))    /* the forest */
+#define PIECE_GT(n)    (50000 + (n))    /* the tunnel */
+#define PIECE_HS(n)    (60000 + (n))    /* the hospital */
+#define PIECE_IE(n)    (70000 + (n))    /* the apartments, "home" */
+#define PIECE_LS(n)    (80000 + (n))    /* the last stage */
+#define PIECE_MZ(n)    (90000 + (n))    /* the water prison */
+#define PIECE_RL(n)    (100000 + (n))   /* Henry's flat */
+#define PIECE_SB(n)    (110000 + (n))   /* the subway */
+#define PIECE_OTHER(n) (200000 + (n))   /* any other file */
+#define PIECE_FOREST_MUSIC PIECE_BGM(33)                                /* these two play together: SoundEngine::exec */
+#define PIECE_FOREST_NOISE PIECE_SE(33)
+#define PIECE_POLICEMEN    PIECE_SE(100)                                /* SD_EVENT_43 in ev_3ldk0_peeproom.c */
+#define PIECE_CASSETTE     PIECE_SE(110)                                /* SD_CASSETTE in ev_3ldk0.h */
 
 struct SoundStream {                    /* 0x1ac0c8 bytes */
     char used;                          /* 00 */
@@ -291,7 +320,7 @@ public:
     SoundPack pack;                                 /* 7dc588 */
     SoundEffect effects[EFFECTS];                   /* 7de598 */
     int n_effects;                                  /* 7e2198 */
-    int seq_pack;                                   /* 7e219c  number of the seq?.pac in memory, -1 none */
+    int seq_pack;                                   /* 7e219c  SEQ_PACK_...: which seq?.pac is in memory */
     int quiet_scene;                                /* 7e21a0  see setChannelVolume */
     int is_on;                                      /* 7e21a4  the same as sound_on, see turnOff */
     int pretended[ADX_TRACKS];                      /* 7e21a8  without sound: how many frames a track would have played */

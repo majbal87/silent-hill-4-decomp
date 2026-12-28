@@ -298,8 +298,8 @@ static const PathSet *GameDataGetPathSet(int stage, int scene)
 }
 
 /* The way from scene to scene. In the subway it changes with the story, because other doors are open then (the same flags stand in doorfunc_sb.c):
-   the first flag that is set counts. In the forest, the building and the apartments of the past only the scenes named below have one, and the other
-   stages have none. */
+   the first flag that is set counts. In the forest, the building and the apartments of the past only the pairs of scenes named below
+   have one: a door joins the two of each pair (scene_door_*.c). The other stages have none. */
 // PC 0x004f0d60
 static void *GetSbBluePath(int scene)
 {
@@ -339,7 +339,7 @@ static void *GetFrBluePath(int scene)
         index = 0;
         break;
     case 22:
-    case 23:
+    case SCENE_FR23_BURNT_HOUSE:
         index = 1;
         break;
     }
@@ -355,11 +355,11 @@ static void *GetBdBluePath(int scene)
 
     switch (scene) {
     case 1:
-    case 18:
+    case SCENE_BD18_ARRIVAL:
         index = 0;
         break;
     case 2:
-    case 3:
+    case SCENE_BD03_SCRATCH:
         index = 1;
         break;
     case 4:

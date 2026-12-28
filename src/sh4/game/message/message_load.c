@@ -97,7 +97,7 @@ unsigned short *MessageAddress(int packid, int num)
     if (packid < 0) return (unsigned short *)num;
 
     /* PC only: this text was not translated. No call that asks for it was found */
-    if (packid == 0 && num == MES_TRIAL_DEMO && miscOptionGetPtr()->language > LANGUAGE_ENGLISH) did = PACK_0_ENGLISH;
+    if (packid == MES_PACK_COMMON && num == MES_TRIAL_DEMO && miscOptionGetPtr()->language > LANGUAGE_ENGLISH) did = PACK_0_ENGLISH;
     else did = message_dataid[packid][miscOptionGetPtr()->language];
 
     packadr = sfFileArcGetAddress(did);

@@ -1,8 +1,8 @@
 /* sh4/game/enemy/wheel/en_wheel.c: the Wheelmen. A chair follows the rails of its scene (en_rail.c) from junction to junction, and turns away when it
    meets another enemy or touches the player. In the hospital's corridor with the 22 doors (scene 32) it also goes through a door (INTO_DOOR) and
    comes out of another one (FROM_DOOR). It does not hunt, though it goes straight on the more often the more the player is in front of it. It hurts
-   Henry when it touches him (EnemyEDWheelHitPlayer; Eileen only if she is close by then), and he loses health near it. EnemyObjType 0 is an empty
-   chair without animations; type 1 has somebody sitting in it. There are five in scene 17 of the building and up to six in the corridor. The one in
+   Henry when it touches him (EnemyEDWheelHitPlayer; Eileen only if she is close by then), and he loses health near it. EnemyObjType: the chair
+   is empty or has somebody sitting in it (WHEEL_TYPE_...). There are five in scene 17 of the building and up to six in the corridor. The one in
    scene 31 of the hospital, a room behind one of the doors, only sits there (EVENT).
 
    In every frame EnemyWheelHandle runs one step from wheel_jump_table (EnemyWheelStep in en_wheel.h), or turn_main while the chair turns on the
@@ -15,6 +15,27 @@
 
 #define SQUARE(x) ((x) * (x))                           /* for distances in units of 5 mm: with METER() the last digits come out different */
 #define ON_RAIL_SQ SQUARE(60.0f)                        /* 30 cm: farther away it has left the rail */
+
+/* sub steps, after ENEMY_SUB_STEP_BEGIN: of WANDER, */
+#define WANDER_TO_RAIL     1
+#define WANDER_TO_JUNCTION 2
+/* INTO_DOOR, */
+#define INTO_DOOR_TO_POINT 1                            /* to the point of the rails that is nearest to the door */
+#define INTO_DOOR_WAIT     2                            /* until the door is open; from here on it cannot be hurt */
+#define INTO_DOOR_TO_DOOR  3
+#define INTO_DOOR_THROUGH  4
+#define INTO_DOOR_HIDDEN   5
+#define INTO_DOOR_EILEEN   6                            /* to Eileen's door, and no farther */
+/* FROM_DOOR, */
+#define FROM_DOOR_WAIT     1
+#define FROM_DOOR_THROUGH  2
+#define FROM_DOOR_AWAY     3
+/* and DAMAGE */
+#define DAMAGE_SLIDE       1
+
+/* EnemyWheelWork.anime_step */
+#define TURN_BEGIN   0
+#define TURN_GOES_ON 1
 
 /* sgVector3Dot of sg_math.h as it must have stood here: written out, not a function */
 #define VECTOR3_DOT(a, b) ((a)[0] * (b)[0] + (a)[1] * (b)[1] + (a)[2] * (b)[2])
@@ -89,7 +110,7 @@ void EnemyWheelConstruct(sfObj *obj)
     EnemyControlEntry(obj);
     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
     if (etype == ENEMY_MANAGE_ENTRY_TYPE_ALREADY) EnemyWheelDataExtract(obj);
-    ew->target_door = -1;
+    ew->target_door = WHEEL_NO_DOOR;
     if (EVENT_FLAG_CHECK(EVENT_WHEELS_GONE) && EnemyNowStage() == GAME_STAGE_HOSPITAL) {
         EnemyManageFlagSet(EnemyNowStage(), EnemyObjSerial(obj));
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ERASE);
@@ -105,7 +126,8 @@ void EnemyWheelHandle(sfObj *obj)
     if (EnemyObjType(obj) && EnemyObjCondition(obj) != ENEMY_CONDITION_DEAD) EnemyAnimeProcess(obj);
     EnemyWheelRotateWheel(obj);
     if (EnemySetLightingOffByFloor(obj)) EnemySetLightingOffBySphereHit(obj, 240.0f);
-    if (!(EnemyNowStage() == GAME_STAGE_HOSPITAL && EnemyNowScene() == 31) && EnemyClType(obj) == EN_CL_TYPE_NORMAL_H && !IS_TURNING(obj)) {
+    if (!(EnemyNowStage() == GAME_STAGE_HOSPITAL && EnemyNowScene() == SCENE_HS31_WHEELCHAIR) && EnemyClType(obj) == EN_CL_TYPE_NORMAL_H &&
+        !IS_TURNING(obj)) {
         EnemyClMoveBalanceByFloor(obj, 120.0f, 120.0f);
         if (EnemyClStickFloor(obj)) EnemyClFreeFall(obj);
     }
@@ -160,7 +182,7 @@ void EnemyWheelDataExtract(sfObj *obj)
     if (EnemyBattleHP(obj) <= 0.0f) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemyWheelAnimeSet(obj, EN_WHEEL_ANM_NT);
-        if (EnemyObjType(obj) == 1) EnemyObjChangeShadow(obj, 0);
+        if (EnemyObjType(obj) == WHEEL_TYPE_OCCUPIED) EnemyObjChangeShadow(obj, WHEEL_TYPE_EMPTY);
     }
 }
 
@@ -177,7 +199,7 @@ static void EnemyWheelAnimeSet(sfObj *obj, EnemyWheelAnime anime)
     } else {
         EnemyObjSetAnimeNum(obj, anime);
     }
-    ew->anime_step = 0;
+    ew->anime_step = TURN_BEGIN;
 }
 
 /* Turns the wheels as far as they have rolled since the last frame. While the chair turns on the spot, only one of the big ones.
@@ -282,29 +304,28 @@ static void EnemyWheelControlInit(sfObj *obj)
         sgBoneGetAbsTrans(bone, ew->wheel[i]);
         sgBoneGetLocalRot(bone, ew->wheel_rot[i]);
     }
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) EnemyObjSetStep(obj, EN_WHEEL_STEP_EVENT);
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) EnemyObjSetStep(obj, EN_WHEEL_STEP_EVENT);
     else EnemyObjSetStep(obj, EN_WHEEL_STEP_WANDER);
 }
 
 /* the hospital's corridor, whose 22 doors lead to other rooms in every game (GameSceneLinkhs32DoorAssignedScene) */
 static int IsHs32(void)
 {
-    if (EnemyNowStage() == GAME_STAGE_HOSPITAL && EnemyNowScene() == 32) return 1;
+    if (EnemyNowStage() == GAME_STAGE_HOSPITAL && EnemyNowScene() == SCENE_HS32_CORRIDOR) return 1;
     return 0;
 }
 
-/* scene 14, where the key of Eileen's room lies */
+/* where the key of Eileen's room lies */
 static int IsKeyRoom(int n)
 {
-    if (IsHs32() && hs32_roomdata.door_num[n] == 14) return 1;
+    if (IsHs32() && hs32_roomdata.door_num[n] == SCENE_HS14_KEY) return 1;
     return 0;
 }
 
-/* scene 10 */
 // PC 0x004caaa0
 static int IsEileensRoom(int n)
 {
-    if (IsHs32() && hs32_roomdata.door_num[n] == 10) return 1;
+    if (IsHs32() && hs32_roomdata.door_num[n] == SCENE_HS10_EILEEN) return 1;
     return 0;
 }
 
@@ -332,7 +353,7 @@ static int get_door_number(sfObj *obj)
 }
 
 /* The same for a chair at a junction, before it rolls on: returns the door only if the place on the rails that is nearest to it lies straight ahead
-   on the chair's way, with no wall in between, else -1. */
+   on the chair's way, with no wall in between, else WHEEL_NO_DOOR. */
 // PC 0x004cabb0
 static int get_door_number_with_rail_check(sfObj *obj)
 {
@@ -347,10 +368,10 @@ static int get_door_number_with_rail_check(sfObj *obj)
     n = get_door_number(obj);
     EnemyGetDoorPos(n, dpos);
     EnemyRailGetNearPoint(tpos, junction, dpos);
-    if (EnemyClCheckHitToWall(0, EnemyObjCharaCenterPos(obj), tpos, METER(0.1f))) return -1;
+    if (EnemyClCheckHitToWall(0, EnemyObjCharaCenterPos(obj), tpos, METER(0.1f))) return WHEEL_NO_DOOR;
     dir = EnemyMeasureTargetDir(tpos, EnemyObjCharaPos(obj));
     if (sgMathAbsF(sgMathAngleRegulateF(ew->target_dir - dir)) < RAD(1)) return n;
-    return -1;
+    return WHEEL_NO_DOOR;
 }
 
 /* The figure in the chair stirs now and then. */
@@ -386,8 +407,8 @@ static void move_forward(sfObj *obj)
     EnemyClAddMove(obj, vec);
 }
 
-/* Rolls to the nearest rail and along it, and chooses the next one at each junction. If it touches the player, sub step 1 begins again
-   (EnemyEDWheelHitPlayer) and it goes away from him. */
+/* Rolls to the nearest rail and along it, and chooses the next one at each junction. If it touches the player, WANDER_TO_RAIL begins
+   again (EnemyEDWheelHitPlayer) and it goes away from him. */
 // PC 0x004cb260
 static void EnemyWheelControlWander(sfObj *obj)
 {
@@ -415,14 +436,14 @@ static void EnemyWheelControlWander(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyEventSet(EnemyEDClCheckLastCollidePlayer, obj, EnemyEDWheelHitPlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyWheelAnimeSet(obj, EN_WHEEL_ANM_NT);
         EnemyWheelSoundStart(obj);
         ew->jc_count = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                             /* to a rail, rather one that lies ahead */
+    case WANDER_TO_RAIL:                                /* to a rail, rather one that lies ahead */
         if (EnemyWheelCheckCharaHit(obj)) {             /* turns round */
             sgVectorCopy(ew->target, pos);
             ew->target_dir = sgMathAngleRegulateF(dir + RAD(180));
@@ -455,10 +476,10 @@ static void EnemyWheelControlWander(sfObj *obj)
             return;
         }
         break;
-    case 2:                                             /* to the junction target_jc */
+    case WANDER_TO_JUNCTION:                            /* to target_jc */
         EnemyRailGetNearPoint(tpos, junction, pos);
         if (EnemyMeasureTargetDistXZSq(tpos, pos) > ON_RAIL_SQ) {
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, WANDER_TO_RAIL);
             return;
         }
         if (EnemyWheelCheckCharaHit(obj)) {             /* turns round, to the other end of the rail */
@@ -513,7 +534,7 @@ static void EnemyWheelControlWander(sfObj *obj)
                 m = EnemyGetDoorNumber();
                 if (m) {
                     n = get_door_number_with_rail_check(obj);
-                    if (n >= 0) {
+                    if (n >= 0) {                       /* not WHEEL_NO_DOOR */
                         ew->target_door = n;
                         EnemyObjSetStep(obj, EN_WHEEL_STEP_INTO_DOOR);
                         f = 1;
@@ -554,7 +575,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyEventSet(EnemyEDClCheckLastCollidePlayer, obj, EnemyEDWheelHitPlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyGetDoorPos(ew->target_door, tpos);
         EnemyRailGetNearPoint(ew->target, junction, tpos);
@@ -562,7 +583,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
         EnemyWheelSoundStart(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                             /* to the point of the rail that is nearest to it */
+    case INTO_DOOR_TO_POINT:
         if (EnemyMeasureTargetDistXZSq(ew->target, pos) < SQUARE(20.0f)) {
             EnemyGetDoorPos(ew->target_door, tpos);
             tdir = EnemyMeasureTargetDir(tpos, pos);
@@ -575,7 +596,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
             }
             EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
             if (IsEileensRoom(ew->target_door)) {
-                EnemyObjSetSubStep(obj, 6);
+                EnemyObjSetSubStep(obj, INTO_DOOR_EILEEN);
             } else {
                 EnemyDoorOpen(ew->target_door);
                 EnemyObjNextSubStep(obj);
@@ -586,7 +607,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
         EnemyObjSetCharaRot(obj, rot);
         move_forward(obj);
         break;
-    case 2:                                             /* waits for the door */
+    case INTO_DOOR_WAIT:
         EnemyGetDoorPos(ew->target_door, ew->target);
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ew->target, dt * RAD(90));
         EnemyObjSetCharaRot(obj, rot);
@@ -597,7 +618,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
             EnemyDoorOpen(ew->target_door);
         }
         break;
-    case 3:                                             /* to the door */
+    case INTO_DOOR_TO_DOOR:
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ew->target, dt * RAD(90));
         EnemyObjSetCharaRot(obj, rot);
         move_forward(obj);
@@ -605,7 +626,7 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
         sgVector3Sub(vec2, ew->target, pos);
         if (VECTOR3_DOT(vec2, vec) < 0.0f) EnemyObjNextSubStep(obj);
         break;
-    case 4:                                             /* and on into the room */
+    case INTO_DOOR_THROUGH:                             /* and on into the room */
         sgVu0SinCos(vec, ew->target[3]);
         sgVector3Scale(vec, vec, -METER(10.0f));
         sgVector3Add(tpos, ew->target, vec);
@@ -615,17 +636,17 @@ static void EnemyWheelControlIntoDoor(sfObj *obj)
         if (EnemyMeasureTargetDistXZSq(pos, ew->target) > SQUARE(200.0f)) {
             EnemyDoorClose(ew->target_door);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
-            ew->target_door = -1;
+            ew->target_door = WHEEL_NO_DOOR;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 5:                                             /* out of sight, on average for a third of a second */
+    case INTO_DOOR_HIDDEN:                              /* out of sight, on average for a third of a second */
         if (sgMathRandF() < 0.1f) {
             do ew->target_door = get_door_number(obj); while (IsEileensRoom(ew->target_door));
             EnemyObjSetStep(obj, EN_WHEEL_STEP_FROM_DOOR);
         }
         break;
-    case 6:                                             /* Eileen's room: only as far as the door */
+    case INTO_DOOR_EILEEN:
         EnemyGetDoorPos(ew->target_door, ew->target);
         if (EnemyMeasureTargetDistXZSq(pos, ew->target) < SQUARE(90.0f)) {
             EnemyClSetPriority(obj, EN_CL_PRIO_LIGHT);
@@ -653,7 +674,7 @@ static void EnemyWheelControlFromDoor(sfObj *obj)
     sgVec4 rot;
     sgVec4 tpos;
     sgVec4 vec;
-    float dt;
+    float dt;                                           /* never read */
     int i;
     int n;
     float dir;
@@ -663,7 +684,7 @@ static void EnemyWheelControlFromDoor(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:                                             /* 1 m behind the door */
+    case ENEMY_SUB_STEP_BEGIN:                          /* 1 m behind the door */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClSetPriority(obj, EN_CL_PRIO_LIGHT);
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
@@ -680,18 +701,18 @@ static void EnemyWheelControlFromDoor(sfObj *obj)
         EnemyWheelSoundStart(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                             /* waits for the door */
+    case FROM_DOOR_WAIT:                                /* until the door is open */
         if (EnemyIsDoorOpen(ew->target_door)) EnemyObjNextSubStep(obj);
         else if (EnemyIsDoorClose(ew->target_door)) EnemyDoorOpen(ew->target_door);
         break;
-    case 2:                                             /* until it is over the corridor's floor */
+    case FROM_DOOR_THROUGH:                             /* until it is over the corridor's floor */
         move_forward(obj);
         if (EnemyMeasureMyFloor(0, obj)) {
             EnemyDoorClose(ew->target_door);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                             /* until it is 40 cm away from the door */
+    case FROM_DOOR_AWAY:                                /* until it is 40 cm away from the door */
         move_forward(obj);
         if (EnemyMeasureTargetDistXZSq(ew->target, pos) > SQUARE(80.0f)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
@@ -706,7 +727,7 @@ static void EnemyWheelControlFromDoor(sfObj *obj)
                     return;
                 }
             }
-            ew->target_door = -1;
+            ew->target_door = WHEEL_NO_DOOR;
             EnemyObjSetStep(obj, EN_WHEEL_STEP_WANDER);
         }
         break;
@@ -728,11 +749,11 @@ static void EnemyWheelControlDamage(sfObj *obj)
     dt = EnemySecondPerFrame();
     rdt = EnemyReverseDT();
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
-        if (ew->target_door != -1) {                    /* also one from which it has turned back long ago: then a closed door is heard closing */
+        if (ew->target_door != WHEEL_NO_DOOR) {         /* also one from which it has turned back long ago: then a closed door is heard closing */
             EnemyDoorClose(ew->target_door);
-            ew->target_door = -1;
+            ew->target_door = WHEEL_NO_DOOR;
         }
         EnemyBattleAttackEnd(obj, 0);
         ew->on_attack = 0;
@@ -751,7 +772,7 @@ static void EnemyWheelControlDamage(sfObj *obj)
         EnemyObjNextSubStep(obj);
     }
     /* fall through */
-    case 1:                                             /* slides, until timer is over */
+    case DAMAGE_SLIDE:                                  /* until timer is over */
         sgVector3Scale(vec, ew->shock, dt * 20.0f);
         EnemyClAddMove(obj, vec);
         rdt *= rdt; rdt *= rdt;
@@ -762,7 +783,7 @@ static void EnemyWheelControlDamage(sfObj *obj)
                 if (EnemyObjCondition(obj) != ENEMY_CONDITION_DEAD) {
                     EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
                     EnemyBattleKilledCountUpByLastHitKind(obj);
-                    if (EnemyObjType(obj) == 1) EnemyObjChangeShadow(obj, 0);
+                    if (EnemyObjType(obj) == WHEEL_TYPE_OCCUPIED) EnemyObjChangeShadow(obj, WHEEL_TYPE_EMPTY);
                 }
             } else {
                 EnemyObjSetStep(obj, EN_WHEEL_STEP_WANDER);
@@ -778,7 +799,7 @@ static void EnemyWheelControlDamage(sfObj *obj)
 static void EnemyWheelControlEvent(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EVENT_FLAG_ON(EVENT_WHEEL_SEEN);
         EnemyManageFlagSet(EnemyNowStage(), EnemyObjSerial(obj));
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
@@ -812,7 +833,7 @@ static void turn_main(sfObj *obj, float *base_pos)
     dt = EnemySecondPerFrame();
     EnemyEventSet(EnemyEDClCheckLastCollidePlayer, obj, EnemyEDWheelHitPlayer, obj);
     switch (ew->anime_step) {
-    case 0:
+    case TURN_BEGIN:
         dir = EnemyQuatToAngle(EnemyObjCharaRot(obj));
         ew->turn_start_dir = dir;
         d = sgMathAbsF(sgMathAngleRegulateF(ew->target_dir - dir));
@@ -822,9 +843,9 @@ static void turn_main(sfObj *obj, float *base_pos)
         }
         ew->turn_time_r = 1.0f / (d * 0.8f / RAD(180));
         ew->timer = 0.0f;
-        ew->anime_step = 1;
+        ew->anime_step = TURN_GOES_ON;
     /* fall through */
-    case 1:
+    case TURN_GOES_ON:
         rate = ew->turn_time_r;
         orate = ew->timer * rate;
         ew->timer += dt;
@@ -893,7 +914,7 @@ static void EnemyWheelAnimeEnd(sfObj *obj)
     EnemyObjSetCharaRot(obj, trot);
     switch (EnemyObjStep(obj)) {
     case EN_WHEEL_STEP_WANDER:
-        EnemyObjSetSubStep(obj, 2);
+        EnemyObjSetSubStep(obj, WANDER_TO_JUNCTION);
         break;
     }
     EnemyObjSetAnimeNum(obj, EN_WHEEL_ANM_NT);
@@ -934,7 +955,7 @@ static void EnemyWheelSetEventDamageCheck(sfObj *obj)
     EnemyObjWork(obj);
     switch (EnemyObjStep(obj)) {
     case EN_WHEEL_STEP_INTO_DOOR:
-        if (EnemyObjSubStep(obj) >= 2) break;
+        if (EnemyObjSubStep(obj) >= INTO_DOOR_WAIT) break;
     /* fall through */
     case EN_WHEEL_STEP_WANDER:
         EnemyEventSetChangeStep(EnemyEDBattleDamageCheck, obj, obj, EN_WHEEL_STEP_DAMAGE);
@@ -959,7 +980,7 @@ static void EnemyWheelSetAttack(sfObj *obj)
         return;
     }
     d = EnemyParameterAttackPoint(ENEMY_KIND_WHEEL, EnemyObjType(obj), 1);
-    if (EnemyBattleAttackStart(obj, 0, BAK_WHEEL_DASH, d, 50.0f, SF_CLD_TYPE_SPHERE, 1)) {
+    if (EnemyBattleAttackStart(obj, 0, BAK_WHEEL_DASH, d, 50.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
         ew->on_attack = 2;
         EnemyBattleAttackChangePos(obj, 0, EnemyObjCharaCenterPos(obj), METER(0.5f));
     }
@@ -985,7 +1006,7 @@ static void EnemyEDWheelHitPlayer(void *obj, int result)
     if (EnemyObjCheckAndSetStepChangeFlag(obj)) return;
     switch (EnemyObjStep(obj)) {
     case EN_WHEEL_STEP_WANDER:
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, WANDER_TO_RAIL);
         break;
     case EN_WHEEL_STEP_INTO_DOOR:
     case EN_WHEEL_STEP_FROM_DOOR:

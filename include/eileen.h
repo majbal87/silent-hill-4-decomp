@@ -34,7 +34,7 @@ enum { EILEEN_STATUS_NONE, EILEEN_STATUS_WITH_HENRY, EILEEN_STATUS_ALONE };
 
 /* What she can do (EileenWork.action, and sfObj.step): one function of eileen.c each */
 typedef enum {
-    EIL_ACTION_NONE,
+    EIL_ACTION_NONE,                            /* sfObj.step: a new object, still to be filled (EileenConstruct) */
     EIL_ACTION_WAIT,
     EIL_ACTION_TURN,
     EIL_ACTION_FOLLOW,                          /* walks or runs to where target_dir points, not only after Henry */
@@ -58,6 +58,7 @@ typedef enum {
     EIL_ACTION_DOWN,                            /* her life is used up */
     EIL_ACTION_ANIME_TEST = 255                 /* the developers' test; nothing asks for it */
 } EilAction;
+#define EIL_STEP_BEGIN          0               /* sfObj.step_s: the first step of every action (StepChange); the others stand with the functions */
 /* and what it is about (action_target). HIT: what has just hurt her */
 enum { EIL_TARGET_NONE, EIL_TARGET_HENRY, EIL_TARGET_ENEMY, EIL_TARGET_HIT };
 /* where she looks (face_move_step). COMMAND: where an order says. KEEP: at the point that was given last */
@@ -118,6 +119,34 @@ enum { EIL_OP_MOVE_NONE, EIL_OP_MOVE_ADD, EIL_OP_MOVE_INSTEAD };
 #define EIL_END_COMES           2               /* she comes along, wherever she is (EileenSetWithHenry) */
 #define EIL_END_SAFE            3               /* where she is decides, as usual; but if she stays no enemy there will hurt her */
 
+/* EileenWork.global_target_status: how far she is on her way through the stage (EilPathSearchGlobal) */
+#define EIL_GLOBAL_NONE         0               /* no way is known */
+#define EIL_GLOBAL_START_SET    1               /* first_global_target is set */
+#define EIL_GLOBAL_TO_START     2               /* she goes there */
+#define EIL_GLOBAL_ON_PATH      3
+#define EIL_GLOBAL_ARRIVED      4               /* she is in the scene that is played */
+
+/* EileenSaveData.left_with_enemy_status, from EilBattleSceneLeftEnemyCheck: how dangerous the enemies in a scene are */
+#define EIL_DANGER_NONE         0
+#define EIL_DANGER_SOME         1
+#define EIL_DANGER_GREAT        2
+
+/* A side of her: what EilCheckSide and its neighbors return, and EileenWork.slide_side */
+#define EIL_SIDE_RIGHT          0
+#define EIL_SIDE_LEFT           1
+#define EIL_SIDE_BOTH           2
+#define EIL_SIDE_NONE           (-1)
+#define EIL_SIDE_ROOMIER        (-1)            /* slide_side_in: the side with more room */
+
+/* EileenWork.insane_type, and for EileenCommandInsane: her fits */
+#define EIL_INSANE_WORDS        0               /* with words that are only signs */
+#define EIL_INSANE_CRIES        1               /* no words: she cries again and again until the order ends */
+#define EIL_INSANE_ONCE         2               /* no words: one animation, once, with cries in it too */
+
+/* the two parts of her model that change with her weapon (sgTEModelSetPartHide) */
+#define EIL_PART_NO_WEAPON      1               /* shown while she has none */
+#define EIL_PART_WEAPON         2               /* shown while she has one */
+
 #define FACE_HEIGHT 330.0f                      /* from Henry's feet to his face, where she looks */
 
 /* Her sounds, for EilSe, named after where they are played: what is heard in them was not looked at. Her weapons and steps are in eil_sound.c */
@@ -133,6 +162,8 @@ enum { EIL_OP_MOVE_NONE, EIL_OP_MOVE_ADD, EIL_OP_MOVE_INSTEAD };
 #define EIL_SE_DOWN             40134
 #define EIL_SE_CHAIN            40135           /* the chain clinks when its end swings fast */
 #define EIL_SE_INSANE_1         40136           /* the second kind of fit */
+#define EIL_SE_TALK_QUIT        40120           /* when Henry leaves her talking */
+#define EIL_SD_LAST_FALL        20241           /* for EilSd: the last fight, she has come to the machine */
 
 typedef struct EileenWork {
     /* ---- life and curse */
@@ -193,7 +224,7 @@ typedef struct EileenWork {
     sgVec4 global_target;                       /* 100 where he was when the scene began, in the stage's coordinates: that is where she goes */
     sgVec4 first_global_target;                 /* 110 the point of the stage's paths she starts from; set when Henry leaves the scene. Before that
                                                    EileenThink_HurdleAvoid keeps another point here, in the scene's coordinates */
-    u8 global_target_status;                    /* 120 0: no way is known, 1: first_global_target is set, 2: she goes there, 3: on the path, 4: done */
+    u8 global_target_status;                    /* 120 EIL_GLOBAL_... */
     u8 global_path_search_failed;               /* 121 1: there is no way, so she waits; for the whole scene */
 
     /* ---- animation (eil_anime.c) */
@@ -249,9 +280,9 @@ typedef struct EileenWork {
     u8 wait_type;                               /* 22c EilWait: 0 to 2, how much the curse shows. In the last fight 1: she has rested in this step */
     float speed_ratio;                          /* 230 EilFollow: 0 to 1.2, from standing to running. EilTargetingMove: -1 back to 1
                                                    forward. EilSlideMove: -1 left to 1 right */
-    short slide_side_in;                        /* 234 to which side she is to step, 0: right, 1: left; -1: where there is more room */
+    short slide_side_in;                        /* 234 to which side she is to step: EIL_SIDE_RIGHT, ..._LEFT or ..._ROOMIER */
     short slide_side;                           /* 236 to which side she does */
-    short breath_type;                          /* 238 0 to 2: how much out of breath. Cynthia: which way she is pushed */
+    short breath_type;                          /* 238 BREATH_TYPE_... in eileen.c: how much out of breath. Cynthia: which way she is pushed */
     short turn_large;                           /* 23a 1: she turns by more than 135 degrees */
     float max_angle_sp;                         /* 23c only for Cynthia: her largest angle_speed */
 
@@ -285,7 +316,7 @@ typedef struct EileenWork {
     sgVec4 ud_offset;                           /* 2e0 not used */
 
     /* ---- fits, voice and sounds (eileen_event.c, eil_sound.c) */
-    short insane_type;                          /* 2f0 0 to 2: which kind of fit */
+    short insane_type;                          /* 2f0 EIL_INSANE_...: which kind of fit */
     short insane_timer;                         /* 2f2 frames until it ends */
     short event_step;                           /* 2f4 the step of the event unit that runs */
     u32 se_no;                                  /* 2f8 a sound that waits for a frame of the animation (EilSeFrameSet); 0: none */
@@ -303,7 +334,7 @@ typedef struct EileenWork {
     sgVec4 go_target;                           /* 320 */
     sgVec4 turn_target;                         /* 330 */
     sgVec4 watch_target;                        /* 340 */
-    short talk_motion;                          /* 350 EIL_ANIME_...: the animation she shall talk with; 0: any */
+    short talk_motion;                          /* 350 EIL_ANIME_...: the animation she shall talk with, or EIL_TALK_ANY */
     short go_slide_flag;                        /* 352 1: Henry stood in her way to go_target, and she steps round him */
     short step_counter;                         /* 354 frames until she may begin another action, 5 after each */
     short status_when_end;                      /* 356 EIL_END_..., or 0 */
@@ -324,8 +355,8 @@ typedef struct EileenSaveData {
     u8 stay_scene;                              /* 2a */
     u8 status;                                  /* 2b gamew.eileen_status and ... */
     u8 cynthia_status;                          /* 2c ... gamew.cynthia_status; only while the game is saved or loaded */
-    u8 left_with_enemy_status;                  /* 2d how dangerous the enemies are that Henry left her with: 0 none, 1, 2. While she is there each
-                                                   scene that Henry enters, but for room 302, costs her 5 or 10 life; with 0 it gives her 1 */
+    u8 left_with_enemy_status;                  /* 2d EIL_DANGER_...: of the enemies that Henry left her with. While she is there each scene that Henry
+                                                   enters, but for room 302, costs her 5 or 10 life; with ..._NONE it gives her 1 */
     u16 left_with_enemy_count;                  /* 2e the sum of left_with_enemy_status over all changes of scene */
     u16 scene_change_count;                     /* 30 how often Henry has left a scene since she came ... */
     u16 scene_change_with_eileen_count;         /* 32 ... and how often her object was there then, though perhaps far from him */
@@ -354,8 +385,11 @@ sfObj *EileenObj(void);                         /* her object, also while she is
 int EileenStayStage(void);
 int EileenStayScene(void);
 void EileenGetPos(float *v);                    /* in the coordinates of EileenStayScene() */
-void EileenGetRot(float *q);                    /* right only while EileenExistence() is 1 */
-int EileenExistence(void);                      /* 0: she is not in the game; 1: she is here; 2: she is elsewhere, or on her way here */
+void EileenGetRot(float *q);                    /* right only while EileenExistence() is EILEEN_IS_HERE */
+int EileenExistence(void);                      /* one of these: */
+#define EILEEN_IS_NOWHERE       0               /* not in the game */
+#define EILEEN_IS_HERE          1
+#define EILEEN_IS_ELSEWHERE     2               /* in another scene, or on her way here */
 void EileenCall(void);
 void EileenDelete(void);
 void EileenSetAlone(void);                      /* she stays behind when this scene ends */
@@ -378,6 +412,7 @@ int EileenCommandGo(float *pos);                /* done within 0.8 m of pos */
 int EileenCommandGoResult(void);
 int EileenCommandTurn(float *pos);              /* done within 22.5 degrees */
 int EileenCommandTurnResult(void);
+#define EIL_TALK_ANY            0               /* motion_no: one of four animations, by chance */
 int EileenCommandTalk(int motion_no);           /* she stands and talks until EileenCommandTalkStop; motion_no: EileenWork.talk_motion */
 void EileenCommandTalkStop(void);
 void EileenCommandInsane(int itype);
@@ -395,10 +430,12 @@ void EilBattleRecoverLife(EileenWork *eil, float recover_pow);
 void EileenBattleInit(EileenWork *eil);
 void EileenCldCheck(EileenWork *eil);
 void EilBattleHitProcess(EileenWork *eil);
-/* Is somebody right before her? check_target: who. w_size, z_size: 1 for a wider and a deeper box; for the second function a longer line */
+/* Is somebody right before her? check_target: who. w_size, z_size: how wide and how deep the box is; for the second function how long the line */
 #define EIL_CHECK_ENEMY         0
 #define EIL_CHECK_HENRY         1
 #define EIL_CHECK_BOTH          2               /* nobody passes it */
+#define EIL_BOX_SMALL           0
+#define EIL_BOX_LARGE           1
 int EilBattleNearFrontCheck(EileenWork *eil, int check_target, int w_size, int z_size);
 int EilBattleStraightFrontCheck(EileenWork *eil, int check_target, int z_size);
 void EilBattleEnemyAnalize(EileenWork *eil);
@@ -448,8 +485,13 @@ void EileenEventProcess(EileenWork *eil);
 int EileenEventTalkSet(EileenWork *eil, EilMessage *emes);                  /* 0: she is still speaking */
 void EileenEventTalk(EileenWork *eil);
 void EileenEventTalkCancel(EileenWork *eil);
+#define EIL_READ_NORMAL         0
+#define EIL_READ_AS_CHILD       1               /* like the child who wrote the diary: she is cursed */
 int EileenEventFRReadStyle(void);
-int EileenEventCMDemoType(void);
+#define EIL_CM_DEMO_WELL    0
+#define EIL_CM_DEMO_CURSED  1                   /* the curse is above 0.4 */
+#define EIL_CM_DEMO_SERIOUS 2                   /* EIL_CURSED_SERIOUS */
+int EileenEventCMDemoType(void);                /* EIL_CM_DEMO_...: which form of the past home's demos fits her (game_pasthome.c) */
 void EileenEventLastBattleDeadSet(void);
 int EileenEventEndingType(void);                                            /* 1: she died in the last fight */
 /* where she stands in some events: water stage ("MZ"), subway ("SB"), building ("BD") */
@@ -475,14 +517,25 @@ int EileenSaveGlobalPathEnable(void);           /* 1: from where she was left sh
 
 /* ---------------------------------------------------------------- eil_data.c: her files */
 void EilDataInit(void);                         /* empty */
+/* model_type */
+#define EIL_MODEL_OWN_DRESS     0               /* Eileen */
+#define EIL_MODEL_OTHER_DRESS   1               /* with McGetEileenDress */
+#define EIL_MODEL_HANDBAG       2
+#define EIL_MODEL_CLUB          3
+#define EIL_MODEL_ROD           4
+#define EIL_MODEL_CHAIN         5
+#define EIL_MODEL_GUN           6
 void *EilDataModel(int model_type);
 void *EilDataTexture(int model_type);
 void *EilDataShadowModel(int model_type);       /* 0: none */
 void *EilDataAnime(int anime_no);               /* 0: there is no such animation */
-void *EilDataMisc(int data_no);
+#define EIL_MISC_CURSE          1               /* the pictures for EilMakeCursedTexture */
+void *EilDataMisc(int data_no);                 /* EIL_MISC_... */
 
 /* ---------------------------------------------------------------- eil_anime.c */
-void EilAnimeInit(EileenWork *eil, void *defailt_anime, int type);          /* type: whose bones, 0 Eileen's, 1 Cynthia's */
+#define EIL_SKELETON_EILEEN     0               /* the type for EilAnimeInit: whose bones */
+#define EIL_SKELETON_CYNTHIA    1
+void EilAnimeInit(EileenWork *eil, void *defailt_anime, int type);
 void EilAnimeQuit(EileenWork *eil);
 void EilAnimeSetTurnFace(EileenWork *eil, int turn_on);
 void EilAnimeSetTurnFaceTarget(EileenWork *eil, float *pos);
@@ -502,7 +555,7 @@ void EileenAnime(EileenWork *eil);                                          /* o
 /* ---------------------------------------------------------------- eil_move.c */
 int GetStandPosition(float *sc, float *current);                            /* puts the nearest place to stand into sc. 0: there is none */
 int EilCheckHurdle(EileenWork *eil, float *target_);                        /* 1: a wall stands between her and target_ */
-/* to which side is there room? 0: the right, 1: the left, -1: neither. The last two also return 2: both */
+/* to which side is there room? EIL_SIDE_...; only the last two return ..._BOTH */
 int EilCheckSide(EileenWork *eil);
 int EilCheckFrontSide(EileenWork *eil);
 int EilCheckBackSide(EileenWork *eil);

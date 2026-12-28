@@ -59,7 +59,7 @@ static int ev_building0_bd15_037_end(sfObj *obj)
     DemoModeExit();
     sfFilterAutoFadeSetCurrent(128);
     GameCommonMapDrawOn();
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     EnemyManageStageEnemyDestroy(GAME_STAGE_BUILDING);
     return 1;
 }
@@ -75,14 +75,14 @@ _EventDriver ev_building0_bd04_048 = {
 static int ev_building0_bd04_048_end(sfObj *obj)
 {
     sgVec4 pos = { -287.0f, 0.0f, 486.0f, 0.0f };
-    PlayerSetLocalPos(pos, 0);
-    PlayerSetAngleY(-0.506f, 0);
+    PlayerSetLocalPos(pos, PLAYER_HENRY);
+    PlayerSetAngleY(-0.506f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
 
 /* film 13, when he comes into scene 3 */
 static int ev_building0_bd03_2703_end(sfObj *obj);
-_EventDriver ev_building0_bd03_2703 = { 2703, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_building0_bd03_2703_end, 0, { 13 } };
+_EventDriver ev_building0_bd03_2703 = { 2703, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_building0_bd03_2703_end, 0, { MOVIE_ENSCR } };
 
 // PC 0x004db4b0
 static int ev_building0_bd03_2703_end(sfObj *obj)

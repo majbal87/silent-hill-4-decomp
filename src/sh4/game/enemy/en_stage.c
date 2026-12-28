@@ -308,7 +308,7 @@ int EnemyGetCylinderCenterPos(float *pos)
 }
 
 /* Gives 0 in the prototype too, where it is listed without parameters (the listing leaves out unused ones); the three here are what
-   EnemyGhostStainInit hands over */
+   EnemyGhostStainConstruct hands over */
 // PC 0x00401010
 int EnemyGetDrumCenterPos(float *center, float *line, float *pos) { return 0; }
 
@@ -419,13 +419,13 @@ float EnemyGetPlayerAppearDoorPosAndRot(float *pos)
     }
     return r;
 }
-static int door_sound[7][2] = {             /* by what the door is made of; opening and closing */
+static int door_sound[7][2] = {             /* by the door's DOOR_MAT_..., then by EN_DOOR_SOUND_... */
     { 0, 0 }, { SE_STEEL_DOOR_OPEN, SE_STEEL_DOOR_CLOSE }, { SE_WOOD_DOOR_OPEN, SE_WOOD_DOOR_CLOSE },
     { SE_ELEVATOR_DOOR_OPEN, SE_ELEVATOR_DOOR_CLOSE }, { SE_LATTICE_DOOR_OPEN, SE_LATTICE_DOOR_CLOSE },
     { SE_BIG_DOOR_OPEN, SE_BIG_DOOR_CLOSE }, { SE_TRAIN_DOOR_OPEN, SE_TRAIN_DOOR_CLOSE }
 };
 
-/* its sound: type 0 opening, 1 closing */
+/* its sound; type: an EN_DOOR_SOUND_... */
 // PC 0x0046fda0
 int EnemyGetPlayerAppearDoorSound(int type)
 {

@@ -23,6 +23,30 @@ enum { SCE_PAD_REQ_COMPLETE, SCE_PAD_REQ_FAILED, SCE_PAD_REQ_BUSY };
 #define ID_ANALOG_PRESS 0x79                /* the DualShock 2 with the pressure on (KtPad.receive_id) */
 #define ACT_NONE 0xff                       /* act_align.number: this motor is not there */
 #define LOCK_FIRM 3                         /* KtPad.req_id_lock: the mode is asked for until the controller accepts the order */
+#define INFO_MODE_IDS 4                     /* scePadInfoMode: the list of the controller's modes: the one at place `offs`; -1: how many */
+
+/* KtPad.step, the steps of pad_stab_sub: an order is given in one and waited for in the next */
+#define PAD_STEP_ASK        0               /* asks the controller what it is */
+#define PAD_STEP_MODE       1               /* pad_SetMode */
+#define PAD_STEP_MODE_WAIT  2
+#define PAD_STEP_ALIGN      3               /* pad_ActAlign */
+#define PAD_STEP_ALIGN_WAIT 4
+#define PAD_STEP_PRESS      5               /* pad_PressMode */
+#define PAD_STEP_PRESS_WAIT 6
+#define PAD_STEP_READ       7               /* no order is left: reads it in every frame */
+
+/* what pad_SetMode, pad_ActAlign and pad_PressMode return */
+#define ORDER_FAILED  (-1)                  /* it is to be given again */
+#define ORDER_NOTHING 0                     /* there is nothing to order, or it was given up */
+#define ORDER_GIVEN   1
+
+/* PadAdjust.kind; any other: the value stays as it comes */
+#define ADJUST_CENTER 1                     /* a stick with a middle */
+#define ADJUST_EDGE   2                     /* from one end to the other */
+
+/* KtPad.req_press_mode; any other: no pressure */
+#define PRESS_IF_ABLE 1                     /* on if the controller can */
+#define PRESS_FORCE   2                     /* asked for until the controller takes the order, even if it says that it cannot */
 
 /* KtPad.ctrl */
 #define PAD_CLOSE       0x00002             /* it is to be closed */
@@ -38,7 +62,7 @@ enum { SCE_PAD_REQ_COMPLETE, SCE_PAD_REQ_FAILED, SCE_PAD_REQ_BUSY };
 
 typedef struct { u8 func, subfunc, size, curr; } PadActInfo;    /* what a controller says of one of its motors; size: bytes that drive it */
 typedef struct { u16 bit; u8 cnt, dly; } PadRapid;              /* cnt: frames left. dly: before the first repeat (& 0xf0), between two (& 0xf) */
-typedef struct { u8 kind, min, max, center; } PadAdjust;        /* kind 1: a stick with a middle, 2: from one end to the other, else: unchanged */
+typedef struct { u8 kind, min, max, center; } PadAdjust;        /* kind: ADJUST_... */
 typedef struct {
     u16 joy;                                /* 00 buttons held, */
     u16 trg;                                /* 02 just pressed, */
@@ -57,12 +81,12 @@ typedef struct {
     int req_id;                             /* 7c the mode wanted, 0: any */
     int req_id_lock;                        /* 80 handed on to Sony's scePadSetMainMode; see LOCK_FIRM */
     int req_id_error;                       /* 84 how often that failed */
-    int step;                               /* 88 of pad_stab_sub */
+    int step;                               /* 88 PAD_STEP_... */
     int stat;                               /* 8c SCE_PAD_... as last asked; -1 when the main step changes */
     int main_step;                          /* 90 the place in Pad_Read's table */
     int id;                                 /* 94 its kind, the upper half of the id it sends; 0: the last reading failed */
     int error;                              /* 98 readings that failed, one after the other */
-    int req_press_mode;                     /* 9c pressure of the buttons. 1: on if the controller can, 2: ask until it does, else: off */
+    int req_press_mode;                     /* 9c pressure of the buttons: PRESS_... */
     int wait_timer;                         /* a0 frames that the last order has been waited for; nothing reads it */
     struct { u8 number, offset; } act_align[PAD_ACT_MAX];               /* a4 which of its motors (or ACT_NONE) and which byte */
     u32 ctrl;                               /* b0 PAD_... */
@@ -163,7 +187,7 @@ static __inline void clear_act(KtPad *p)
     }
 }
 
-/* Forgets what was read, and starts again with step 0. */
+/* Forgets what was read, and starts again with PAD_STEP_ASK. */
 // PC 0x00574da0
 static void pad_work_init2(KtPad *p)
 {
@@ -175,7 +199,7 @@ static void pad_work_init2(KtPad *p)
     p->ch = 0;
     p->id = 0;
     p->error = 0;
-    p->step = 0;
+    p->step = PAD_STEP_ASK;
     clear_act(p);
 }
 
@@ -313,8 +337,8 @@ static __inline void pad_stab(KtPad *p) { pad_stab_sub(p, 1); }
 
 /* A controller that answers: asks it what it is, gives the orders that are open, one after the other, and then reads it. stable: 0 for
    the simplest kind, whose motors take no orders.
-   p->step: 0 asks what it is; 1, 3 and 5 give an order; 2, 4 and 6 wait until it is carried out; 7 reads. When there is something new to order, 7
-   goes back to 0. */
+   p->step: PAD_STEP_...; an order that is not needed skips its waiting. When there is something new to order, PAD_STEP_READ goes back to
+   PAD_STEP_ASK. */
 // PC 0x005757b0
 static void pad_stab_sub(KtPad *p, int stable)
 {
@@ -330,14 +354,14 @@ static void pad_stab_sub(KtPad *p, int stable)
     if (size) {                             /* another kind of controller: from the start */
         int id = p->receive[1];
         if ((p->receive_id & 0xf0) != (id & 0xf0)) {
-            step = 0;
+            step = PAD_STEP_ASK;
             change = 1;
         }
         p->receive_id = id;
     }
 
     switch (step) {
-    case 0:
+    case PAD_STEP_ASK:
         p->req_id_error = 0;
         p->error = 0;
         enable_myrule(p);
@@ -350,29 +374,29 @@ static void pad_stab_sub(KtPad *p, int stable)
         }
         step++;
     /* fall through */
-    case 1:
+    case PAD_STEP_MODE:
         func = pad_SetMode;
         goto order;
-    case 3:
+    case PAD_STEP_ALIGN:
         func = pad_ActAlign;
         goto order;
-    case 5:
+    case PAD_STEP_PRESS:
         func = pad_PressMode;
 order:
         switch (func(p)) {
-        case 0: n = 2; break;               /* nothing to do: skip the waiting */
-        case 1: n = 1; break;
-        default: n = 0; break;              /* it failed: again in the next frame */
+        case ORDER_NOTHING: n = 2; break;   /* skip the waiting */
+        case ORDER_GIVEN: n = 1; break;
+        default: n = 0; break;              /* ORDER_FAILED: again in the next frame */
         }
         if (n > 0) p->wait_timer = 0;
         step += n;
         break;
-    case 2:
-    case 4:
-    case 6:
+    case PAD_STEP_MODE_WAIT:
+    case PAD_STEP_ALIGN_WAIT:
+    case PAD_STEP_PRESS_WAIT:
         step = wait_request(&p->wait_timer, port, slot, step);
         break;
-    default:
+    default:                                /* PAD_STEP_READ */
         pad_actu(p, pad_read(p, size));
         if (is_change_mode(p) || is_act_align(p) || request_press_mode(p)) {
             pad_work_init2(p);
@@ -414,12 +438,12 @@ static __inline void pad_press_set(KtPad *p, u8 *src, int n)
     for (i = 0; i < n; i++) dst[i] = src[i];
 }
 
-/* Corrects one value of a stick, 0 to 255, by PadAdjust; type is its kind. */
+/* Corrects one value of a stick, 0 to 255, by PadAdjust; type is its kind, ADJUST_... */
 static __inline u8 analog_adjust(int v, int type, int min, int max, int center)
 {
     switch (type) {
-    case 1: return analog_adjust_center(v, min, max, center);
-    case 2: return analog_adjust_edge(v, min, max);
+    case ADJUST_CENTER: return analog_adjust_center(v, min, max, center);
+    case ADJUST_EDGE: return analog_adjust_edge(v, min, max);
     default: return v;
     }
 }
@@ -564,7 +588,7 @@ static __inline int is_act_align(KtPad *p) { return (p->ctrl & PAD_REQ_ALIGN) !=
 static int pad_ActAlign(KtPad *p)
 {
     int port = p->port, slot = p->slot;
-    int ret = 0;
+    int ret = ORDER_NOTHING;
 
     if (is_act_align(p)) {
         char align[PAD_ACT_MAX];
@@ -591,10 +615,10 @@ static int pad_ActAlign(KtPad *p)
         for (; i < PAD_ACT_MAX; i++) p->act_align[i].number = ACT_NONE;         /* no room for these */
         if (p->ctrl & PAD_HAS_ACT) {
             ret = scePadSetActAlign(port, slot, align);
-            if (ret != 1) ret = -1;
+            if (ret != 1) ret = ORDER_FAILED;       /* Sony's 1 is ORDER_GIVEN too */
             else pad_zeroActuate(port, slot);
         }
-        if (ret != -1) p->ctrl ^= PAD_REQ_ALIGN;
+        if (ret != ORDER_FAILED) p->ctrl ^= PAD_REQ_ALIGN;
     }
     return ret;
 }
@@ -659,11 +683,11 @@ static void pad_actu(KtPad *p, int on)
 static int detect_id(int port, int slot, int id)
 {
     int i = 0;
-    int n = scePadInfoMode(port, slot, 4, -1);
+    int n = scePadInfoMode(port, slot, INFO_MODE_IDS, -1);
     int r;
 
     for (; i < n; i++) {
-        r = scePadInfoMode(port, slot, 4, i);
+        r = scePadInfoMode(port, slot, INFO_MODE_IDS, i);
         if (r <= 0) break;
         if (r == id) return i;
     }
@@ -672,12 +696,12 @@ static int detect_id(int port, int slot, int id)
 
 static __inline int is_change_mode(KtPad *p) { return (p->ctrl & PAD_REQ_MODE) != 0; }
 
-/* Orders the mode that is wanted. This, pad_ActAlign and pad_PressMode return 0 if there is nothing to do, 1 if the order was given, -1 if it failed
-   and is to be given again. With the seventh failure the mode is given up, unless the lock is LOCK_FIRM. */
+/* Orders the mode that is wanted. This, pad_ActAlign and pad_PressMode return ORDER_... With the seventh failure the mode is given up, unless the
+   lock is LOCK_FIRM. */
 // PC 0x00575370
 static int pad_SetMode(KtPad *p)
 {
-    int ret = 0;
+    int ret = ORDER_NOTHING;
     int id = p->req_id, lock = p->req_id_lock;
     int port = p->port, slot = p->slot;
     int n;
@@ -692,23 +716,23 @@ static int pad_SetMode(KtPad *p)
             n = detect_id(port, slot, id);
             if (n >= 0) {
                 if (scePadSetMainMode(port, slot, n, lock) == 1) {
-                    ret = 1;
+                    ret = ORDER_GIVEN;
                 } else {
                     n = p->req_id_error;
                     if (n > 5) {
-                        ret = 0;
+                        ret = ORDER_NOTHING;
                         n = 0;
                     } else {
-                        ret = -1;
+                        ret = ORDER_FAILED;
                         if (lock != LOCK_FIRM) n++;
                     }
                     p->req_id_error = n;
                 }
             }
-            if (lock == LOCK_FIRM && ret == 0) ret = -1;
+            if (lock == LOCK_FIRM && ret == ORDER_NOTHING) ret = ORDER_FAILED;
         }
-        if (ret >= 0) p->ctrl ^= PAD_REQ_MODE;
-        if (ret == 1) pad_request_ActAlign(p);
+        if (ret >= ORDER_NOTHING) p->ctrl ^= PAD_REQ_MODE;
+        if (ret == ORDER_GIVEN) pad_request_ActAlign(p);
     }
     return ret;
 }
@@ -719,8 +743,8 @@ static __inline int request_press_mode(KtPad *p) { return (p->ctrl & PAD_REQ_PRE
 static __inline int enter_press_mode(KtPad *p)
 {
     switch (p->req_press_mode) {
-    case 1: return 1;
-    case 2: return 1;
+    case PRESS_IF_ABLE: return 1;
+    case PRESS_FORCE: return 1;
     default: return 0;
     }
 }
@@ -729,8 +753,8 @@ static __inline int enter_press_mode(KtPad *p)
 static __inline int request_force_press_mode(KtPad *p)
 {
     switch (p->req_press_mode) {
-    case 1: return 0;
-    case 2: return 1;
+    case PRESS_IF_ABLE: return 0;
+    case PRESS_FORCE: return 1;
     default: return 0;
     }
 }
@@ -749,7 +773,7 @@ static __inline int is_press_mode(int id)
 static int pad_PressMode(KtPad *p)
 {
     int port = p->port, slot = p->slot;
-    int ret = 0;
+    int ret = ORDER_NOTHING;
     int able = scePadInfoPressMode(port, slot) == 1;
 
     set_flag(p, PAD_HAS_PRESS, able);
@@ -766,17 +790,17 @@ static int pad_PressMode(KtPad *p)
                 force = 0;
             }
             if (able) {
-                if (func(port, slot) == 1) ret = 1;
-                else ret = -1;
+                if (func(port, slot) == 1) ret = ORDER_GIVEN;
+                else ret = ORDER_FAILED;
             } else if (force) {
-                ret = -1;
+                ret = ORDER_FAILED;
             } else {
-                ret = 0;
+                ret = ORDER_NOTHING;
             }
         } else {
-            ret = 0;
+            ret = ORDER_NOTHING;
         }
-        if (ret >= 0) clear_set_press_flag(p);
+        if (ret >= ORDER_NOTHING) clear_set_press_flag(p);
     }
     return ret;
 }

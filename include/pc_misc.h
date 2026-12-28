@@ -3,7 +3,8 @@
 #define PC_MISC_H
 
 /* ---------------------------------------------------------------- place_mark.c: where the player is. Nothing reads the mark */
-void placeMarkSet(int place);           /* 0x402590 1: the title */
+#define PLACE_MARK_TITLE 1              /* a stage: its number + 2 */
+void placeMarkSet(int place);           /* 0x402590 PLACE_MARK_TITLE */
 void placeMarkSetStage(int stage);      /* 0x4025a0 */
 
 /* ---------------------------------------------------------------- wait_screen.c: a box that waits for a button. It never comes in this version */

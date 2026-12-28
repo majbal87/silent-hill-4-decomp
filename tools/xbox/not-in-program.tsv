@@ -1,0 +1,85 @@
+# Functions that stand in xbox/src or xbox/include and are NOT in the Xbox program, with the reason. Their text is not proven by anything.
+# tools/xbox/match.py reads the list: a function that is compared nowhere, that nothing that is compared uses and that does not stand here is reported (EXTRA), and so is a line here
+# that no longer fits. kind: `function` real text in a source file; `inline` an inline function of a header that nothing uses; `helper` one line of ours, never called, that only gives
+# variables their place in memory; `dropped` a function that a compared function names, but nothing comes of the call, so the compiler leaves both out (tools/xbox/dropped.py finds them; the
+# judge asks for them only over the whole tree). The four are counted apart.
+# file	function	kind	why
+xbox/src/pc/kt_libpad.c	Pad_Read	function	the old controller driver's way in; nothing calls it, so the linker left it out. Not proven
+xbox/src/pc/kt_libpad.c	ktPadRead	function	the old controller driver's way in; nothing calls it, so the linker left it out. Not proven
+xbox/src/pc/libvu0.c	sceVu0DropShadowMatrix	function	a stand-in: only its three numbers are in the program (see the comment there)
+xbox/src/pc/libvu0.c	sceVu0FTOI4Vector	function	a stand-in: only its three numbers are in the program (see the comment there)
+xbox/src/pc/libvu0.c	sceVu0ITOF4Vector	function	a stand-in: only its three numbers are in the program (see the comment there)
+xbox/src/pc/ps2_sys.c	sceSifBindRpc	function	Sony's library function, empty by our choice: only functions of sd.c and sd_load.c that are not in the program call it
+xbox/src/pc/ps2_sys.c	sceSifCallRpc	function	Sony's library function, empty by our choice: only functions of sd.c and sd_load.c that are not in the program call it
+xbox/src/pc/ps2_sys.c	sceSifCheckStatRpc	function	Sony's library function, empty by our choice: only functions of sd.c and sd_load.c that are not in the program call it
+xbox/src/pc/ps2_sys.c	sceSifDmaStat	function	Sony's library function, empty by our choice: only functions of sd.c and sd_load.c that are not in the program call it
+xbox/src/pc/ps2_sys.c	sceSifSetDma	function	Sony's library function, empty by our choice: only functions of sd.c and sd_load.c that are not in the program call it
+xbox/src/sglib/renderer/EMrender/sg_emrender_ot.c	sgEMRenderSotInit	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sglib/renderer/EMrender/sg_emrender_vu0.c	InitGSEnv	function	in the PS2 prototype; nothing calls it, so the compiler drops it. Only its table of 16 bytes is in the program. The text follows the prototype and is not proven
+xbox/src/sglib/renderer/TErender/light.c	LightReflectionColor	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sglib/renderer/TErender/model3_env.c	Model3EnvSetUpdateZFirst	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sglib/renderer/TErender/model_func.c	ModelFunc	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sglib/utility/packet/sg_packet.c	sgPacketPop	function	ours: see sgPacketPush
+xbox/src/sglib/utility/packet/sg_packet.c	sgPacketPush	function	ours: the prototype has only the two variables (st_work, stack_no) and no function that uses them. Nothing calls it, so the compiler drops it; with sgPacketPop it gives the two their place
+xbox/src/sh4/game/enemy/en_collision.c	polygon_faces_up	function	a guess: only its number is in the program (see the comment there)
+xbox/src/sh4/game/event/pasthome0/ev_pasthome0_etc.c	ev_pasthome_bg_char_exec	function	in the PS2 prototype, where it returns 1; nothing here calls it, so the compiler drops it. Not proven
+xbox/src/sh4/game/misc/misc_option.c	get_expl_mes_id_sound	function	in the PS2 prototype; nothing calls it, so the compiler drops it. Only its table is in the program. The text follows the prototype and is not proven
+xbox/src/sh4/game/misc/misc_title.c	miscTitleNotice	function	a stand-in for a function of the PS2 prototype: only its two variables have their place in memory; what it did is not written. Nothing calls it, so the compiler drops it
+xbox/src/sh4/game/objs/game_obj.c	GameObjGetWorkCommon	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/game/objs/game_obj.c	GameObjGetWorkTEvent	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/apps/sf_message.c	sfMessageBrightness	function	a guess: only its three numbers are in the program (see the comment there)
+xbox/src/sh4/sys/sound/adx_file_partition.c	SoundLoadPartition_BGM_SE	function	in the PS2 prototype; nothing calls it, so the compiler drops it. Only its two tables have their place in memory. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdCallRpc	function	in the PS2 prototype; only functions that are not in the program either use it (sdSendOperate, sdSendDataPath). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdEndCallRpc	function	in the PS2 prototype; only functions that are not in the program either use it (sdSendDataPath). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdEndSendOperate	function	in the PS2 prototype; only functions that are not in the program either use it (sdSendOperate). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdInitEntryQue	function	in the PS2 prototype; only functions that are not in the program either use it (sdSendOperate, sdInitFig). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdInitFig	function	in the PS2 prototype; nothing calls it. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdInitOperateQue	function	in the PS2 prototype; only functions that are not in the program either use it (sdInitFig). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdInitRpc	function	in the PS2 prototype; nothing calls it. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdSendDataPath	function	in the PS2 prototype; nothing calls it. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdSendOperate	function	in the PS2 prototype; nothing calls it. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd.c	sdSetWaveBlock	function	in the PS2 prototype; nothing calls it. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapAlignAddr	function	in the PS2 prototype; only functions that are not in the program either use it (sdHeapEndMalloc). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapEndMalloc	function	in the PS2 prototype; only functions that are not in the program either use it (sdHeapInit). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapFree	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapGetMaxMemorySize	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapInit	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapInitFig	function	in the PS2 prototype; only functions that are not in the program either use it (sdHeapInit). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapInitHead	function	in the PS2 prototype; only functions that are not in the program either use it (sdHeapFree, sdHeapInitFig). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_heap.c	sdHeapMalloc	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadCheckDma	function	in the PS2 prototype; only functions that are not in the program either use it (sdLoadExec). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadExec	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadInit	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadInitData	function	in the PS2 prototype; only functions that are not in the program either use it (sdLoadExec, sdLoadInitFig). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadInitFig	function	in the PS2 prototype; only functions that are not in the program either use it (sdLoadInit, sdLoadExec). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_load.c	sdLoadSetDma	function	in the PS2 prototype; only functions that are not in the program either use it (sdLoadExec). The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_trg.c	sdTrgGetDataStatus	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_trg.c	sdTrgGetVabStatus	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_trg.c	sdTrgResetData	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sd/sd_trg.c	sdTrgSetData	function	in the PS2 prototype; on the Xbox nothing calls it, so the linker left it out. The text follows the prototype and is not proven
+xbox/src/sh4/sys/sound/sound.c	sdGetRootPath	function	in the PS2 prototype; nothing calls it. Written because root_path has its place in memory
+xbox/include/camera_3ldk_work.h	cam3IsForceRotate	inline	an inline function, as on the PC: nothing uses it, so it is in no program. Not proven
+xbox/include/misc_option.h	miscOptionGetSound	inline	an inline function that only get_expl_mes_id_sound uses, which is not in the program either. Not proven
+xbox/include/sh4.h	floatExp	inline	an inline function, as on the PC: nothing on the Xbox uses it, so no byte proves it
+xbox/src/sglib/intersect/sg_polygon.c	unused_vf	helper	ours, never called, dropped by the compiler: it only names vf4, vf5, vf6, so that the compiler gives them their place in memory
+xbox/src/sglib/renderer/EMrender/sg_emrender_sub.c	unused_registers	helper	ours, never called, dropped by the compiler: it only names vf11, vf16, vf18, so that the compiler gives them their place in memory
+xbox/src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	unused_xitop	helper	ours, never called, dropped by the compiler: it only names xitop, so that the compiler gives it its place in memory
+xbox/src/sh4/game/eileen/eileen.c	unused_eileen	helper	ours, never called, dropped by the compiler: it only names unused_fce6a4_j, unused_fce6ac, so that the compiler gives them their place in memory
+xbox/src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	unused_okimono	helper	ours, never called, dropped by the compiler: it only names gofu_monsho_alpha, cross_obj, so that the compiler gives them their place in memory
+xbox/src/sh4/game/event/event_main.c	unused_event_main	helper	ours, never called, dropped by the compiler: it only names unused_fd1980_d, unused_fd1988, so that the compiler gives them their place in memory
+xbox/src/sh4/game/event/forest0/ev_forest0_demo.c	unused_jasper_choco_flag	helper	ours, never called, dropped by the compiler: it only names jasper_choco_flag, so that the compiler gives it its place in memory
+xbox/src/sh4/game/gamemain/camera/game_camera_base.c	unused_camera_base	helper	ours, never called, dropped by the compiler: it only names cambd_color, so that the compiler gives it its place in memory
+xbox/src/sh4/game/gamemain/game_demo.c	unused_demo_statics	helper	ours, never called, dropped by the compiler: it only names unused_1076c90, so that the compiler gives it its place in memory
+xbox/src/sh4/game/misc/misc_option.c	unused_options	helper	ours, never called, dropped by the compiler: it only names unused_option, so that the compiler gives it its place in memory
+xbox/src/sh4/game/misc/misc_result.c	unused_result	helper	ours, never called, dropped by the compiler: it only names unused_1092318_e, unused_1092398_k, so that the compiler gives them their place in memory
+xbox/src/sh4/game/player/player.c	unused_player	helper	ours, never called, dropped by the compiler: it only names c_anim, so that the compiler gives it its place in memory
+xbox/src/sh4/game/room/room_outside_demomob.c	unused_ambul_obj	helper	ours, never called, dropped by the compiler: it only names ambul_obj, so that the compiler gives it its place in memory
+xbox/src/sh4/sys/apps/sf_memory.c	unused_mem_head	helper	ours, never called, dropped by the compiler: it only names mem_head, so that the compiler gives it its place in memory
+xbox/src/sh4/sys/apps/sf_message.c	unused_page_vertices	helper	ours, never called, dropped by the compiler: it only names page_vertices, so that the compiler gives it its place in memory
+xbox/src/sh4/sys/sound/adx_main.c	unused_adx_statics	helper	ours, never called, dropped by the compiler: it only names unused_13cce20, unused_13cd664, so that the compiler gives them their place in memory
+xbox/src/sh4/sys/sound/sound.c	unused_sound	helper	ours, never called, dropped by the compiler: it only names unused_13cdd40_c, so that the compiler gives it its place in memory
+xbox/src/sh4/sys/storage/save_main.c	unused_save_main	helper	ours, never called, dropped by the compiler: it only names unused_13d1a1c_ck, unused_13d1a58_bi, unused_13d1a70, unused_13d1aa8_b, so that the compiler gives them their place in memory
+xbox/src/sh4/game/event/pasthome0/ev_pasthome0_etc.c	ev_pasthome_bg_char_draw	dropped	its caller does nothing with the result, so neither the call nor the 1 it returns is in the program. Not proven
+xbox/src/sh4/game/event/pasthome0/ev_pasthome0_etc.c	ev_pasthome_bg_obj_exec	dropped	its four callers do nothing with the result, so neither the calls nor the 1 it returns are in the program. Not proven
+xbox/src/sh4/game/gamemain/access_data/doorfunc/lockdoor.c	LockDoorCheckPath	dropped	its caller only asks whether the result is -1. It is always 1, so nothing is left of the call or the question. That it returns 1 is not proven
+xbox/src/sh4/game/player/battle/player_spear.c	PlayerSpearFinishNum	dropped	its one caller only compares the result to decide whether to call PlayerSpearFinishAll, which is empty: nothing is left of either. Not proven

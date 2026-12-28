@@ -21,7 +21,7 @@
 #define SE_SCR_DAMAGE_L 0xec87
 #define SE_SCR_DAMAGE   0xec88
 #define SE_SCR_DIE      0xec89
-#define SE_SCR_SCRATCH  0xec8a                          /* from here on: what its jerks sound like */
+#define SE_SCR_SCRATCH  0xec8a                          /* from here to MOVE5: what its jerks sound like */
 #define SE_SCR_SCRATCH2 0xec8b
 #define SE_SCR_MOVE3    0xec8c
 #define SE_SCR_MOVE4    0xec8d
@@ -42,16 +42,40 @@
 
 /* bones */
 enum { SCR_BONE_BODY = 8, SCR_BONE_WEAPON = 0x10, SCR_BONE_HAND = 0x22 };
+#define SCR_BONE_FOOT_L 32                              /* these two: the feet for rw_... */
+#define SCR_BONE_FOOT_R 33
 
 #define CENTER_HEIGHT METER(0.8f)                       /* of its middle above its feet */
 #define STAY_TIME_LIMIT 30.0f                           /* seconds: see EnemyScratchWork.stay_time */
 
-/* sub steps that other functions set or ask for too. Those of DOWN also count for EXORCISM_DOWN */
+/* The sub steps (EnemyObjSubStep), named after the step they belong to. Each step begins with ENEMY_SUB_STEP_BEGIN, if no other is named here for
+   that. Those of DOWN also count for EXORCISM_DOWN, which begins with DOWN_LIE or DOWN_STAIRS_RISE if it comes from DOWN; that of TO_WARP also counts
+   for TO_WARP2 */
+#define WANDER_PICK        1                            /* a new point to go to */
+#define WANDER_WALK        2
+#define WANDER_STAND_ONCE  3                            /* meant: until the animation is over. It gets here only at a wall that divides the scene, with
+                                                           an animation that never ends */
+#define WANDER_STAND       4                            /* for 2 to 4 seconds */
+#define PERFORM_BEGIN      1
 #define PERFORM_GO_ON      2
 #define PERFORM_STOPPED    3
 #define PERFORM_STEADY     4
 #define PERFORM_TO_CHASE   5                            /* these two: the last hit; then CHASE or CAUTION */
 #define PERFORM_TO_CAUTION 6
+#define CAUTION_TURN       1
+#define CAUTION_SIDEWAYS   2
+#define CHASE_WALK         1
+#define WARP_VANISH        1
+#define WARP_APPEAR        2
+#define TO_WARP_FADE_OUT   1
+#define ATTACK_HIT         1
+#define SEIZE_WALK_UP      1
+#define SEIZE_REACH_OUT    2
+#define SEIZE_HOLD         3
+#define SEIZE_LET_GO       4
+#define BACK_ATTACK_HIT    1
+#define TURN_ROUND         1
+#define IN_WALL_WAIT       1
 #define DAMAGE_STAND       1                            /* as damage_anime_set chooses them: stays on its feet */
 #define DAMAGE_FALL        2
 #define DAMAGE_CHAINSAW    3
@@ -68,7 +92,18 @@ enum { SCR_BONE_BODY = 8, SCR_BONE_WEAPON = 0x10, SCR_BONE_HAND = 0x22 };
 #define DOWN_STAIRS_GET_UP 7
 #define DOWN_REMEMBERED    98                           /* these two begin the step: it lay here already ... */
 #define DOWN_RELEASED      99                           /* ... or the sword has been pulled out */
-#define FINISHED_NOW       99                           /* begins the step: he has just begun to pin it down. 0: it is found like that */
+#define FINISHED_WRITHE    1
+#define FINISHED_LIE       2
+#define FINISHED_WAIT      3                            /* after FINISHED_NOW, for a second */
+#define FINISHED_NOW       99                           /* begins the step: he has just begun to pin it down. With ..._BEGIN it is found like that */
+#define SCR_EVENT_FLOAT    1
+#define SCR_EVENT_REST     2                            /* plays the rest of the animation */
+
+/* EnemyScratchDamageSoundCall: the cry for a hit, the place in sound_scr and sound_det */
+#define SCR_CRY_QUIET 0                                 /* EN_DAMAGE_SOUND_QUIET, also if it has no health left; not twice within a second */
+#define SCR_CRY_DIE   1                                 /* it has no health left */
+#define SCR_CRY_SHOT  2                                 /* EN_DAMAGE_SOUND_SHOT */
+#define SCR_CRY_HIT   3                                 /* any other hit */
 
 static void EnemyScratchControlInit(sfObj *obj);
 static void EnemyScratchControlWander(sfObj *obj);
@@ -126,20 +161,25 @@ static const sgVec4 weapon_hit_pos = { 0.0f, -40.0f, 0.0f, 0.0f };          /* f
 static const sgVec4 seize_pos = { 0.0f, 0.0f, 30.0f, 0.0f };                /* ... and of the one that seizes */
 static const sgVec4 bd03_first_pos = { -1042.2f, 1600.0f, 725.0f, 0.0f };   /* where it stands after its scene in the story */
 
-/* how it walks. rw: which foot stands still from which frame on (en_realwalk.c); fm: how far it goes in each frame; fs: when which foot is heard */
-static const EnemyRwMotion rw_wlk = { 33, 32, 1.2f, { { 8, EN_RW_RIGHT_FOOT }, { 27, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
+/* how it walks. rw: which foot stands still from which frame on (en_realwalk.c); fm: how far it goes in each frame; fs: when which foot is heard;
+   the last number is its bone: 4 the right one, 7 the left */
+static const EnemyRwMotion rw_wlk = { SCR_BONE_FOOT_R, SCR_BONE_FOOT_L, 1.2f,
+    { { 8, EN_RW_RIGHT_FOOT }, { 27, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
 static const struct { int max_frame; EnemyFmMotionParameterType param_type; short param[35]; } fm_wlk = {
     35, ENEMY_FM_PARAM_Z_ONLY,
     { 1888, 1920, 1984, 2032, 2112, 2144, 2159, 2127, 1952, 1504, 2191, 2336, 2176, 2048, 2032, 2000, 1888, 1839, 1839, 1840, 2016, 1999, 2016,
       2016, 2016, 2016, 1824, 1792, 2255, 2208, 2112, 2016, 1968, 1935, 1856 }
 };
 static const EnemyFootStepsData fs_wlk = { 0, 4, { { 10, 1, 7 }, { 29, 1, 4 }, { 27, -1, 7 }, { 8, -1, 4 } } };
-static const EnemyRwMotion rw_wlkr = { 33, 32, 1.2f, { { 8, EN_RW_RIGHT_FOOT }, { 24, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
+static const EnemyRwMotion rw_wlkr = { SCR_BONE_FOOT_R, SCR_BONE_FOOT_L, 1.2f,
+    { { 8, EN_RW_RIGHT_FOOT }, { 24, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
 static const EnemyFootStepsData fs_wlkr = { 0, 4, { { 10, 1, 7 }, { 26, 1, 4 }, { 25, -1, 7 }, { 9, -1, 4 } } };
 /* not used, and wrong: it would carry it to the other side */
-static const EnemyRwMotion rw_wlkl = { 33, 32, 1.2f, { { 8, EN_RW_LEFT_FOOT }, { 24, EN_RW_RIGHT_FOOT }, { 0x7fff, EN_RW_LEFT_FOOT } } };
+static const EnemyRwMotion rw_wlkl = { SCR_BONE_FOOT_R, SCR_BONE_FOOT_L, 1.2f,
+    { { 8, EN_RW_LEFT_FOOT }, { 24, EN_RW_RIGHT_FOOT }, { 0x7fff, EN_RW_LEFT_FOOT } } };
 static const EnemyFootStepsData fs_wlkl = { 0, 4, { { 10, 1, 4 }, { 26, 1, 7 }, { 25, -1, 4 }, { 9, -1, 7 } } };
-static const EnemyRwMotion rw_wlks = { 33, 32, 1.2f, { { 12, EN_RW_RIGHT_FOOT }, { 34, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
+static const EnemyRwMotion rw_wlks = { SCR_BONE_FOOT_R, SCR_BONE_FOOT_L, 1.2f,
+    { { 12, EN_RW_RIGHT_FOOT }, { 34, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
 static const EnemyFootStepsData fs_wlks = { 0, 4, { { 12, 1, 7 }, { 34, 1, 4 }, { 32, -1, 7 }, { 10, -1, 4 } } };
 
 static const float hp_rate[5] = { 80.0f, 70.0f, 50.0f, 30.0f, 20.0f };      /* percent: below this he is weak (check_player_hp); by the game's level */
@@ -165,7 +205,7 @@ static void set_center_height(sfObj *obj)
 
     if (!is_scratch(obj) && EnemyNowStage() == GAME_STAGE_HOSPITAL) {
         switch (EnemyNowScene()) {
-        case 1: h = METER(0.3f); break;
+        case SCENE_HS01_ARRIVAL: h = METER(0.3f); break;
         }
     }
     EnemyObjSetCenterHeight(obj, h);
@@ -228,10 +268,11 @@ void EnemyScratchConstruct(sfObj *obj)
     }
 
     EnemyObjCharaConstruct(obj, 0, 0);
-    EnemyObjSetParameterType(obj, 0);
+    EnemyObjSetParameterType(obj, EN_SCR_PARAM_SCRATCH);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyScratchWork));
     EnemyBattleDataConstruct(obj);
-    EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_SCRATCH, 0), EnemyParameterEndurance(ENEMY_KIND_SCRATCH, 0));
+    EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_SCRATCH, EN_SCR_PARAM_SCRATCH),
+                     EnemyParameterEndurance(ENEMY_KIND_SCRATCH, EN_SCR_PARAM_SCRATCH));
     EnemyObjSetCenterHeight(obj, CENTER_HEIGHT);
     EnemyObjSetTargetHeight(obj, METER(1.2f));
     EnemyClConstruct(obj, 0, 0, EN_CL_PRIO_HEAVY, EN_CL_TYPE_NORMAL_H, METER(0.3f));
@@ -271,14 +312,14 @@ void EnemyScratchConstruct(sfObj *obj)
             }
             break;
         }
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {          /* the first time in the building world */
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {      /* the first time in the building world */
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NOMOVE);
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
         EnemyObjSetStep(obj, EN_SCR_STEP_EVENT);
         EnemyScratchMakeWall(obj);
     }
 
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_ANOTHERSCENE) {            /* it has come after him from another scene */
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_ANOTHERSCENE) {            /* it has come after him from another scene */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -882,7 +923,8 @@ static void EnemyScratchControl(sfObj *obj)
     EnemyScratchCheckExorcismDamage(obj);
     step = EnemyObjStep(obj);
     scratch_jump_table[step](obj);
-    if (EnemyNowStage() == GAME_STAGE_BUILDING && EnemyNowScene() == 3 && step != EN_SCR_STEP_EVENT && !EVENT_FLAG_CHECK(EVENT_SCR_MAY_STAY)) {
+    if (EnemyNowStage() == GAME_STAGE_BUILDING && EnemyNowScene() == SCENE_BD03_SCRATCH && step != EN_SCR_STEP_EVENT &&
+        !EVENT_FLAG_CHECK(EVENT_SCR_MAY_STAY)) {
         ew->stay_time += EnemySecondPerFrame();
     }
     if (EnemyObjCollisionData(obj)) {
@@ -944,14 +986,14 @@ static void EnemyScratchControlWander(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_WLK);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_FALL);
         /* fall through */
-    case 1:                                             /* where to? */
+    case WANDER_PICK:                                   /* where to? */
         EnemyGetRandomPointInPassage(target, METER(0.3f));
         target[1] = pos[1];
         EnemyGhostCommonResetPath(obj);
@@ -964,29 +1006,29 @@ static void EnemyScratchControlWander(sfObj *obj)
                 break;
             }
             if (sgMathRandF() < 0.01f) {
-                /* BUG (original): it was to stand still for once, but sub step 2 is set below. So it does not walk but turns on the spot, until it
-                   notices the player, warps, is hit, or gets to sub step 4 */
+                /* BUG (original): it was to stand still for once, but WANDER_WALK is set below. So it does not walk but turns on the spot, until it
+                   notices the player, warps, is hit, or gets to WANDER_STAND */
                 EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT2);
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, WANDER_STAND_ONCE);
             } else if (sgMathRandF() < 0.01f) {
                 EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT3);
                 ew->timer = (sgMathRandF() + 1.0f) * 2.0f;
-                EnemyObjSetSubStep(obj, 4);
+                EnemyObjSetSubStep(obj, WANDER_STAND);
                 break;
             }
         }
         ew->timer = sgMathRandF() * 5.0f + 3.0f;
-        EnemyObjSetSubStep(obj, 2);
+        EnemyObjSetSubStep(obj, WANDER_WALK);
         /* fall through */
-    case 2:                                             /* walks there */
+    case WANDER_WALK:                                   /* walks there */
         switch (EnemyGhostCommonSearchPath(obj, tpos, target, pos, METER(0.3f), METER(1.5f))) {
-        case 1: case 2:                                 /* to a wall that divides the scene: only a SCRATCH, in the building's scene 3 */
+        case GHOST_PATH_WALL_NEAR: case GHOST_PATH_WALL_FAR:       /* a wall divides the scene: only for a SCRATCH, in the building's scene 3 */
             if (sgMathRandF() < 0.5f && is_scratch(obj)) {
                 EnemyObjSetStep(obj, EN_SCR_STEP_TO_WARP);
             } else {
                 EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT3);
                 ew->timer = (sgMathRandF() + 1.0f) * 2.0f;
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, WANDER_STAND_ONCE);
             }
             return;
         }
@@ -1002,7 +1044,7 @@ static void EnemyScratchControlWander(sfObj *obj)
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, tpos, r);
         EnemyObjSetCharaRot(obj, rot);
         break;
-    case 3:                                             /* stands at that wall */
+    case WANDER_STAND_ONCE:                             /* stands at that wall */
         /* BUG (original): it only gets here with NT3, which repeats and so never ends (NT2 would). It stands there and takes no notice of the player
            until he hits it or something holy strikes it down. The rest of this case is never reached */
         if (!EnemyAnimeIsEnd(obj)) return;
@@ -1020,16 +1062,16 @@ static void EnemyScratchControlWander(sfObj *obj)
         } else if (sgMathRandF() < 0.1f) {
             EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT3);
             ew->timer = (sgMathRandF() + 1.0f) * 2.0f;
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, WANDER_STAND);
         } else {
-            EnemyObjSetSubStep(obj, 0);
+            EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
         }
         break;
-    case 4:                                             /* stands for 2 to 4 seconds */
+    case WANDER_STAND:                                  /* stands for 2 to 4 seconds */
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyScratchAnimeSet(obj, EN_SCR_ANM_WLK);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, WANDER_PICK);
         }
         break;
     }
@@ -1059,7 +1101,7 @@ static void EnemyScratchControlPerform(sfObj *obj)
     r = sgMathAbsF(sgMathAngleRegulateF(r - EnemyQuatToAngle(rot)));
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_ATT2A);
@@ -1067,7 +1109,7 @@ static void EnemyScratchControlPerform(sfObj *obj)
         ew->attack_success = 0;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                             /* begins */
+    case PERFORM_BEGIN:                                 /* begins */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyScratchAnimeSet(obj, EN_SCR_ANM_ATT2B);
             EnemyObjSetMode(obj, EN_SCR_MODE_SCRATCH);
@@ -1092,7 +1134,7 @@ static void EnemyScratchControlPerform(sfObj *obj)
                 EnemyObjSetStep(obj, EN_SCR_STEP_CHASE);
                 return;
             }
-            if (EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) == 1) {
+            if (EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) == EN_FIGHT_THIS) {
                 if (EnemyScratchCheckPlayerFront(obj)) {
                     d = sgMathAbsF(EnemyAnimeNowSpeed(obj));
                     EnemyAnimeSetSpeed(obj, d);
@@ -1188,7 +1230,7 @@ static void EnemyScratchControlPerform(sfObj *obj)
     /* what hurts: a ball around its weapon */
     ew->attack_wait -= dt;
     if (EnemyObjAnimeNum(obj) == EN_SCR_ANM_ATT2B && !EnemyAnimeIsStop(obj) && EnemyAnimeNowSpeed(obj) > 0.0f && ew->attack_wait <= 0.0f) {
-        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT2, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
+        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT2, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
             ew->on_attack = 1;
             EnemyScratchGetWeaponPos(obj, wpos);
             EnemyBattleAttackChangePos(obj, 0, wpos, METER(0.5f));
@@ -1240,20 +1282,20 @@ static void EnemyScratchControlCaution(sfObj *obj)
     f = 0;
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyObjSetMode(obj, EN_SCR_MODE_NORMAL);
         f = 1;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                             /* turns to him */
+    case CAUTION_TURN:                                  /* turns to him */
         if (EnemyAnimeFrameRatio(obj) > 0.8f) f = 1;
         d2 = RAD(120.0f) * dt * (1.0f - 0.5f * ew->slowly);
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, d2);
         EnemyObjSetCharaRot(obj, rot);
         break;
-    case 2:                                             /* walks sideways: turns half as far again, past him */
+    case CAUTION_SIDEWAYS:                              /* walks sideways: turns half as far again, past him */
         if (EnemyAnimeFrameRatio(obj) > 0.8f) f = 1;
         sgVector3Sub(vec, ppos, pos);
         sgQuatFromAxisAngle(trot, sg_vector_unit_y, r * 0.5f);
@@ -1334,15 +1376,16 @@ static void EnemyScratchControlCaution(sfObj *obj)
                         return;
                     }
                 }
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, CAUTION_SIDEWAYS);
                 break;
             default:
-                if (d < sgMathRandF() * METER(4.0f) && EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) != 1 && EnemyScratchMayAttackPlayer(obj)) {
+                if (d < sgMathRandF() * METER(4.0f) && EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) != EN_FIGHT_THIS &&
+                    EnemyScratchMayAttackPlayer(obj)) {
                     if (check_player_hp(obj) && sgMathRandF() < 0.5f) EnemyObjSetStep(obj, EN_SCR_STEP_ATTACK);
                     else EnemyObjSetStep(obj, EN_SCR_STEP_PERFORM);
                     return;
                 }
-                EnemyObjSetSubStep(obj, 1);
+                EnemyObjSetSubStep(obj, CAUTION_TURN);
                 break;
             }
             EnemyScratchAnimeSet(obj, new_anime);
@@ -1371,7 +1414,7 @@ static void EnemyScratchControlChase(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyGhostCommonResetPath(obj);
@@ -1380,7 +1423,7 @@ static void EnemyScratchControlChase(sfObj *obj)
         ew->move_timer = 0.5f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case CHASE_WALK:
         d = EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER);
         ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
         if (!EnemyCheckPlayerInSamePartition(ENEMY_PLAYER_TYPE_PLAYER, pos) && is_scratch(obj)) {
@@ -1433,7 +1476,7 @@ static void set_pos_behind_player(sfObj *obj)
             EnemyQuatToVectorZ(vec, prot);
             sgVector3Scale(vec, vec, METER(-1.5f));
             sgVector3Add(tpos, tppos, vec);
-            EnemyClCheckRepelWallLine(tpos, tppos, 0);
+            EnemyClCheckRepelWallLine(tpos, tppos, EN_CL_POLY_ANY);
             sgVectorCopy(tppos, tpos);
             tppos[1] -= CENTER_HEIGHT;
             if (EnemyMeasureFloor(&mres, tppos)) tpos[1] = mres.pos[1] - CENTER_HEIGHT;
@@ -1484,20 +1527,20 @@ static void EnemyScratchControlWarp(sfObj *obj)
 {
     EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_INVINCIBLE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT2);
         EnemySoundCallTX(obj, SE_SCR_WARP);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case WARP_VANISH:
         if (EnemyAnimeNowFrame(obj) >= 16) {
             set_pos_behind_player(obj);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case WARP_APPEAR:
         if (EnemyAnimeIsEndSoon(obj, 0.5f)) after_warp(obj);
         break;
     }
@@ -1511,7 +1554,7 @@ static void EnemyScratchControlToWarp(sfObj *obj)
     EnemyScratchWork *ew = EnemyObjWork(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_INVINCIBLE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_WLK);
@@ -1520,7 +1563,7 @@ static void EnemyScratchControlToWarp(sfObj *obj)
         ew->warp_before = 0.5f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case TO_WARP_FADE_OUT:
         if (ew->warp_before <= 0.0f) {
             ew->warp_after = 0.5f;
             if (ew->stay_time >= STAY_TIME_LIMIT) {
@@ -1541,7 +1584,7 @@ static void EnemyScratchControlToWarp2(sfObj *obj)
     EnemyScratchWork *ew = EnemyObjWork(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_INVINCIBLE);
         EnemyObjSetMode(obj, EN_SCR_MODE_NORMAL);
@@ -1549,7 +1592,7 @@ static void EnemyScratchControlToWarp2(sfObj *obj)
         EnemySoundCallTX(obj, SE_SCR_WARP);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case TO_WARP_FADE_OUT:
         if (ew->warp_before <= 0.0f) {
             ew->warp_after = 0.5f;
             if (ew->stay_time >= STAY_TIME_LIMIT) {
@@ -1575,7 +1618,7 @@ static void EnemyScratchControlAttack(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_ATT1);
@@ -1584,7 +1627,7 @@ static void EnemyScratchControlAttack(sfObj *obj)
         else EnemySoundCallTX(obj, SE_NURSE_ATTACK);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case ATTACK_HIT:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_SCR_STEP_CAUTION);
         break;
     }
@@ -1593,7 +1636,7 @@ static void EnemyScratchControlAttack(sfObj *obj)
     if (EnemyAnimeNowFrame(obj) >= 27) {
         EnemyScratchAttackEnd(obj);
     } else if (EnemyAnimeNowFrame(obj) >= 10) {
-        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT1, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
+        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT1, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
             ew->on_attack = 1;
             EnemyScratchGetWeaponPos(obj, wpos);
             EnemyBattleAttackChangePos(obj, 0, wpos, METER(0.5f));
@@ -1623,7 +1666,7 @@ static void EnemyScratchControlSeize(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (!EnemyScratchMayAttackPlayer(obj) || EnemyScratchCheckAttackInfo(obj)) {        /* it reached for him less than five seconds ago */
             EnemyObjSetStep(obj, EN_SCR_STEP_ATTACK);
             break;
@@ -1635,7 +1678,7 @@ static void EnemyScratchControlSeize(sfObj *obj)
         ew->timer = sgMathRandF() * 2.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                             /* walks up to him */
+    case SEIZE_WALK_UP:                                 /* walks up to him */
         ew->timer -= dt;
         sgVectorCopy(ppos, EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER));
         if (EnemyGhostCommonSearchPathDirect(obj, tpos, ppos, pos, METER(0.3f), METER(1.5f))) {
@@ -1660,7 +1703,7 @@ static void EnemyScratchControlSeize(sfObj *obj)
             }
         }
         break;
-    case 2:                                             /* reaches out */
+    case SEIZE_REACH_OUT:                               /* reaches out */
         d = RAD(60.0f) * dt * (1.0f - 0.5f * ew->slowly);
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, d);
         if (EnemyAnimeIsEnd(obj)) {
@@ -1690,10 +1733,10 @@ static void EnemyScratchControlSeize(sfObj *obj)
                 }
             }
             EnemyScratchAnimeSet(obj, EN_SCR_ANM_ATT3C);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, SEIZE_LET_GO);
         }
         break;
-    case 3:                                             /* holds him, until he gets free */
+    case SEIZE_HOLD:                                    /* holds him, until he gets free */
         ew->timer -= dt;
         EnemyObjGetCharaBonePosAndRot(obj, SCR_BONE_HAND, tpos, trot);
         sgQuatMulVector(vec, trot, (float *)seize_pos);
@@ -1704,7 +1747,7 @@ static void EnemyScratchControlSeize(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 4:                                             /* lets go */
+    case SEIZE_LET_GO:                                  /* lets go */
         if (EnemyAnimeIsEndSoon(obj, 0.5f)) {
             EnemyClExistPlayerMove(obj);
             EnemyObjSetStep(obj, EN_SCR_STEP_CAUTION);
@@ -1732,7 +1775,7 @@ static void EnemyScratchControlBackAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_ATT4);
@@ -1741,7 +1784,7 @@ static void EnemyScratchControlBackAttack(sfObj *obj)
         else EnemySoundCallTX(obj, SE_NURSE_BACK_ATTACK);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case BACK_ATTACK_HIT:
         if (is_scratch(obj)) EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_SCR_STEP_PERFORM);
         else EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_SCR_STEP_TURN);
         break;
@@ -1755,7 +1798,7 @@ static void EnemyScratchControlBackAttack(sfObj *obj)
     if (EnemyAnimeNowFrame(obj) >= 21) {
         EnemyScratchAttackEnd(obj);
     } else if (EnemyAnimeNowFrame(obj) >= 7) {
-        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT4, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
+        if (EnemyBattleAttackStart(obj, 0, BAK_SCR_ATT4, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
             ew->on_attack = 1;
             EnemyScratchGetWeaponPos(obj, wpos);
             EnemyBattleAttackChangePos(obj, 0, wpos, METER(0.7f));
@@ -1780,14 +1823,14 @@ static void EnemyScratchControlTurn(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_WLK);
         EnemyObjSetMode(obj, EN_SCR_MODE_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case TURN_ROUND:
         ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
         d = RAD(180.0f) * dt * (1.0f - 0.5f * ew->slowly);
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ppos, d);
@@ -1812,14 +1855,14 @@ static void EnemyScratchControlInWall(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyScratchAnimeSet(obj, EN_SCR_ANM_NT3);
         ew->timer = sgMathRandF() * 2.0f + 3.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case IN_WALL_WAIT:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             if (sgMathRandF() < 0.2f) {
@@ -1837,7 +1880,7 @@ static void EnemyScratchControlInWall(sfObj *obj)
     }
 }
 
-/* It has been hit. Sub step 0 takes the damage and lets damage_anime_set choose how it goes on. */
+/* It has been hit. ENEMY_SUB_STEP_BEGIN takes the damage and lets damage_anime_set choose how it goes on. */
 // PC 0x004be670
 static void EnemyScratchControlDamage(sfObj *obj)
 {
@@ -1849,7 +1892,7 @@ static void EnemyScratchControlDamage(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         sgVec4 dir;
         sgVec4 rrot;
@@ -1947,10 +1990,11 @@ static int rot_normalize(sfObj *obj)
     return r;
 }
 
-/* It lies on the ground. A SCRATCH without health lies for one or two minutes, in which the player can pin it down with a sword
+/* It lies on the ground. A SCRATCH without health lies for one to two minutes, in which the player can pin it down with a sword
    (EnemyEDScratchFinish). A NURSE without health dies after 5 to 10 seconds, as soon as he is not attacking her. Otherwise it gets up after some
-   seconds, a SCRATCH after two at most. On stairs it bumps down first; once it is off them, all begins again from sub step 0. BUG (original): if a
-   candle burns within 2 m a NURSE too goes over to EXORCISM_DOWN, where there is no dying: without health she gets up again, with half of it. */
+   seconds, a SCRATCH after two at most. On stairs it bumps down first; once it is off them, all begins again from ENEMY_SUB_STEP_BEGIN. BUG
+   (original): if a candle burns within 2 m a NURSE too goes over to EXORCISM_DOWN, where there is no dying: without health she gets up again, with
+   half of it. */
 // PC 0x004beb20
 static void EnemyScratchControlDown(sfObj *obj)
 {
@@ -1970,7 +2014,7 @@ static void EnemyScratchControlDown(sfObj *obj)
             EnemyMeasureResult mres;
             sgVectorCopy(tpos, pos);
             sgVector3Scale(vec, sg_vector_unit_y, 1960.0f * dt);
-            EnemyClCheckRepelWall(tpos, METER(1.2f), vec, 0);
+            EnemyClCheckRepelWall(tpos, METER(1.2f), vec, EN_CL_POLY_ANY);
             sgVector3Sub(vec, tpos, pos);
             EnemyClAddMoveDirect(obj, vec);
             if (EnemyMeasureFloor(&mres, tpos)) {
@@ -1979,11 +2023,11 @@ static void EnemyScratchControlDown(sfObj *obj)
             }
         }
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
-        EnemyObjSetSubStep(obj, 0);
+        EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
     }
 
     switch (EnemyObjSubStep(obj)) {
-    case 0: case DOWN_REMEMBERED: case DOWN_RELEASED:   /* how long? */
+    case ENEMY_SUB_STEP_BEGIN: case DOWN_REMEMBERED: case DOWN_RELEASED:   /* how long? */
         EnemyScratchAttackEnd(obj);
         if (EnemyObjSubStep(obj) == DOWN_RELEASED) {
             EnemyGhostCommonSetDownTimer(obj, sgMathRandF() * 3.0f + 1.0f);
@@ -2023,7 +2067,7 @@ static void EnemyScratchControlDown(sfObj *obj)
             EnemyObjSetSubStep(obj, DOWN_STAIRS_FALL);
             break;
         }
-        if (EnemyGhostCommonDownTimer(obj) <= 0.0f && (is_scratch(obj) || EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) != 1)) {
+        if (EnemyGhostCommonDownTimer(obj) <= 0.0f && (is_scratch(obj) || EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) != EN_FIGHT_THIS)) {
             if (!is_scratch(obj) && EnemyBattleHP(obj) <= 0.0f) {       /* a NURSE dies */
                 if (EnemyAnimeIsLoop(obj)) EnemyScratchAnimeSet(obj, ew->falling_direction + EN_SCR_ANM_ROTU);
                 EnemyObjSetStep(obj, EN_SCR_STEP_DEAD);
@@ -2119,7 +2163,7 @@ static void EnemyScratchControlExorcismDown(sfObj *obj)
             EnemyMeasureResult mres;
             EnemyObjGetTargetPos(obj, tpos);
             sgVector3Scale(vec, sg_vector_unit_y, 1960.0f * EnemySecondPerFrame());
-            EnemyClCheckRepelWall(tpos, METER(1.2f), vec, 0);
+            EnemyClCheckRepelWall(tpos, METER(1.2f), vec, EN_CL_POLY_ANY);
             sgVector3Sub(vec, tpos, EnemyObjTargetPos(obj));
             EnemyClAddMoveDirect(obj, vec);
             if (EnemyMeasureFloor(&mres, tpos)) {
@@ -2128,11 +2172,11 @@ static void EnemyScratchControlExorcismDown(sfObj *obj)
             }
         }
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
-        EnemyObjSetSubStep(obj, 0);
+        EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
     }
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyScratchAttackEnd(obj);
         if (EnemyObjCondition(obj) == ENEMY_CONDITION_SEIZE) EnemyGhostCommonPlayerRelease();
         EnemyGhostCommonSoundStop(obj);
@@ -2228,7 +2272,7 @@ static void EnemyScratchControlFinished(sfObj *obj)
     EnemyScratchWork *ew = EnemyObjWork(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonSoundCall(obj, SE_SCR_PINNED);
         /* fall through */
     case FINISHED_NOW:
@@ -2239,27 +2283,27 @@ static void EnemyScratchControlFinished(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         if (EnemyObjSubStep(obj) == FINISHED_NOW) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISHED_WAIT);
         } else {
             switch (EnemyObjAnimeNum(obj)) {
             case EN_SCR_ANM_DNT2: case EN_SCR_ANM_ROTD: case EN_SCR_ANM_TDMD:
-                ew->falling_direction = 1;
+                ew->falling_direction = SCR_LIES_ON_FACE;
                 break;
             default:
-                ew->falling_direction = 0;
+                ew->falling_direction = SCR_LIES_ON_BACK;
                 break;
             }
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:                                             /* writhes */
+    case FINISHED_WRITHE:                               /* writhes */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyGhostCommonSoundCall(obj, SE_SCR_PINNED);
             EnemyScratchAnimeSet(obj, ew->falling_direction + EN_SCR_ANM_DNT1);
             EnemyObjNextSubStep(obj);
         }
         /* fall through */
-    case 2:                                             /* lies */
+    case FINISHED_LIE:                                  /* lies */
         if (EnemyGhostCheckRemoveSword(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
             EnemyScratchAnimeSet(obj, ew->falling_direction + EN_SCR_ANM_ROTU);
@@ -2270,15 +2314,15 @@ static void EnemyScratchControlFinished(sfObj *obj)
             EnemyObjSetSubStep(obj, DOWN_RELEASED);
         } else if (EnemyObjAnimeNum(obj) < EN_SCR_ANM_TDMU && sgMathRandF() < 0.001f) {
             EnemyScratchAnimeSet(obj, ew->falling_direction + EN_SCR_ANM_TDMU);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
-    case 3:                                             /* a second later it writhes for the first time */
+    case FINISHED_WAIT:                                 /* a second later it writhes for the first time */
         ew->timer -= EnemySecondPerFrame();
         if (ew->timer <= 0.0f) {
             EnemySoundCallT(obj, SE_SCR_DIE);
             EnemyScratchAnimeSet(obj, ew->falling_direction + EN_SCR_ANM_TDMU);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
     }
@@ -2295,7 +2339,7 @@ static void EnemyScratchControlEvent(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL);
@@ -2306,7 +2350,7 @@ static void EnemyScratchControlEvent(sfObj *obj)
         ew->timer = 10.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case SCR_EVENT_FLOAT:
         ew->timer -= dt;
         if (ew->timer <= 0.0f || EnemyMeasureTargetDistXZ((float *)bd03_first_pos, EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)) < METER(5.0f)) {
             EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_THROUGH_STAY);
@@ -2315,7 +2359,7 @@ static void EnemyScratchControlEvent(sfObj *obj)
             EnemyScratchAnimeSet(obj, EN_SCR_ANM_ST2);
         }
         break;
-    case 2:
+    case SCR_EVENT_REST:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyObjSetCharaPos(obj, (float *)bd03_first_pos);
             EnemyClResetPos(obj);
@@ -2336,7 +2380,7 @@ static void EnemyScratchControlEvent(sfObj *obj)
 static void EnemyScratchControlDead(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemyObjFlagReset(obj, ENEMY_FLAG_BLOOD_ENABLE);
         EnemyClDestruct(obj);
@@ -2453,8 +2497,9 @@ static void EnemyScratchSetEventDamageCheck(sfObj *obj)
 }
 
 /* What candles and the medallion do to a SCRATCH (exorcism_damage): it loses health, five times that number, and is slowed down, within a second
-   to half its speed. Without health it falls (EXORCISM_DOWN); if it lies already, or is about to get up, it stays down for at least five minutes
-   more. */
+   to half its speed. Without health it falls (EXORCISM_DOWN); if it is about to get up, it lies down again, for at least five minutes (not once
+   its animation of getting up has begun, and not on stairs if it is in EXORCISM_DOWN already). One that lies there already only a candle reaches,
+   and only in DOWN: it goes over to EXORCISM_DOWN (EnemyScratchControlDown). */
 // PC 0x004bb090
 static void EnemyScratchCheckExorcismDamage(sfObj *obj)
 {
@@ -2546,7 +2591,7 @@ static int EnemyScratchCheckAttackInfo(sfObj *obj)
 static int sound_scr[4] = { SE_SCR_SMALL, SE_SCR_DIE, SE_SCR_DAMAGE, SE_SCR_DAMAGE_L };                 /* by `type` below */
 static int sound_det[4] = { SE_NURSE_SMALL, SE_NURSE_DIE, SE_NURSE_DAMAGE, SE_NURSE_DAMAGE_L };
 
-/* The cry for a hit. type 0: a quiet one, not twice within a second, 1: it has no health left, 2: a shot, 3: any other hit. */
+/* The cry for a hit. type is an EN_DAMAGE_SOUND_... first and then becomes an SCR_CRY_...; QUIET and SHOT are the same in both. */
 // PC 0x004bb2d0
 static void EnemyScratchDamageSoundCall(sfObj *obj, EnemyBattleDamage *bd)
 {
@@ -2554,14 +2599,14 @@ static void EnemyScratchDamageSoundCall(sfObj *obj, EnemyBattleDamage *bd)
     int type;
 
     type = EnemyBattleDamageSoundType(bd->kind);
-    if (type) {
-        if (EnemyBattleHP(obj) <= 0.0f) type = 1;
-        else if (type != 2) type = 3;
+    if (type != EN_DAMAGE_SOUND_QUIET) {
+        if (EnemyBattleHP(obj) <= 0.0f) type = SCR_CRY_DIE;
+        else if (type != EN_DAMAGE_SOUND_SHOT) type = SCR_CRY_HIT;
     }
     sd = is_scratch(obj) ? sound_scr[type] : sound_det[type];
     switch (type) {
-    case 0: EnemySoundCallTR(obj, sd, 1.0f); break;
-    case 3: EnemySoundCallFinishT(obj, sd); break;
+    case SCR_CRY_QUIET: EnemySoundCallTR(obj, sd, 1.0f); break;
+    case SCR_CRY_HIT: EnemySoundCallFinishT(obj, sd); break;
     default: EnemySoundCallT(obj, sd); break;
     }
 }
@@ -2588,13 +2633,13 @@ static int damage_anime_set(sfObj *obj, EnemyBattleDamage *bd, float *dir, int d
     else motion = EnemyBattleDamageAnime(bd->type, dir, down);
     switch (motion) {
     case EN_BDANM_XXP1: case EN_BDANM_XXS1: case EN_BDANM_XXG1: case EN_BDANM_XXC2:
-        ew->falling_direction = 0;
+        ew->falling_direction = SCR_LIES_ON_BACK;
         break;
     case EN_BDANM_XXP2: case EN_BDANM_XXP3: case EN_BDANM_XXS2: case EN_BDANM_XXG2: case EN_BDANM_XXC1:
-        ew->falling_direction = 1;
+        ew->falling_direction = SCR_LIES_ON_FACE;
         break;
     default:
-        ew->falling_direction = dir[2] >= 0.0f ? 1 : 0;
+        ew->falling_direction = dir[2] >= 0.0f ? SCR_LIES_ON_FACE : SCR_LIES_ON_BACK;
         break;
     }
 
@@ -2772,7 +2817,7 @@ void EnemyNurseConstruct(sfObj *obj)
 
     EnemyObjSetCharaScale(obj, 1.2f);
     EnemyObjCharaConstruct(obj, 0, 0);
-    EnemyObjSetParameterType(obj, 1);
+    EnemyObjSetParameterType(obj, EN_SCR_PARAM_NURSE);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyScratchWork));
     EnemyBattleDataConstruct(obj);
     EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_NURSE, 0), EnemyParameterEndurance(ENEMY_KIND_NURSE, 0));

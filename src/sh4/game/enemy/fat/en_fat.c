@@ -24,16 +24,46 @@
 #define SE_GHOST_WALL    0xf0a1             /* these two are stopped by the code itself */
 #define SE_GHOST_PINNED  0xf0a4             /* while the sword pins it down */
 
-#define FAT_ATTACK(kind) EnemyBattleAttackStart(obj, 0, kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 1)      /* damage and shock: the table's */
+#define FAT_ATTACK(kind) EnemyBattleAttackStart(obj, 0, kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE) /* damage, shock: the table's */
 
-/* sub steps that other functions set or ask for too */
+#define SONG_FAT 0x4e8d                     /* what it sings */
+
+/* EnemyObjSubStep of its steps, each named after its step (but INTO_WALL, IN_WALL and FROM_WALL: the sub steps of en_ghost_common_control.c) */
+#define FLOAT_CHOOSE     1                  /* chooses where to go */
+#define FLOAT_GO         2
+#define FLOAT_SING       3
+#define BALLOON_FILL     1                  /* fills itself with air */
+#define BALLOON_HANG     2                  /* hangs up there */
+#define BALLOON_EMPTY    3                  /* lets the air out */
+#define RISE_UP          1
+#define RISE_DOWN        2                  /* lets the air out up there, or goes down */
+#define CONFRONT_SING    1
+#define IDLING_FALL      1                  /* drops to the floor */
+#define IDLING_ROLL      2                  /* turns on the spot */
+#define IDLING_GIVE_UP   3
+#define DASH_ROLL        1                  /* rolls at him */
 #define DASH_HIT         2                  /* these three: it brakes: it has struck something, */
 #define DASH_PAST        3                  /* ... it is past him, */
 #define DASH_STOP        4                  /* ... or it has not dashed at all */
 #define DASH_UNROLL      5
+#define HURL_DRAW_BACK   1
+#define HURL_FLY         2                  /* flies at him */
+#define HURL_FLY_ON      3                  /* the same after it has hit him: it hurts no more */
+#define HURL_SLOW_DOWN   4
+#define CAUTION_WATCH    1
+#define CAUTION_SING     2
+#define CAUTION_PROVOKED 3                  /* he has held a weapon up while it sang */
+#define ESCAPE_FILL      1                  /* fills itself with air */
+#define ESCAPE_BALLOON   2
+#define ESCAPE_EMPTY     3                  /* lets the air out */
+#define CHASE_SEARCH     1                  /* looks for the way, in every frame */
+#define CHASE_LOOK       2                  /* can it sing to him from here? Nothing sets this one: SEARCH runs into it */
+#define CHASE_SHAFT      3                  /* never: up or down in a round shaft */
 #define DAMAGE_FLINCH    1
 #define DAMAGE_BALL      2                  /* falls as a ball; then DOWN */
 #define DAMAGE_FALL      3                  /* falls to the ground; then DOWN2 */
+#define DOWN_LIE         1                  /* a ball on the floor */
+#define DOWN_OPEN        2
 #define DOWN2_LIE        1
 #define DOWN2_RISE       2
 #define DOWN2_GET_UP     3
@@ -43,7 +73,23 @@
 #define EXORCISM_LIE     2
 #define EXORCISM_RISE    3
 #define EXORCISM_GET_UP  4
-#define FINISHED_NOW     99                 /* begins the step: he has just begun to pin it down. 0: it is found like that */
+#define EXORCISM_T_FALL  1                  /* these two: of EXORCISM_DOWN_T */
+#define EXORCISM_T_LIE   2
+#define FINISHED_WRITHE  1
+#define FINISHED_LIE     2
+#define FINISHED_BEFORE  3                  /* a second after NOW it writhes for the first time */
+#define FINISHED_NOW     99                 /* begins the step: he has just begun to pin it down. With ENEMY_SUB_STEP_BEGIN it is found like that */
+#define WAIT_SING        1
+#define WAIT_NEAR        2                  /* he has come near */
+
+/* EnemyEDFatAdditionalDamage: what follows the hit, if it is not a sub step of DAMAGE */
+#define NEXT_NOTHING     0                  /* it goes on with its step */
+#define NEXT_DOWN        (-1)               /* the step DOWN */
+
+/* EnemyFatRotateControl: what is left to do after the switch over the mode */
+#define TURN_PENDULUM    0                  /* its lower end hangs behind; idling_speed goes down */
+#define TURN_ROLL        1                  /* the ball turns: idling_speed goes up */
+#define TURN_NOTHING     2                  /* only idling_speed goes down */
 
 static void EnemyFatControlInit(sfObj *obj);
 static void EnemyFatControlFloat(sfObj *obj);
@@ -82,7 +128,7 @@ static void EnemyEDFatAdditionalDamageDown(void *obj, int result);
 static void EnemyEDFatFinish(void *obj, int result);
 static void EnemyEDFatMissingInChase(void *obj, int result);
 
-static int song_name[1] = { 0x4e8d };
+static int song_name[1] = { SONG_FAT };
 static EnemyGhostFeetParameter fat_feet = {
     { 41, 42 }, { 7, 4 }, { 25, 27 }, 8,
     { METER(0.7f), METER(0.06f), METER(0.1f), RAD(60.0f), RAD(60.0f), RAD(30.0f), RAD(100.0f), METER(0.4f), METER(0.1f), 60.0f, 0.5f, 0.05f,
@@ -97,7 +143,7 @@ static EnemyGhostWallThroughParameter fat_into_wall_parameter = {
 };
 static EnemyGhostInWallParameter fat_in_wall_parameter = { 0.5f, 0.005f, 0.1f, 0.0f, METER(5.0f), METER(2.0f), METER(0.7f) };
 static EnemyGhostAppearFromWallParameter fat_from_wall_parameter = {
-    EN_FAT_ANM_WA, 1, EN_FAT_ANM_NT, 1, 0.0f, 24.0f, METER(0.5f), METER(2.0f), METER(1.0f), 0.1f, -FAT_HEIGHT, 200, SE_GHOST_WALL
+    EN_FAT_ANM_WA, GHOST_ANIME_IN_PLACE, EN_FAT_ANM_NT, 1, 0.0f, 24.0f, METER(0.5f), METER(2.0f), METER(1.0f), 0.1f, -FAT_HEIGHT, 200, SE_GHOST_WALL
 };
 static float fat_idling_speed[5] = { RAD(540.0f), RAD(720.0f), RAD(1080.0f), RAD(1440.0f), RAD(1800.0f) };     /* by the game's level; only 1 to 3 exist */
 static void (*fat_jump_table[21])(sfObj *) = {
@@ -132,7 +178,7 @@ void EnemyFatConstruct(sfObj *obj)
 
     /* There is no return after this one, but no harm either: the object is all zeros now, so EnemyManageEntry finds no level at which it may appear,
        gives ..._DIFFERENT_LEVEL, and the function ends below */
-    if (!can_down() || (!EVENT_FLAG_CHECK(EVENT_FAT_FILM) && EnemyNowScene() != 40)) EnemyObjCommitSuicideDirect(obj);
+    if (!can_down() || (!EVENT_FLAG_CHECK(EVENT_FAT_FILM) && EnemyNowScene() != SCENE_MZ40_FAT)) EnemyObjCommitSuicideDirect(obj);
     EnemyGhostCommonCheckEnterStage(obj);
     etype = EnemyManageEntry(obj);
     if (etype == ENEMY_MANAGE_ENTRY_TYPE_ERASED || etype == ENEMY_MANAGE_ENTRY_TYPE_DIFFERENT_LEVEL ||
@@ -185,7 +231,7 @@ void EnemyFatConstruct(sfObj *obj)
     }
 
     /* it has come after him from another scene, or its place is inside a wall */
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyObjSetStep(obj, EN_FAT_STEP_IN_WALL);
@@ -391,7 +437,7 @@ static void EnemyFatRotateControl(sfObj *obj)
     float d;
     float dt;
     float dtr;
-    int m;                                  /* 0: like a pendulum, 1: rolls, 2: neither */
+    int m;                                  /* a TURN_... */
     EnemyMeasureResult mres;
 
     ew = EnemyObjWork(obj);
@@ -402,7 +448,7 @@ static void EnemyFatRotateControl(sfObj *obj)
     EnemyClGetMove(obj, move);
     sgQuatFromAxisAngle(frot, sg_vector_unit_y, ew->rot);
     sgQuatConjugate(frotr, frot);
-    m = 0;
+    m = TURN_PENDULUM;
     switch (EnemyObjMode(obj)) {
     case EN_FAT_MODE_FLOAT:
     case EN_FAT_MODE_BALLOON:
@@ -445,7 +491,7 @@ static void EnemyFatRotateControl(sfObj *obj)
         }
         sgVu0QuatAdjustToNormal(trot, rot, vec);
         EnemyQuatLerpLimitAngle(rot, rot, trot, RAD(120.0f) * dt);
-        m = 2;
+        m = TURN_NOTHING;
         break;
     case EN_FAT_MODE_DASH:                  /* rolls the way it moves, and besides turns like the next two */
         EnemyCalcTrackBallMove(trot, move, METER(0.4f), (float *)en_vector_unit_y_minus);
@@ -462,9 +508,9 @@ static void EnemyFatRotateControl(sfObj *obj)
         sgVectorCopy(ew->end_point, pos);
         sgVectorClear(ew->end_move);
         if (EnemyObjMode(obj) == EN_FAT_MODE_BRAKE) {
-            m = 2;
+            m = TURN_NOTHING;
         } else {
-            m = 1;
+            m = TURN_ROLL;
         }
         break;
     case EN_FAT_MODE_WALL:                  /* en_ghost_common_control.c turns it */
@@ -475,7 +521,7 @@ static void EnemyFatRotateControl(sfObj *obj)
         return;
     }
 
-    if (m == 0) {
+    if (m == TURN_PENDULUM) {
         sgVector3Scale(vec, ew->end_move, dt);
         sgVector3Add(tpos, ew->end_point, vec);
         sgVector3Sub(vec, tpos, pos);
@@ -488,7 +534,7 @@ static void EnemyFatRotateControl(sfObj *obj)
     }
 
     /* the ball turns faster and faster, or slows down */
-    if (m != 1) {
+    if (m != TURN_ROLL) {
         ew->idling_speed = sgMathMaxF(ew->idling_speed - RAD(720.0f) * dt, 0.0f);
     } else {
         d = fat_idling_speed[EnemyActionLevelNow()];
@@ -557,25 +603,25 @@ static void EnemyFatControl(sfObj *obj)
         if (--ew->on_attack == 0) EnemyBattleAttackEnd(obj, 0);
     }
 
-    /* the song: on_sing -1: it is to stop. It fades out and plays on unheard */
+    /* the song is to stop: it fades out and plays on unheard. (FAT_SING_STOP is the only value below 0) */
     if (ew->on_sing && ew->on_sing < 0) {
-        ew->on_sing = 0;
+        ew->on_sing = FAT_SING_OFF;
         if (ew->singing_song) {
             if (EnemyFatCheckSongEnd(obj)) {
                 EnemySoundADXStopSudden(ew->singing_song);
                 ew->singing_song = 0;
-                ew->song_pause = 0;
+                ew->song_pause = FAT_SONG_HEARD;
             } else {
-                ew->song_pause = 2;
+                ew->song_pause = FAT_SONG_FADING;
             }
         }
     }
 
-    if (ew->song_pause == 2) {
+    if (ew->song_pause == FAT_SONG_FADING) {
         ew->song_volume -= 10.0f * dt;
         if (ew->song_volume <= 0.0f) {
             EnemySoundADXPause(ew->singing_song);
-            ew->song_pause = 1;
+            ew->song_pause = FAT_SONG_SILENT;
         } else {
             EnemyFatCalcSongPos(obj, spos);
             EnemySoundADXChange(ew->singing_song, ew->song_volume, spos);
@@ -636,7 +682,7 @@ static int check_floor(sfObj *obj)
 }
 
 /* Floats about, from one place it has chosen at random to the next. If the way there would lead back, it may instead rise (BALLOON), stay and sing
-   for a while (sub step 3), or go into a wall. If the player is more than 3 m higher or lower and the way is free, it goes to his height (RISE). */
+   for a while (FLOAT_SING), or go into a wall. If the player is more than 3 m higher or lower and the way is free, it goes to his height (RISE). */
 // PC 0x0047c7e0
 static void EnemyFatControlFloat(sfObj *obj)
 {
@@ -657,7 +703,7 @@ static void EnemyFatControlFloat(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_NT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
@@ -668,7 +714,7 @@ static void EnemyFatControlFloat(sfObj *obj)
         ew->move_size = METER(0.7f);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case FLOAT_CHOOSE:
         if (!EnemyCheckPlayerInSamePartition(ENEMY_PLAYER_TYPE_PLAYER, pos)) {      /* never: no scene where it can be is divided by walls */
             EnemyObjSetStep(obj, EN_FAT_STEP_INTO_WALL);
             break;
@@ -699,7 +745,7 @@ static void EnemyFatControlFloat(sfObj *obj)
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
                 EnemyObjSetMode(obj, EN_FAT_MODE_SING);
                 ew->timer = 5.0f + 10.0f * sgMathRandF();
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, FLOAT_SING);
                 break;
             }
             if (sgMathRandF() < 0.2f) {
@@ -711,7 +757,7 @@ static void EnemyFatControlFloat(sfObj *obj)
         sgVectorClear(ew->tmp_move);
         EnemyObjNextSubStep(obj);
         break;
-    case 2:                                 /* goes there */
+    case FLOAT_GO:
         EnemyGhostCommonSearchPath(obj, tpos, target, pos, METER(0.7f), METER(2.0f));
         sgVector3Sub(vec, tpos, pos);
         a = sgVu0Atan(vec);
@@ -726,7 +772,7 @@ static void EnemyFatControlFloat(sfObj *obj)
         ew->timer -= dt;
         if (ew->timer <= 0.0f || EnemyMeasureTargetDistXZSq(target, pos) < METER(0.5f) * METER(0.5f)) EnemyObjPrevSubStep(obj);
         break;
-    case 3:                                 /* sings, turning to the player */
+    case FLOAT_SING:                        /* turning to the player */
         sgVector3Sub(vec, EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER), pos);
         a = sgVu0Atan(vec);
         ew->rot = EnemyCloseToTargetAngle(ew->rot, a, RAD(45.0f) * dt);
@@ -736,8 +782,8 @@ static void EnemyFatControlFloat(sfObj *obj)
             EnemyFatAnimeSet(obj, EN_FAT_ANM_NT);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
             EnemyObjSetMode(obj, EN_FAT_MODE_FLOAT);
-            EnemyObjSetSubStep(obj, 1);
-            ew->on_sing = -1;
+            EnemyObjSetSubStep(obj, FLOAT_CHOOSE);
+            ew->on_sing = FAT_SING_STOP;
         }
         break;
     }
@@ -772,14 +818,14 @@ static void EnemyFatControlBalloon(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         ew->timer = 5.0f + 20.0f * sgMathRandF();
         if (EnemyObjMode(obj) == EN_FAT_MODE_BALLOON) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_ANT);
-            EnemyObjSetSubStep(obj, 2);     /* it is one already */
+            EnemyObjSetSubStep(obj, BALLOON_HANG);     /* it is one already */
             break;
         }
         sgVectorCopy(target, pos);
@@ -792,10 +838,10 @@ static void EnemyFatControlBalloon(sfObj *obj)
         EnemyObjSetMode(obj, EN_FAT_MODE_BALLOON);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* fills itself with air */
+    case BALLOON_FILL:
         if (!EnemyMayBalloon(pos, &target[1])) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_BRS2);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, BALLOON_EMPTY);
             break;
         }
         EnemyGhostCommonSetHeightTarget(obj, target[1]);
@@ -804,11 +850,11 @@ static void EnemyFatControlBalloon(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* hangs up there */
+    case BALLOON_HANG:
         ew->timer -= dt;
         if (ew->timer <= 0.0f || !EnemyMayBalloon(pos, &target[1])) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_BRS2);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, BALLOON_EMPTY);
             break;
         }
         EnemyGhostCommonSetHeightTarget(obj, target[1]);
@@ -821,7 +867,7 @@ static void EnemyFatControlBalloon(sfObj *obj)
             }
         }
         break;
-    case 3:                                 /* lets the air out */
+    case BALLOON_EMPTY:
         if (EnemyAnimeIsEnd(obj)) {
             if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(2.0f)) {
                 EnemyObjSetStep(obj, EN_FAT_STEP_FLOAT);
@@ -856,7 +902,7 @@ static void EnemyFatControlRise(sfObj *obj)
     theight = ppos[1] - FAT_HEIGHT - METER(1.0f);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL_IW);
         if (ppos[1] > pos[1]) {             /* down */
@@ -865,7 +911,7 @@ static void EnemyFatControlRise(sfObj *obj)
             } else {
                 EnemyFatAnimeSet(obj, EN_FAT_ANM_NT);
             }
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, RISE_DOWN);
             break;
         }
         /* BUG (original): never true, as !EnemyObjMode(obj) is 0 or 1 and EN_FAT_MODE_BALLOON 2; != was meant. So it is not seen to fill itself with
@@ -878,7 +924,7 @@ static void EnemyFatControlRise(sfObj *obj)
         ew->timer = 1.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case RISE_UP:
         if (EnemyObjAnimeNum(obj) == EN_FAT_ANM_BRS1) {
             if (EnemyAnimeIsEnd(obj)) EnemyFatAnimeSet(obj, EN_FAT_ANM_ANT);
         } else {
@@ -889,7 +935,7 @@ static void EnemyFatControlRise(sfObj *obj)
             }
         }
         break;
-    case 2:
+    case RISE_DOWN:
         if (EnemyObjAnimeNum(obj) == EN_FAT_ANM_BRS2) {
             if (EnemyAnimeIsEnd(obj)) EnemyFatAnimeSet(obj, EN_FAT_ANM_NT);
         } else if (sgMathAbsF(pos[1] - theight) < METER(1.0f)) {
@@ -924,7 +970,7 @@ static void EnemyFatControlConfront(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_ATT1);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
@@ -936,7 +982,7 @@ static void EnemyFatControlConfront(sfObj *obj)
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case CONFRONT_SING:
         sgVectorCopy(vec, pos);
         vec[1] += METER(0.7f);
         if (EnemyMayBalloon(pos, 0) && EnemyClCheckHitOnlyWallPlus(0, vec, ppos, 10.0f)) {
@@ -987,7 +1033,7 @@ static void EnemyFatControlConfront(sfObj *obj)
         }
         if (EnemyFatCheckSongEnd(obj)) {
             EnemyObjSetStep(obj, EN_FAT_STEP_ESCAPE);
-            ew->on_sing = -1;
+            ew->on_sing = FAT_SING_STOP;
             return;
         }
         a = sgMathAngleRegulateF(a - ew->rot);
@@ -995,10 +1041,10 @@ static void EnemyFatControlConfront(sfObj *obj)
             EnemyMeasureResult mres;
             if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(3.0f)) {
                 EnemyObjSetStep(obj, EN_FAT_STEP_HURL);
-                ew->on_sing = -1;
+                ew->on_sing = FAT_SING_STOP;
             } else if (EnemyMeasureMyFloor(&mres, obj) && EnemyMapPolygonIsExistence(mres.poly) && sgMathAbsF(ppos[1] - mres.pos[1]) < METER(1.0f)) {
                 EnemyObjSetStep(obj, EN_FAT_STEP_IDLING);
-                ew->on_sing = -1;
+                ew->on_sing = FAT_SING_STOP;
                 return;
             }
         }
@@ -1025,7 +1071,7 @@ static void EnemyFatControlIdling(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyObjAnimeNum(obj) != EN_FAT_ANM_SPH) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_NTSP);
             EnemyAnimeSetSpeed(obj, 2.0f);
@@ -1039,17 +1085,17 @@ static void EnemyFatControlIdling(sfObj *obj)
         ew->timer = 5.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* falls */
+    case IDLING_FALL:
         if (EnemyGhostCommonCheckLanding(obj)) EnemyObjNextSubStep(obj);
         break;
-    case 2:
+    case IDLING_ROLL:
         switch (FAT_ATTACK(BAK_FAT_DASH)) {
-        case 1:
+        case EN_ATTACK_START_NEW:
             ew->on_attack = 1;
         /* fall through */
-        case 2:
+        case EN_ATTACK_START_GOES_ON:
             if (EnemyBattleAttackResult(obj, 0)) {
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, IDLING_GIVE_UP);
                 return;
             }
             EnemyBattleAttackChangePos(obj, 0, pos, METER(0.8f));
@@ -1067,7 +1113,7 @@ static void EnemyFatControlIdling(sfObj *obj)
         }
         if (a < RAD(150.0f) && !EnemyClCheckHitOnlyWallPlus(0, pos, ppos, 10.0f)) break;
     /* fall through */
-    case 3:                                 /* gives up */
+    case IDLING_GIVE_UP:
         EnemyBattleAttackEnd(obj, 0);
         ew->on_attack = 0;
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
@@ -1101,7 +1147,7 @@ static void EnemyFatControlDash(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_SPH);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CLOSE);
         EnemyObjSetMode(obj, EN_FAT_MODE_DASH);
@@ -1111,7 +1157,7 @@ static void EnemyFatControlDash(sfObj *obj)
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_FALL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case DASH_ROLL:
         a = EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER);
         a = EnemyCloseToTargetAngle(ew->rot, a, RAD(15.0f) * dt);
         ew->rot = a;
@@ -1131,10 +1177,10 @@ static void EnemyFatControlDash(sfObj *obj)
         sgVector3Scale(vec, vec, d * dt);
         EnemyClAddMove(obj, vec);
         switch (FAT_ATTACK(BAK_FAT_DASH)) {
-        case 1:
+        case EN_ATTACK_START_NEW:
             ew->on_attack = 1;
         /* fall through */
-        case 2:
+        case EN_ATTACK_START_GOES_ON:
             if (EnemyBattleAttackResult(obj, 0)) {
                 EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
                 EnemyGhostCommonResetHeight(obj, -FAT_HEIGHT);
@@ -1207,7 +1253,7 @@ static void EnemyFatControlHurl(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_NTSP);
         EnemyAnimeSetSpeed(obj, 1.0f + sgMathRandF());
         EnemyObjSetMode(obj, EN_FAT_MODE_FLOAT);
@@ -1220,7 +1266,7 @@ static void EnemyFatControlHurl(sfObj *obj)
         ew->timer = 0.5f + sgMathRandF();
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* draws back */
+    case HURL_DRAW_BACK:
         ew->rot = EnemyCloseToTargetAngle(ew->rot, pdir, RAD(30.0f) * dt);
         sgVu0SinCos(vec, ew->rot);
         d = -EnemyParameterMoveSpeed2(ENEMY_KIND_FAT, 0);
@@ -1236,7 +1282,7 @@ static void EnemyFatControlHurl(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* flies at him, for 2 to 5 seconds, or until it has hit him */
+    case HURL_FLY:                          /* for 2 to 5 seconds, or until it has hit him */
         if (FAT_ATTACK(BAK_FAT_DASH)) {
             ew->on_attack = 1;
             EnemyBattleAttackChangePos(obj, 0, EnemyObjCharaCenterPos(obj), METER(1.0f));
@@ -1249,7 +1295,7 @@ static void EnemyFatControlHurl(sfObj *obj)
             }
         }
     /* fall through */
-    case 3:                                 /* flies on, now without hurting: it has hit him */
+    case HURL_FLY_ON:
         EnemyGhostCommonSetHeight(obj, -METER(0.8f));
         ew->dash_speed = sgMathMinF(ew->dash_speed + dt, 1.0f);
         ew->rot = EnemyCloseToTargetAngle(ew->rot, pdir, RAD(5.0f) * dt);
@@ -1261,10 +1307,10 @@ static void EnemyFatControlHurl(sfObj *obj)
         if (ew->timer <= 0.0f && EnemyAnimeIsEnd(obj)) {
             EnemyBattleAttackEnd(obj, 0);
             EnemyFatAnimeSet(obj, EN_FAT_ANM_BRS2);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, HURL_SLOW_DOWN);
         }
         break;
-    case 4:                                 /* slows down */
+    case HURL_SLOW_DOWN:
         EnemyGhostCommonSetHeight(obj, -FAT_HEIGHT);
         ew->dash_speed = sgMathMaxF(ew->dash_speed - dt, 0.0f);
         sgVu0SinCos(vec, ew->rot);
@@ -1292,7 +1338,7 @@ static void EnemyFatControlCaution(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyMayBalloon(pos, 0) && sgMathRandF() < 0.1f) {
             if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(5.0f)) {
                 EnemyObjSetStep(obj, EN_FAT_STEP_BALLOON);
@@ -1310,7 +1356,7 @@ static void EnemyFatControlCaution(sfObj *obj)
         ew->timer = 5.0f + 10.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case CAUTION_WATCH:
         a = EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER);
         ew->rot = EnemyCloseToTargetAngle(ew->rot, a, RAD(15.0f) * dt);
         if (!EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj)) {
@@ -1319,7 +1365,7 @@ static void EnemyFatControlCaution(sfObj *obj)
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
                 EnemyObjSetMode(obj, EN_FAT_MODE_SING);
                 ew->timer = 5.0f + 5.0f * sgMathRandF();
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, CAUTION_SING);
             }
         } else {
             ew->timer -= dt;
@@ -1333,14 +1379,14 @@ static void EnemyFatControlCaution(sfObj *obj)
             }
         }
         break;
-    case 2:                                 /* sings. 3: he holds a weapon up: it attacks in the next frame, without waiting for the timer */
-    case 3:
+    case CAUTION_SING:
+    case CAUTION_PROVOKED:                  /* if he holds the weapon up in the next frame or later, it attacks, without waiting for the timer */
         ew->timer -= dt;
         a = EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER);
         ew->rot = EnemyCloseToTargetAngle(ew->rot, a, RAD(45.0f) * dt);
         EnemyFatSetSong(obj);
         if (EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj)) {
-            if (EnemyObjSubStep(obj) == 2) {
+            if (EnemyObjSubStep(obj) == CAUTION_SING) {
                 ew->timer = 1.0f + 3.0f * sgMathRandF();
                 EnemyObjNextSubStep(obj);
             } else {
@@ -1351,7 +1397,7 @@ static void EnemyFatControlCaution(sfObj *obj)
                     EnemyObjSetStep(obj, EN_FAT_STEP_HURL);
                 }
             }
-            ew->on_sing = -1;
+            ew->on_sing = FAT_SING_STOP;
         } else if (ew->timer < 0.0f || EnemyFatCheckSongEnd(obj)) {
             if (sgMathRandF() < 0.5f) {
                 ew->timer = 2.0f + 3.0f * sgMathRandF();
@@ -1361,7 +1407,7 @@ static void EnemyFatControlCaution(sfObj *obj)
                 } else {
                     EnemyObjSetStep(obj, EN_FAT_STEP_CONFRONT);
                 }
-                ew->on_sing = -1;
+                ew->on_sing = FAT_SING_STOP;
             }
         }
         break;
@@ -1389,7 +1435,7 @@ static void EnemyFatControlEscape(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(3.0f) && EnemyMayAttackPlayer(ENEMY_PLAYER_TYPE_PLAYER) &&
             EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
             if (sgMathRandF() < 0.8f) {
@@ -1407,7 +1453,7 @@ static void EnemyFatControlEscape(sfObj *obj)
         ew->move_size = METER(0.5f);
         if (EnemyObjMode(obj) == EN_FAT_MODE_BALLOON) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_ANT);
-            EnemyObjSetSubStep(obj, 2);     /* it is one already */
+            EnemyObjSetSubStep(obj, ESCAPE_BALLOON);     /* it is one already */
             break;
         }
         sgVectorCopy(target, pos);
@@ -1415,20 +1461,20 @@ static void EnemyFatControlEscape(sfObj *obj)
         EnemyObjSetMode(obj, EN_FAT_MODE_BALLOON);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case ESCAPE_FILL:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_ANT);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case ESCAPE_BALLOON:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_BRS2);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, ESCAPE_EMPTY);
         }
         break;
-    case 3:
+    case ESCAPE_EMPTY:
         if (EnemyAnimeIsEnd(obj)) {
             if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(2.0f)) {
                 EnemyObjSetStep(obj, EN_FAT_STEP_FLOAT);
@@ -1476,21 +1522,21 @@ static void EnemyFatControlChase(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_NT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyObjSetMode(obj, EN_FAT_MODE_FLOAT);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeightTarget(obj, ppos[1] - FAT_HEIGHT);
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
-        /* never: a round shaft of the water prison. GetFloorNumber gives 0 only in the first half of the game, when there is no FAT */
-        if (sgMathAbsF(ppos[1] - pos[1]) > METER(3.0f) && EnemyGetFloorNumber(EnemyNowScene()) == 0 && EnemyGetCylinderCenterPos(vec)) {
+    case CHASE_SEARCH:
+        /* never: a round shaft of the water prison. That is GHOST_FLOOR_ANY only in the first half of the game, when there is no FAT */
+        if (sgMathAbsF(ppos[1] - pos[1]) > METER(3.0f) && EnemyGetFloorNumber(EnemyNowScene()) == GHOST_FLOOR_ANY && EnemyGetCylinderCenterPos(vec)) {
             EnemyGhostCommonResetHeight(obj, -440.0f);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, CHASE_SHAFT);
             return;
         }
         sgVectorCopy(tpos, pos);
@@ -1501,13 +1547,13 @@ static void EnemyFatControlChase(sfObj *obj)
             return;
         }
         switch (EnemyGhostCommonSearchPath(obj, target, ppos, tpos, METER(0.7f), METER(2.0f))) {
-        case -1:
+        case GHOST_PATH_NONE:
             EnemyObjSetStep(obj, EN_FAT_STEP_FLOAT);
             return;
-        case 1:                             /* this and the next only in a scene that is divided by walls: never */
+        case GHOST_PATH_WALL_NEAR:          /* this and the next only in a scene that is divided by walls: never */
             EnemyObjSetStep(obj, EN_FAT_STEP_INTO_WALL);
             return;
-        case 2:
+        case GHOST_PATH_WALL_FAR:
             if (EnemyObjPlayerDistance(obj) > METER(5.0f)) {
                 EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL_H);
             } else {
@@ -1516,7 +1562,7 @@ static void EnemyFatControlChase(sfObj *obj)
             break;
         }
     /* fall through */
-    case 2:
+    case CHASE_LOOK:
         if ((EnemyFatCalcSongPos(obj, vec) >= COS30 || EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(1.5f)) &&
             !EnemyClCheckHitEyeOnlyWall(0, tpos, EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER))) {
             EnemyObjSetStep(obj, EN_FAT_STEP_CONFRONT);
@@ -1524,7 +1570,7 @@ static void EnemyFatControlChase(sfObj *obj)
         }
         EnemyFatSetEventPlayerCheck(obj);
         break;
-    case 3:                                 /* never: to the shaft's wall, then up or down (RISE) */
+    case CHASE_SHAFT:                       /* never: to the shaft's wall, then up or down (RISE) */
         EnemyGetCylinderCenterPos(tpos);
         tpos[1] = pos[1];
         sgVector3Sub(vec, pos, tpos);
@@ -1533,7 +1579,7 @@ static void EnemyFatControlChase(sfObj *obj)
         sgVector3Add(target, tpos, vec);
         if (sgMathAbsF(ppos[1] - pos[1]) < METER(2.5f)) {
             EnemyGhostCommonResetHeightTarget(obj, ppos[1] - FAT_HEIGHT);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CHASE_SEARCH);
         } else if (d > METER(14.0f)) {
             sgVectorCopy(tpos, pos);
             tpos[1] = ppos[1];
@@ -1546,15 +1592,15 @@ static void EnemyFatControlChase(sfObj *obj)
     ew->rot = EnemyCloseToTargetAngle(ew->rot, r, RAD(90.0f) * dt);
     sgVu0SinCos(vec, ew->rot);
     switch (EnemyGhostCommonMoveMode(obj)) {
-    case 1:
+    case GHOST_MOVE_SLOW:
     default:
-        if (!EnemyCheckCharaClip(obj) && EnemyObjSubStep(obj) != 3 &&
+        if (!EnemyCheckCharaClip(obj) && EnemyObjSubStep(obj) != CHASE_SHAFT &&
             !EnemyClCheckHitEyeOnlyWall(0, pos, EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER))) {
             d = EnemyParameterMoveSpeed(ENEMY_KIND_FAT, 0);
             break;
         }
     /* fall through */
-    case 2:
+    case GHOST_MOVE_FAST:
         d = EnemyParameterMoveSpeed2(ENEMY_KIND_FAT, 0);            /* faster while he cannot see it */
         break;
     }
@@ -1570,7 +1616,7 @@ static void EnemyFatControlIntoWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyFatAnimeSet(obj, EN_FAT_ANM_ANT);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetMode(obj, EN_FAT_MODE_WALL);
@@ -1578,39 +1624,40 @@ static void EnemyFatControlIntoWall(sfObj *obj)
     fat_into_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FAT, 0);
     r = EnemyGhostCommonThroughWall(obj, &fat_into_wall_parameter);
     switch (r) {
-    case -1:
+    case GHOST_THROUGH_NO_WAY:
         EnemyObjSetStep(obj, EN_FAT_STEP_FLOAT);
         break;
-    case 2:
+    case GHOST_THROUGH_INSIDE:
         EnemyObjSetStep(obj, EN_FAT_STEP_IN_WALL);
         break;
-    case 3:
+    case GHOST_THROUGH_BEHIND:
         EnemyObjSetStep(obj, EN_FAT_STEP_CHASE);
         break;
     }
 }
 
-/* Moves about inside the wall, five times as fast as outside, to where it can come out in front of the player. Nothing can hit it meanwhile. */
+/* Moves about inside the wall: at 1.25 times MoveSpeed2, its speed outside while the player cannot see it, until it has found a place to come out in
+   front of him, then at five times. Nothing can hit it meanwhile. */
 // PC 0x0047a140
 static void EnemyFatControlInWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjSetMode(obj, EN_FAT_MODE_WALL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
     }
     fat_in_wall_parameter.move_speed = 5.0f * EnemyParameterMoveSpeed2(ENEMY_KIND_FAT, 0);
     r = EnemyGhostCommonInWall(obj, &fat_in_wall_parameter);
     switch (r) {
-    case 1:
+    case GHOST_IN_WALL_READY:
         EnemyObjSetStep(obj, EN_FAT_STEP_FROM_WALL);
         break;
-    case 2:
+    case GHOST_IN_WALL_THIN:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, EN_FAT_STEP_INTO_WALL);
         break;
-    case 3:
+    case GHOST_IN_WALL_ROOM:                /* never: for points in the room, and no scene has any */
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, EN_FAT_STEP_CHASE);
         break;
@@ -1623,7 +1670,7 @@ static void EnemyFatControlFromWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjWork(obj);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyObjSetMode(obj, EN_FAT_MODE_WALL);
@@ -1631,12 +1678,12 @@ static void EnemyFatControlFromWall(sfObj *obj)
     fat_from_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FAT, 0);
     r = EnemyGhostCommonAppearFromWall(obj, &fat_from_wall_parameter);
     switch (r) {
-    case 1:
+    case GHOST_APPEAR_COMING:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         break;
-    case 2:
+    case GHOST_APPEAR_OUT:
         break;
-    case 3:
+    case GHOST_APPEAR_FINISHED:
         EnemyClSetPriority(obj, EN_CL_PRIO_LIGHT);
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(5.0f)) {
             EnemyObjSetStep(obj, EN_FAT_STEP_CONFRONT);
@@ -1647,7 +1694,7 @@ static void EnemyFatControlFromWall(sfObj *obj)
     }
 }
 
-/* It has been hit. Sub step 0 takes the damage and chooses how it goes on: without health it falls to the ground; as a ball if its endurance is used
+/* It has been hit. First it takes the damage and chooses how it goes on: without health it falls to the ground; as a ball if its endurance is used
    up, or in the spray; else it only flinches, and then backs away (ESCAPE). */
 // PC 0x0047a270
 static void EnemyFatControlDamage(sfObj *obj)
@@ -1662,7 +1709,7 @@ static void EnemyFatControlDamage(sfObj *obj)
     rdt = EnemyReverseDT();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         sgVec4 dir;
         sgVec4 rrot;
@@ -1675,7 +1722,7 @@ static void EnemyFatControlDamage(sfObj *obj)
         EnemyObjSetMode(obj, EN_FAT_MODE_DAMAGE);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
         EnemyClSetPriority(obj, EN_CL_PRIO_LIGHT);
-        ew->on_sing = -1;
+        ew->on_sing = FAT_SING_STOP;
         EnemyBattleDamageSynthesize(&bd, obj);
         if (EnemyBattleDamageSoundType(bd.kind)) {
             EnemySoundCallT(obj, SE_FAT_DAMAGE);
@@ -1718,7 +1765,7 @@ static void EnemyFatControlDamage(sfObj *obj)
         } else {
             nextstep = DAMAGE_FLINCH;
             switch (BattleAttackStrength(bd.kind)) {
-            case 0:
+            case BATTLE_STRENGTH_NORMAL:
                 if (dir[2] <= 0.0f) {
                     motion = EN_FAT_ANM_DMH1;
                 } else {
@@ -1775,7 +1822,7 @@ static void EnemyFatControlDown(sfObj *obj)
     rdt = EnemyReverseDT();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_FALL);
         EnemyObjSetCenterHeight(obj, 0.0f);
@@ -1785,7 +1832,7 @@ static void EnemyFatControlDown(sfObj *obj)
         ew->timer = 4.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case DOWN_LIE:
         if (EnemyObjAnimeNum(obj) == EN_FAT_ANM_SPH) {
             if (EnemyClCheckLastCollidePlayer(obj) && sgMathRandF() < 0.05f) {
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
@@ -1820,7 +1867,7 @@ static void EnemyFatControlDown(sfObj *obj)
             }
         }
         break;
-    case 2:                                 /* opens */
+    case DOWN_OPEN:
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDFatRevival, obj);
         return;
     }
@@ -1832,7 +1879,7 @@ static void EnemyFatControlDown(sfObj *obj)
     sgVector3Scale(ew->hitback, ew->hitback, rdt * rdt);
 }
 
-/* It lies on the ground. Without health for one or two minutes, in which the player can pin it down with a sword (EnemyEDFatFinish). Only without
+/* It lies on the ground. Without health for one to two minutes, in which the player can pin it down with a sword (EnemyEDFatFinish). Only without
    health does it get here; the times for one that still has some are never used. */
 // PC 0x0047bd60
 static void EnemyFatControlDown2(sfObj *obj)
@@ -1844,7 +1891,7 @@ static void EnemyFatControlDown2(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DOWN2_REMEMBERED:
     case DOWN2_RELEASED:
         EnemyClSetPriority(obj, EN_CL_PRIO_HEAVY);
@@ -1910,7 +1957,7 @@ static void EnemyFatControlExorcismDown(sfObj *obj)
     EnemyEventAnnul(EnemyEDClCheckLastCollidePlayer, obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClExistPlayerMove(obj);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
@@ -1938,7 +1985,7 @@ static void EnemyFatControlExorcismDown(sfObj *obj)
         ew->move_size = METER(0.4f);
         EnemyClPartChangeRadius(obj, 0, METER(0.6f));
         EnemyObjSetMode(obj, EN_FAT_MODE_LIE);
-        ew->on_sing = -1;
+        ew->on_sing = FAT_SING_STOP;
         EnemyObjNextSubStep(obj);
         break;
     case EXORCISM_FALL:
@@ -1981,7 +2028,7 @@ static void EnemyFatControlExorcismDownT(sfObj *obj)
     ew = EnemyObjWork(obj);
     EnemyEventAnnul(EnemyEDClCheckLastCollidePlayer, obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClExistPlayerMove(obj);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
@@ -1996,23 +2043,23 @@ static void EnemyFatControlExorcismDownT(sfObj *obj)
         ew->move_size = METER(0.4f);
         EnemyClPartChangeRadius(obj, 0, METER(0.5f));
         EnemySoundCallT(obj, SE_FAT_DAMAGE);
-        ew->on_sing = -1;
+        ew->on_sing = FAT_SING_STOP;
         if (EnemyObjAnimeNum(obj) == EN_FAT_ANM_SPH) {
             EnemyGhostCommonSetDownTimer(obj, 600.0f + 600.0f * sgMathRandF());
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, EXORCISM_T_LIE);
         } else {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_XXPS);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:
+    case EXORCISM_T_FALL:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_SPH);
             EnemyGhostCommonSetDownTimer(obj, 600.0f + 600.0f * sgMathRandF());
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case EXORCISM_T_LIE:
         if (EnemyGhostCommonDownTimer(obj) <= 0.0f) EnemyObjSetStep(obj, EN_FAT_STEP_DOWN);
         break;
     }
@@ -2027,7 +2074,7 @@ static void EnemyFatControlFinished(sfObj *obj)
     ew = EnemyObjWork(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
     /* fall through */
     case FINISHED_NOW:
@@ -2037,29 +2084,29 @@ static void EnemyFatControlFinished(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         if (EnemyObjSubStep(obj) == FINISHED_NOW) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISHED_BEFORE);
             break;
         }
         switch (EnemyObjAnimeNum(obj)) {
         default:
-            ew->falling_direction = 0;
+            ew->falling_direction = FAT_ON_BACK;
             break;
         case EN_FAT_ANM_ROTD:
         case EN_FAT_ANM_DNTD:
         case EN_FAT_ANM_TDMD:
-            ew->falling_direction = 1;
+            ew->falling_direction = FAT_ON_FACE;
             break;
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* writhes */
+    case FINISHED_WRITHE:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
             EnemyFatAnimeSet(obj, EN_FAT_ANM_DNTU + ew->falling_direction);
             EnemyObjNextSubStep(obj);
         }
     /* fall through */
-    case 2:                                 /* lies */
+    case FINISHED_LIE:
         if (EnemyGhostCheckRemoveSword(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
             EnemyFatAnimeSet(obj, EN_FAT_ANM_ROTU + ew->falling_direction);
@@ -2070,15 +2117,15 @@ static void EnemyFatControlFinished(sfObj *obj)
             EnemyObjSetSubStep(obj, DOWN2_RELEASED);
         } else if (EnemyObjAnimeNum(obj) < EN_FAT_ANM_TDMU && sgMathRandF() < 0.001f) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_TDMU + ew->falling_direction);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
-    case 3:                                 /* a second later it writhes for the first time */
+    case FINISHED_BEFORE:
         ew->timer -= EnemySecondPerFrame();
         if (ew->timer <= 0.0f) {
             EnemyFatAnimeSet(obj, EN_FAT_ANM_TDMU + ew->falling_direction);
             EnemySoundCallT(obj, SE_FAT_TWITCH);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
     }
@@ -2105,7 +2152,7 @@ static void EnemyFatControlWait(sfObj *obj)
     dt = EnemySecondPerFrame();
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFatAnimeSet(obj, EN_FAT_ANM_ATT1);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
@@ -2114,7 +2161,7 @@ static void EnemyFatControlWait(sfObj *obj)
         EnemyGhostCommonResetHeightTarget(obj, pos[1]);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case WAIT_SING:
         if (dist < METER(5.0f) && !EnemyClCheckHitOnlyWall(0, pos, ppos)) {
             EnemyGhostCommonSetHeight(obj, -FAT_HEIGHT);
             EnemyObjNextSubStep(obj);
@@ -2122,7 +2169,7 @@ static void EnemyFatControlWait(sfObj *obj)
         }
         if (EnemyMeasureMyFloor(&mres, obj)) {
             if (ppos[1] > mres.pos[1] + METER(2.0f)) {
-                ew->on_sing = -1;
+                ew->on_sing = FAT_SING_STOP;
                 EnemyObjSetStep(obj, EN_FAT_STEP_INTO_WALL);
                 return;
             }
@@ -2132,12 +2179,12 @@ static void EnemyFatControlWait(sfObj *obj)
             }
         }
         break;
-    case 2:                                 /* he has come near */
+    case WAIT_NEAR:
         a = EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER);
         ew->rot = EnemyCloseToTargetAngle(ew->rot, a, RAD(45.0f) * dt);
         if (dist > METER(7.0f)) {
             EnemyObjSetStep(obj, EN_FAT_STEP_CHASE);
-            ew->on_sing = -1;
+            ew->on_sing = FAT_SING_STOP;
             return;
         }
         break;
@@ -2147,7 +2194,7 @@ static void EnemyFatControlWait(sfObj *obj)
     if (EnemyFatCheckSongEnd(obj)) {        /* from the beginning again */
         EnemySoundADXStopSudden(ew->singing_song);
         ew->singing_song = 0;
-        ew->on_sing = 0;
+        ew->on_sing = FAT_SING_OFF;
     }
 }
 
@@ -2218,7 +2265,7 @@ static void EnemyFatCheckExorcismDamage(sfObj *obj)
                 if (can_down()) {
                     EnemyObjSetStep(obj, EN_FAT_STEP_EXORCISM_DOWN);
                 } else {
-                    EnemyObjSetSubStep(obj, 0);
+                    EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
                 }
                 break;
             case EN_FAT_STEP_FROM_WALL:
@@ -2269,18 +2316,18 @@ static void EnemyFatSetSong(sfObj *obj)
         ew->song_volume = 1.0f;
         EnemySoundADXStart(song_no, 1.0f);
     } else if (ew->song_pause) {
-        if (ew->song_pause == 1) {
+        if (ew->song_pause == FAT_SONG_SILENT) {
             EnemySoundADXRestart(song_no);
             ew->song_volume = 0.0f;
         }
-        ew->song_pause = 0;
+        ew->song_pause = FAT_SONG_HEARD;
     }
     d = EnemyFatCalcSongPos(obj, spos);
     if (EnemyClCheckHitEyeOnlyWall(0, pos, ppos)) d = -1.0f;
     ew->song_volume = EnemyCloseToTarget(ew->song_volume, sgMathMaxF(d, 0.2f), 2.0f * dt);
     EnemySoundADXChange(song_no, ew->song_volume, spos);
     if (d >= COS75) EnemyBattleAttackSetCurse(spos, METER(1.0f), EnemyParameterAttackPoint(ENEMY_KIND_FAT, 0, 1));
-    ew->on_sing = 1;
+    ew->on_sing = FAT_SING_ON;
 }
 
 /* Returns 1 if the song is over, or there is none. */
@@ -2494,7 +2541,7 @@ static void EnemyEDFatAdditionalDamage(void *obj, int result)
     }
 
     if (EnemyObjCheckAndSetStepChangeFlag(obj)) return;
-    if (EnemyObjStep(obj) == EN_FAT_STEP_DOWN && EnemyObjSubStep(obj) == 1) {
+    if (EnemyObjStep(obj) == EN_FAT_STEP_DOWN && EnemyObjSubStep(obj) == DOWN_LIE) {
         if (EnemyBattleHP(obj) <= 0.0f && can_down()) {
             EnemyObjSetAnimeNum(obj, ANIME_RESTART);        /* so that the switch below takes the default: it falls to the ground */
         } else if (sgMathRandF() < 0.2f) {
@@ -2512,7 +2559,7 @@ static void EnemyEDFatAdditionalDamage(void *obj, int result)
         }
     }
 
-    nextstep = 0;                           /* a sub step of DAMAGE; 0: the step stays; -1: DOWN */
+    nextstep = NEXT_NOTHING;                /* or a sub step of DAMAGE, or NEXT_DOWN */
     switch (EnemyObjAnimeNum(obj)) {
     case EN_FAT_ANM_NTSP:
     case EN_FAT_ANM_SPH:
@@ -2521,7 +2568,7 @@ static void EnemyEDFatAdditionalDamage(void *obj, int result)
     case EN_FAT_ANM_ROTU:                   /* never here: it does not lie on its back. A ball that struggles (ROTS) gets the default */
     case EN_FAT_ANM_XXPS:
         motion = EN_FAT_ANM_DMP3;
-        nextstep = -1;
+        nextstep = NEXT_DOWN;
         break;
     default:
         sgQuatConjugate(rrot, EnemyObjCharaRot(obj));
@@ -2559,7 +2606,7 @@ static void EnemyEDFatAdditionalDamage(void *obj, int result)
             nextstep = DAMAGE_BALL;
         } else {
             switch (BattleAttackStrength(bd.kind)) {
-            case 0:
+            case BATTLE_STRENGTH_NORMAL:
                 if (vec[2] <= 0.0f) {
                     motion = EN_FAT_ANM_DMH1;
                 } else {
@@ -2603,10 +2650,10 @@ static void EnemyEDFatAdditionalDamageDown(void *obj, int result)
     EnemyBattleReduceHP(obj, bd.damage);
     if (BattleAttackAttributeGet(bd.kind) == BAA_EXORCISM_SHOOT || BattleAttackIsFinish(bd.kind)) EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
     switch (EnemyBattleDamageSoundType(bd.kind)) {
-    case 0:
+    case EN_DAMAGE_SOUND_QUIET:
         EnemySoundCallTR(obj, SE_FAT_DAMAGE_S, 1.0f);
         break;
-    case 3:
+    case EN_DAMAGE_SOUND_FINISH:
         EnemySoundCallFinishT(obj, SE_FAT_DAMAGE);
         break;
     default:
@@ -2659,6 +2706,6 @@ static void EnemyEDFatMissingInChase(void *obj, int result)
     if (!EnemyGhostCommonCheckPath(obj, ppos, pos)) {
         EnemyObjSetStep(obj, EN_FAT_STEP_FLOAT);
     } else {
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, CHASE_SEARCH);
     }
 }

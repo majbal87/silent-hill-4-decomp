@@ -32,7 +32,7 @@ _EventDriver ev_pasthome0_get_uniform = {
 // PC 0x004e6ce0
 static int ev_pasthome0_cm09_58_Item_end(sfObj *obj)
 {
-    EVENT_FLAG_ON(1202);
+    EVENT_FLAG_ON(EVENT_CM_CORD_GIVEN);
     GameSetContinue();
     return 1;
 }
@@ -54,7 +54,7 @@ int ev_get_uniform_trgchk(sfObj *obj)
 {
     int ending;
     ending = McGetEndingInfo();
-    if (!(ending & 6)) return 0;
+    if (!(ending & (ENDING_ESCAPE | ENDING_MOTHER))) return 0;
     if (McGetEileenDressAvailable()) return 0;
     return 1;
 }

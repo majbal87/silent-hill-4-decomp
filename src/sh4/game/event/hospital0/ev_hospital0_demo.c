@@ -6,6 +6,8 @@
 #include "sf_filter.h"
 #include "eileen.h"
 
+#define HS01_DOOR 1
+
 /* 155: the world's first demo, then on through door 1 of the scene. Only there the place for a "continue" is saved: hs01_set_continue
    (game_hospital.c). */
 static int ev_hospital0_hs01_155_exec(sfObj *obj);
@@ -26,13 +28,13 @@ static int ev_hospital0_hs01_155_end(sfObj *obj)
     DemoModeExit();
     sfFilterAutoFadeSetCurrent(128);
     GameCommonMapDrawOn();
-    door = GameSceneLinkGetDoor(gamew.scene, 1);
+    door = GameSceneLinkGetDoor(gamew.scene, HS01_DOOR);
     if (!door) return ev_demo_end(obj);
-    gamew.player_touch_door_no = 1;
+    gamew.player_touch_door_no = HS01_DOOR;
     next_scene = GameSceneLinkDoorNextSceneNo(door);
-    GameSetNextSceneDoor(next_scene, 1);
+    GameSetNextSceneDoor(next_scene, HS01_DOOR);
     hs01_set_continue = 1;
-    DoorSeCallOpen(1, 1);
+    DoorSeCallOpen(SCENE_HS01_ARRIVAL, HS01_DOOR);
     DoorSeCallCloseReserve(DOOR_MAT_STEEL);
     return ev_demo_end(obj);
 }
@@ -48,7 +50,7 @@ static int ev_hospital0_hs10_044_end(sfObj *obj)
 
     sgQuatFromAxisAngle(r, sg_vector_unit_y, 0.0f);
     EileenCall();
-    EileenWarp(GAME_STAGE_HOSPITAL, 10, e_pos, r);
+    EileenWarp(GAME_STAGE_HOSPITAL, SCENE_HS10_EILEEN, e_pos, r);
     EVENT_FLAG_ON(EVENT_HS09_PHOTO_DOWN);
     return ev_demo_end(obj);
 }
@@ -78,11 +80,11 @@ static int ev_hospital0_hs06_163_end(sfObj *obj)
     return ev_demo_end(obj);
 }
 
-/* "go into the hole?" yes: the demo */
+/* "go into the hole?": with yes the demo follows */
 // PC 0x004e2ba0
 static int ev_hospital0_hs06_163_msg_end(sfObj *obj)
 {
-    if (!MessageCtrlDtSelectedAtLast()) EventDriverWakeUpEvent(&ev_hospital0_hs06_163, 0);
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EventDriverWakeUpEvent(&ev_hospital0_hs06_163, 0);
     return 1;
 }
 _EventDriver ev_hospital0_hs06_163_msg = {
@@ -111,7 +113,7 @@ static int ev_hole_hospital0_hs06_exec(sfObj *obj)
 }
 _EventDriver ev_hole_hospital0_hs06 = { 0, ev_cmn_trgchk_mcd, 0, ev_hole_hospital0_hs06_exec };
 
-/* 45: Henry is back, with the letter from the flat (flag 1572): "I might know a way to save you..." */
+/* 45: Henry is back, with the letter from the flat (EVENT_SMALL_KEY_TAKEN): "I might know a way to save you..." */
 static int ev_hospital0_hs06_045_end(sfObj *obj);
 static unsigned int ev_hospital0_hs06_45_file[] = { HOSPITAL_FILE(0x24d, 0), HOSPITAL_FILE(0x253, 0), EVENT_FILE_END };
 _EventDriver ev_hospital0_hs06_045 = {
@@ -135,7 +137,7 @@ _EventDriver ev_hospital0_hs04_2290 = {
 static int ev_hospital0_hs04_2290_end(sfObj *obj)
 {
     sgVec4 pos = { -233.0f, 0.0f, 1930.0f, 0.0f };
-    PlayerSetLocalPos(pos, 0);
-    PlayerSetAngleY(-0.89f, 0);
+    PlayerSetLocalPos(pos, PLAYER_HENRY);
+    PlayerSetAngleY(-0.89f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }

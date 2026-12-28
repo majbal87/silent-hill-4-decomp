@@ -12,6 +12,12 @@
 #define FADE_SPEED 0x10
 enum { MODE_MAP, MODE_MEMO };
 
+/* the steps of miscMapMemoMain */
+#define SCREEN_STEP_INIT     0                  /* chooses one of the two and prepares it */
+#define SCREEN_STEP_FADE_OUT 1
+#define SCREEN_STEP_RUN      2
+#define SCREEN_STEP_FADE_IN  3
+
 /* In the second half of the game the map or the memo page is pulled out of shape while it closes: a net of 8 points and 10 triangles, from src to
    dst. The numbers are parts of the screen's width and height. */
 static sgVec4 src[8] = {
@@ -90,7 +96,7 @@ int miscMapMemoMain(void)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:                                     /* which of the two. The stage does not count: pcPauseMapMode always gives 1 or 2 here */
+    case SCREEN_STEP_INIT:                      /* which of the two. The stage does not count: pcPauseMapMode always decides below */
         switch (gamew.stage) {
         case GAME_STAGE_3LDK:
         case GAME_STAGE_LAST:
@@ -100,14 +106,15 @@ int miscMapMemoMain(void)
             misc_map_memo_mode = MODE_MEMO;     /* there is no map */
             break;
         case GAME_STAGE_PAST_HOME:
-            if (gamew.scene == 21 || gamew.scene == 25) misc_map_memo_mode = MODE_MEMO;
+            /* no part of a map shows these two */
+            if (gamew.scene == SCENE_CM21_OLD_ROOM_302 || gamew.scene == 25) misc_map_memo_mode = MODE_MEMO;
             break;
         }
         switch (pcPauseMapMode()) {             /* PC only: what the player chose, by key or in the pause menu */
-        case 1:
+        case PC_PAUSE_MAP:
             misc_map_memo_mode = MODE_MAP;
             break;
-        case 2:
+        case PC_PAUSE_MEMO:
             misc_map_memo_mode = MODE_MEMO;
             break;
         }
@@ -123,25 +130,25 @@ int miscMapMemoMain(void)
         }
         miscStepUp();
     /* fall through */
-    case 1:                                     /* the game fades to black */
-        if (miscMMFade(FADE_SPEED) == FADE_MAX) miscStepSet(2);
+    case SCREEN_STEP_FADE_OUT:                  /* the game fades to black */
+        if (miscMMFade(FADE_SPEED) == FADE_MAX) miscStepSet(SCREEN_STEP_RUN);
         break;
-    case 2:                                     /* the screen runs; it does its own fading */
+    case SCREEN_STEP_RUN:                       /* the screen runs; it does its own fading */
         switch (func[misc_map_memo_mode]()) {
-        case 1:                                 /* from the memos to the map: never, see pc_switch_enable */
+        case MAP_MEMO_TO_MAP:                   /* from the memos to the map: never, see pc_switch_enable */
             misc_map_memo_mode = MODE_MAP;
             init[MODE_MAP]();
             break;
-        case 2:                                 /* from the map to the memos: never */
+        case MAP_MEMO_TO_MEMO:                  /* from the map to the memos: never */
             misc_map_memo_mode = MODE_MEMO;
             init[MODE_MEMO]();
             break;
-        case 3:                                 /* closed */
-            miscStepSet(3);
+        case MAP_MEMO_CLOSED:
+            miscStepSet(SCREEN_STEP_FADE_IN);
             break;
         }
         break;
-    case 3:                                     /* the game fades in */
+    case SCREEN_STEP_FADE_IN:                   /* the game fades in */
         if (miscMMFade(-FADE_SPEED) == 0) {
             miscMapRecordPlayerPosForceInit();
             if (pcPauseMapDirect()) GameGuiBeltDispOff();

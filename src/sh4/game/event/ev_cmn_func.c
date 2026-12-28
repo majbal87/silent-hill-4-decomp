@@ -164,13 +164,13 @@ void WakedemoSetNextPlayerPositionRot(void)
 void St03GotoMz43SetPlayerPos(void)
 {
     sgVec4 pos = { 75.0f, 0.0f, -350.0f, 1.0f };
-    if (gamew.stage == GAME_STAGE_WATER) GameSetNextScene(43);
-    else GameSetNextStage(GAME_STAGE_WATER, 43);
+    if (gamew.stage == GAME_STAGE_WATER) GameSetNextScene(SCENE_MZ43_SECOND_START);
+    else GameSetNextStage(GAME_STAGE_WATER, SCENE_MZ43_SECOND_START);
     PlayerSetNextStartPos(pos, 3.1415927f);
 }
 
-/* Six papers: pages of the red diary and Mike's love letter. Returns 1 if the event flag of paper no. kind is set and the player does not have the
-   paper yet. */
+/* Six papers: pages of the red diary and Mike's love letter. kind: RED_PAPER_... Returns 1 if the event flag of this one is set and the player does
+   not have the page yet. The first asks for EVENT_IE_FIRST_DEMO_OVER, not for EVENT_PAPER_1_IN_DOOR. */
 // PC 0x004cd910
 int ev_cmn_redpaper_is_disp_ok(int kind)
 {
@@ -178,8 +178,9 @@ int ev_cmn_redpaper_is_disp_ok(int kind)
         unsigned short flag;
         GameItem kind;
     } red_check[] = {
-        { EVENT_IE_FIRST_DEMO_OVER, ITEM_RED_DIARY_0502 }, { 1168, ITEM_RED_DIARY_0514 }, { 1169, ITEM_RED_DIARY_0520 }, { 1170, ITEM_SCRAP_OF_RED_DIARY },
-        { 1171, ITEM_SCRAP_OF_RED_DIARY_2 }, { 1172, ITEM_MIKES_LOVELETTER }
+        { EVENT_IE_FIRST_DEMO_OVER, ITEM_RED_DIARY_0502 }, { EVENT_PAPER_2_IN_DOOR, ITEM_RED_DIARY_0514 },
+        { EVENT_PAPER_3_IN_DOOR, ITEM_RED_DIARY_0520 }, { EVENT_PAPER_4_IN_DOOR, ITEM_SCRAP_OF_RED_DIARY },
+        { EVENT_PAPER_5_IN_DOOR, ITEM_SCRAP_OF_RED_DIARY_2 }, { EVENT_PAPER_6_IN_DOOR, ITEM_MIKES_LOVELETTER }
     };
     int b0;
     int b1;
@@ -390,7 +391,10 @@ int ev_cmn_bg_obj_SetRot(sfObj *obj, float *rot)
 
 /* ---------------------------------------------------------------- on to the spiral stairs */
 
-/* Eileen must come along, so she has to be near. step 0: they go, step 1: the message that she is not there. */
+#define GOTO_STEP_GO    0
+#define GOTO_STEP_ALONE 1                       /* the message that Eileen is not there */
+
+/* Eileen must come along, so she has to be near. */
 // PC 0x004cde20
 int ev_goto_spiral_with_eileen_init(sfObj *obj)
 {
@@ -400,10 +404,10 @@ int ev_goto_spiral_with_eileen_init(sfObj *obj)
         evinst = EventObjEventinst(obj);
         EventInstSetGuiDispOn(evinst, 1);
         EileenSetWithHenry();
-        obj->step = 0;
+        obj->step = GOTO_STEP_GO;
     } else {
         MessageCtrlDtInit((McdData *)MsgCommon_EileenCantPlaced);
-        obj->step = 1;
+        obj->step = GOTO_STEP_ALONE;
     }
     return 1;
 }
@@ -414,23 +418,24 @@ int ev_goto_spiral_with_eileen_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case GOTO_STEP_GO:
         EvGotoSpiral();
         rtv = 1;
         break;
-    case 1:
+    case GOTO_STEP_ALONE:
         rtv = ev_cmn_exec_mcd(obj);
         break;
     }
     return rtv;
 }
 _EventDriver ev_goto_spiral_with_eileen = { 0, ev_cmn_trgchk_mcd, ev_goto_spiral_with_eileen_init, ev_goto_spiral_with_eileen_exec };
-/* without an init function: step is 0, he simply goes */
+/* without an init function: step is GOTO_STEP_GO, he simply goes */
 _EventDriver ev_goto_spiral_non_eileen = { 0, 0, 0, ev_goto_spiral_with_eileen_exec };
 
-/* By the elevator, so says the driver's name; asks first. No scene has it. step as above; while step is 0, step_s is GOTO_STEP_ASK until the player
-   has answered, then 0. */
-#define GOTO_STEP_ASK 100
+/* By the elevator, so says the driver's name; asks first. No scene has it. step as above; while it is GOTO_STEP_GO, step_s is GOTO_STEP_ASK until the
+   player has answered. */
+#define GOTO_STEP_ASK      100
+#define GOTO_STEP_ANSWERED 0
 
 // PC 0x004cdeb0
 static int ev_goto_spiral_elevator_with_eileen_init(sfObj *obj)
@@ -438,11 +443,11 @@ static int ev_goto_spiral_elevator_with_eileen_init(sfObj *obj)
     if (EileenIsWithHenry()) {
         EileenSetWithHenry();
         MessageCtrlDtInit((McdData *)MsgCommon_QustionEnterHole);
-        obj->step = 0;
+        obj->step = GOTO_STEP_GO;
         obj->step_s = GOTO_STEP_ASK;
     } else {
         MessageCtrlDtInit((McdData *)MsgCommon_EileenCantPlaced);
-        obj->step = 1;
+        obj->step = GOTO_STEP_ALONE;
     }
     return 1;
 }
@@ -453,21 +458,21 @@ static int ev_goto_spiral_elevator_with_eileen_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case GOTO_STEP_GO:
         switch (obj->step_s) {
         case GOTO_STEP_ASK:
             if (ev_cmn_exec_mcd(obj)) {
-                if (MessageCtrlDtSelectedAtLast()) rtv = 1;             /* no */
-                else obj->step_s = 0;
+                if (MessageCtrlDtSelectedAtLast() != MES_ANSWER_YES) rtv = 1;
+                else obj->step_s = GOTO_STEP_ANSWERED;
             }
             break;
-        case 0:
+        case GOTO_STEP_ANSWERED:
             EvGotoSpiral();
             rtv = 1;
             break;
         }
         break;
-    case 1:
+    case GOTO_STEP_ALONE:
         if (ev_cmn_exec_mcd(obj)) rtv = 1;
         break;
     }
@@ -522,7 +527,7 @@ int Room302EntranceOpen(void)
    pcUndergroundKeyEvent keeps the wish: MainStep (common/step.c) calls EvGetUndergroundKey again in every frame until the event begins. A new
    scene clears it (game_anotherworld.c). */
 
-int pcUndergroundKeyEvent = 0;                      /* PC only. 1: asked for, but not begun */
+int pcUndergroundKeyEvent = 0;                      /* not in the PS2 prototype. 1: asked for, but not begun */
 
 // PC 0x004cdff0
 static int ev_water0_get_underground_key_init(sfObj *obj)
@@ -544,7 +549,7 @@ static int ev_water0_get_underground_key_end(sfObj *obj)
 
 #define EVENT_MZ_CELLAR_KEY_TAKEN 732                   /* set by event 2304, the one below */
 static unsigned int MsgWater0_487[] = {
-    MCD_FUNC_PACK, 1, MCD_MSG_SUBTITLES, 392, MCD_FUNC_GET_ITEM, ITEM_UNDERGROUND_KEY,
+    MCD_FUNC_PACK, MES_PACK_ITEM, MCD_MSG_SUBTITLES, 392, MCD_FUNC_GET_ITEM, ITEM_UNDERGROUND_KEY,
     MCD_FUNC_CALL_DISP, (unsigned int)MessageCtrlDtDispFuncCallIgetSound, MCD_GO_END, MCD_LIST_END
 };
 _EventDriver ev_water0_get_underground_key = {

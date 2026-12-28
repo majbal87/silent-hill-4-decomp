@@ -28,6 +28,7 @@
 #define frames(n) ftoi((n) * (sfSysEnvFPS() / 30.0f))           /* as many frames as take the time of n frames at 30 a second */
 #define HS_ROOM_FIRST 10                        /* the 22 rooms of the hospital's upper floor are scenes 10 to 31 */
 #define HS_ROOM_NUM 22
+#define HS_ROOM_OTHER_SIDE 21                   /* from this one on they are on the other side of the corridor */
 #define ZOOM 1.5f
 #define ZOOM_SPEED 8.0f
 #define FADE_SPEED 0x10
@@ -41,6 +42,48 @@
 #define EXEC_CHANGE  3
 #define EXEC_ZOOM    4
 #define EXEC_LEAVE   5
+
+/* the steps of miscMapMain */
+#define MAIN_STEP_INIT 0
+#define MAIN_STEP_RUN  1
+#define MAIN_STEP_END  2                        /* tells miscMapMemoMain how it ended */
+
+/* the steps of miscMapChange */
+#define CHANGE_STEP_INIT     0
+#define CHANGE_STEP_FADE_OUT 1
+#define CHANGE_STEP_CHANGE   2                  /* the other floor takes the place of this one */
+#define CHANGE_STEP_FADE_IN  3
+
+/* the steps of miscMapZoomHandle */
+#define ZOOM_STEP_INIT 0
+#define ZOOM_STEP_IN   1
+#define ZOOM_STEP_SHOW 2                        /* the enlarged map; the player moves it */
+#define ZOOM_STEP_OUT  3
+
+/* MapPlayer.draw_step: Henry's arrow, or Eileen's */
+#define ARROW_STEP_INIT   0
+#define ARROW_STEP_APPEAR 1
+#define ARROW_STEP_PULSE  2                     /* weaker and stronger */
+
+/* what is known of a part of the map (MapStageFlag.pass) or of a pipe (MapPipe): seen in the first half of the game, seen in the
+   second. In MapPipe they are bits: both can be set */
+#define SEEN_1ST 1
+#define SEEN_2ND 2
+
+/* the marks of doors, see GetMarkKind. ..._V: for a door in a wall that runs up and down on the map */
+#define MARK_NONE        0
+#define MARK_BAR         1
+#define MARK_BAR_V       2
+#define MARK_ARROW_V     3
+#define MARK_ARROW       4
+#define MARK_BROKEN      5
+#define MARK_BROKEN_V    6
+#define MARK_BAR_ARROW   7
+#define MARK_BAR_ARROW_V 8
+
+/* `dir` of miscMapArrowImgConstruct */
+#define PAGE_UP   0                             /* to the floor above */
+#define PAGE_DOWN 1
 
 enum { SE_CLOSE = 0xa472 };
 enum { MAP_NONE, MAP_CLOSE, MAP_CHANGE, MAP_MEMO, MAP_ZOOM };           /* what miscMapHandle returns; CHANGE: to another floor */
@@ -86,7 +129,7 @@ typedef struct {                                /* where Henry or Eileen is, and
     unsigned int rec_timer;                     /* b0 0 or 1: records in every second frame */
     unsigned char init_flag;                    /* b4 */
     unsigned char force_init_flag;              /* b5 */
-    unsigned char draw_step;                    /* b6 */
+    unsigned char draw_step;                    /* b6 ARROW_STEP_... */
     unsigned char head, tail;                   /* b7 of the queue in pos and rot; with MAP_HISTORY 1 always 0 */
 } MapPlayer;                                    /* 0xc0 bytes */
 typedef struct {
@@ -134,14 +177,14 @@ static unsigned char mes_draw_flag = 0;
 static int get_virtual_sb_scene(int scene)
 {
     switch (scene) {
-    case 20: case 25:
-        scene = 4;
+    case SCENE_SB20_TURNSTILES_LATE: case 25:
+        scene = SCENE_SB04_TURNSTILES;
         break;
-    case 21:
+    case SCENE_SB21_TRAIN_OPEN:
         scene = 9;
         break;
-    case 22:
-        scene = 14;
+    case SCENE_SB22_TRAIN_MOVED:
+        scene = SCENE_SB14_TRAIN;
         break;
     }
     return scene;
@@ -150,7 +193,7 @@ static int get_virtual_sb_scene(int scene)
 // PC 0x005191e0
 static int get_virtual_fr_scene(int scene)
 {
-    if (scene == 23) scene = 9;
+    if (scene == SCENE_FR23_BURNT_HOUSE) scene = 9;
     return scene;
 }
 
@@ -323,12 +366,12 @@ static __inline MapRect miscMapGetRect2d(MapWork *work, int index)
     return r;
 }
 
-/* For each stage a function that marks a part of the map as seen, and one that asks. In the second half of the game a 1 becomes a 2. */
+/* For each stage a function that marks a part of the map as seen, and one that asks. In the second half of the game SEEN_1ST becomes SEEN_2ND. */
 // PC 0x00519330
 static void MapSbOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.sb.pass[index] = flag;
 }
 
@@ -338,8 +381,8 @@ static int MapSbPassGet(MapWork *work, int index) { return work->flag.sb.pass[in
 // PC 0x00519370
 static void MapFrOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.fr.pass[index] = flag;
 }
 
@@ -349,8 +392,8 @@ static int MapFrPassGet(MapWork *work, int index) { return work->flag.fr.pass[in
 // PC 0x005193d0
 static void MapMzOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.mz.pass[index] = flag;
 }
 
@@ -360,8 +403,8 @@ static int MapMzPassGet(MapWork *work, int index) { return work->flag.mz.pass[in
 // PC 0x00519430
 static void MapBdOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.bd.pass[index] = flag;
 }
 
@@ -371,8 +414,8 @@ static int MapBdPassGet(MapWork *work, int index) { return work->flag.bd.pass[in
 // PC 0x00519490
 static void MapIeOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.ie.pass[index] = flag;
 }
 
@@ -382,8 +425,8 @@ static int MapIePassGet(MapWork *work, int index) { return work->flag.ie.pass[in
 // PC 0x005194f0
 static void MapHsOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.hs.pass[index] = flag;
 }
 
@@ -393,8 +436,8 @@ static int MapHsPassGet(MapWork *work, int index) { return work->flag.hs.pass[in
 // PC 0x00519550
 static void MapCmOn(MapWork *work, int index)
 {
-    int flag = 1;
-    if (StageInfoIsLatterHalf()) flag = 2;
+    int flag = SEEN_1ST;
+    if (StageInfoIsLatterHalf()) flag = SEEN_2ND;
     work->flag.cm.pass[index] = flag;
 }
 
@@ -412,12 +455,12 @@ static int (*is_pass[13])(MapWork *, int) = {
     MapDmyPassGet, MapDmyPassGet, MapDmyPassGet, MapDmyPassGet,
 };
 
-/* val: DOOR_HISTORY_...; 0 would be "only touched", but nobody passes it. GetMarkKind chooses the mark from this. */
+/* val: DOOR_HISTORY_... GetMarkKind chooses the mark from this. */
 // PC 0x005195b0
 static void DoorSetHistory(MapDoorStat *stat, int val)
 {
     switch (val) {
-    case 0:
+    case DOOR_HISTORY_TOUCHED:
         break;
     case DOOR_HISTORY_PASSED:
         stat->is_through = 1;
@@ -571,7 +614,7 @@ static void miscMapOverWritePlayerPos(MapPlayer *p)
     float rot;
     _PLAYER_WORK *pw = PlayerGetCurrentWork();
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     rot = pw->rot[1];
     if (rot > PI * 2) rot -= PI * 2;
     PlayerRecQueueInit(p, pos, rot);
@@ -610,7 +653,7 @@ static void miscMapRecBase(MapWork *work)
     sgVec4 player;
     const MapPartsSet *p_set;
 
-    PlayerGetPos(player, 0);
+    PlayerGetPos(player, PLAYER_HENRY);
     work->map_id = miscMapDataGetMapIDStageScene(stage, scene, player);
     work->map_parts = miscMapDataGetPartsSet(work->map_id);
     p_set = work->map_parts;
@@ -668,21 +711,21 @@ void miscMapMzPipeRec(int scene)
     int i, index;
 
     switch (scene) {
-    case 1:
+    case SCENE_MZ01_CORRIDOR_1F:
         pf = &map_work.flag.mz_pipe_1f;
         floor = MZ_FLOOR_1F;
         break;
-    case 11:
+    case SCENE_MZ11_CORRIDOR_2F:
         pf = &map_work.flag.mz_pipe_2f;
         floor = MZ_FLOOR_2F;
         break;
-    case 21:
+    case SCENE_MZ21_CORRIDOR_3F:
         pf = &map_work.flag.mz_pipe_3f;
         floor = MZ_FLOOR_3F;
         break;
     }
     if (!pf) return;
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     rad = sgMathAtanV(pos);
     for (index = 0; index < sizeof(div) / sizeof(div[0]) - 1; index++) {
         if (rad >= div[index] && rad < div[index + 1]) break;
@@ -690,14 +733,14 @@ void miscMapMzPipeRec(int scene)
     for (i = 0; i < 3; i++) {
         int pos_no = pipe_no[index][i];
         int rot_n = GameWaterGetFloorRot(floor);
-        int val = 1;
+        int val = SEEN_1ST;
         int pipe = (pos_no + rot_n) % 8;
         if (StageInfoIsLatterHalf()) {
-            pf->move.pipe_0 = 1;
-            pf->move.pipe_1 = 1;
-            pf->move.pipe_2 = 1;
-            pf->move.pipe_3 = 1;
-            val |= 2;
+            pf->move.pipe_0 = SEEN_1ST;
+            pf->move.pipe_1 = SEEN_1ST;
+            pf->move.pipe_2 = SEEN_1ST;
+            pf->move.pipe_3 = SEEN_1ST;
+            val |= SEEN_2ND;
         }
         if (GameWaterIsExistPipe(floor, pos_no)) {
             switch (pipe) {
@@ -741,15 +784,15 @@ static int miscMapMzMovePipeIsTouch(int scene, int pos_no)
     int floor, rot_n, pipe, val;
 
     switch (scene) {
-    case 1:
+    case SCENE_MZ01_CORRIDOR_1F:
         pf = &map_work.flag.mz_pipe_1f;
         floor = MZ_FLOOR_1F;
         break;
-    case 11:
+    case SCENE_MZ11_CORRIDOR_2F:
         pf = &map_work.flag.mz_pipe_2f;
         floor = MZ_FLOOR_2F;
         break;
-    case 21:
+    case SCENE_MZ21_CORRIDOR_3F:
         pf = &map_work.flag.mz_pipe_3f;
         floor = MZ_FLOOR_3F;
         break;
@@ -757,8 +800,8 @@ static int miscMapMzMovePipeIsTouch(int scene, int pos_no)
     if (pf) {
         rot_n = GameWaterGetFloorRot(floor);
         pipe = (pos_no + rot_n) % 8;
-        val = 1;
-        if (StageInfoIsLatterHalf()) val = 2;
+        val = SEEN_1ST;
+        if (StageInfoIsLatterHalf()) val = SEEN_2ND;
         switch (pipe) {
         case 1:
             rtv = pf->move.pipe_0 & val;
@@ -786,19 +829,19 @@ static int miscMapMzFixedPipeIsTouch(int scene, int pos_no)
     int val;
 
     switch (scene) {
-    case 1:
+    case SCENE_MZ01_CORRIDOR_1F:
         pf = &map_work.flag.mz_pipe_1f;
         break;
-    case 11:
+    case SCENE_MZ11_CORRIDOR_2F:
         pf = &map_work.flag.mz_pipe_2f;
         break;
-    case 21:
+    case SCENE_MZ21_CORRIDOR_3F:
         pf = &map_work.flag.mz_pipe_3f;
         break;
     }
     if (pf) {
-        val = 1;
-        if (StageInfoIsLatterHalf()) val = 2;
+        val = SEEN_1ST;
+        if (StageInfoIsLatterHalf()) val = SEEN_2ND;
         switch (pos_no) {
         case 1:
             rtv = pf->fixed.pipe_4 & val;
@@ -826,7 +869,7 @@ static void miscMapMzRec(MapWork *work)
     sgVec4 player;
     const MapPartsSet *p_set;
 
-    PlayerGetPos(player, 0);
+    PlayerGetPos(player, PLAYER_HENRY);
     work->map_id = miscMapDataGetMapIDStageScene(stage, scene, player);
     work->map_parts = miscMapDataGetPartsSet(work->map_id);
     p_set = work->map_parts;
@@ -872,14 +915,16 @@ static void miscMapMzRec(MapWork *work)
 static void miscHoleRecord()
 {
     static const HoleData hole_data[15] = {
-        { 53, GAME_STAGE_SUBWAY, 10 }, { 39, GAME_STAGE_FOREST, 2 }, { 40, GAME_STAGE_FOREST, 9 }, { 42, GAME_STAGE_FOREST, 18 },
-        { 56, GAME_STAGE_FOREST, 15 }, { 57, GAME_STAGE_FOREST, 16 }, { 43, GAME_STAGE_WATER, 34 }, { 54, GAME_STAGE_WATER, 32 },
-        { 59, GAME_STAGE_WATER, 43 }, { 44, GAME_STAGE_BUILDING, 14 }, { 45, GAME_STAGE_BUILDING, 18 }, { 46, GAME_STAGE_BUILDING, 8 },
-        { 47, GAME_STAGE_HOME, 22 }, { 55, GAME_STAGE_HOME, 1 }, { 48, GAME_STAGE_HOSPITAL, 6 },
+        { 53, GAME_STAGE_SUBWAY, SCENE_SB10_LADDER }, { 39, GAME_STAGE_FOREST, 2 }, { 40, GAME_STAGE_FOREST, 9 }, { 42, GAME_STAGE_FOREST, 18 },
+        { 56, GAME_STAGE_FOREST, 15 }, { 57, GAME_STAGE_FOREST, 16 }, { 43, GAME_STAGE_WATER, 34 }, { 54, GAME_STAGE_WATER, SCENE_MZ32_WATER_WHEEL },
+        { 59, GAME_STAGE_WATER, SCENE_MZ43_SECOND_START }, { 44, GAME_STAGE_BUILDING, SCENE_BD14_BAR },
+        { 45, GAME_STAGE_BUILDING, SCENE_BD18_ARRIVAL }, { 46, GAME_STAGE_BUILDING, 8 }, { 47, GAME_STAGE_HOME, 22 },
+        { 55, GAME_STAGE_HOME, SCENE_IE01_STAIRCASE }, { 48, GAME_STAGE_HOSPITAL, 6 },
     };
     static const HoleDataRange hole_data_range_check[3] = {
-        { 38, GAME_STAGE_SUBWAY, 3, 723.0f, -870.0f, -450.0f, 45.0f }, { 51, GAME_STAGE_SUBWAY, 14, 13600.0f, -1200.0f, 10300.0f, 997.0f },
-        { 58, GAME_STAGE_BUILDING, 3, -180.0f, 131.0f, -2590.0f, 2380.0f },
+        { 38, GAME_STAGE_SUBWAY, SCENE_SB03_TOILETS, 723.0f, -870.0f, -450.0f, 45.0f },
+        { 51, GAME_STAGE_SUBWAY, SCENE_SB14_TRAIN, 13600.0f, -1200.0f, 10300.0f, 997.0f },
+        { 58, GAME_STAGE_BUILDING, SCENE_BD03_SCRATCH, -180.0f, 131.0f, -2590.0f, 2380.0f },
     };
     sgVec4 pos;
     int i;
@@ -892,7 +937,7 @@ static void miscHoleRecord()
         if (stage == a->stage && scene == a->scene) EVENT_FLAG_ON(a->flag);
         a++;
     }
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     b = hole_data_range_check;
     for (i = 0; i < sizeof(hole_data_range_check) / sizeof(hole_data_range_check[0]); i++) {
         if (stage == b->stage && scene == b->scene) {
@@ -1002,7 +1047,7 @@ void miscMapForceRecordPlayerPos(void)
     _PLAYER_WORK *pw = PlayerGetCurrentWork();
     sgVec4 pos;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     miscMapSetPlayerPos(p, pos, pw->rot[1]);
     if (EileenExistence()) {
         sfObj *obj;
@@ -1017,7 +1062,7 @@ void miscMapForceRecordPlayerPos(void)
         rot = sgMathAtanV(front);
         obj = EileenObj();
         eil = obj ? EIL_WORK_OF(obj) : 0;
-        if (eil && EileenExistence() == 2) {
+        if (eil && EileenExistence() == EILEEN_IS_ELSEWHERE) {
             EilGetGlobalPos(eil, pos);
             EilGetRot(eil, eil_rot);
             sgQuatMulVector(front, eil_rot, sg_vector_unit_z);
@@ -1040,7 +1085,7 @@ void miscMapRecord(void)
     _PLAYER_WORK *pw = PlayerGetCurrentWork();
     map_rec[stage](&map_work);
     miscHoleRecord(&map_work);
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     miscMapRecordPlayerPos(&map_work.player, map_work.map_id, stage, gamew.scene, pos, pw->rot[1]);
     if (EileenExistence()) {
         sfObj *obj;
@@ -1055,7 +1100,7 @@ void miscMapRecord(void)
         rot = sgMathAtanV(front);
         obj = EileenObj();
         eil = obj ? EIL_WORK_OF(obj) : 0;
-        if (eil && EileenExistence() == 2) {
+        if (eil && EileenExistence() == EILEEN_IS_ELSEWHERE) {
             EilGetGlobalPos(eil, pos);
             EilGetRot(eil, eil_rot);
             sgQuatMulVector(front, eil_rot, sg_vector_unit_z);
@@ -1074,7 +1119,7 @@ void miscMapRecord(void)
 void miscMapRecordBdElevator(void)
 {
     MapWork *work = &map_work;
-    int floor[5] = { 11, 12, 13, 14, 15 };      /* MAP_ID_BD_4F to MAP_ID_BD_8F */
+    int floor[5] = { BD_FLOOR_4F, BD_FLOOR_5F, BD_FLOOR_6F, BD_FLOOR_7F, BD_FLOOR_8F };
     int i;
 
     for (i = 0; i < sizeof(floor) / sizeof(floor[0]); i++) {
@@ -1086,10 +1131,10 @@ void miscMapRecordBdElevator(void)
             int start = p_set->start_index;
             sgVec4 player;
             int j;
-            PlayerGetPos(player, 0);
+            PlayerGetPos(player, PLAYER_HENRY);
             work->flag.have_map[id] = 1;
             for (j = 0; j < p_set->num; j++) {
-                if (parts->scene == 12) {
+                if (parts->scene == SCENE_BD12_LIFTS) {
                     MapRect rect3d;
                     MapRect rect2d;
                     float x0, x1, y0, y1, tmp;
@@ -1166,14 +1211,14 @@ static int get_virtual_mz_rot_scene(int org_scene)
     return org_scene;
 }
 
-/* The floor of a cell's door, but only for the two upper floors, which turn; -1 for all other doors. */
+/* The floor of a cell's door, but only for the two upper floors, which turn; MAP_FLOOR_NONE for all other doors. */
 // PC 0x0051a8a0
 static int mz_door_to_floor_2_3(int door_no)
 {
-    int rtv = -1;
+    int rtv = MAP_FLOOR_NONE;
 
     switch (door_no) {
-    case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32:
+    case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32:     /* door_2f and door_3f in game_water.c */
         rtv = MZ_FLOOR_2F;
         break;
     case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40:
@@ -1202,7 +1247,8 @@ static int hs_scene_to_virtualscene(int current_scene)
 static int hs_scene_is_opposit(int scene0, int scene1)
 {
     int rtv = 0;
-    if ((scene0 <= 20 && scene1 >= 21) || (scene1 <= 20 && scene0 >= 21)) rtv = 1;
+    if ((scene0 <= HS_ROOM_OTHER_SIDE - 1 && scene1 >= HS_ROOM_OTHER_SIDE)
+        || (scene1 <= HS_ROOM_OTHER_SIDE - 1 && scene0 >= HS_ROOM_OTHER_SIDE)) rtv = 1;
     return rtv;
 }
 
@@ -1274,17 +1320,17 @@ static void miscMapEileenImgConstruct(MapWork *work)
     work->eileen.arrow_timer = 0;
 }
 
-/* the arrows that say there is a map of the floor above (dir 0) or below (dir 1) */
+/* the arrows that say there is a map of the floor above (PAGE_UP) or below (PAGE_DOWN) */
 // PC 0x0051ac90
 static void miscMapArrowImgConstruct(MapArrow *arw, int dir)
 {
     sf2dConstruct(&arw->img, SF_2D_TRI);
     switch (dir) {
-    case 0:
+    case PAGE_UP:
         sf2dTriSetXY(&arw->img, (float)(sfSysEnvDrawBufferWidth() / 2), 36.0f, (float)(sfSysEnvDrawBufferWidth() / 2 - 12), 48.0f,
                      (float)(sfSysEnvDrawBufferWidth() / 2 + 12), 48.0f);
         break;
-    case 1:
+    case PAGE_DOWN:
         sf2dTriSetXY(&arw->img, (float)(sfSysEnvDrawBufferWidth() / 2), (float)(sfSysEnvDrawBufferHeight() - 44),
                      (float)(sfSysEnvDrawBufferWidth() / 2 - 12), (float)(sfSysEnvDrawBufferHeight() - 56),
                      (float)(sfSysEnvDrawBufferWidth() / 2 + 12), (float)(sfSysEnvDrawBufferHeight() - 56));
@@ -1301,7 +1347,7 @@ static void miscMapPlayerInit(MapPlayer *p)
 {
     sgVec4 pos;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     memset(p, 0, sizeof(*p));
     p->init_flag = 1;
     p->force_init_flag = 1;
@@ -1324,8 +1370,8 @@ static void miscMapInit0(MapWork *work)
     miscMapPlayerImgConstruct(work);
     miscMapPlayerInit(&work->eileen);
     miscMapEileenImgConstruct(work);
-    miscMapArrowImgConstruct(&work->arw_up, 0);
-    miscMapArrowImgConstruct(&work->arw_down, 1);
+    miscMapArrowImgConstruct(&work->arw_up, PAGE_UP);
+    miscMapArrowImgConstruct(&work->arw_down, PAGE_DOWN);
     work->morph_flag = 0;
 }
 
@@ -1490,13 +1536,13 @@ static void miscMapPlayerTriDraw(MapWork *work)
     int v_scene = get_virtual_scene();
 
     switch (pl->draw_step) {
-    case 0:
+    case ARROW_STEP_INIT:
         work->player.arrow_timer = 0;
         index = pl->head;
         history_count = 0;
         pl->draw_step++;
     /* fall through */
-    case 1:
+    case ARROW_STEP_APPEAR:
         alpha = get_ratio(work->player.arrow_timer, frames(16.0f)) * 96.0f + 32.0f;
         a = ftoi(alpha);
         col = a << 24 | 0x802020;
@@ -1514,7 +1560,7 @@ static void miscMapPlayerTriDraw(MapWork *work)
         }
         if (history_count > 0) pl->draw_step++;
         break;
-    case 2:
+    case ARROW_STEP_PULSE:
         index = pl->tail;
         cnt = work->player.arrow_timer;
         alpha = sgMathClampF(sgMathCosF(cnt * (PI * 2) / frames(32.0f)) * 32.0f + 96.0f, 0.0f, 255.0f);
@@ -1549,13 +1595,13 @@ static void miscMapEileenTriDraw(MapWork *work)
 
     EileenGetSceneOffset(ofs);
     switch (eileen->draw_step) {
-    case 0:
+    case ARROW_STEP_INIT:
         work->eileen.arrow_timer = 0;
         history_count = 0;
         index = eileen->head;
         eileen->draw_step++;
     /* fall through */
-    case 1:
+    case ARROW_STEP_APPEAR:
         alpha = get_ratio(work->eileen.arrow_timer, frames(16.0f)) * 96.0f + 32.0f;
         a = ftoi(alpha);
         col = a << 24 | 0x202080;
@@ -1573,7 +1619,7 @@ static void miscMapEileenTriDraw(MapWork *work)
         }
         if (history_count > 0) eileen->draw_step++;
         break;
-    case 2:
+    case ARROW_STEP_PULSE:
         index = eileen->tail;
         cnt = work->eileen.arrow_timer;
         alpha = sgMathClampF(sgMathCosF(cnt * (PI * 2) / frames(32.0f)) * 32.0f + 96.0f, 0.0f, 255.0f);
@@ -1654,15 +1700,15 @@ static int miscMapChange(MapWork *work)
 
     stepPush();
     switch (stepGet()) {
-    case 0:
-        if (work->is_next) sfSeSysCallEx(SE_MAP_FLOOR);
+    case CHANGE_STEP_INIT:
+        if (work->is_next) sfSeSysCallEx(SE_MAP_FLOOR);         /* both branches are the same */
         else sfSeSysCallEx(SE_MAP_FLOOR);
         stepUp();
     /* fall through */
-    case 1:
+    case CHANGE_STEP_FADE_OUT:
         if (miscMMFade(FADE_SPEED) == FADE_MAX) stepUp();
         break;
-    case 2:
+    case CHANGE_STEP_CHANGE:
         work->map_id = work->change_map_id;
         work->map_tex = miscMapDataGetTextureData(work->map_id);
         work->map_parts = miscMapDataGetPartsSet(work->map_id);
@@ -1673,14 +1719,14 @@ static int miscMapChange(MapWork *work)
         else work->arw_up.flag = 0;
         if (work->flag.have_map[prev_m_id] && work->map_id != prev_m_id) work->arw_down.flag = 1;
         else work->arw_down.flag = 0;
-        PlayerGetPos(pos, 0);
+        PlayerGetPos(pos, PLAYER_HENRY);
         work->player.disp_flag = IsSameFloor(work, stage, scene, pos);
         EileenGetPos(pos);
         if (EileenExistence() && IsSameFloor(work, EileenStayStage(), EileenStayScene(), pos)) work->eileen.disp_flag = 1;
         else work->eileen.disp_flag = 0;
         stepUp();
     /* fall through */
-    case 3:
+    case CHANGE_STEP_FADE_IN:
         if (miscMMFade(-FADE_SPEED) == 0) rtv = 1;
         break;
     }
@@ -1828,17 +1874,17 @@ static int miscMapZoomHandle(MapWork *work)
 
     stepPush();
     switch (stepGet()) {
-    case 0:
+    case ZOOM_STEP_INIT:
         zoom_init(work);
         stepUp();
     /* fall through */
-    case 1:
+    case ZOOM_STEP_IN:
         if (zoom_in(work)) stepUp();
         break;
-    case 2:
+    case ZOOM_STEP_SHOW:
         if (zoom_handle(work)) stepUp();
         break;
-    case 3:
+    case ZOOM_STEP_OUT:
         if (zoom_out(work)) rtv = 1;
         break;
     }
@@ -1913,16 +1959,16 @@ static void miscMapDrawParts(MapWork *work, sgTexData *tex, unsigned int cbp)
     start = work->map_parts->start_index;
     parts_num = work->map_parts->num;
     stage = gamew.stage;
-    check_flag = 1;
+    check_flag = SEEN_1ST;
     if (StageInfoIsLatterHalf()) {
         for (i = 0; i < parts_num; i++) {
-            if (is_pass[stage](work, start + i) == 1) {
+            if (is_pass[stage](work, start + i) == SEEN_1ST) {
                 draw_one_parts(&work->map_img, parts, tex, cbp, COL_BEFORE);
                 miscMapDrawNameParts(work->map_id, i, tex, cbp, COL_BEFORE);
             }
             parts++;
         }
-        check_flag = 2;
+        check_flag = SEEN_2ND;
     }
     parts = work->map_parts->parts;
     for (i = 0; i < parts_num; i++) {
@@ -2142,11 +2188,11 @@ static void miscMapDrawPartsMz(MapWork *work, sgTexData *tex, unsigned int cbp)
     start = work->map_parts->start_index;
     parts_num = work->map_parts->num;
     stage = gamew.stage;
-    check_flag = 1;
+    check_flag = SEEN_1ST;
     miscMapDrawPartsMzPeep(work, tex, cbp);
     if (StageInfoIsLatterHalf()) {
         for (i = 0; i < parts_num; i++) {
-            if (is_pass[stage](work, start + i) == 1) {
+            if (is_pass[stage](work, start + i) == SEEN_1ST) {
                 if (is_prison_room(parts0->scene)) {
                     int virtual_scene = get_virtual_mz_rot_scene(parts0->scene);
                     parts = get_virtual_mz_parts(work->map_parts->parts, virtual_scene, parts_num);
@@ -2163,7 +2209,7 @@ static void miscMapDrawPartsMz(MapWork *work, sgTexData *tex, unsigned int cbp)
             }
             parts0++;
         }
-        check_flag = 2;
+        check_flag = SEEN_2ND;
     }
     parts0 = work->map_parts->parts;
     for (i = 0; i < parts_num; i++) {
@@ -2187,15 +2233,15 @@ static void miscMapDrawPartsMz(MapWork *work, sgTexData *tex, unsigned int cbp)
     switch (work->map_id) {
     case MAP_ID_MZ_1F:
         floor = MZ_FLOOR_1F;
-        scene = 1;
+        scene = SCENE_MZ01_CORRIDOR_1F;
         break;
     case MAP_ID_MZ_2F:
         floor = MZ_FLOOR_2F;
-        scene = 11;
+        scene = SCENE_MZ11_CORRIDOR_2F;
         break;
     case MAP_ID_MZ_3F:
         floor = MZ_FLOOR_3F;
-        scene = 21;
+        scene = SCENE_MZ21_CORRIDOR_3F;
         break;
     default:
         return;
@@ -2225,10 +2271,10 @@ static void miscMapDrawPartsHs(MapWork *work, sgTexData *tex, unsigned int cbp)
     start = work->map_parts->start_index;
     parts_num = work->map_parts->num;
     stage = gamew.stage;
-    check_flag = 1;
+    check_flag = SEEN_1ST;
     if (StageInfoIsLatterHalf()) {
         for (i = 0; i < parts_num; i++) {
-            if (is_pass[stage](work, start + i) == 1) {
+            if (is_pass[stage](work, start + i) == SEEN_1ST) {
                 int virtual_scene = hs_scene_to_virtualscene(parts0->scene);
                 if (virtual_scene) parts = get_virtual_hs_parts(work->map_parts->parts, virtual_scene, parts_num);
                 else parts = parts0;
@@ -2237,7 +2283,7 @@ static void miscMapDrawPartsHs(MapWork *work, sgTexData *tex, unsigned int cbp)
             }
             parts0++;
         }
-        check_flag = 2;
+        check_flag = SEEN_2ND;
     }
     parts0 = work->map_parts->parts;
     for (i = 0; i < parts_num; i++) {
@@ -2268,10 +2314,10 @@ static void disp_mes_zoom(int x, int y, float ratio)
 /* On the PC no key leads to the memos, and this draws nothing. */
 static __inline void disp_mes_goto_memo(int x, int y, float ratio)
 {
-    int mes_id = miscOptionGetButtonMesId(GamePadGetWork(KEY_MAP));
+    int mes_id = miscOptionGetButtonMesId(GamePadGetWork(KEY_MAP));             /* never read */
 }
 
-/* A door's mark. kind: see GetMarkKind. The last two pictures, two rings, are not used here; the second is the one of OneHoleDraw. rot in degrees. */
+/* A door's mark. kind: MARK_... The last two pictures, two rings, are not used here; the second is the one of OneHoleDraw. rot in degrees. */
 // PC 0x0051d310
 static void OneMarkDraw(float cx, float cy, int kind, int alpha, float rot, float scale, sgTexData *tex, unsigned int cbp)
 {
@@ -2313,23 +2359,22 @@ static void OneMarkDraw(float cx, float cy, int kind, int alpha, float rot, floa
     }
 }
 
-/* Which mark a door gets. For each there are two pictures, the second of a pair for a door in a wall that runs up and down on the map (3 and 4 are the
-   other way round):
-     0     none: Henry has not tried it
-     1, 2  a bar: it was locked or blocked, or he has unlocked it, and he has not gone through
-     3, 4  an arrow with two heads: he has gone through
-     5, 6  a zigzag line: broken; never seen, because nothing sets is_broken
-     7, 8  an arrow across a bar: he has gone through, and it has also been locked or blocked */
+/* Which mark a door gets. For each there are two pictures, one of them (..._V) for a door in a wall that runs up and down on the map:
+     MARK_NONE       Henry has not tried it
+     MARK_BAR        a bar: it was locked or blocked, or he has unlocked it, and he has not gone through
+     MARK_ARROW      an arrow with two heads: he has gone through
+     MARK_BROKEN     a zigzag line: broken; never seen, because nothing sets is_broken
+     MARK_BAR_ARROW  an arrow across a bar: he has gone through, and it has also been locked or blocked */
 static __inline int GetMarkKind(MapDoorStat *stat, int is_vertical)
 {
-    int kind = 0;
+    int kind = MARK_NONE;
 
     if (stat->touch_1st || stat->touch_2nd) {
-        if (stat->is_broken) kind = is_vertical ? 6 : 5;
+        if (stat->is_broken) kind = is_vertical ? MARK_BROKEN_V : MARK_BROKEN;
         else if (stat->is_key) {
-            if (stat->is_through) kind = is_vertical ? 8 : 7;
-            else kind = is_vertical ? 2 : 1;
-        } else if (stat->is_through) kind = is_vertical ? 3 : 4;
+            if (stat->is_through) kind = is_vertical ? MARK_BAR_ARROW_V : MARK_BAR_ARROW;
+            else kind = is_vertical ? MARK_BAR_V : MARK_BAR;
+        } else if (stat->is_through) kind = is_vertical ? MARK_ARROW_V : MARK_ARROW;
     }
     return kind;
 }
@@ -2377,8 +2422,8 @@ static __inline const MapMark *get_param(int door_no, const MapMarkSet *set)
 // PC 0x0051df10
 static void miscMapMarkDraw(MapWork *work)
 {
-    sgTexData *tex = sf2dGetTex(MAP_MEMO_TEX, 0);
-    unsigned int cbp = sf2dGetCBP(MAP_MEMO_TEX, 0);
+    sgTexData *tex = sf2dGetTex(MAP_MEMO_TEX, PICT_MAP_PAPER);
+    unsigned int cbp = sf2dGetCBP(MAP_MEMO_TEX, PICT_MAP_PAPER);
     const MapMarkSet *parts_set = work->mark_parts;
     int stage = gamew.stage;
     int i;
@@ -2433,8 +2478,8 @@ static void miscMapDraw(MapWork *work)
     int stage = gamew.stage;
     int floor = miscMapDataMapIDToFloor(work->map_id);
     if (work->map_tex.arc_id) {
-        tex = sf2dGetTex(MAP_MEMO_TEX, 0);
-        cbp = sf2dGetCBP(MAP_MEMO_TEX, 0);
+        tex = sf2dGetTex(MAP_MEMO_TEX, PICT_MAP_PAPER);
+        cbp = sf2dGetCBP(MAP_MEMO_TEX, PICT_MAP_PAPER);
         sf2dSetTexData(&work->map_bg, SF_2D_QUAD, tex, 1, 0);
         sf2dSetClutData(&work->map_bg, SF_2D_QUAD, cbp, 0);
         sf2dDraw(&work->map_bg, SF_2D_QUAD);
@@ -2462,7 +2507,7 @@ static void miscMapDraw(MapWork *work)
     }
 }
 
-/* PC only, the zoom: takes the picture that has just been drawn and lays it larger over the screen. cx, cy: its middle, in the PS2's 512 x 448. */
+/* The zoom: takes the picture that has just been drawn and lays it larger over the screen. cx, cy: its middle, in the PS2's 512 x 448. */
 // PC 0x0051d5e0
 static void miscMapCaptureDraw(float cx, float cy, float scale)
 {
@@ -2490,7 +2535,7 @@ static void miscMapDispInit(MapWork *work)
     sgVec4 pos;
     MapId next_m_id, prev_m_id;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     if (IsSameFloor(work, stage, scene, pos)) {
         mes_draw_flag = 0;
         work->player.disp_flag = 1;
@@ -2517,12 +2562,12 @@ static __forceinline void stepSet(int step)
 
 /* ---------------------------------------------------------------- the screen, step by step */
 
-/* One frame of the screen. Returns 0 while it is open, 3 when it is closed. 2 would be "to the memos" and never comes: MAP_MEMO cannot happen. */
+/* One frame of the screen. Returns MAP_MEMO_OPEN until it is closed, then MAP_MEMO_CLOSED. MAP_MEMO_TO_MEMO never comes: MAP_MEMO cannot happen. */
 // PC 0x0051e390
 static int miscMapExec(MapWork *work)
 {
     static int goto_memo_flag = 0;
-    int rtv = 0;
+    int rtv = MAP_MEMO_OPEN;
     int fade_speed;
     int capture = 0;
 
@@ -2577,8 +2622,8 @@ static int miscMapExec(MapWork *work)
             work->morph_flag = 0;
         }
         if (miscMMFade(fade_speed) == FADE_MAX) {
-            if (goto_memo_flag) rtv = 2;        /* MATCH: not `? :` */
-            else rtv = 3;
+            if (goto_memo_flag) rtv = MAP_MEMO_TO_MEMO; /* MATCH: not `? :` */
+            else rtv = MAP_MEMO_CLOSED;
         }
         break;
     }
@@ -2608,34 +2653,34 @@ void miscMapStepInit(void)
     int scene = get_virtual_scene();
     sgVec4 pos;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     memset(&map_step_work, 0, sizeof(map_step_work));
     map_work.map_id = miscMapDataGetMapIDStageScene(stage, scene, pos);
     map_work.map_tex = miscMapDataGetTextureData(map_work.map_id);
     map_work.map_parts = miscMapDataGetPartsSet(map_work.map_id);
     map_work.mark_parts = miscMapDataGetMarkPartsSet(map_work.map_id);
-    map_work.player.draw_step = 0;
-    map_work.eileen.draw_step = 0;
+    map_work.player.draw_step = ARROW_STEP_INIT;
+    map_work.eileen.draw_step = ARROW_STEP_INIT;
 }
 
-/* One frame of the map. Returns 0 while it is open, then what miscMapExec returned. */
+/* One frame of the map. Returns MAP_MEMO_OPEN while it is open, then what miscMapExec returned. */
 // PC 0x0051e5e0
 int miscMapMain(void)
 {
     static int f_rtv;
-    int rtv = 0;
+    int rtv = MAP_MEMO_OPEN;
 
     stepPush();
     switch (stepGet()) {
-    case 0:
+    case MAIN_STEP_INIT:
         map_work.morph_flag = 0;
-        stepSet(1);
+        stepSet(MAIN_STEP_RUN);
     /* fall through */
-    case 1:
+    case MAIN_STEP_RUN:
         f_rtv = miscMapExec(&map_work);
         if (f_rtv) stepUp();
         break;
-    case 2:
+    case MAIN_STEP_END:
         rtv = f_rtv;
         break;
     }

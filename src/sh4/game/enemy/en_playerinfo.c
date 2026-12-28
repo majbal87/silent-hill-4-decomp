@@ -248,7 +248,7 @@ int EnemyIsPlayerExistence(EnemyPlayerType type)
         r = 1;
         break;
     case ENEMY_PLAYER_TYPE_HEROINE:
-        r = EileenExistence() == 1;
+        r = EileenExistence() == EILEEN_IS_HERE;
         break;
     case ENEMY_PLAYER_TYPE_NPC:
         if (EnemyNowStage() == GAME_STAGE_SUBWAY) r = CynthiaExistence() == 1;
@@ -257,26 +257,25 @@ int EnemyIsPlayerExistence(EnemyPlayerType type)
     return r;
 }
 
-/* Does he hold his weapon up? 0: no, 1: yes, and obj is his target, 2: yes, but his target is another, or he has none. The next two answer in the
-   same way. */
+/* Does he hold his weapon up? Returns an EN_FIGHT_..., and so do the next two. */
 // PC 0x0046b5a0
 int EnemyIsPlayerFighting(EnemyPlayerType type, sfObj *obj)
 {
-    int r = 0;
+    int r = EN_FIGHT_NO;
     int gtype;
 
     switch (type) {
     case ENEMY_PLAYER_TYPE_NOTHING:
     case ENEMY_PLAYER_TYPE_NPC:
-        return 0;
+        return EN_FIGHT_NO;
     }
     gtype = trans_to_gtype(type);
     switch (player_ext_info[gtype].status) {
     case PLAYER_STAT_READY:
     case PLAYER_STAT_LOCK:
     case PLAYER_STAT_ATTACK:
-        if (PlayerInfoGetTargetEnemyObj(gtype) == obj) r = 1;
-        else r = 2;
+        if (PlayerInfoGetTargetEnemyObj(gtype) == obj) r = EN_FIGHT_THIS;
+        else r = EN_FIGHT_OTHER;
         break;
     }
     return r;
@@ -285,18 +284,18 @@ int EnemyIsPlayerFighting(EnemyPlayerType type, sfObj *obj)
 // PC 0x0046b600
 int EnemyIsPlayerAttacking(EnemyPlayerType type, sfObj *obj)
 {
-    int r = 0;
+    int r = EN_FIGHT_NO;
     int gtype;
 
     switch (type) {
     case ENEMY_PLAYER_TYPE_NOTHING:
     case ENEMY_PLAYER_TYPE_NPC:
-        return 0;
+        return EN_FIGHT_NO;
     }
     gtype = trans_to_gtype(type);
     if (player_ext_info[gtype].status == PLAYER_STAT_ATTACK) {
-        if (PlayerInfoGetTargetEnemyObj(gtype) == obj) r = 1;
-        else r = 2;
+        if (PlayerInfoGetTargetEnemyObj(gtype) == obj) r = EN_FIGHT_THIS;
+        else r = EN_FIGHT_OTHER;
     }
     return r;
 }
@@ -307,14 +306,14 @@ int EnemyIsPlayerStrengthAttacking(EnemyPlayerType type, sfObj *obj)
 {
     int r = EnemyIsPlayerAttacking(type, obj);
 
-    if (!r) return 0;
-    if (type != ENEMY_PLAYER_TYPE_PLAYER) return 0;
+    if (!r) return EN_FIGHT_NO;
+    if (type != ENEMY_PLAYER_TYPE_PLAYER) return EN_FIGHT_NO;
     switch (playerw[PLAYER_HENRY].anime_process) {
     case PLAYER_ANIME_ATTACK_STRONG:
     case PLAYER_ANIME_ATTACK_STRONG_CUTTER_LOW:
         return r;
     }
-    return 0;
+    return EN_FIGHT_NO;
 }
 
 // PC 0x0046b6a0
@@ -847,16 +846,16 @@ int EnemyActionLevelNowShift(void)
     int level = 0;
 
     switch (EnemyActionLevelNow()) {
-    case 0: level = 1; break;
-    case 1: level = 2; break;
-    case 2: level = 4; break;
-    case 3: level = 8; break;
-    case 4: level = 16; break;
+    case ACTION_LEVEL_BEGINNER: level = 1 << ACTION_LEVEL_BEGINNER; break;
+    case ACTION_LEVEL_EASY: level = 1 << ACTION_LEVEL_EASY; break;
+    case ACTION_LEVEL_NORMAL: level = 1 << ACTION_LEVEL_NORMAL; break;
+    case ACTION_LEVEL_HARD: level = 1 << ACTION_LEVEL_HARD; break;
+    case ACTION_LEVEL_MANIA: level = 1 << ACTION_LEVEL_MANIA; break;
     }
     return level;
 }
 
 // PC 0x0046c420
-int EnemyActionLevelIsOverNormal(void) { return EnemyActionLevelNow() > 2; }
+int EnemyActionLevelIsOverNormal(void) { return EnemyActionLevelNow() > ACTION_LEVEL_NORMAL; }
 // PC 0x0046c430
 int EnemyIsGameOver(void) { return gamew.gameover != 0; }

@@ -14,13 +14,6 @@
 #include <d3dx8math.h>
 #include <string.h>
 
-/* what DrawPart calls `shading`: Part.shading_type less one. Also the family of vertex shaders (SKIN_SHADER) */
-#define SHADING_NONE        0                   /* no light: the texture as it is */
-#define SHADING_LIT         1
-#define SHADING_PHONG       2                   /* lit, with a highlight (phong_param_a and _b: how strong, and what is added everywhere) */
-#define SHADING_BLINN       3                   /* lit, with a highlight from specular_texture (blinn_param: how small it is) */
-#define SKIN_EILEEN_CURSE   4                   /* only a family of shaders: SHADING_PHONG with a second texture */
-
 /* shader constants: the first one of each group */
 #define VSC_PHONG           5
 #define VSC_BLINN           6
@@ -49,7 +42,7 @@ typedef struct Part {
     u32 n_textures;                           /* 34 */
     u32 text_pos_indices_offset;              /* 38  to 16-bit numbers: which texture positions of the model the part uses */
     u32 texture_params_offset;                /* 3c */
-    u8 shading_type;                          /* 40  1 to 4 */
+    u8 shading_type;                          /* 40  SHADING_... + 1 (pc_d3d.h) */
     u8 specular_pos;                          /* 41 */
     u8 equipment_id;                          /* 42  the bit that hides it: Model3WorkEquipmentFlag */
     u8 hoge[1];                               /* 43 */
@@ -86,8 +79,8 @@ typedef struct AllData {
     SDrawData bdraw;                          /* 6d0 */
 } AllData;                                    /* 0x760 bytes */
 
-/* PC only: one point of a mesh, as it lies in the vertex buffer (decl_skin in d3d_vshader.c). Only the place and the texture coordinates are touched
-   here. */
+/* Not in the PS2 prototype: one point of a mesh, as it lies in the vertex buffer (decl_skin in d3d_vshader.c). Only the place and the texture
+   coordinates are touched here. */
 typedef struct PartVertex {
     float pos[3];                             /* 00  shader register v0 */
     float normal[3];                          /* 0c  v1 */
@@ -97,10 +90,7 @@ typedef struct PartVertex {
 } PartVertex;                                 /* 0x40 bytes */
 typedef struct ClusterData { u16 src, dst, n; } ClusterData;      /* n cluster nodes from `src` on go to the points from `dst` on */
 
-/* the number of a vertex shader for models: kind SHADING_..., bones per point 1 to 4, point lights 0 to 4 (shaderSetVertex in pc/d3d_vshader.c) */
-#define SKIN_SHADER(kind, bones, lights) (((0x300000 | (kind)) << 4 | (bones)) << 4 | (lights))
-
-/* all but the three of all_data are PC only */
+/* all but the three of all_data are not in the PS2 prototype */
 static int all_data_page;                     /* which of the two in all_data_db is used: they take turns */
 static Part *sorted_parts[32][100] = { 0 };   /* the parts to draw, by the texture position they use */
 static AllData all_data_db[2] = { 0 };
@@ -203,7 +193,7 @@ static void MakeData(void)
 
 /* ORDER: these two stand behind InitData */
 static int eileen_special = 0;                /* one bit per texture position that gets the second texture: the marks of the curse on Eileen */
-static int n_crop_vertices = 0;               /* PC only: how many points stand in crop_vertices; 0: draw from the buffer */
+static int n_crop_vertices = 0;               /* not in the PS2 prototype: how many points stand in crop_vertices; 0: draw from the buffer */
 
 /* On the PS2 it builds the packet for Eileen's special texture from the parameters. Empty on the PC:
    sgTERenderStateSetMultiMapParams still calls it. */
@@ -220,7 +210,7 @@ void Model3Vu1ResetTexture(void) { texture_now = -1; }
 
 static void SetPartTexture(Part *part);
 
-/* PC only: draws one part, mesh by mesh. Its shading decides which vertex shaders draw it and what they are given (SHADING_... above). With
+/* Draws one part, mesh by mesh. Its shading decides which vertex shaders draw it and what they are given (SHADING_... in pc_d3d.h). With
    SHADING_PHONG, a part whose texture position is marked in eileen_special gets Eileen's second texture and a pixel shader for it.
    PIXEL_SHADER_EILEEN takes the second texture away from the first. The two of pcSetFadeColor, which makes the whole model see-through, are left alone
    where they are in use. */
@@ -244,10 +234,10 @@ void DrawPart(Part *part)
     sgMat4 nhm;
 
     switch (part->shading_type) {
-    case 1: shading = SHADING_NONE; break;
-    case 2: shading = SHADING_LIT; break;
-    case 3: shading = SHADING_PHONG; break;
-    case 4: shading = SHADING_BLINN; break;
+    case SHADING_NONE + 1: shading = SHADING_NONE; break;
+    case SHADING_LIT + 1: shading = SHADING_LIT; break;
+    case SHADING_PHONG + 1: shading = SHADING_PHONG; break;
+    case SHADING_BLINN + 1: shading = SHADING_BLINN; break;
     }
 
     table = (pcFileMeshTable *)((char *)part + part->packet_offset);      /* on the PC the part's "packet" is its list of meshes */
@@ -607,8 +597,8 @@ void Model3DrawVu0Parts(Model *model, ModelWork *work)
     drawing_vu0_parts = 0;
 }
 
-/* PC only: sets the texture and the repeat mode of the part's (first) texture position. A texture that was made with a color table goes before the
-   bare picture. */
+/* Not in the PS2 prototype: sets the texture and the repeat mode of the part's (first) texture position. A texture that was made with a color table
+   goes before the bare picture. */
 // PC 0x00428740
 static void SetPartTexture(Part *part)
 {

@@ -18,7 +18,15 @@ typedef struct {
     int sticky_on;                              /* 38 1: from sticky_appear on */
 } EnemyEffectDemoGhostWork;                     /* 0x40 bytes */
 
-#define BONE(no) { no, { 0.0f, 0.0f, 0.0f }, 0.0f, 1 }, { no, { 0.0f, 0.0f, 0.0f }, 0.0f, 1 }       /* two threads from each */
+/* sfObj.step: which frame of the demo it waits for */
+#define STEP_WAIT_START  0                      /* start_frame */
+#define STEP_WAIT_STICKY 1                      /* sticky_appear */
+#define STEP_WAIT_ERASE  2                      /* erase_frame */
+#define STEP_ERASED      3                      /* none any more */
+
+#define KIND_DEMO_GHOST 0xdeae                  /* no enemy's number: EnemyObjChara then takes the character from work_pt1 */
+
+#define BONE(no) { no, { 0.0f, 0.0f, 0.0f }, 0.0f, EN_STRING_UPRIGHT }, { no, { 0.0f, 0.0f, 0.0f }, 0.0f, EN_STRING_UPRIGHT }  /* two threads from each */
 static __declspec(align(16)) EnemyEffectStickyBone bone_data[32] = {            /* MATCH: aligned */
     BONE(1), BONE(2), BONE(3), BONE(5), BONE(6), BONE(8), BONE(9), BONE(11), BONE(12), BONE(13), BONE(14), BONE(16), BONE(17), BONE(18),
     BONE(19), BONE(21)
@@ -45,7 +53,7 @@ void EnemyEffectDemoGhostConstruct(float *pos, float *normal, int start_frame, i
     GameObjSetDestructor(obj, EnemyEffectDemoGhostDestruct);
     GameObjSetRenderFunc(obj, EnemyEffectDemoGhostDraw);
     sfObjSetThread(obj, GAME_THREAD_DEMO);
-    obj->kind = 0xdeae;                         /* no enemy's number: EnemyObjChara then takes the character from work_pt1 */
+    obj->kind = KIND_DEMO_GHOST;
     ew = (EnemyEffectDemoGhostWork *)sfObjWorkAllocateAlign16(obj, sizeof(EnemyEffectDemoGhostWork));
     obj->work_pt0 = (sfWork *)ew;
     ew->sticky_work = EnemyEffectStickyConstruct(obj, bone_data, 32);
@@ -55,7 +63,7 @@ void EnemyEffectDemoGhostConstruct(float *pos, float *normal, int start_frame, i
     ew->sticky_appear = sticky_appear;
     ew->erase_frame = erase_frame;
     ew->chara_index = chara_index;
-    obj->step = 0;
+    obj->step = STEP_WAIT_START;
 }
 
 /* for the end of the demo's event */
@@ -87,31 +95,31 @@ static void EnemyEffectDemoGhostHandle(sfObj *obj)
     ew = (EnemyEffectDemoGhostWork *)obj->work_pt0;
     frame = ftoi(DemoGetCurrentTime());
     switch (obj->step) {
-    case 0:                                     /* waits for start_frame */
+    case STEP_WAIT_START:
         if (frame >= ew->start_frame) {
             ew->stain_work = EnemyGhostStainConstruct(ew->pos, ew->normal, EN_STAIN_TYPE_ONLY_SPOTS, 0.0f, &demo_ghost_stain_parameter);
             EnemyGhostStainSetThreadDemo(ew->stain_work);
-            obj->step = 1;
+            obj->step = STEP_WAIT_STICKY;
         }
         break;
-    case 1:                                     /* waits for sticky_appear */
+    case STEP_WAIT_STICKY:
         if (frame >= ew->sticky_appear) {
             obj->work_pt1 = (sfWork *)DemoGetsfObj(ew->chara_index)->work[0].pt;        /* the character */
             if (ew->sticky_work) {
                 ew->sticky_on = 1;
                 EnemyEffectStickyStart(ew->sticky_work, ew->pos, ew->normal);
             }
-            obj->step = 2;
+            obj->step = STEP_WAIT_ERASE;
         }
         break;
     /* Waits for erase_frame, which never comes: the one caller gives -1.
        BUG (original), without effect for that reason: after EnemyGhostStainDisappear the stain's object ends by itself, but stain_work still points
        to it. EnemyEffectDemoGhostDestruct would find it empty and do nothing or, if another object has taken its place by then, take that one's
        memory for a stain. */
-    case 2:
+    case STEP_WAIT_ERASE:
         if (ew->erase_frame > 0 && frame >= ew->erase_frame) {
             if (ew->stain_work) EnemyGhostStainDisappear(ew->stain_work);
-            obj->step = 3;
+            obj->step = STEP_ERASED;
         }
         break;
     }

@@ -33,12 +33,17 @@
 #define SD_EMPTY_ROOM 0x4e83                    /* streams: heard with the empty room (what it is, is not known) ... */
 #define SD_EVENT_43   0x4e84                    /* ... and the policemen */
 #define PEEP_VIEW_ANGLE RAD(60.0f)
+#define DEMO_HOLE_FOUND 55                      /* event 13, in the living room, with Henry */
+#define MES_EILEEN_OKAY 276                     /* "It looks like Eileen is okay.", in MES_PACK_3LDK */
+#define MES_EILEEN_GONE 277                     /* "I can't see her... I wonder if something happened to Eileen..." */
 #define PEEP_NEAR_Z 5.0f                        /* 2.5 cm: things right behind the hole are seen too */
 
 /* event 43: the policemen wonder about the attack on Eileen and about Walter Sullivan */
 static _SubtitleMessageData Msg3ldk0_043[] = {
-    { 4, 108, 2.5f }, { 4, 109, 2.0f }, { 4, 110, 3.2f }, { 4, 111, 4.0f }, { 4, 112, 7.0f }, { 4, 113, 5.0f }, { 4, 114, 2.8f },
-    { 4, 115, 3.5f }, { 4, 116, 6.5f }, { 4, 117, 3.2f }, { 4, 118, 5.0f }, { 4, 119, 2.5f }, { 4, 120, 3.5f }, { 4, 121, 7.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 108, 2.5f }, { MES_PACK_3LDK, 109, 2.0f }, { MES_PACK_3LDK, 110, 3.2f }, { MES_PACK_3LDK, 111, 4.0f },
+    { MES_PACK_3LDK, 112, 7.0f }, { MES_PACK_3LDK, 113, 5.0f }, { MES_PACK_3LDK, 114, 2.8f }, { MES_PACK_3LDK, 115, 3.5f },
+    { MES_PACK_3LDK, 116, 6.5f }, { MES_PACK_3LDK, 117, 3.2f }, { MES_PACK_3LDK, 118, 5.0f }, { MES_PACK_3LDK, 119, 2.5f },
+    { MES_PACK_3LDK, 120, 3.5f }, { MES_PACK_3LDK, 121, 7.0f }, { -2, -1 }
 };
 static float camera_near_z;                     /* the game's own, to put it back afterwards */
 static short demo_end_flag;                     /* only set to 0, so what asks for it in ev_peeproom_draw is never done */
@@ -63,7 +68,7 @@ static int is_care_about_eileen(void)
     return 0;
 }
 
-/* Sets the fog of a demo; for 0, the room without a demo, that of the first (101), which GetDemoParam does not know either: the default. */
+/* Sets the fog of a demo; for PEEPROOM_EMPTY, the room without a demo, that of the first, which GetDemoParam does not know either: the default. */
 // PC 0x004d8390
 static void ev_peeproom_fog_set(int demo_id)
 {
@@ -71,7 +76,7 @@ static void ev_peeproom_fog_set(int demo_id)
     unsigned char col[4];
 
     param = GetDemoParam(demo_id);
-    if (demo_id == 0) param = GetDemoParam(101);
+    if (demo_id == PEEPROOM_EMPTY) param = GetDemoParam(PEEPROOM_FIRST);
     col[0] = param.color_r;
     col[1] = param.color_g;
     col[2] = param.color_b;
@@ -105,6 +110,11 @@ static void force_demo_camera_set(void)
 
 /* ---------------------------------------------------------------- the room without a demo */
 
+#define LOOK_STEP_BEGIN 0                       /* sfObj.step, also of ev_peeproom_exec */
+#define LOOK_STEP_LOOK  1
+#define LOOK_STEP_DARK  2                       /* not of ev_peeproom_exec */
+#define LOOK_STEP_DARK_DEMO 100                 /* the same there */
+
 // PC 0x004d8450
 static int ev_peeproom_room_exec(sfObj *obj)
 {
@@ -117,7 +127,7 @@ static int ev_peeproom_room_exec(sfObj *obj)
     sfCharacter *chara;
 
     if (obj->work_pt0) info = (PeeproomWork *)obj->work_pt0;
-    if (obj->step != 0) force_camera_set();
+    if (obj->step != LOOK_STEP_BEGIN) force_camera_set();
 
     switch (GameGet3LDKTime()) {                /* her room as it is at this time of day */
     case GAME_3LDK_TIME_DAYTIME:
@@ -138,7 +148,7 @@ static int ev_peeproom_room_exec(sfObj *obj)
     }
 
     switch (obj->step) {
-    case 0:                                     /* her room instead of Henry's; the picture gets clear in a second */
+    case LOOK_STEP_BEGIN:                       /* her room instead of Henry's; the picture gets clear in a second */
         GameGuiDispOff();
         sfObjSetThread(obj, GAME_THREAD_ALWAYS);
         GameCommonMapDrawOff();
@@ -158,14 +168,14 @@ static int ev_peeproom_room_exec(sfObj *obj)
             }
         }
 
-        ev_peeproom_fog_set(0);
+        ev_peeproom_fog_set(PEEPROOM_EMPTY);
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         gamew.now_peeping = 1;
         sfSdCallEx(SD_EMPTY_ROOM, SD_TRACK_AUTO, 1.0f, 0, SD_VOL_FIXED, SD_STOP_NEVER);
         obj->step++;
         break;
 
-    case 1:                                     /* until the player has seen enough */
+    case LOOK_STEP_LOOK:                        /* until the player has seen enough */
         if (info) {
             if (info->timer++ == sfSysEnvFPS() * 3) mes_care_about_eileen = 1;
         }
@@ -176,7 +186,7 @@ static int ev_peeproom_room_exec(sfObj *obj)
         }
         break;
 
-    case 2:                                     /* dark again */
+    case LOOK_STEP_DARK:                        /* dark again */
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
             rtv = 1;
@@ -196,9 +206,9 @@ static int ev_peeproom_room_draw(sfObj *obj)
         sgDmaDrawPathWait();
         sgEMRenderDraw(&info->em_model);
         sgDmaDrawPathWait();
-        if (is_care_about_eileen()) {           /* "I can't see her... I wonder if something happened to Eileen..." */
+        if (is_care_about_eileen()) {
             if (mes_care_about_eileen) {
-                if (sfFilterAutoFadeCheckFadeNone() == 1) MessageSubtitlesPut(4, 277);
+                if (sfFilterAutoFadeCheckFadeNone() == 1) MessageSubtitlesPut(MES_PACK_3LDK, MES_EILEEN_GONE);
             } else {
                 MessageClear();
             }
@@ -235,6 +245,11 @@ static int ev_peeproom_room_end(sfObj *obj)
     return 1;
 }
 
+#define POLICE_STEP_BEGIN 0
+#define POLICE_STEP_TALK  1
+#define POLICE_STEP_QUIET 2
+#define POLICE_STEP_DARK  3
+
 /* Event 43, after the apartment world (the name asks whether Eileen is dead): while Henry looks into the empty room, policemen are heard, with
    subtitles. Only KEY_DEMOSKIP ends it while they talk; after a minute what ends the other looks does it too. */
 // PC 0x004d87d0
@@ -248,7 +263,7 @@ static int ev_peeproom_room_is_eileen_dead_exec(sfObj *obj)
     PeeproomShadow *kobj;
     sfCharacter *chara;
 
-    if (obj->step != 0) force_camera_set();
+    if (obj->step != POLICE_STEP_BEGIN) force_camera_set();
 
     switch (GameGet3LDKTime()) {                /* her room as it is at this time of day */
     case GAME_3LDK_TIME_DAYTIME:
@@ -269,7 +284,7 @@ static int ev_peeproom_room_is_eileen_dead_exec(sfObj *obj)
     }
 
     switch (obj->step) {
-    case 0:                                     /* her room instead of Henry's; the picture gets clear in a second */
+    case POLICE_STEP_BEGIN:                     /* her room instead of Henry's; the picture gets clear in a second */
         GameGuiDispOff();
         sfObjSetThread(obj, GAME_THREAD_ALWAYS);
         GameCommonMapDrawOff();
@@ -291,7 +306,7 @@ static int ev_peeproom_room_is_eileen_dead_exec(sfObj *obj)
             }
         }
 
-        ev_peeproom_fog_set(0);
+        ev_peeproom_fog_set(PEEPROOM_EMPTY);
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         sfSdCallEx(SD_EVENT_43, SD_TRACK_AUTO, 1.0f, 0, SD_VOL_FIXED, SD_STOP_NEVER);
         PlayableSubtitleHandlerInit();
@@ -300,13 +315,13 @@ static int ev_peeproom_room_is_eileen_dead_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:                                     /* they talk, for a minute */
+    case POLICE_STEP_TALK:                      /* they talk, for a minute */
         PlayableSubtitleCall();
         if (GamePadChkTrg(0, KEY_DEMOSKIP)) {
             PlayableSubtitleEnd();
             sfSdStop(SD_EVENT_43, SD_FADE_0_5_SEC);
             sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
-            obj->step = 3;
+            obj->step = POLICE_STEP_DARK;
         }
 
         info = (PeeproomWork *)obj->work_pt0;
@@ -317,14 +332,14 @@ static int ev_peeproom_room_is_eileen_dead_exec(sfObj *obj)
         }
         break;
 
-    case 2:                                     /* until the player has seen enough */
+    case POLICE_STEP_QUIET:                     /* until the player has seen enough */
         if (GamePadChkTrg(0, KEY_DEMOSKIP) || mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
             sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
             obj->step++;
         }
         break;
 
-    case 3:                                     /* dark again */
+    case POLICE_STEP_DARK:                      /* dark again */
         if (sfFilterAutoFadeCheckEnd()) {
             sfSdStop(SD_EVENT_43, SD_FADE_0_5_SEC);
             gamew.now_peeping = 0;
@@ -339,7 +354,12 @@ static unsigned int ev_peeproom_room_file[] = { ROOM_FILE_DAYTIME, PEEP_TEX_WALL
 
 /* ---------------------------------------------------------------- event 13: the first time */
 
-/* Demo 55 plays in the living room, with Henry; then he sees Eileen in her room. */
+/* DEMO_HOLE_FOUND plays in the living room, with Henry; then he sees Eileen in her room. */
+
+#define FIRST_STEP_BEGIN   0
+#define FIRST_STEP_ROOM    1
+#define FIRST_STEP_EILEENS 2
+#define FIRST_STEP_DARK    3
 
 // PC 0x004d8ac0
 static int ev_3ldk0_rl00_013_init(sfObj *obj)
@@ -367,7 +387,7 @@ static int ev_3ldk0_rl00_013_init(sfObj *obj)
 
     EventInstSetFadeflag(evinst, 1);
     EventInstSetPlayerStop(evinst, 1);
-    DemoSet(55);
+    DemoSet(DEMO_HOLE_FOUND);
     SetDemoDefViewAngle();
     demo_end_flag = 0;
     miscItemmenuHandleLock();
@@ -386,9 +406,9 @@ static int ev_3ldk0_rl00_013_exec(sfObj *obj)
 
     EventObjEventinst(obj);
     rtv = 0;
-    if (obj->step >= 2) force_demo_camera_set();
+    if (obj->step >= FIRST_STEP_EILEENS) force_demo_camera_set();
     switch (obj->step) {
-    case 0:
+    case FIRST_STEP_BEGIN:
         GameGuiDispOff();
         DemoModeEnter();
         gamew.now_peeping = 1;
@@ -396,7 +416,7 @@ static int ev_3ldk0_rl00_013_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:                                     /* the living room; then it gets dark and her room takes its place */
+    case FIRST_STEP_ROOM:                       /* the living room; then it gets dark and her room takes its place */
         if (DemoMain()) {
             DemoSet(PEEPROOM_FIRST);
             GameCommonMapDrawOff();
@@ -424,7 +444,7 @@ static int ev_3ldk0_rl00_013_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 2:                                     /* her room */
+    case FIRST_STEP_EILEENS:                    /* her room */
         if (DemoMain()) {
             ev_peeproom_fog_set(PEEPROOM_FIRST);
             obj->step++;
@@ -432,7 +452,7 @@ static int ev_3ldk0_rl00_013_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 3:
+    case FIRST_STEP_DARK:
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
             rtv = 1;
@@ -445,7 +465,7 @@ static int ev_3ldk0_rl00_013_exec(sfObj *obj)
 // PC 0x004d8d70
 static int ev_3ldk0_rl00_013_draw(sfObj *obj)
 {
-    if (obj->step >= 2) sgEMRenderDraw(&((PeeproomWork *)obj->work_pt0)->em_model);
+    if (obj->step >= FIRST_STEP_EILEENS) sgEMRenderDraw(&((PeeproomWork *)obj->work_pt0)->em_model);
     return 1;
 }
 
@@ -499,7 +519,7 @@ static int ev_check_2205(void) { return 0; }
 // PC 0x004d8e40
 static int ev_check_117(void)
 {
-    if (EVENT_FLAG_CHECK(1553)) return 0;
+    if (EVENT_FLAG_CHECK(EVENT_PEEPROOM_AFTER_BUILDING_SEEN)) return 0;
     return EventFlagCheckMayBegin(117) == 1;
 }
 
@@ -507,7 +527,8 @@ static int ev_check_117(void)
 // PC 0x004d8e60
 static int ev_check_2024(void)
 {
-    if (!EVENT_FLAG_CHECK(1663) && EVENT_FLAG_CHECK(EVENT_WOKE_AFTER_SUBWAY) && !EVENT_FLAG_CHECK(EVENT_FOREST_HOLE_ASKED)) return 1;
+    if (!EVENT_FLAG_CHECK(EVENT_PEEPROOM_2024_SEEN) && EVENT_FLAG_CHECK(EVENT_WOKE_AFTER_SUBWAY)
+        && !EVENT_FLAG_CHECK(EVENT_FOREST_HOLE_ASKED)) return 1;
     return 0;
 }
 
@@ -515,7 +536,7 @@ static int ev_check_2024(void)
 // PC 0x004d8e80
 static int ev_check_2023(void)
 {
-    if (!EVENT_FLAG_CHECK(1664) && EVENT_FLAG_CHECK(1550) && !EVENT_FLAG_CHECK(EVENT_APARTMENTS_HOLE_ASKED)) return 1;
+    if (!EVENT_FLAG_CHECK(EVENT_PEEPROOM_2023_SEEN) && EVENT_FLAG_CHECK(1550) && !EVENT_FLAG_CHECK(EVENT_APARTMENTS_HOLE_ASKED)) return 1;
     return 0;
 }
 
@@ -544,10 +565,10 @@ typedef struct {
     unsigned char is_cancel_ok;                 /* 14 */
 } PeeproomDemo;                                 /* 0x18 bytes */
 static const PeeproomDemo demo_event_tbl[] = {
-    { PEEPROOM_2205, ev_check_2205, 1623, eileen_file_129, 0, 1 },
-    { PEEPROOM_AFTER_BUILDING, ev_check_117, 1553, eileen_file_117, 0, 1 },
-    { PEEPROOM_2024, ev_check_2024, 1663, undressed_eileen_file, 0, 1 },
-    { PEEPROOM_2023, ev_check_2023, 1664, dressed_eileen_file, 0, 1 },
+    { PEEPROOM_2205, ev_check_2205, EVENT_PEEPROOM_2205_SEEN, eileen_file_129, 0, 1 },
+    { PEEPROOM_AFTER_BUILDING, ev_check_117, EVENT_PEEPROOM_AFTER_BUILDING_SEEN, eileen_file_117, 0, 1 },
+    { PEEPROOM_2024, ev_check_2024, EVENT_PEEPROOM_2024_SEEN, undressed_eileen_file, 0, 1 },
+    { PEEPROOM_2023, ev_check_2023, EVENT_PEEPROOM_2023_SEEN, dressed_eileen_file, 0, 1 },
     { PEEPROOM_EVENT_43, ev_check_043, EVENT_PEEPROOM_43_SEEN, room_file, 0, 0 },
     { PEEPROOM_EMPTY, ev_check_only_room, 0, room_file, 0, 1 }
 };
@@ -790,9 +811,9 @@ static int ev_peeproom_exec(sfObj *obj)
         break;
     }
 
-    if (obj->step != 0) force_demo_camera_set();
+    if (obj->step != LOOK_STEP_BEGIN) force_demo_camera_set();
     switch (obj->step) {
-    case 0:                                     /* her room instead of Henry's */
+    case LOOK_STEP_BEGIN:                       /* her room instead of Henry's */
         GameGuiDispOff();
         DemoModeEnter();
         sfObjSetThread(obj, GAME_THREAD_DEMO);
@@ -816,7 +837,7 @@ static int ev_peeproom_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:                                     /* the demo, until it is over or the player has seen enough */
+    case LOOK_STEP_LOOK:                        /* the demo, until it is over or the player has seen enough */
         if (info->timer++ == sfSysEnvFPS() * 3) mes_care_about_eileen = 1;
         if (info->is_cancel_ok) {
             if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
@@ -827,7 +848,7 @@ static int ev_peeproom_exec(sfObj *obj)
 
         if (DemoMain()) {
             ev_peeproom_fog_set(info->demo_num);
-            obj->step = 100;
+            obj->step = LOOK_STEP_DARK_DEMO;
             mes_care_about_eileen = 0;
         } else {
             if (DemoGetLoopGap()) decide_next_demo_at_changable_undress(info);
@@ -835,7 +856,7 @@ static int ev_peeproom_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 100:                                   /* dark again */
+    case LOOK_STEP_DARK_DEMO:                   /* dark again */
         mes_care_about_eileen = 0;
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
@@ -858,7 +879,7 @@ static int ev_peeproom_draw(sfObj *obj)
         sgDmaDrawPathWait();
         if (is_care_about_eileen()) {
             if (mes_care_about_eileen) {
-                if (sfFilterAutoFadeCheckFadeNone() == 1) MessageSubtitlesPut(4, 276);           /* "It looks like Eileen is okay." */
+                if (sfFilterAutoFadeCheckFadeNone() == 1) MessageSubtitlesPut(MES_PACK_3LDK, MES_EILEEN_OKAY);
             } else {
                 MessageClear();
             }

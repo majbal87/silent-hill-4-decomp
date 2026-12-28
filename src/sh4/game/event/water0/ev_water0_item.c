@@ -21,7 +21,7 @@ _EventDriver ev_water0_mz38_plate = EV_ITEM(2306, MsgWater0_plate);
 /* door 42, from scene 32 to 42 */
 _EventDriver ev_water_mz32_key = {
     3197, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgWater0_use_mz_generator_rooms_key, ITEM_UNDERGROUND_KEY, 2128 }
+    { (int)MsgWater0_use_mz_generator_rooms_key, ITEM_UNDERGROUND_KEY, EVENT_MZ_DOOR42_UNLOCKED }
 };
 
 /* the key to door 2 */
@@ -40,7 +40,7 @@ static int ev_water0_mz32_upper_key_get_end()
 /* door 2, from scene 34 to 31 */
 _EventDriver ev_water_mz34_upper_key = {
     3206, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgWater0_use_mz_upper_key, ITEM_MZ_UPPER_KEY, 2130 }
+    { (int)MsgWater0_use_mz_upper_key, ITEM_MZ_UPPER_KEY, EVENT_MZ_DOOR2_UNLOCKED }
 };
 
 _EventDriver ev_water0_mz01_804 = EV_ITEM(804, MsgWater0_804);

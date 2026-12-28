@@ -124,7 +124,7 @@ void DropLiquid_MzDropWater(int MkRippleFlag)
     static sgVec4 GenPlaneVec2 = { 0.0f, 0.0f, METER(20.0f), 0.0f };
 
     switch (gamew.stage * 0x100 + gamew.scene) {
-    case GAME_STAGE_BUILDING * 0x100 + 11:
+    case GAME_STAGE_BUILDING * 0x100 + 11:      /* fainter there */
         RGBA[3] = 0x20;
         break;
     }
@@ -442,25 +442,25 @@ static int Make_RippleLiquidOnFloor_Packet(DropLiquidPtcl *pPtcl, DropLiquidCmnD
         default:
             ;                                   /* never reached: VtNo is 0 to 3 */
         /* fall through */
-        case 0:
+        case 0:                                 /* the corner itself */
             AddX = 0.0f;
             AddS = 0.0f;
             AddZ = 0.0f;
             AddT = 0.0f;
             break;
-        case 1:
+        case 1:                                 /* along x from it */
             AddX = RippleSize;
             AddS = 63.0f / 256.0f;
             AddZ = 0.0f;
             AddT = 0.0f;
             break;
-        case 2:
+        case 2:                                 /* along z */
             AddX = 0.0f;
             AddS = 0.0f;
             AddZ = RippleSize;
             AddT = 63.0f / 256.0f;
             break;
-        case 3:
+        case 3:                                 /* along both */
             AddX = RippleSize;
             AddS = 63.0f / 256.0f;
             AddZ = RippleSize;

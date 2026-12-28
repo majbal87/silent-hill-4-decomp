@@ -4,7 +4,7 @@
    Three kinds of sound are looked after here:
    - two streams (seqAdxMan.track[0] and [1]): long pieces read from the disc while they play: music, long effects, voices, the sound of demos;
    - the sequence (seqAdxMan.seq_...): a stage's own music, made of up to five parts that are faded in and out one by one;
-   - the effects, in banks: 0 the system's, 2 the stage's, 3 to 5 the enemies' (the PC only uses 3). Bank 1 is the sequence.
+   - the effects, in banks (CHANNEL_... in pc_sound.h): 0 the system's, 2 the stage's, 3 to 5 the enemies' (the PC only uses 3). Bank 1 is the sequence.
    trackMan[] has the volumes: 0 to 5 the parts of the sequence (there is room for six), 6 and 7 the streams.
 
    Each stage has a list of areas (demo\*.sdb), which say what is heard where Henry stands. ToolDataUpdate reads the list when a stage begins,
@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "sys_sound.h"
+#include "pc_sound.h"
 #include "camera_funcs.h"
 #include "pc_settings.h"
 #include "ps2_sys.h"
@@ -22,9 +23,11 @@ static void sdInitAfterSdbFileLoad(void);
 
 /* The numbers of streams, of fades (SD_FADE_...) and of what a stream does (SD_STAT_...) are in sys_sound.h. */
 
-/* what sdSysGetAdxState says of a stream */
-#define ADX_STATE_STOPPED   0
-#define ADX_STATE_PLAYING   2
+/* ssd.tool_update: the steps of ToolDataUpdate */
+#define TOOL_UPDATE_DONE    0
+#define TOOL_UPDATE_READ    1
+#define TOOL_UPDATE_WAIT    2                   /* until the list has been read */
+#define TOOL_UPDATE_MUSIC   3                   /* the stage's own music begins */
 /* ssd.menuVolumeStatus: what happens to the menu volume, a factor for nearly all sounds (sdGetMenuMaster). The menus' own
    sounds and those of demos do without it */
 #define MENU_VOL_STAYS      0
@@ -102,14 +105,14 @@ static void ToolDataUpdate(void)
     int stage_no = soundSystemToolGetStageID(gamew.stage);
 
     switch (ssd.tool_update) {
-    case 1:
+    case TOOL_UPDATE_READ:
         strcpy(realPath, sfFilePathDemo());
         strcat(realPath, ss_sdb_info[stage_no].name);
         if (DataPathType()) sfDebugRead(realPath, ssd.sdb_buf, sizeof(sdb_buf));
         else sfFileLoad(ss_sdb_info[stage_no].id);
         ssd.tool_update++;
         break;
-    case 2:                                     /* the list has been read */
+    case TOOL_UPDATE_WAIT:
         if (!sfFileWait(1)) break;
         if (!DataPathType()) memcpy(ssd.sdb_buf, sfFileArcGetAddress(ss_sdb_info[stage_no].id), sizeof(sdb_buf));
         ssd.nowStage = ssd.newStage;            /* both are always 0, and nothing else reads them */
@@ -117,20 +120,20 @@ static void ToolDataUpdate(void)
         ssd.fAfterSdbLoadInit = 1;
         ssd.tool_update++;
         break;
-    case 3:                                     /* the stage's own music begins */
+    case TOOL_UPDATE_MUSIC:
         sdInitAfterSdbFileLoad();
         ssd.fAfterSdbLoadInit = 0;
         ssd.fAfterSdbLoadEnd = 1;
-        ssd.tool_update = 0;
+        ssd.tool_update = TOOL_UPDATE_DONE;
         break;
     }
 }
 
 /* A new stage: its list of areas is to be read. GameStageStart waits until the second function returns 1. */
 // PC 0x0056db80
-void soundSystemToolDataUpdate(void) { ssd.tool_update = 1; }
+void soundSystemToolDataUpdate(void) { ssd.tool_update = TOOL_UPDATE_READ; }
 // PC 0x0056db90
-int soundSystemToolDataUpdateWait(void) { return ssd.tool_update == 0; }
+int soundSystemToolDataUpdateWait(void) { return ssd.tool_update == TOOL_UPDATE_DONE; }
 
 /* Checks what the streams really do: one that was started plays now, or one has come to its end. */
 // PC 0x0056dba0
@@ -193,11 +196,11 @@ static void sdMenuExec(void)
         master = sdGetMenuMaster();
         volume = (int)(sfGetSeMaster() * master * 127.0f);
         if (sfIsSoundOn()) {
-            sdTrgSetVolVab(0, volume);
-            sdTrgSetVolVab(2, volume);
-            sdTrgSetVolVab(3, volume);
-            sdTrgSetVolVab(4, volume);
-            sdTrgSetVolVab(5, volume);
+            sdTrgSetVolVab(CHANNEL_GENERAL, volume);
+            sdTrgSetVolVab(CHANNEL_STAGE, volume);
+            sdTrgSetVolVab(CHANNEL_ENEMIES, volume);
+            sdTrgSetVolVab(CHANNEL_ENEMIES + 1, volume);
+            sdTrgSetVolVab(CHANNEL_ENEMIES + 2, volume);
         }
     }
 
@@ -300,7 +303,7 @@ static void adxVolumeControl(void)
                 sfPrintfEXT((char *)0, &seqAdxMan.track[i].genPos[0]);
             /* fall through */
             case SD_VOL_DISTANCE2:
-                trackMan[6 + i].volume = sdCalcVolumeForAdxSe(seqAdxMan.track[i].genPos, seqAdxMan.track[i].radius, 2);
+                trackMan[6 + i].volume = sdCalcVolumeForAdxSe(seqAdxMan.track[i].genPos, seqAdxMan.track[i].radius, SE_DISTANCE_GROUND);
                 break;
             }
             sdADXTrackVolume(i, trackMan[6 + i].volume);
@@ -397,7 +400,7 @@ void sfSoundSystemHotInit(void)
     ssd.nowStageForReverb = 0;
     ssd.fAfterSdbLoadInit = 0;
     ssd.fAfterSdbLoadEnd = 0;
-    ssd.tool_update = 0;
+    ssd.tool_update = TOOL_UPDATE_DONE;
     ssd.pauseStatus = SD_PAUSE_END;
     ssd.menuVolumeStatus = MENU_VOL_STAYS;
     ssd.movieStart = 0;
@@ -452,11 +455,11 @@ void sfSoundSystemHotInit(void)
     sdSetMenuMasterDirect(1.0f);
     volume = (int)(sdGetMenuMaster() * 127.0f);
     if (sfIsSoundOn()) {
-        sdTrgSetVolVab(0, volume);
-        sdTrgSetVolVab(2, volume);
-        sdTrgSetVolVab(3, volume);
-        sdTrgSetVolVab(4, volume);
-        sdTrgSetVolVab(5, volume);
+        sdTrgSetVolVab(CHANNEL_GENERAL, volume);
+        sdTrgSetVolVab(CHANNEL_STAGE, volume);
+        sdTrgSetVolVab(CHANNEL_ENEMIES, volume);
+        sdTrgSetVolVab(CHANNEL_ENEMIES + 1, volume);
+        sdTrgSetVolVab(CHANNEL_ENEMIES + 2, volume);
     }
 }
 
@@ -496,11 +499,11 @@ void sdInitBeforeSceneChange(void)
     }
 
     if (sfIsSoundOn()) {
-        sdTrgStopLoop(0);
-        sdTrgStopLoop(2);
-        sdTrgStopLoop(3);
-        sdTrgStopLoop(4);
-        sdTrgStopLoop(5);
+        sdTrgStopLoop(CHANNEL_GENERAL);
+        sdTrgStopLoop(CHANNEL_STAGE);
+        sdTrgStopLoop(CHANNEL_ENEMIES);
+        sdTrgStopLoop(CHANNEL_ENEMIES + 1);
+        sdTrgStopLoop(CHANNEL_ENEMIES + 2);
         sdTrgStopLoopAll();
     }
     sdClearSpuSeMan();

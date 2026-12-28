@@ -502,7 +502,7 @@ void miscGaugeDraw(void)
     sgTexData *tex;
     unsigned int cbp;
 
-    if (!EVENT_FLAG_CHECK(1506)) return;        /* see event_flag_table_3ldk_wrap.c */
+    if (!EVENT_FLAG_CHECK(EVENT_WOKE_AFTER_PROLOGUE)) return;
     if (!work->disp_flag) return;
     tex = sf2dGetTex(MISC_PARTS_TEX, 0);
     cbp = sf2dGetCBP(MISC_PARTS_TEX, 0);

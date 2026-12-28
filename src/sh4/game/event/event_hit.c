@@ -10,20 +10,24 @@
 
 _EventHitHandler evhit_handler;
 
-/* Does a thing with this level_id lie there at this game level (1 easy, 2 normal, 3 hard)? The bits 1 and 2 both mean easy, 4 normal, 8 hard;
-   of the sums only 3, 7 and 15 are known */
+#define LEVEL_BIT(level)    (1 << (level))
+#define LEVELS_UP_TO(level) ((2 << (level)) - 1)    /* the bits of this level and of all below it */
+
+/* Does a thing with this level_id (LEVEL_BIT) lie there at the level that is played? The game has three levels, EASY to HARD; the bit of BEGINNER
+   counts as EASY too. Of the sums only those of LEVELS_UP_TO are known */
 // PC 0x004cf010
 int EventLevelSetCheck(int level_id)
 {
-    if (level_id == 15) return 1;
-    if (level_id == 1 && GameGetGameLevel() <= 1) return 1;
-    if (level_id == 3 && GameGetGameLevel() <= 1) return 1;
-    if (level_id == 7 && GameGetGameLevel() <= 2) return 1;
-    if (level_id == 15 && GameGetGameLevel() <= 3) return 1;        /* this and the next can say nothing new */
-    if (level_id == 1 && GameGetGameLevel() == 1) return 1;
-    if (level_id == 2 && GameGetGameLevel() == 1) return 1;
-    if (level_id == 4 && GameGetGameLevel() == 2) return 1;
-    if (level_id == 8 && GameGetGameLevel() == 3) return 1;
+    if (level_id == LEVELS_UP_TO(ACTION_LEVEL_HARD)) return 1;
+    if (level_id == LEVEL_BIT(ACTION_LEVEL_BEGINNER) && GameGetGameLevel() <= ACTION_LEVEL_EASY) return 1;
+    if (level_id == LEVELS_UP_TO(ACTION_LEVEL_EASY) && GameGetGameLevel() <= ACTION_LEVEL_EASY) return 1;
+    if (level_id == LEVELS_UP_TO(ACTION_LEVEL_NORMAL) && GameGetGameLevel() <= ACTION_LEVEL_NORMAL) return 1;
+    /* this and the next can say nothing new */
+    if (level_id == LEVELS_UP_TO(ACTION_LEVEL_HARD) && GameGetGameLevel() <= ACTION_LEVEL_HARD) return 1;
+    if (level_id == LEVEL_BIT(ACTION_LEVEL_BEGINNER) && GameGetGameLevel() == ACTION_LEVEL_EASY) return 1;
+    if (level_id == LEVEL_BIT(ACTION_LEVEL_EASY) && GameGetGameLevel() == ACTION_LEVEL_EASY) return 1;
+    if (level_id == LEVEL_BIT(ACTION_LEVEL_NORMAL) && GameGetGameLevel() == ACTION_LEVEL_NORMAL) return 1;
+    if (level_id == LEVEL_BIT(ACTION_LEVEL_HARD) && GameGetGameLevel() == ACTION_LEVEL_HARD) return 1;
     return 0;
 }
 
@@ -99,7 +103,7 @@ void EventHitConstruct(sfObj *obj)
     evhit->obj = obj;
     sgVectorCopy(evhit->pos, trans);
     evhit->item_character = 0;
-    evhit->setlevel = info->id4 ? info->id4 : 15;
+    evhit->setlevel = info->id4 ? info->id4 : LEVELS_UP_TO(ACTION_LEVEL_HARD);
     evhit->evdriver = info->dmy[OBJ_DMY_EVENT].pt;
 
     if (GameObjGetType(obj) != GAME_OBJ_TYPE_ITEM && !evhit->evdriver) GameObjDestruct(obj);

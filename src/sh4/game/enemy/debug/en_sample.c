@@ -8,12 +8,20 @@ typedef struct {                                        /* EnemyObjCommonWork.wo
     EnemySearchData *search;                            /* 0 */
 } EnemySampleWork;
 
+/* use_new_collision */
+#define COLLISION_OWN                0                  /* the enemies' own way (en_collision.c) */
+#define COLLISION_SLIP_OFF           1                  /* these are the functions of sf_collision.h with such names */
+#define COLLISION_SLIP_OFF2          2
+#define COLLISION_SLIP_OFF3          3
+#define COLLISION_STOP_FROM_LAST     4
+#define COLLISION_SLIP_OFF_FROM_LAST 5
+
 static void EnemySampleControl(sfObj *obj);
 static void EnemySampleControlChase(sfObj *obj);
 static void EnemySampleControlDead(sfObj *obj);
 static void EnemySampleHitCheck(sfObj *obj);
 
-static int use_new_collision;                           /* 0xfd0f1c: 0: the enemies' own way (en_collision.c), 1 to 5: which function to try */
+static int use_new_collision;                           /* 0xfd0f1c: which COLLISION_... to try; nothing sets it: COLLISION_OWN */
 
 // PC 0x00476590
 void EnemySampleConstruct(sfObj *obj)
@@ -129,7 +137,7 @@ static void EnemySampleControlChase(sfObj *obj)
     dt = EnemySecondPerFrame();
     esp = EnemySearchPointTmpAllocate();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemySearchPathReset(ew->search);
         EnemyObjNextSubStep(obj);
@@ -159,25 +167,25 @@ static void EnemySampleHitCheck(sfObj *obj)
     __declspec(align(16)) sgSphere sphere;
 
     EnemyClStickFloor(obj);
-    if (use_new_collision) {
+    if (use_new_collision != COLLISION_OWN) {
         pos = EnemyObjCharaCenterPos(obj);
         EnemyClGetMove(obj, move);
         sgVector3Add(sphere.center, pos, move);
         sphere.radius = EnemyClMovePartSize(obj);
         switch (use_new_collision) {
-        case 1:
+        case COLLISION_SLIP_OFF:
             sfMaphitSphereSlipOff(&sphere);
             break;
-        case 2:
+        case COLLISION_SLIP_OFF2:
             sfMaphitSphereSlipOff2(&sphere);
             break;
-        case 3:
+        case COLLISION_SLIP_OFF3:
             sfMaphitSphereSlipOff3(&sphere);
             break;
-        case 4:
+        case COLLISION_STOP_FROM_LAST:
             sfMaphitSphereStopFromLastPosition(&sphere, pos);
             break;
-        case 5:
+        case COLLISION_SLIP_OFF_FROM_LAST:
             sfMaphitSphereSlipOffFromLastPosition(&sphere, pos);
             break;
         }

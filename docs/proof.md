@@ -6,7 +6,7 @@ The numbers behind the first sentences of [README.md](../README.md). How to run 
   text. In six of these some bytes were changed after Konami and are compared with what we think stood there; for one, `sgScreenWindowAspect`, that is 22 of its 23 bytes, so it is not proven
   ([docs/open-functions.md](open-functions.md)). The other four also depend on how many names the headers in front of them declare, which nobody can know any more; the tools put up to 64 meaningless declarations in front of those
   files until the bytes agree, and we count the four as open. The count of today: [docs/progress.md](progress.md).
-- **Inline assembly:** 25 small functions (1,978 bytes, 0.13% of the game's code), most likely as in the original. Nine short helpers (`ftoi`, square root, sine and others) are too; the compiler puts them into
+- **Inline assembly:** 25 small functions (1,978 bytes, 0.13% of the game's code), most likely as in the original. Eight short helpers (`ftoi`, square root, sine and others) are too; the compiler puts them into
   their callers.
 - **The tables and variables.** Their contents are proven by building the whole program (`tools/link/final.py`): it comes out equal in every byte. 87.2% of the file is
   built from these sources (86.4% without Microsoft's own library files, see below). 132 of these bytes (19 numbers, two texts and a small function that removed code left) are put in from

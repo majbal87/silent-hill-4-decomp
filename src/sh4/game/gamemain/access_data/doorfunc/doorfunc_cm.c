@@ -4,9 +4,9 @@
 #include "ev_pasthome0.h"
 
 /* A row: the door, the kind of its lock, then what that kind needs (LDOOR_... in gamemain.h): for LDOOR_CONDITION pairs of an event flag and what
-   it must be. 1139 is the flag of event 213. */
+   it must be. */
 LockDoor cm_stg_ld[29] = {
-    { 3, LDOOR_CONDITION, 1139, 1, EVENT_CM_DOOR3_OPEN, 1 },
+    { 3, LDOOR_CONDITION, EVENT_CM_DOOR3_CHAINS_GONE, 1, EVENT_CM_DOOR3_OPEN, 1 },
     { 28, LDOOR_BROKEN, (int)MsgPasthome0_msg_1117_15 },
     { 29, LDOOR_HARD_CLOSE, (int)MsgCommon_HardClose },
     { 30, LDOOR_BROKEN, (int)MsgCommon_BrokenKey },

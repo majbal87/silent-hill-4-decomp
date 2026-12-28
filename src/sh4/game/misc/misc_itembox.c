@@ -45,8 +45,13 @@
 #define MES_PLAYER  171                         /* "PLAYER" */
 
 enum { SE_EXCHANGE = 0x9c9a, SE_ACTIVE = 0x9c9d, SE_ATTR = 0x9ca3 };
-enum { ACTIVE_BOX, ACTIVE_MENU };               /* ItemBox.active: where the cursor is */
 enum { ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT };
+/* ItemBoxIcons.dir: which way the ring turns */
+#define RING_NEXT 1                             /* the icons move to the left and the next item is chosen */
+#define RING_PREV (-1)                          /* the other way */
+/* dir of Slide_Del and Slide_Add: which way the icons move */
+#define SLIDE_LEFT  1
+#define SLIDE_RIGHT (-1)
 enum { FRAME_WEAPON, FRAME_ETC, FRAME_MENU };   /* ItemBox.frame.kind: the line goes round the chest (and ends at a ring's word) or round the menu */
 
 /* ItemBox.step. "Attr" is an item's attribute (GameItemGetAttr), which decides its ring; the prototype's functions have the word in their names */
@@ -65,6 +70,26 @@ enum {
 enum {
     HANDLE_NONE, HANDLE_ATTR_CHG, HANDLE_MOVE, HANDLE_MOVE_FAST, HANDLE_ACTIVE_CHG, HANDLE_TO_MENU, HANDLE_FROM_MENU, HANDLE_QUIT
 };
+
+/* ItemBox.s_step: every step begins at 0. The steps of ActiveChange */
+#define ACTIVE_STEP_BEGIN  0
+#define ACTIVE_STEP_TARGET 1                    /* from where to where */
+#define ACTIVE_STEP_MOVE   2
+/* of BoxToPossession */
+#define TO_MENU_STEP_BEGIN 0                    /* the menu makes room for the item */
+#define TO_MENU_STEP_MOVE  1
+#define TO_MENU_STEP_CLOSE 2                    /* the icons close the gap */
+/* of PossessionToBox */
+#define FROM_MENU_STEP_BEGIN 0
+#define FROM_MENU_STEP_PLACE 1                  /* finds the place in the ring; the chest gets the item */
+#define FROM_MENU_STEP_MOVE  2
+#define FROM_MENU_STEP_ROOM  3                  /* the icons make room */
+/* of MoveStepFunc */
+#define MOVE_STEP_BEGIN 0
+#define MOVE_STEP_MOVE  1
+/* of AttrChgStepFunc */
+#define ATTR_STEP_BEGIN  0
+#define ATTR_STEP_CHANGE 1
 
 /* one place of the ring */
 typedef struct _IconRing {
@@ -88,7 +113,7 @@ typedef struct {
     short cur_id;                               /* 004 not used */
     short target_id;                            /* 006 the place in the menu the item will go to */
     ItemRing icon_ring;                         /* 008 */
-    int dir;                                    /* 89c 1: the icons move to the left and the next item is chosen, -1: the other way */
+    int dir;                                    /* 89c RING_NEXT or RING_PREV */
     int is_weapon;                              /* 8a0 1: the ring of the weapons is shown */
 } ItemBoxIcons;                                 /* 0x8a4 bytes */
 
@@ -188,7 +213,7 @@ static int pcMouseSide(void)
         if (mouseInAreaF(&area)) rtv = i;
     }
     if (rtv) {
-        switch (rtv) {
+        switch (rtv) {                          /* from the area's number, 1 to 4, to the number of places */
         case 1:
             rtv = -1;
             break;
@@ -206,7 +231,7 @@ static int pcMouseSide(void)
     return rtv;
 }
 
-/* the mouse is on the left arrow: -1, on the right one: 1 */
+/* the mouse is on the left arrow: RING_PREV, on the right one: RING_NEXT; 0: on none */
 // PC 0x0050fa90
 static int pcMouseArrow(void)
 {
@@ -214,8 +239,8 @@ static int pcMouseArrow(void)
     MouseAreaF left = arrow_area[0];
     MouseAreaF right = arrow_area[1];
 
-    if (mouseInAreaF(&left)) rtv = -1;
-    else if (mouseInAreaF(&right)) rtv = 1;
+    if (mouseInAreaF(&left)) rtv = RING_PREV;
+    else if (mouseInAreaF(&right)) rtv = RING_NEXT;
     return rtv;
 }
 
@@ -503,10 +528,10 @@ static void ItemRingInit(ItemBox *wk)
 // PC 0x005101f0
 static void ItemRingRoll(ItemRing *mng, int dir)
 {
-    if (dir == 1) {
+    if (dir == RING_NEXT) {
         mng->sel = mng->sel->next;
         mng->start = mng->start->next;
-    } else if (dir == -1) {
+    } else if (dir == RING_PREV) {
         mng->sel = mng->sel->prev;
         mng->start = mng->start->prev;
     }
@@ -560,7 +585,7 @@ static void IconImgConstruct(ItemBox *wk)
         iconSetNumber(img, GameItemBoxNumber(ir->box_number));
         iconSetDurability(img, GameItemBoxDurabilityByNum(ir->box_number));
         iconFlagOn(img, ITEM_ICON_DISP);
-        iconSetSize(img, 1);
+        iconSetSize(img, ICON_SIZE_LARGE);
         iconFlagOff(img, ITEM_ICON_EQUIP);
         iconFlagOff(img, ITEM_ICON_NUMBER);
         iconSetBuruTimer(img, 0);
@@ -574,7 +599,7 @@ static void IconImgConstruct(ItemBox *wk)
     iconSetKind(&dummy_icon_img, ITEM_EMPTY);
     iconSetNumber(&dummy_icon_img, -1);
     dummy_icon_img.durability = 0.0f;
-    iconSetSize(&dummy_icon_img, 1);
+    iconSetSize(&dummy_icon_img, ICON_SIZE_LARGE);
     iconFlagOff(&dummy_icon_img, ITEM_ICON_DISP);
     iconFlagOff(&dummy_icon_img, ITEM_ICON_EQUIP);
     iconFlagOff(&dummy_icon_img, ITEM_ICON_NUMBER);
@@ -865,10 +890,11 @@ static void OneItemSlide(MiscItemIcon *img, int from, int to, float ratio, int i
     ItemIconSetColor(img, col);
 }
 
-/* One frame of closing the gap in the middle, after its item has left. dir 1: the icons on the right move to the left, -1: those on the left move to
-   the right. Icon i goes from place i + 1 to i or i + 2. del_index is always ICON_CENTER; cnt goes from 1 to SLIDE_TIME.
+/* One frame of closing the gap in the middle, after its item has left. dir SLIDE_LEFT: the icons on the right move to the left, SLIDE_RIGHT:
+   those on the left move to the right. Icon i goes from place i + 1 to i or i + 2. del_index is always ICON_CENTER; cnt goes from 1 to
+   SLIDE_TIME.
    In a ring of just seven places the movement goes on beyond the edge: an icon that leaves the row on one side comes in on the other
-   (dummy_icon_img), and so on up to an empty place or, with dir 1, the head of the ring. In a longer ring nothing comes in:
+   (dummy_icon_img), and so on up to an empty place or, with SLIDE_LEFT, the head of the ring. In a longer ring nothing comes in:
    the icon at the edge is just there when the ring has been built again. */
 // PC 0x00510b70
 static void Slide_Del(ItemBoxIcons *bw, int del_index, int dir, int cnt)
@@ -881,7 +907,7 @@ static void Slide_Del(ItemBoxIcons *bw, int del_index, int dir, int cnt)
     int item_num = bw->icon_ring.num;
 
     iconFlagOff(&dummy_icon_img, ITEM_ICON_DISP);
-    if (dir == 1) {
+    if (dir == SLIDE_LEFT) {
         /* right of the gap */
         ir = bw->icon_ring.start;
         for (i = 0; i < del_index + 1; i++) ir = ir->next;
@@ -981,7 +1007,7 @@ static void Slide_Add(ItemBoxIcons *bw, int add_index, int item_num, int dir, in
     float ratio = get_ratio(cnt, SLIDE_TIME);
 
     iconFlagOff(&dummy_icon_img, ITEM_ICON_DISP);
-    if (dir == 1) {                             /* never: PossessionToBox always passes -1 */
+    if (dir == SLIDE_LEFT) {                    /* never: PossessionToBox always passes SLIDE_RIGHT */
         ir = bw->icon_ring.start;
         for (i = 0; i < add_index - 1; i++) ir = ir->next;
         img = &icon_img[add_index - 1];
@@ -1128,7 +1154,7 @@ static void miscItemBoxDrawBox_Move(ItemBoxIcons *bw, int is_active, int roll_cn
     _IconRing *ir = bw->icon_ring.start;
     float ratio = get_ratio(item_box.timer, roll_cnt);
 
-    if (bw->dir == 1) {
+    if (bw->dir == RING_NEXT) {
         ir = ir->next->next->next->next->next->next->next;                      /* ICON_NUM places on */
         from = 1;
         to = 0;
@@ -1304,7 +1330,7 @@ static int ActiveChange(ItemBox *wk)
     GameItem kind_menu, kind_box;
 
     switch (item_box.s_step) {
-    case 0:                                     /* the line begins to grow round the other half */
+    case ACTIVE_STEP_BEGIN:                     /* the line begins to grow round the other half */
         sfSeSysCallEx(SE_ACTIVE);
         item_box.s_step++;
         switch (wk->active) {
@@ -1323,7 +1349,7 @@ static int ActiveChange(ItemBox *wk)
             break;
         }
     /* fall through */
-    case 1:                                     /* from where to where */
+    case ACTIVE_STEP_TARGET:                    /* from where to where */
         menu_id = miscItemmenuGetMenuId();
         kind_menu = GameItemPossessionKind(menu_id);
         kind_box = wk->box.icon_ring.sel->kind;
@@ -1354,7 +1380,7 @@ static int ActiveChange(ItemBox *wk)
         }
         item_box.s_step++;
     /* fall through */
-    case 2:                                     /* on the way */
+    case ACTIVE_STEP_MOVE:                      /* on the way */
         ratio = get_ratio(item_box.timer, ACTIVE_TIME);
         cursor_target.x = src_x + (dst_x - src_x) * ratio;
         cursor_target.y = src_y + (dst_y - src_y) * ratio;
@@ -1408,14 +1434,14 @@ static int BoxToPossession(ItemBox *wk)
         rtv = -1;
     } else {
         switch (item_box.s_step) {
-        case 0:                                 /* begin; the menu makes room for the item */
+        case TO_MENU_STEP_BEGIN:                /* begin; the menu makes room for the item */
             sel_buf_id = wk->box.icon_ring.sel->buf_id;
             sfSeSysCallEx(SE_EXCHANGE);
             box_sum = GameItemBoxNumberAll();
             miscItemmenuBoxToMenu(kind);
             item_box.s_step++;
         /* fall through */
-        case 1:                                 /* on its way */
+        case TO_MENU_STEP_MOVE:                 /* on its way */
             if (cnt >= FADE_TIME) {             /* it has arrived: from which side is the gap to be closed? */
                 GameItem next_item = wk->box.icon_ring.sel->next->kind;
                 GameItem prev_item = wk->box.icon_ring.sel->prev->kind;
@@ -1429,10 +1455,10 @@ static int BoxToPossession(ItemBox *wk)
                     rtv = 1;
                 } else if (next_item != ITEM_EMPTY) {
                     s = wk->box.icon_ring.start;
-                    dir = 1;
+                    dir = SLIDE_LEFT;
                 } else if (prev_item != ITEM_EMPTY) {
                     s = wk->box.icon_ring.start->prev;
-                    dir = -1;
+                    dir = SLIDE_RIGHT;
                 } else {                        /* it was the only item of the ring */
                     rtv = 1;
                 }
@@ -1447,7 +1473,7 @@ static int BoxToPossession(ItemBox *wk)
             }
             miscItemBoxDrawBox_BoxToMenu(&wk->box);
             break;
-        case 2:                                 /* the gap closes */
+        case TO_MENU_STEP_CLOSE:                /* the gap closes */
             cnt -= FADE_TIME;
             Slide_Del(&wk->box, ICON_CENTER, dir, cnt);
             if (cnt >= SLIDE_TIME) rtv = 1;
@@ -1465,13 +1491,13 @@ static int BoxToPossession(ItemBox *wk)
            the number before. */
         if (box_sum != GameItemBoxNumberAll()) {
             ItemRingInit(wk);
-            if (dir == 1) {
+            if (dir == SLIDE_LEFT) {
                 if (sel_buf_id == wk->box.icon_ring.num + 1) sel_buf_id = 1;
             } else {
                 sel_buf_id--;
                 if (sel_buf_id == 0) sel_buf_id = 1;
             }
-            while (wk->box.icon_ring.sel->buf_id != sel_buf_id) ItemRingRoll(&wk->box.icon_ring, 1);
+            while (wk->box.icon_ring.sel->buf_id != sel_buf_id) ItemRingRoll(&wk->box.icon_ring, RING_NEXT);
         }
         miscItemmenuReflectPossession();
         miscItemBoxExplanationDisp(wk, 1);
@@ -1506,12 +1532,12 @@ static int PossessionToBox(ItemBox *wk)
     int cnt = item_box.timer;
 
     switch (item_box.s_step) {
-    case 0:
+    case FROM_MENU_STEP_BEGIN:
         sel_buf_id = wk->box.icon_ring.sel->buf_id;
         sfSeSysCallEx(SE_EXCHANGE);
         item_box.s_step++;
     /* fall through */
-    case 1:
+    case FROM_MENU_STEP_PLACE:
         menu_id = miscItemmenuGetMenuId();
         kind = GameItemPossessionKind(menu_id);
         ring_init_flag = 0;
@@ -1531,17 +1557,17 @@ static int PossessionToBox(ItemBox *wk)
                 ir = ir->next;
             }
 
-            dir = -1;                           /* it gets no other value */
+            dir = SLIDE_RIGHT;                  /* it gets no other value */
             if (kind != ITEM_SAINT_MEDALLION && GameItemIsConsume(kind) && GameItemBoxNumberSum(kind) > 0) {
                 slide_flag = 0;                 /* it is put on the pile that is there */
             } else if (num == ICON_NUM && item_num < ICON_NUM) {                /* there are empty places: the whole ring is in sight */
                 total_index %= wk->box.icon_ring.num;
                 slide_flag = 1;
-                if (total_index <= 5) dir = -1;
+                if (total_index <= 5) dir = SLIDE_RIGHT;
             } else {
                 total_index %= wk->box.icon_ring.num;
                 if (total_index >= 0 && total_index < ICON_NUM) {
-                    dir = -1;
+                    dir = SLIDE_RIGHT;
                     slide_flag = 1;
                     if (add_index == ICON_NUM || total_index < head_index) head_index++;     /* not read any more */
                 }
@@ -1556,7 +1582,7 @@ static int PossessionToBox(ItemBox *wk)
         miscItemmenuMenuToBox(menu_id);
         item_box.s_step++;
     /* fall through */
-    case 2:                                     /* the menu shows how the item goes; that takes as long as the change of the rings */
+    case FROM_MENU_STEP_MOVE:                   /* the menu shows how the item goes; that takes as long as the change of the rings */
         if (is_attr_change) {
             ItemAttrChange(wk, cnt);
             miscItemBoxDrawBox_AttrChg(&wk->box, 0);
@@ -1568,7 +1594,7 @@ static int PossessionToBox(ItemBox *wk)
             else rtv = 1;
         }
         break;
-    case 3:                                     /* the icons make room */
+    case FROM_MENU_STEP_ROOM:                   /* the icons make room */
         cnt -= FADE_TIME * 2;
         Slide_Add(&wk->box, total_index, item_num, dir, cnt);
         if (cnt >= SLIDE_TIME) rtv = 1;
@@ -1600,10 +1626,10 @@ static int PossessionToBox(ItemBox *wk)
            - it came to the left, the head was not in the middle, and an empty place stopped the movement before the middle;
            - it was put on a pile, and both this pile and the head are among the two leftmost icons. Nothing has moved then. */
         ItemRingInit(wk);
-        if (dir == -1) {
-            if (total_index == 3) {
+        if (dir == SLIDE_RIGHT) {
+            if (total_index == ICON_CENTER) {
                 if (add_index + 1 == wk->box.icon_ring.num) sel_buf_id = add_index + 1;
-            } else if (total_index < 3) {
+            } else if (total_index < ICON_CENTER) {
                 sel_buf_id--;
                 if (sel_buf_id == 0) {
                     if (box_num < ICON_NUM) sel_buf_id = 1;
@@ -1611,7 +1637,7 @@ static int PossessionToBox(ItemBox *wk)
                 }
             }
         }
-        while (wk->box.icon_ring.sel->buf_id != sel_buf_id) ItemRingRoll(&wk->box.icon_ring, 1);
+        while (wk->box.icon_ring.sel->buf_id != sel_buf_id) ItemRingRoll(&wk->box.icon_ring, RING_NEXT);
     }
     return rtv;
 }
@@ -1748,31 +1774,31 @@ static int HandleStepFunc(ItemBox *wk, unsigned int pad_cnt)
                 rtv = HANDLE_ATTR_CHG;
             } else if (((side || arrow) && mouseLeft()) || (pad & PAD_LR)) {
                 if (pad & PAD_LR) {
-                    wk->box.dir = (pad & SF_PAD_LEFT) ? -1 : 1;
+                    wk->box.dir = (pad & SF_PAD_LEFT) ? RING_PREV : RING_NEXT;
                     if (pad_cnt >= FAST_TIME) rtv = HANDLE_MOVE_FAST;
                     else if (rep & PAD_LR) rtv = HANDLE_MOVE;
                 } else if ((side && mouseLeftPressed()) || (arrow && mouseLeftHeld())) {
                     if (side && mouseLeftPressed()) {
                         switch (side) {
                         case -1:
-                            wk->box.dir = -1;
+                            wk->box.dir = RING_PREV;
                             break;
                         case 1:
-                            wk->box.dir = 1;
+                            wk->box.dir = RING_NEXT;
                             break;
                         default:                /* 2 or 3 places: all but the last one at once, the last one visibly */
-                            wk->box.dir = 1;
+                            wk->box.dir = RING_NEXT;
                             for (i = 0; i < side - 1; i++) ItemRingRoll(&wk->box.icon_ring, wk->box.dir);
                             break;
                         }
                         rtv = pad_cnt >= FAST_TIME ? HANDLE_MOVE_FAST : HANDLE_MOVE;    /* never fast: a click sets pad_cnt to 0 */
                     } else if (arrow && mouseLeftHeld()) {
                         switch (arrow) {
-                        case -1:
-                            wk->box.dir = -1;
+                        case RING_PREV:
+                            wk->box.dir = RING_PREV;
                             break;
-                        case 1:
-                            wk->box.dir = 1;
+                        case RING_NEXT:
+                            wk->box.dir = RING_NEXT;
                             break;
                         }
                         if (pad_cnt >= FAST_TIME) rtv = HANDLE_MOVE_FAST;
@@ -1793,7 +1819,7 @@ static int HandleStepFunc(ItemBox *wk, unsigned int pad_cnt)
         case ACTIVE_MENU:
             miscItemmenuDispActive();
             menu_id = miscItemmenuGetMenuId();
-            if (item_box.s_step == 0) {
+            if (item_box.s_step == 0) {         /* the first frame of this step */
                 pre_menu_id = menu_id;
                 init_flag = 1;
                 item_box.s_step++;
@@ -1834,12 +1860,12 @@ static int MoveStepFunc(ItemBox *wk, int cnt)
     int rtv = 0;
 
     switch (item_box.s_step) {
-    case 0:
+    case MOVE_STEP_BEGIN:
         switch (wk->box.dir) {                  /* the same sound in all three cases */
-        case 1:
+        case RING_NEXT:
             sfSeSysCallEx(SE_PAGE_TURN);
             break;
-        case -1:
+        case RING_PREV:
             sfSeSysCallEx(SE_PAGE_TURN);
             break;
         default:
@@ -1848,7 +1874,7 @@ static int MoveStepFunc(ItemBox *wk, int cnt)
         }
         item_box.s_step++;
     /* fall through */
-    case 1:
+    case MOVE_STEP_MOVE:
         miscItemBoxDrawBox_Move(&wk->box, wk->active == ACTIVE_BOX, cnt);
         item_box.timer++;
         if (item_box.timer > cnt) {
@@ -1869,7 +1895,7 @@ static int AttrChgStepFunc(ItemBox *wk)
     int rtv = 0;
 
     switch (item_box.s_step) {
-    case 0:
+    case ATTR_STEP_BEGIN:
         if (wk->box.is_weapon) {                /* still the old ring */
             item_box.frame.kind = FRAME_ETC;
             item_box.frame.timer = 0;
@@ -1881,7 +1907,7 @@ static int AttrChgStepFunc(ItemBox *wk)
         sfSeSysCallEx(SE_ATTR);
         item_box.s_step++;
     /* fall through */
-    case 1:
+    case ATTR_STEP_CHANGE:
         if (item_box.timer >= FADE_TIME * 2) {
             miscItemBoxExplanationDisp(wk, 1);
             CenterItemBuruburuGo();
@@ -2124,7 +2150,7 @@ static void DrawFrame0(FramePos *pos, int max_length, float ratio)
     static char flag = 0;
     float x = (float)pos->x;
     float y = (float)pos->y;
-    float len;
+    float len;                                  /* only ever 0, and never read */
     float cur_max = (float)max_length * ratio;
     float add_len;
     float xx, yy, tmp;

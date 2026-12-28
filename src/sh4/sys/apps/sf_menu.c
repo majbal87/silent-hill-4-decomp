@@ -173,7 +173,7 @@ static int sfMenuScrollUpdate(sfMenu *menu, sfMenuCmd cmd)
 static short get_cur_sel_id(sfMenu *menu)
 {
     short rtv = -1;
-    if (menu->cur && !(menu->cur->flag & 1)) rtv = menu->cur->id;
+    if (menu->cur && !(menu->cur->flag & SF_MENU_OBJ_OFF)) rtv = menu->cur->id;
     return rtv;
 }
 

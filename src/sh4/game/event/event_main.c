@@ -142,10 +142,17 @@ int EventTriggerCheckItemUse(GameItem item_kind)
 
 /* ---------------------------------------------------------------- the files of an event */
 
+#define EVLOAD_BEGIN       0                    /* _EventController.loadstep */
+#define EVLOAD_ORDER       1
+#define EVLOAD_FADE        2
+#define EVLOAD_NOW_LOADING 3
+#define EVLOAD_CLEAR       4                    /* waits until no fade runs any more */
+#define EVLOAD_END         5
+
 // PC 0x004cfb90
 void EventFileLoadInit(sfObj *obj)
 {
-    EVCTRL(obj)->loadstep = 0;
+    EVCTRL(obj)->loadstep = EVLOAD_BEGIN;
     EVCTRL(obj)->loadend = 0;
 }
 
@@ -156,7 +163,7 @@ int EventFileLoad(sfObj *obj)
     if (EVCTRL(obj)->loadend) return 1;
 
     switch (EVCTRL(obj)->loadstep) {
-    case 0:                                     /* are there any? */
+    case EVLOAD_BEGIN:                          /* are there any? */
         EVCTRL(obj)->loadfile = EventInstLoadfile(&EVCTRL(obj)->evinst);
         if (EV_NO_POINTER(EVCTRL(obj)->evdriver) || EV_NO_POINTER(EVCTRL(obj)->loadfile)) {
             EVCTRL(obj)->loadend = 1;
@@ -168,14 +175,14 @@ int EventFileLoad(sfObj *obj)
         }
         EVCTRL(obj)->loadstep++;
     /* fall through */
-    case 1:                                     /* orders them all */
+    case EVLOAD_ORDER:                          /* orders them all */
         while (*EVCTRL(obj)->loadfile != EVENT_FILE_END) {
             sfFileLoad(*EVCTRL(obj)->loadfile);
             EVCTRL(obj)->loadfile++;
         }
         EVCTRL(obj)->loadstep++;
     /* fall through */
-    case 2:                                     /* waits for the fade; if they are not there by then ... */
+    case EVLOAD_FADE:                           /* waits for the fade; if they are not there by then ... */
         if (!sfFilterAutoFadeCheckEnd()) break;
         if (sfFileWait(1) == 1) {
             EVCTRL(obj)->loadend = 1;
@@ -185,18 +192,18 @@ int EventFileLoad(sfObj *obj)
         EVCTRL(obj)->loadstep++;
         break;
 
-    case 3:                                     /* ... "now loading" */
+    case EVLOAD_NOW_LOADING:                    /* ... "now loading" */
         if (sfFileWait(1) == 1) {
             NowLoadingKill();
             EVCTRL(obj)->loadstep++;
         }
         break;
 
-    case 4:
+    case EVLOAD_CLEAR:
         if (sfFilterAutoFadeCheckEnd()) EVCTRL(obj)->loadstep++;
         break;
 
-    case 5:
+    case EVLOAD_END:
         EVCTRL(obj)->loadend = 1;
         break;
     }

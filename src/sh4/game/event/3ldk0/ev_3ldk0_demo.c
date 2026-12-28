@@ -163,7 +163,7 @@ static int ev_3ldk0_rl00_067_end(sfObj *obj)
 }
 _EventDriver ev_3ldk0_rl00_067 = {
     67, ev_demo_trgchk, ev_3ldk0_rl00_067_init, ev_3ldk0_rl00_067_exec, ev_3ldk0_rl00_067_draw, ev_3ldk0_rl00_067_end,
-    ev_3ldk0_rl00_067_file, { 47 }
+    ev_3ldk0_rl00_067_file, { DEMO_PROLOGUE_GHOST }
 };
 
 /* --------- 68: film 1; then the bedroom, where Henry wakes up (event 1) */
@@ -171,18 +171,22 @@ _EventDriver ev_3ldk0_rl00_067 = {
 // PC 0x004d2820
 static int ev_3ldk0_rl00_068_movie_end(sfObj *obj)
 {
-    GameSetNextScene(2);
+    GameSetNextScene(SCENE_RL01_BEDROOM);
     WakuupDemoSetEnable();
     return ev_movie_end(obj);
 }
 _EventDriver ev_3ldk0_rl00_068 = {
-    68, ev_demo_trgchk, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_3ldk0_rl00_068_movie_end, 0, { 1 }
+    68, ev_demo_trgchk, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_3ldk0_rl00_068_movie_end, 0, { MOVIE_048 }
 };
 
 /* --------- 3192: the fifth ending, "U.F.O.". Never begins: no scene's table has this event and nothing calls it. Nor could its five flags be set: they
    belong to events 3187 to 3191, which stand in the flags' table but do not exist. It would play film 1, the one of event 68 */
 
 typedef struct { short timer; } UFOWork;        /* frames */
+#define UFO_STEP_WAIT 0
+#define UFO_STEP_FADE 1
+#define UFO_STEP_DARK 2
+#define UFO_STEP_FILM 3
 
 /* Returns 1 if the game was finished before and the five flags are set. */
 
@@ -220,18 +224,18 @@ static int ev_3ldk0_UFO_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case UFO_STEP_WAIT:
         if (wk->timer-- <= 0) obj->step++;
         break;
-    case 1:
+    case UFO_STEP_FADE:
         sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
         obj->step++;
         break;
-    case 2:
+    case UFO_STEP_DARK:                         /* until it is */
         if (sfFilterAutoFadeCheckEnd()) obj->step++;
         break;
-    case 3:
-        MoviePlay(1);
+    case UFO_STEP_FILM:
+        MoviePlay(MOVIE_048);
         obj->step++;
         rtv = 1;
         break;
@@ -256,7 +260,7 @@ _EventDriver ev_3ldk0_rl01_002 = {
 };
 
 /* --------- 4: a noise from the bathroom: Henry turns his head to it and says "What was that...?". Not a demo: the game's own camera is turned, and the
-   letterbox bars of a demo are drawn. sfObj.kind: 0 he is in the living room, 1 in the bedroom. From now on the hole is in the bathroom */
+   letterbox bars of a demo are drawn. sfObj.kind, BATHSOUND_LIVING_ROOM or _BEDROOM, says where he is. From now on the hole is in the bathroom */
 
 enum {
     BATHSOUND_STEP_DARK,                        /* until the picture is no longer black */
@@ -293,6 +297,9 @@ typedef struct {
 #define BATHSOUND_MSG_NONE -1                   /* no text for this time */
 #define BATHSOUND_MSG_END -2
 typedef struct { short msg; float time; } DemoMsg;      /* seconds */
+#define MES_WHAT_WAS_THAT 32                    /* "What was that...?", in MES_PACK_3LDK */
+#define MSG004_PUT  0                           /* sfObj.step_s in BATHSOUND_STEP_MESSAGE */
+#define MSG004_WAIT 1
 
 // PC 0x004d29e0
 static int ev_3ldk0_004_init(sfObj *obj)
@@ -313,7 +320,7 @@ static int ev_3ldk0_004_init(sfObj *obj)
     GetPlayerRotationToTargetXZ(bath->tpos, &bath->now_rot, &bath->trg_rot);
     bath->rot_spd = 1.5707964f / sfSysEnvFPS();
 
-    if (obj->kind == 0) {
+    if (obj->kind == BATHSOUND_LIVING_ROOM) {
         bath->tpos[0] = 189.635f;
         bath->tpos[1] = -240.0f;
         bath->tpos[2] = 174.538f;
@@ -388,21 +395,21 @@ static int rot_camera(sfObj *obj)
 // PC 0x004d2d60
 static int ev_3ldk0_004_exec_msg(sfObj *obj)
 {
-    DemoMsg msg004[3] = { { 32, 2.5f }, { BATHSOUND_MSG_NONE, 0.1f }, { BATHSOUND_MSG_END } };
+    DemoMsg msg004[3] = { { MES_WHAT_WAS_THAT, 2.5f }, { BATHSOUND_MSG_NONE, 0.1f }, { BATHSOUND_MSG_END } };
     _BathStrangeSound *bath = (_BathStrangeSound *)obj->work_pt0;
 
     switch (obj->step_s) {
-    case 0:
+    case MSG004_PUT:
         MessageClear();
         if (msg004[bath->msg_idx].msg == BATHSOUND_MSG_END) return 1;
-        if (msg004[bath->msg_idx].msg != BATHSOUND_MSG_NONE) MessageDemoSubtitlesPut(4, msg004[bath->msg_idx].msg);
+        if (msg004[bath->msg_idx].msg != BATHSOUND_MSG_NONE) MessageDemoSubtitlesPut(MES_PACK_3LDK, msg004[bath->msg_idx].msg);
         bath->wait = (int)(sfSysEnvFPS() * msg004[bath->msg_idx].time);
         obj->step_s++;
         break;
-    case 1:
+    case MSG004_WAIT:
         if (--bath->wait == 0) {
             bath->msg_idx += 2;                 /* to the end: leaves the second line out */
-            obj->step_s = 0;
+            obj->step_s = MSG004_PUT;
         }
         break;
     }
@@ -571,8 +578,11 @@ typedef struct {
     float volume_ratio;                         /* 8 */
     int slot;                                   /* c the sound's */
 } TelephoneCallWork;                            /* 0x10 bytes */
+#define RING_STEP_BEGIN 0
+#define RING_STEP_WAIT  1
+#define RING_STEP_RINGS 2
 
-/* From where it is heard, and how loud, by the room Henry is in. sfObj.kind: 0 the bedroom itself, 1 living room, 2 bathroom, 3 store room */
+/* From where it is heard, and how loud, by the room Henry is in (sfObj.kind, PHONE_CALL_...): the bedroom itself, living room, bathroom, store room */
 static sgVec4 phone_sound_source[4] = {
     { 600.0f, -130.0f, -355.0f, 0.0f }, { -410.0f, -180.0f, -10.0f, 0.0f }, { -30.0f, -180.0f, -170.0f, 0.0f }, { 50.0f, -180.0f, 10.0f, 0.0f }
 };
@@ -622,14 +632,14 @@ static int rl_telephone_call_exec(sfObj *obj)
 
     if (obj->work_pt0) c = (TelephoneCallWork *)obj->work_pt0;
     switch (obj->step) {
-    case 0:
+    case RING_STEP_BEGIN:
         if (c) {
             c->timer = 0;
             c->current_scene = gamew.scene;
         }
         obj->step++;
     /* fall through */
-    case 1:
+    case RING_STEP_WAIT:
         if (c) {
             if (c->timer++ > sfSysEnvFPS()) {
                 if (ev_room_sound_trgchk(obj) == 1) {
@@ -639,7 +649,7 @@ static int rl_telephone_call_exec(sfObj *obj)
             }
         }
         break;
-    case 2:
+    case RING_STEP_RINGS:
         if ((EVENT_FLAG_CHECK(EVENT_PHONE_ANSWERED) || EVENT_FLAG_CHECK(EVENT_PHONE_OVER)) != 0) {
             sfSeStop(SE_TELEPHONE_FLAT, ((TelephoneCallWork *)obj->work_pt0)->slot);
             obj->step++;
@@ -661,6 +671,8 @@ _EventDriver ev_3ldk0_rl_079_calling = { 0, rl_telephone_call_trgchk, rl_telepho
 
 /* --------- 14: Henry answers the telephone. A voice: "...Where did you go...? ...Hurry... Save me... If you need a token...there's one here..." */
 
+#define ANSWER_STEP_BEGIN 0
+#define ANSWER_STEP_VOICE 1                     /* after it: the texts */
 typedef struct { int unknown0; int unknown4; } Rl01_014Work;    /* never read; only that it is there is asked */
 
 // PC 0x004d3410
@@ -699,10 +711,10 @@ static int rl01_014_exec(sfObj *obj)
 
     if (obj->work_pt0) {
         switch (obj->step) {
-        case 0:
+        case ANSWER_STEP_BEGIN:
             obj->step++;
             break;
-        case 1:                                 /* the voice; from the next frame on the texts */
+        case ANSWER_STEP_VOICE:                 /* the voice; from the next frame on the texts */
             sfSdCallEx(SD_PHONE_VOICE, SD_TRACK_AUTO, 1.0f, 0, SD_VOL_FIXED, SD_STOP_NEVER);
             obj->step++;
             break;
@@ -736,7 +748,7 @@ static int ev_3ldk0_rl02_demo53_exec(sfObj *obj)
 // PC 0x004d3530
 static int ev_3ldk0_rl02_demo53_end(sfObj *obj)
 {
-    GameSetNextStage(GAME_STAGE_TUNNEL, 1);
+    GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT01_TO_SUBWAY);
     ev_bathhole_sound_fixstep();
     return ev_demo_end(obj);
 }
@@ -816,7 +828,7 @@ int ev_3ldk0_goto_passageway(int arg)
 {
     sgVec4 pos = { -43.0f, 0.0f, 3840.0f, 0.0f };
 
-    GameSetNextStage(GAME_STAGE_PAST_HOME, 24);
+    GameSetNextStage(GAME_STAGE_PAST_HOME, SCENE_CM24_HALLWAY);
     PlayerSetNextStartPos(pos, 1.57f);
     return 1;
 }
@@ -841,7 +853,7 @@ int ev_3ldk0_rl04b_217_nextstage()              /* takes nothing, but is called 
 {
     sgVec4 pos = { -245.039f, -16.561f, 579.325f, 0.0f };
 
-    GameSetNextStage(GAME_STAGE_LAST, 1);
+    GameSetNextStage(GAME_STAGE_LAST, SCENE_LS01_ARRIVAL);
     PlayerSetNextStartPos(pos, 2.845f);
     return 1;
 }

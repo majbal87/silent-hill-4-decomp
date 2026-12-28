@@ -8,6 +8,9 @@
 #include "en_ghost.h"
 
 /* ---------------------------------------------------------------- en_flames.c */
+/* EnemyObjType: also the model (en_modeldata.c) */
+#define EN_FLA_TYPE_FIRE 0                  /* the one that burns, Jasper Gein */
+#define EN_FLA_TYPE_OJI  1                  /* another ghost, without fire */
 typedef enum {                              /* EnemyObjStep: the place in flames_jump_table; named after the functions EnemyFlamesControl... */
     EN_FLA_STEP_INIT, EN_FLA_STEP_FLOAT, EN_FLA_STEP_DESCENT, EN_FLA_STEP_APPROACH, EN_FLA_STEP_ATTACK, EN_FLA_STEP_BITE, EN_FLA_STEP_CONFRONT,
     EN_FLA_STEP_INTERVAL, EN_FLA_STEP_IN_WALL, EN_FLA_STEP_FROM_WALL, EN_FLA_STEP_DAMAGE, EN_FLA_STEP_DOWN, EN_FLA_STEP_EXORCISM_DOWN,

@@ -1,11 +1,16 @@
 /* sh4/game/room/rl00_fridge.c: the refrigerator of the living room, which can be opened and closed, and the ceiling fans of the flat.
-   Scenes are told here by gamew.real_scene: each room of the flat has several numbers, one for each state the flat can be in. In 24 and 26 the
-   refrigerator is part of the room. */
+   Scenes are told here by gamew.real_scene: each room of the flat has several numbers, one for each state the flat can be in (RL_MAP_... in
+   gamemain.h). In RL_MAP_LIVING_PROLOGUE and ..._ENDING the refrigerator is part of the room. */
 #include "game_room.h"
 #include "game_event.h"
 #include "sys_sound.h"
 
-#define MODEL_FILE(arc, n) (0xf000f000 + (arc) + ((n) << 16))   /* file n of an archive */
+#define MODEL_FILE(arc, n) (0xf000f000 + (arc) + ((n) << 16))   /* file n of an archive. The refrigerator's models lie in that of the room's map */
+
+/* the steps of both events, ev_frigde_open_exec and ev_frigde_close_exec */
+#define FRIDGE_STEP_DARKEN      0               /* until the picture is dark */
+#define FRIDGE_STEP_CHANGE      1
+#define FRIDGE_STEP_LIGHTEN     2               /* until it is back */
 
 static _FRIDGE_DATA rl00_fridge;
 
@@ -30,37 +35,37 @@ void RL00FridgeModelConstruct(void)
     sgEMModelConstruct(&rl00_fridge.close_model);
     sgEMModelConstruct(&rl00_fridge.open_model);
     switch (gamew.real_scene) {
-    case 1:
+    case RL_MAP_LIVING_DAYTIME:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x22, 7)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x22, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x22, 8)));
         sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x22, 1)));
         break;
-    case 8:
+    case RL_MAP_LIVING_STRAIGHT:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x29, 5)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x29, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x29, 6)));
         sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x29, 1)));
         break;
-    case 15:
+    case RL_MAP_LIVING_EVENING:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x30, 5)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x30, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x30, 6)));
         sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x30, 1)));
         break;
-    case 20:
+    case RL_MAP_LIVING_NIGHT:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x35, 5)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x35, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x35, 6)));
         sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x35, 1)));
         break;
-    case 22:
+    case RL_MAP_LIVING_NOISE:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x38, 5)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x38, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x38, 6)));
         sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x38, 1)));
         break;
-    case 29:
+    case RL_MAP_LIVING_DOOR_OPEN:
         sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 5)));
         sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 1)));
         sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 6)));
@@ -81,7 +86,7 @@ void RL00FridgeModelDraw(void)
 // PC 0x0054b320
 void RL00FridgeConstruct(sfObj *obj)
 {
-    if (gamew.real_scene == 24 || gamew.real_scene == 26) {
+    if (gamew.real_scene == RL_MAP_LIVING_ENDING || gamew.real_scene == RL_MAP_LIVING_PROLOGUE) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;
@@ -108,7 +113,7 @@ static int ev_frigde_open_trgchk(sfObj *obj)
 {
     _ObjHitData hitdt;
 
-    if (gamew.real_scene == 24 || gamew.real_scene == 26) return 0;
+    if (gamew.real_scene == RL_MAP_LIVING_ENDING || gamew.real_scene == RL_MAP_LIVING_PROLOGUE) return 0;
     hitdt.type = OBJ_HIT_CUBE;
     hitdt.attr = 0;
     hitdt.rot = 0.0f;
@@ -139,16 +144,16 @@ static int ev_frigde_open_exec(sfObj *obj)
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case FRIDGE_STEP_DARKEN:
         if (sfFilterAutoFadeCheckEnd()) obj->step++;
         break;
-    case 1:
+    case FRIDGE_STEP_CHANGE:
         sfSeCallEx(SE_FRIDGE_3LDK_OPEN, 1.0f, 0.0f, 0, 1);
         RL00FridgeSetOpen();
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS() * 2);
         obj->step++;
         break;
-    case 2:
+    case FRIDGE_STEP_LIGHTEN:
         if (sfFilterAutoFadeCheckEnd()) {
             obj->step++;
             ret = 1;
@@ -161,7 +166,7 @@ static int ev_frigde_open_exec(sfObj *obj)
 // PC 0x0054b500
 static int ev_frigde_close_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene == 24 || gamew.real_scene == 26) return 0;
+    if (gamew.real_scene == RL_MAP_LIVING_ENDING || gamew.real_scene == RL_MAP_LIVING_PROLOGUE) return 0;
     return rl00_fridge.open;
 }
 
@@ -180,16 +185,16 @@ static int ev_frigde_close_exec(sfObj *obj)
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case FRIDGE_STEP_DARKEN:
         if (sfFilterAutoFadeCheckEnd()) obj->step++;
         break;
-    case 1:
+    case FRIDGE_STEP_CHANGE:
         sfSeCallEx(SE_FRIDGE_3LDK_CLOSE, 1.0f, 0.0f, 0, 1);
         RL00FridgeSetClose();
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS() * 2);
         obj->step++;
         break;
-    case 2:
+    case FRIDGE_STEP_LIGHTEN:
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.door_move_disable = 0;
             obj->step++;
@@ -213,15 +218,15 @@ void FanConstruct(sfObj *obj)
     wk = (_FanWork *)sfObjWorkAllocateAlign16(obj, sizeof(_FanWork));
     obj->work_pt0 = (sfWork *)wk;
     switch (gamew.real_scene) {
-    case 1:
-    case 8:
+    case RL_MAP_LIVING_DAYTIME:
+    case RL_MAP_LIVING_STRAIGHT:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x18, 5)), sfFileArcGetAddress(MODEL_FILE(0x18, 6)));
         break;
-    case 15:
+    case RL_MAP_LIVING_EVENING:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x18, 7)), sfFileArcGetAddress(MODEL_FILE(0x18, 8)));
         break;
-    case 20:
-    case 26:
+    case RL_MAP_LIVING_NIGHT:
+    case RL_MAP_LIVING_PROLOGUE:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x17, 17)), sfFileArcGetAddress(MODEL_FILE(0x17, 18)));
         break;
     default:
@@ -254,14 +259,14 @@ void FanRL01Construct(sfObj *obj)
     wk = (_FanWork *)sfObjWorkAllocateAlign16(obj, sizeof(_FanWork));
     obj->work_pt0 = (sfWork *)wk;
     switch (gamew.real_scene) {
-    case 2:
+    case RL_MAP_BEDROOM_DAYTIME:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1b, 2)), sfFileArcGetAddress(MODEL_FILE(0x1b, 3)));
         break;
-    case 9:
+    case RL_MAP_BEDROOM_EVENING:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1b, 4)), sfFileArcGetAddress(MODEL_FILE(0x1b, 5)));
         break;
-    case 16:
-    case 30:
+    case RL_MAP_BEDROOM_NIGHT:
+    case RL_MAP_BEDROOM_PROLOGUE:
         sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1a, 0)), sfFileArcGetAddress(MODEL_FILE(0x1a, 1)));
         break;
     default:

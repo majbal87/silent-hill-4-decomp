@@ -11,7 +11,7 @@ typedef struct {                            /* for one call of EnemyPickgirlHair
     float rrot[4];                          /* 10 the opposite of it. Both are filled in, but nothing uses them */
     sfObj *obj;                             /* 20 */
     float floor_height;                     /* 24 of the floor under her, in the world */
-} EnemyPickgirlHairObjData;                 /* 0x30 bytes are allocated */
+} EnemyPickgirlHairObjData;                 /* 0x28 bytes; 0x30 are allocated */
 typedef struct {                            /* a capsule on a bone of her body */
     int bone_name;                          /* 00 */
     float pos1[3];                          /* 04 */
@@ -140,7 +140,7 @@ EnemyPickgirlHairObjWork *EnemyPickgirlHairMakeWork(sfObj *obj)
     }
     EnemyObjConstruct(myobj, ENEMY_KIND_PICKGIRL);
     EnemyObjConstruct(myobj2, ENEMY_KIND_PICKGIRL);
-    type = EnemyObjType(obj) + 2;           /* 2: the model of the hair (en_modeldata.c) */
+    type = EnemyObjType(obj) + PICKGIRL_MODEL_HAIR;
     EnemyObjCharaConstruct(myobj, type, type);
     EnemyObjCharaConstruct(myobj2, type, type);
     chara = EnemyObjChara(myobj);
@@ -242,7 +242,7 @@ void EnemyPickgirlHairSetTarget(EnemyPickgirlHairObjWork *phow, int num, float *
     if (!phow) return;
     if (num < 0 || num >= phow->lines) return;
     sgVectorCopy(pickgirl_hair_target_pos[num], pos);
-    phow->hair_work[num].move_mode = 2.0f;
+    phow->hair_work[num].move_mode = PICKGIRL_HAIR_REACHES;
 }
 
 // PC 0x004b8e00
@@ -250,7 +250,7 @@ void EnemyPickgirlHairIgnoreTarget(EnemyPickgirlHairObjWork *phow, int num)
 {
     if (!phow) return;
     if (num < 0 || num >= phow->lines) return;
-    phow->hair_work[num].move_mode = 0.0f;
+    phow->hair_work[num].move_mode = PICKGIRL_HAIR_HANGS;
 }
 
 // PC 0x004b8e30
@@ -258,7 +258,7 @@ void EnemyPickgirlHairIgnoreTargetSlow(EnemyPickgirlHairObjWork *phow, int num)
 {
     if (!phow) return;
     if (num < 0 || num >= phow->lines) return;
-    phow->hair_work[num].move_mode = 1.0f;
+    phow->hair_work[num].move_mode = PICKGIRL_HAIR_SINKS;
 }
 
 /* Moves one bone: it falls, is braked, and is kept within `length` of the bone above it (ppos), above the floor and out of her body. The slower modes
@@ -277,15 +277,15 @@ static void move_one(EnemyPickgirlHairData *ehd, sgBone *bone, float *ppos, floa
     sgVector3CopyW0(tpos, ehd->pos);
     sgVector3CopyW0(move, ehd->move);
     switch (pickgirl_hair_move_mode) {      /* y points down */
-    case 0:                                 /* hangs */
+    case PICKGIRL_HAIR_HANGS:
         move[1] += 1960.0f * d;
         dt = d;
         break;
-    case 1:                                 /* sinks down slowly */
+    case PICKGIRL_HAIR_SINKS:
         move[1] += 1960.0f * d * 0.2f;
         dt = d;
         break;
-    case 2:                                 /* reaches for its target */
+    case PICKGIRL_HAIR_REACHES:
         move[1] += 1960.0f * d * 0.05f;
         dt = sgMathMinF(d * 3.0f, 1.0f);
         break;
@@ -420,7 +420,7 @@ void EnemyPickgirlHairMove(EnemyPickgirlHairObjWork *phow)
     EnemyLocalHitTestPre(phow->local_hit);
     for (i = 0; i < phow->lines; i++) {
         pickgirl_hair_move_mode = (int)phow->hair_work[i].move_mode;
-        if (pickgirl_hair_move_mode < 2) {
+        if (pickgirl_hair_move_mode < PICKGIRL_HAIR_REACHES) {
             move_line(hod, &phow->hair_work[i]);
         } else {
             move_line_target(hod, &phow->hair_work[i], pickgirl_hair_target_pos[i]);

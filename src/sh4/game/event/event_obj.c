@@ -190,13 +190,14 @@ void EventObjDestruct(sfObj *obj)
     case GAME_OBJ_TYPE_TEXTEVENT:
         aact = &((_EventObjWorkTextEvent *)obj->event_work)->aact;
         if (aact->after_event_exec || !aact->cancel) {
-            if (!MessageCtrlDtSelectedAtLast()) EventEndFlagSetFinish(EVCTRL(obj));
+            if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EventEndFlagSetFinish(EVCTRL(obj));
         }
         break;
     case GAME_OBJ_TYPE_ITEM:
         aact = &((_EventObjWorkGetItem *)obj->event_work)->aact;
         if (aact->after_event_exec || !aact->cancel) {
-            if (!MessageCtrlDtSelectedAtLast() && !((_EventObjWorkGetItem *)obj->event_work)->full) EventEndFlagSetFinish(EVCTRL(obj));
+            if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES && !((_EventObjWorkGetItem *)obj->event_work)->full)
+                EventEndFlagSetFinish(EVCTRL(obj));
         }
         break;
     }

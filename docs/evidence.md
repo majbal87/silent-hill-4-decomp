@@ -45,7 +45,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/player/battle/player_battle_curse.c
 - The names of the three functions at the top (`power_by_dist`, `damage_by_dist`, `damage_by_dist_red`) are ours: in the prototype they are only seen inlined.
-- `PL_FTOI`: plFtoi as a macro: with the function two instructions of the next function change places. Name ours. [The function is `ftoi` of sh4.h.]
+- `PL_FTOI`: `ftoi` of sh4.h in a macro that puts the number into a variable first: with the call alone 6 bytes of `PlayerCurseSetNoiseFilter` differ. Name ours.
 - `PlayerCurseSetMessageEvent`: `900.0f * 900.0f` cannot be written `METER(4.5f) * METER(4.5f)`: the constant becomes 4945c101.
 
 ## src/sh4/game/player/battle/player_battle_holy.c
@@ -73,7 +73,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `EileenWork`, `EileenSaveData`: "unnamed in the prototype; the name is ours"; "360 bytes, as on the PS2". `step_counter`: "not in the prototype".
 - `EilBattleSceneLeftEnemyCheck`: "the prototype lists no parameter: it is not used". `EilPathSearchInit`, `EilSd`, `EilAnimeSetToeControlOff`: "the parameter is not used, nor listed in the prototype".
 - `EilDataInit`: "not in the PC's program". [False: eil_data.c has it at 0x401000, empty, and EileenInit calls it.]
-- Addresses: `eileen_special_texture` 0xfce5a8 (PC), `effectFreeTextures` 0x4432f0, `EilMakeCursedTexture` 443310, `effectMakeTextures` 443a50 ("name ours; PC only").
+- Addresses: `eileen_special_texture` 0xfce5a8 (PC), `effectFreeTextures` 0x4432f0, `EilMakeCursedTexture` 443310, `effectMakeTextures` 443a50 ("name ours; not in the PS2 prototype").
 
 ## src/sh4/game/eileen/eileen.c
 - `NEXT_ACTION`: name ours: the prototype's line numbers show that both stood on one line.
@@ -110,15 +110,15 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `EilCursePoint`: unnamed in the prototype, the name is ours. `EilCurseWork`: unnamed in the prototype; the name is ours; 0x260 bytes, as in the prototype.
 - `curse_piece`: name ours; it may have been a macro.
 - The spots' u0, v0: the same u0, v0 as above: the prototype has no other pair.
-- Addresses: ce_work fce348, eileen_special_texture fce5a8 (PC only, name ours).
+- Addresses: ce_work fce348, eileen_special_texture fce5a8 (not in the PS2 prototype, name ours).
 
 ## src/sh4/game/eileen/eileen_event.c
 - The structures below are unnamed in the prototype; the names are ours.
 - `EIL_CLAMP` (MATCH): sgMathClampF for whole numbers; name ours. An inline function as in eileen.c gives one byte of InsaneWakeUp differently.
 - `SubwayEscalatorMoveTimerReset`: the linker made this and CMStandTimerReset one; the copy it kept is the other's.
 - `EileenEventSBStandEnd`: the linker made this and EileenEventMZHoleStandEnd one.
-- `cm01_stand_position`: 614e70 PC only, nobody uses it; name ours. `bd12_pos`, `bd12_dir` (614f10, 614f20): PC only, nobody uses them; names ours.
-- PC only: the exception for water scenes 25, 28 and 29 in EileenEventInit, and the question `pcSoundIsMz35Over` in EileenEventTalk.
+- `cm01_stand_position`: 614e70 not in the PS2 prototype, nobody uses it; name ours. `bd12_pos`, `bd12_dir` (614f10, 614f20): not in the PS2 prototype, nobody uses them; names ours.
+- Not in the PS2 prototype: the exception for water scenes 25, 28 and 29 in EileenEventInit, and the question `pcSoundIsMz35Over` in EileenEventTalk.
 - (ORDER) cm01_book_position and insane_types must stay directly behind forest_words: ForestReadEventCreate reads one page too many (docs/faults.md).
 - Addresses: 6140c0 eil_moving_messages, 6141a0 eil_abnormal_messages, 614260 eil_talkquit_sounds, 614280 eil_hospital_messages, 6144e0 eil_stage_words, 614510 eil_forest_words_messages,
   614830 eil_forest_words_cursed_messages, 614b10 forest_words, 614e10 cm01_book_position, 614e20 insane_types, 614e80 mz_hole_stand_points, 614f00 turn_target, fce6c0 stage_talk_current_stage,
@@ -200,7 +200,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/sys/raster/sf_frame.c
 - The nine functions marked 0x401000 are empty on the PC: sfShadowInit and its neighbors still call them, and every call leads to the one empty function the linker left. They stand at the prototype's places with its parameters; that this file had them is the prototype's word. Nothing on the PC calls sfFrameWidth, sfFrameHeight, sfFrameVRamAddr, sfFrameMakeDmaRefSetDrawFrame, sfFrameClearDrawFrame and sfFrameSetDispFrame, nor the five static functions the prototype begins with: not written.
-- sfFrameSetFlag: PC only. It may also be the last function of the file before this one: nothing shows which.
+- sfFrameSetFlag: not in the PS2 prototype. It may also be the last function of the file before this one: nothing shows which.
 ## src/sh4/game/enemy/buzz/en_buzz.c
 - `set_hit_center`: nothing may move the second object. Empty, so on the PC the linker made it one with all other empty functions (0x401000).
 - `EnemyBuzzDataExtract` (MATCH), `(pe->hp)`: the brackets change the code: fld and fstp instead of mov.
@@ -579,7 +579,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `unused_ed7508`: ed7508: 16 bytes that nothing in the program uses, between this file's variables and those of sg_polypool.c. Whose they are and what stood there is not known; the name is a placeholder of ours.
 
 ## src/sglib/math/sg_math_custom.c
-- `radian_from_turn24_xmm`, `turn24_from_radian_xmm`: ed7988. Both names are ours, PC only, chosen so that their keys give the game's order: this one before mt_state, the other behind it (tools/order.py)
+- `radian_from_turn24_xmm`, `turn24_from_radian_xmm`: ed7988. Both names are ours, both variables not in the PS2 prototype; the names are chosen so that their keys give the game's order: this one before mt_state, the other behind it (tools/order.py)
 
 ## src/sglib/math/sg_vu0_micro.c
 - `sgVu0QuatAdjustToNormal`: The names of the local variables are ours. The PS2 version is a program for vector unit 0; the PC code still counts signs as that unit's flags did. The statements stand in the order of that program's instructions, and its three jumps are gotos: the program is in the prototype (the packet sgVu0SendMicroCode sends, instructions 307 to 366; tools/ps2_vu.py prints it). a, b, c, d, e, t are the unit's vf4, vf2, vf5, vf10, vf6, vf7; acc its accumulator; f the value whose sign it kept.
@@ -702,7 +702,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `PoolVtNo2TexT_Data`: numbers of the rings' texture places, but not those in use; nobody uses the table, in the prototype either
 
 ## src/sh4/game/effect/particle/candlestick_fire.c
-- `TestPos0`, `TestPos1`: PC only, nobody uses them. They may also belong to a file of their own before this one (see cut_particle.c). Places: 612320 and 612330
+- `TestPos0`, `TestPos1`: not in the PS2 prototype, nobody uses them. They may also belong to a file of their own before this one (see cut_particle.c). Places: 612320 and 612330
 
 ## src/sh4/game/effect/particle/drop_liquid.c
 - Make_RippleLiquidOnFloor_Packet, the `default:` with an empty statement: a statement stood here that left no code, probably an error message
@@ -727,7 +727,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/event/3ldk0/ev_3ldk0_demo.c
 - `ev_3ldk0_goto_passageway(int arg)`: arg: nobody reads it, so the prototype's listing leaves it out; its name and type are ours. That it is there, the game shows twice: ev_3ldk0_etc.c pushes a 0 for it, and only with a constant argument is the function cheap enough for the compiler to put it inline in ev_3ldk0_rl00_200_end below, as the game has it (tools/compiler/il.py: cost 71 against the limit 74; without a parameter 76).
-- On the PC only: the ending with the saucer (ev_3ldk0_UFO; its functions' names are ours). Not on the PC under their own names: rl01_014_destruct (only returns 1, as many others); MemoryStackAlloc, MemoryStackSaveFree (inline). [ev_3ldk0_UFO: its address 0x61a328 stands nowhere in the program's file, so no table or code leads to it.]
+- Of the ending with the saucer the PS2 prototype has only the name of its event, ev_3ldk0_UFO; its functions' names are ours. Not on the PC under their own names: rl01_014_destruct (only returns 1, as many others); MemoryStackAlloc, MemoryStackSaveFree (inline). [ev_3ldk0_UFO: its address 0x61a328 stands nowhere in the program's file, so no table or code leads to it.]
 
 ## src/sh4/game/event/3ldk0/ev_3ldk0_demowake.c
 - `ev_wakedemo_common_end`, the seven static vectors and the angle: written inside this block: with its number (2) in their names the seven stand in the game's order (tools/order.py). The game has room for eight more vectors between vz and prot (fd1c60) that no code uses.
@@ -960,7 +960,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - pcCursorDispOff: name ours, PC only: WinMain calls it when the player goes back to the title. The game hands over an argument that miscCursorDispOff does not read. So miscCursorDispOff is declared with empty brackets, as the prototype's listing has it; a call with an argument to such a function stays a call, which is what the game shows. Whether it once had a parameter is not known.
 
 ## src/sh4/game/misc/misc_gameover.c
-- draw_game_over_str: the letters, drawn once; PC only. Name ours, chosen so that its `img` stands behind draw_game_over's as in the game (tools/order.py)
+- draw_game_over_str: the letters, drawn once; not in the PS2 prototype. Name ours, chosen so that its `img` stands behind draw_game_over's as in the game (tools/order.py)
 
 ## src/sh4/game/misc/misc_iexplanation.c
 - miscItemExplDisp_Box: the item box draws with this; the PC's linker keeps one copy of the two [the other is miscItemExplDisp_Menu]
@@ -1014,7 +1014,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - The prototype was a trial version for a show: what it had for that (one stage to choose, a notice, a second picture) is gone.
 - `param`: 1093a40.
 - `str_color` (ORDER): 1092898; the PC draws the line about the rights itself, in this color. Named after the prototype's `str_alpha`: its key puts it between particle_obj and fade_work, where the game has it (tools/order.py).
-- `draw_logo2_end`: PC only.
+- `draw_logo2_end`: not in the PS2 prototype.
 - `draw_rights`, `sgDmaDrawPathWait()` at its end (STAND-IN): an empty function; which one, cannot be told.
 - `TitleDrawMain`, `sel[selected]` with selected -1: sel lies at 655138 in the program; the 16 bytes before it are this file's three numbers of sh4.h (0.49, 1.0, 1.4427) and a 0. So sel[-1].nextstep is the bits of 1.0 and sel[-1].is_continue is 0: neither branch is taken. Read from work/sh4.exe.
 - `miscTitleNotice` (STAND-IN): The prototype's last function shows the notice before the title. The PC program does not have it, only, most likely, the room of its two statics (8 bytes at 1093ae8). What it did there is not written here.

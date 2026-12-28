@@ -31,6 +31,15 @@ typedef __declspec(align(16)) float sgMat4[4][4];
 #define EPSILON (1.0f / 65536.0f)                               /* "as good as nothing" */
 #define METER(m) ((m) / 0.005f)                                 /* lengths: one unit is 5 mm. The odd last digits (0.3 m is 60.000004) show the division */
 
+/* beyond which sides of the view a point lies, as the PS2's vector unit gives it (sg_emrender_sub.c, model3_sub.c) */
+#define CLIP_X_MAX 1
+#define CLIP_X_MIN 2
+#define CLIP_Y_MAX 4
+#define CLIP_Y_MIN 8
+#define CLIP_Z_MAX 0x10
+#define CLIP_Z_MIN 0x20
+#define CLIP_SIDES 0x3f                                         /* all of them */
+
 /* sg_vector.c */
 extern sgVec4 sg_vector_zero, sg_vector_unit_x, sg_vector_unit_y, sg_vector_unit_z, sg_vector_unit_w;
 /* sg_matrix.c */

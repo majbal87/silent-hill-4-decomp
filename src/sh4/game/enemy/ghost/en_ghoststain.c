@@ -17,7 +17,11 @@
 #define STAIN_FAR 1.7014118e38f
 #define SPOT_COLOR(strength) (ftoi(96.0f * (strength)) << 24 | 0x808080)        /* neutral, and at most three quarters opaque */
 
-/* the picture of each spot, a part of the texture (EnemyTexGhostStainParameterSet); 1, the smallest, is also used for the drops */
+/* pictures, parts of the texture (EnemyTexGhostStainParameterSet). 1 and 4 to 7 are the spots', 2 and 3 the drips' */
+#define TEX_DROP  1                         /* the smallest: a drop, or a small spot */
+#define TEX_STAIN 8                         /* 8 to 11: the four that lie over each other */
+
+/* the picture of each spot */
 static char spot_table[EN_STAIN_SPOT_MAX] = { 1, 1, 1, 4, 5, 1, 1, 6, 4, 7, 5, 1, 7, 4, 6, 1, 1, 6, 4, 7, 5, 1, 7, 4, 6 };
 /* for each spot the number of its drip; -1: none, at first. Drip 0 is never seen: the code asks for numbers above 0.
    BUG (original): one too few. For the last spot drip_tex_table[0] is read, so it shares drip 2 with the third spot. */
@@ -124,9 +128,9 @@ EnemyGhostStainWork *EnemyGhostStainConstruct(float *center, float *normal, int 
         pgs->alpha_add[i] = 0.0f;
     }
 
-    pgs->cylinder_mode = EnemyGetCylinderCenterPos(pgs->cylinder_center);
-    if (!pgs->cylinder_mode) {              /* never a drum: EnemyGetDrumCenterPos always returns 0 */
-        if (EnemyGetDrumCenterPos(pgs->cylinder_center, pgs->drum_center_line, center)) pgs->cylinder_mode = 2;
+    pgs->cylinder_mode = EnemyGetCylinderCenterPos(pgs->cylinder_center);       /* 1 or 0: EN_STAIN_ON_CYLINDER or EN_STAIN_ON_PLANE */
+    if (pgs->cylinder_mode == EN_STAIN_ON_PLANE) {      /* never a drum: EnemyGetDrumCenterPos always returns 0 */
+        if (EnemyGetDrumCenterPos(pgs->cylinder_center, pgs->drum_center_line, center)) pgs->cylinder_mode = EN_STAIN_ON_DRUM;
     }
     if (pgsp) {
         pgsp->cylinder_mode = pgs->cylinder_mode;
@@ -196,7 +200,8 @@ static void EnemyGhostStainHandle(sfObj *obj)
                 pgs->attack = 0;
                 pgs->attack_wait = 0.5f;
             } else {
-                if (!pgs->attack) pgs->attack = EnemyBattleAttackStartDirect(obj, BAK_GHOSTSTAIN_FLICK, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 1);
+                if (!pgs->attack) pgs->attack = EnemyBattleAttackStartDirect(obj, BAK_GHOSTSTAIN_FLICK, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE,
+                                                                             EN_ATTACK_DIR_NONE);
                 if (pgs->attack) EnemyBattleAttackChangePosDirect(pgs->attack, pgs->center, s);
             }
             d *= 10.0f;
@@ -347,7 +352,7 @@ static void outbreak_spot(EnemyGhostStainWork *pgs)
     pgsp = pgs->spot;
     n = pgsp->appear_spot;
     sn = spot_table[n];
-    if (sn == 1) d = 1.0f + 1.5f * sgMathRandF();
+    if (sn == TEX_DROP) d = 1.0f + 1.5f * sgMathRandF();
     else d = 1.0f + 0.1f * sgMathRandFs();
     d *= 0.65f;
     dm = sgMathSqrtF(sgSquareSum2(EnemyTexGhostStainGetHeight(sn), EnemyTexGhostStainGetWidth(sn)));
@@ -437,7 +442,7 @@ static void EnemyGhostStainDraw(sfObj *obj)
     pgs = obj->work_pt0;
     if (pgs->spot_type == EN_STAIN_TYPE_ONLY_SPOTS) return;
     EnemySystemPrepare();
-    for (i = 0; i < 4; i++) EnemyTexGhostStainParameterSet(&tex[i], i + 8);
+    for (i = 0; i < 4; i++) EnemyTexGhostStainParameterSet(&tex[i], i + TEX_STAIN);
     sgVectorCopy(pos, pgs->center);
     dr = pgs->double_range;
     sgVectorCopy(nom, pgs->normal);
@@ -452,10 +457,10 @@ static void EnemyGhostStainDraw(sfObj *obj)
         default:
             EnemyEffectDrawTexture(pos, nom, pgs->width, pgs->height, EN_STAIN_DIV, EN_STAIN_DIV, pgs->alpha, tex, 4);
             break;
-        case 1:
+        case EN_STAIN_ON_CYLINDER:
             EnemyEffectDrawTextureOnCylinder(pos, nom, pgs->cylinder_center, pgs->width, pgs->height, EN_STAIN_DIV, EN_STAIN_DIV, pgs->alpha, tex, 4);
             break;
-        case 2:
+        case EN_STAIN_ON_DRUM:
             EnemyEffectDrawTextureOnDrum(pos, nom, pgs->cylinder_center, pgs->drum_center_line, pgs->width, pgs->height, EN_STAIN_DIV, EN_STAIN_DIV,
                                          pgs->alpha, tex, 4);
             break;
@@ -480,8 +485,9 @@ void EnemyGhostStainDisappear(EnemyGhostStainWork *pgs)
 }
 
 /* One frame of the second object: the drips run down, 5 cm a second and slower at the end; while the stain disappears, each spot, drip and drop has
-   its own time: below 0 it fades, for disappear_time. Those of EN_STAIN_TYPE_ONLY_SPOTS stay, unseen, until
-   EnemyGhostStainDestruct, which the ghost in room 302 never calls. */
+   its own time: below 0 it fades, for disappear_time. Those of EN_STAIN_TYPE_ONLY_SPOTS stay, unseen, until EnemyGhostStainDestruct. The haunting
+   ghost of room 302 (en_wall_ghost.c) never calls it, so its spots stay until the scene ends; the ghost of the demo there (en_effect_demo_ghost.c)
+   does. */
 // PC 0x00486a80
 static void EnemyGhostSpotHandle(sfObj *obj)
 {
@@ -592,10 +598,10 @@ static void EnemyGhostSpotDraw(sfObj *obj)
         default:
             sgVectorCopy(vec, pgsp->normal);
             break;
-        case 1:
+        case EN_STAIN_ON_CYLINDER:
             EnemyCalcCylinderCurvePoint(tpos, vec, tpos, pgsp->center_org, pgsp->cylinder_center);
             break;
-        case 2:
+        case EN_STAIN_ON_DRUM:
             EnemyCalcDrumCurvePoint(tpos, vec, tpos, pgsp->center_org, pgsp->cylinder_center, pgsp->drum_center_line);
             break;
         }
@@ -633,7 +639,7 @@ static void EnemyGhostSpotDraw(sfObj *obj)
     }
 
     n = pgsp->appear_drop;
-    EnemyTexGhostStainParameterSet(&tex, 1);
+    EnemyTexGhostStainParameterSet(&tex, TEX_DROP);
     for (i = 0; i < n; i++) {
         if (pgsp->drop_pos[i][3] < STAIN_FAR) {
             t = (float)pgsp->timer3[i] * (1.0f / STAIN_TIME);

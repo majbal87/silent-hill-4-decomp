@@ -5,8 +5,17 @@
 #define EN_PICKGIRL_H
 #include "en_ghost.h"
 
+/* EnemyObjType: also the model (en_modeldata.c) */
+#define PICKGIRL_TYPE_CYNTHIA 0             /* the one with the long hair */
+#define PICKGIRL_TYPE_NO_HAIR 1             /* another ghost */
+#define PICKGIRL_MODEL_HAIR   2             /* added to the type: the model of its hair. Only CYNTHIA has one */
+
 /* ---------------------------------------------------------------- en_pickgirl_hair.c. The hair is a model of its own on the ghost's skeleton,
    in two objects: one draws it, the other only writes its depth. Its bones hang in four lines that are moved here, bone by bone */
+/* EnemyPickgirlHairWork.move_mode */
+#define PICKGIRL_HAIR_HANGS   0
+#define PICKGIRL_HAIR_SINKS   1             /* sinks down slowly: while she holds the player */
+#define PICKGIRL_HAIR_REACHES 2             /* for its target, a place in the world */
 #define PICKGIRL_HAIR_LINES 4               /* By the names of their tables: 0, 1: behind, right and left; 2, 3: in front */
 typedef struct {                            /* one bone of a line, in the world */
     float pos[3];                           /* 00 */
@@ -25,7 +34,7 @@ typedef struct {                            /* the bones of one line, from the h
 typedef struct {                            /* one line */
     EnemyPickgirlHairData *data_list;       /* 0 */
     EnemyPickgirlHairList *hair_list;       /* 4 */
-    float move_mode;                        /* 8 0: hangs, 1: sinks down slowly, 2: reaches for its target */
+    float move_mode;                        /* 8 a PICKGIRL_HAIR_...: HANGS, SINKS or REACHES */
 } EnemyPickgirlHairWork;                    /* 0xc bytes */
 typedef struct {
     sfObj *myobj;                           /* 00 holds the memory too; more objects, if they are needed, are linked through work_pt1 */

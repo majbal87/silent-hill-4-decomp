@@ -17,8 +17,8 @@ _EventDriver ev_last0_ls01_218 = {
 static int ev_last0_ls01_218_end(sfObj *obj)
 {
     sgVec4 ppos = { -10.0f, -17.0f, 560.0f, 0.0f };
-    PlayerSetLocalPos(ppos, 0);
-    PlayerSetAngleY(0.0f, 0);
+    PlayerSetLocalPos(ppos, PLAYER_HENRY);
+    PlayerSetAngleY(0.0f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
 
@@ -34,8 +34,8 @@ _EventDriver ev_last0_ls02_050 = {
 static int ev_last0_ls02_050_end(sfObj *obj)
 {
     sgVec4 ppos = { -1470.0f, 18.0f, 840.0f, 0.0f };
-    PlayerSetLocalPos(ppos, 0);
-    PlayerSetAngleY(0.838f, 0);
+    PlayerSetLocalPos(ppos, PLAYER_HENRY);
+    PlayerSetAngleY(0.838f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
 
@@ -96,13 +96,18 @@ static int ev_last0_ls02_219_init(sfObj *obj)
 static int ev_last0_ls02_219_exec()
 {
     if (sfFilterAutoFadeCheckEnd()) {
-        GameSetNextSceneDoor(1, 0);
+        GameSetNextSceneDoor(SCENE_LS01_ARRIVAL, 0);
         return 1;
     }
     return 0;
 }
 
-/* the ending (once EVENT_WALTER_KNOCKED_DOWN is set): the film of the ending reached, then film 6 */
+/* the ending (once EVENT_WALTER_KNOCKED_DOWN is set): the film of the ending reached, then the staff roll */
+#define ENDING_STEP_BEGIN 0                     /* sfObj.step: the sounds are to stop, ... */
+#define ENDING_STEP_SILENCE 1                   /* ... and it waits until they have */
+#define ENDING_STEP_FILMS 2
+#define ENDING_STEP_CLEAR 3                     /* the game is finished */
+#define ENDING_STEP_END 4
 static int ev_last0_ls01_ending_trg();
 static int ev_last0_ls01_ending_init();
 static int ev_last0_ls01_ending_exec(sfObj *obj);
@@ -124,7 +129,7 @@ static int ev_last0_ls01_ending_init()
 }
 
 // PC 0x004e4a20
-static int ev_last0_ls01_ending_exec(sfObj *obj) { return obj->step == 4; }
+static int ev_last0_ls01_ending_exec(sfObj *obj) { return obj->step == ENDING_STEP_END; }
 
 // PC 0x004e4a40
 static int ev_last0_ls01_ending_draw(sfObj *obj)
@@ -132,25 +137,25 @@ static int ev_last0_ls01_ending_draw(sfObj *obj)
     int epi;
 
     switch (obj->step) {
-    case 0:
+    case ENDING_STEP_BEGIN:
         sfSdPause(SD_PAUSE_MOVIE);
         sfFilterAutoFadeSetCurrent(0x80);
         obj->step++;
         break;
-    case 1:
+    case ENDING_STEP_SILENCE:
         if (adxSoundStopWait()) obj->step++;
         sfFilterAutoFadeSetCurrent(0x80);
         break;
-    case 2:
+    case ENDING_STEP_FILMS:
         epi = EventEpilogueID();
         switch (epi) {
-        case 2:
+        case EPILOGUE_MOTHER:
             MoviePlay(MOVIE_ENDING_MOTHER);
             break;
-        case 3:
+        case EPILOGUE_EILEEN:
             MoviePlay(MOVIE_ENDING_EILEEN);
             break;
-        case 4:
+        case EPILOGUE_SACRAMENTS:
             MoviePlay(MOVIE_ENDING_SACRAMENTS);
             break;
         default:
@@ -160,7 +165,7 @@ static int ev_last0_ls01_ending_draw(sfObj *obj)
         MoviePlay(MOVIE_STAFF_ROLL);
         obj->step++;
         break;
-    case 3:
+    case ENDING_STEP_CLEAR:
         sfSdPause(SD_PAUSE_END);
         sfFilterAutoFadeSetCurrent(0x80);
         GameSetGameClear();

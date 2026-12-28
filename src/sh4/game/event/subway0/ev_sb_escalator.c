@@ -37,6 +37,11 @@ static unsigned char down_skh[14] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 
 
 #define ESCALATOR_SPEED METER(0.5f)             /* in a second, along the floor */
 
+/* sfObj.kind of the escalators, as the scenes' lists give it; the other of each pair has kind 1 */
+#define SB07_KIND_UP 0
+#define SB13_KIND_DOWN 0
+#define SB14_KIND_DOWN 0                        /* scene 22 too */
+
 static int dummy_trgchk(sfObj *obj) { return 1; }
 static int dummy_construct(sfObj *obj) { return 1; }
 static int Sb07MoveExec(sfObj *obj);
@@ -102,13 +107,12 @@ void Sb01EscalatorDraw(sfObj *obj)
     sfCharacterDraw(&((EscalatorWork *)obj->work_pt0)->chara);
 }
 
-/* These, for scenes 7, 14 and 22, only choose the files, by obj->kind; exec, draw and end are those of scene 1. In scene 7 kind 0 goes up, in scenes
-   14 and 22 kind 0 goes down. */
+/* These, for scenes 7, 14 and 22, only choose the files, by obj->kind; exec, draw and end are those of scene 1. */
 // PC 0x004ed9c0
 int Sb07EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return 1;
-    if (obj->kind == 0) EscalatorConstruct(obj, ARC(0x7b, 6), ARC(0x7b, 10), ARC(0x7b, 8));
+    if (obj->kind == SB07_KIND_UP) EscalatorConstruct(obj, ARC(0x7b, 6), ARC(0x7b, 10), ARC(0x7b, 8));
     else EscalatorConstruct(obj, ARC(0x7b, 5), ARC(0x7b, 9), ARC(0x7b, 7));
     return 1;
 }
@@ -130,7 +134,7 @@ static int Sb07MoveExec(sfObj *obj)
         }
         PlayerUIMoveOver(PI / 2.0f, move);
     }
-    if (gamew.scene != 7) rtv = 1;
+    if (gamew.scene != SCENE_SB07_ESCALATOR_TOP) rtv = 1;
     return rtv;
 }
 
@@ -138,7 +142,7 @@ static int Sb07MoveExec(sfObj *obj)
 void Sb14EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == 0) EscalatorConstruct(obj, ARC(0x82, 6), ARC(0x82, 10), ARC(0x82, 8));
+    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(0x82, 6), ARC(0x82, 10), ARC(0x82, 8));
     else EscalatorConstruct(obj, ARC(0x82, 5), ARC(0x82, 9), ARC(0x82, 7));
 }
 
@@ -146,7 +150,7 @@ void Sb14EscalatorConstruct(sfObj *obj)
 void Sb22EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == 0) EscalatorConstruct(obj, ARC(0x8a, 6), ARC(0x8a, 10), ARC(0x8a, 8));
+    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(0x8a, 6), ARC(0x8a, 10), ARC(0x8a, 8));
     else EscalatorConstruct(obj, ARC(0x8a, 5), ARC(0x8a, 9), ARC(0x8a, 7));
 }
 
@@ -166,7 +170,7 @@ static int Sb14MoveExec(sfObj *obj)
         }
         PlayerUIMoveOver(-PI / 2.0f, move);
     }
-    if (gamew.scene == 13) rtv = 1;
+    if (gamew.scene == SCENE_SB13_ESCALATOR) rtv = 1;
     return rtv;
 }
 
@@ -198,12 +202,11 @@ static void LongEscalatorConstruct(sfObj *obj, unsigned int model_id, unsigned i
     }
 }
 
-/* obj->kind 0: the one that goes down, else the one that goes up */
 // PC 0x004edcd0
 void Sb13LongEscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == 0) LongEscalatorConstruct(obj, ARC(0x81, 6), ARC(0x81, 8), ARC(0x81, 14), ARC(0x81, 12));
+    if (obj->kind == SB13_KIND_DOWN) LongEscalatorConstruct(obj, ARC(0x81, 6), ARC(0x81, 8), ARC(0x81, 14), ARC(0x81, 12));
     else LongEscalatorConstruct(obj, ARC(0x81, 5), ARC(0x81, 7), ARC(0x81, 13), ARC(0x81, 11));
 }
 
@@ -226,7 +229,7 @@ void Sb13LongEscalatorDraw(sfObj *obj)
 
     if (!obj) return;
     wk = (LongEscalatorWork *)obj->work_pt0;
-    if (obj->kind == 0) {
+    if (obj->kind == SB13_KIND_DOWN) {
         skh = down_skh;
         num = 14;
     } else {
@@ -252,12 +255,12 @@ void Sb13LongEscalatorDestruct(sfObj *obj)
     sfCharacterDestruct(&wk->bone);
 }
 
-/* Does nothing: the switch is empty, and nothing uses the two places. (upper_pos is near the lower end, and
+/* Does nothing: the switch is empty. (upper_pos is near the lower end, and
    lower_pos near the upper one: y points down.) */
 // PC 0x004eddf0
 static int Sb13MoveConstruct(sfObj *obj)
 {
-    static sgVec4 upper_pos = { -400.0f, -75.0f, -180.0f, 0.0f };
+    static sgVec4 upper_pos = { -400.0f, -75.0f, -180.0f, 0.0f };     /* never read, nor is the next */
     static sgVec4 lower_pos = { -16445.0f, -8100.0f, 180.0f, 0.0f };
 
     if (!obj) return 1;
@@ -302,7 +305,7 @@ static int Sb13MoveExec(sfObj *obj)
         PlayerUIMoveByForce(dir, ESCALATOR_SPEED);
         EileenMoveByForceV(eil_dir, eil_sp);
     }
-    if (gamew.scene != 13) rtv = 1;
+    if (gamew.scene != SCENE_SB13_ESCALATOR) rtv = 1;
     return rtv;
 }
 

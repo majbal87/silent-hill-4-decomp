@@ -45,6 +45,31 @@ enum {
 };
 enum { MENU_BEGIN, MENU_FADE_IN, MENU_WAIT, MENU_EXEC, MENU_CONFIRM, MENU_FADE_OUT };
 enum { CONFIRM_CHECK, CONFIRM_ASK, CONFIRM_WAIT, CONFIRM_END = 100 };
+/* of opt_tex_load */
+#define TEX_STEP_LOAD 0
+#define TEX_STEP_WAIT 1
+/* of opt_Select */
+#define SELECT_STEP_WAIT  0                     /* for the player */
+#define SELECT_STEP_MOVED 1                     /* another line is chosen */
+/* of opt_Change */
+#define CHANGE_STEP_BEGIN 0
+#define CHANGE_STEP_SLIDE 1
+#define CHANGE_STEP_END   2
+/* of opt_Exec */
+#define EXEC_STEP_INIT   0
+#define EXEC_STEP_SELECT 1
+#define EXEC_STEP_CHANGE 2                      /* the page turns */
+/* of opt_FadeIn */
+#define FADE_IN_STEP_INIT 0
+#define FADE_IN_STEP_RUN  1
+
+/* OptMng.active_change_flag: why the page changes */
+#define TURN_BY_ARROW 1                         /* the arrows at the top, or the keys for them (SF_PAD_L1, SF_PAD_R1) */
+#define TURN_BY_LINE  2                         /* a line of the menu; never */
+
+/* what opt_Confirm returns; 0: not decided yet */
+#define CONFIRM_LEAVE 1
+#define CONFIRM_BACK  (-1)                      /* back into the menu */
 
 enum { ADJUST_BRIGHTNESS = 1, ADJUST_GAMMA };   /* screen_adjust_kind */
 enum { SOUND_MONO, SOUND_STEREO, SOUND_DOLBY }; /* MiscOption.sound, as OUTPUT_... in pc_sound.h */
@@ -114,7 +139,7 @@ typedef struct {
     OptItem *cur_item;                          /* 0ac */
     MiscOption option_val;                      /* 0b0 the options in force */
     MiscOption pre_option_val;                  /* 0d4 as they were when the menu was opened */
-    int active_change_flag;                     /* 0f8 why the page changes. 1: the arrows at the top; 2: a line of the menu, never */
+    int active_change_flag;                     /* 0f8 TURN_... */
     int active;                                 /* 0fc the page, PAGE_... */
     int next_active;                            /* 100 */
     int dir;                                    /* 104 where the pages move, -1: to the left */
@@ -254,7 +279,7 @@ OptItem option3_item[OTHERS_NUM] = {
 /* the options at the very first start, when there is no save file */
 const MiscOption def_option = {
     { 0, 0 },                                   /* screen_pos */
-    2, 1, 1, 1,                                 /* head_motion on, hide_gauge, hide_icon, vibration */
+    HEAD_MOTION_ON, 1, 1, 1,                    /* head_motion, hide_gauge, hide_icon, vibration */
     SOUND_DOLBY, VOLUME_MAX, VOLUME_MAX,        /* sound, bgm_vol, se_vol */
     0, 4,                                       /* keyconf, brightness */
     LANGUAGE_ENGLISH, 1, 0, 1,                  /* language, subtitles, blood_col red, noise_eff */
@@ -864,10 +889,10 @@ static int opt_tex_load(void)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case TEX_STEP_LOAD:
         if (sfFileLoadToAddr(OPTION_TEX, game_memory) == 0) miscStepUp();
         break;
-    case 1:
+    case TEX_STEP_WAIT:
         if (sfFileWait(1) == 1) rtv = 1;
         break;
     }
@@ -1042,7 +1067,7 @@ static int opt_Select(OptMng *mng, OptPage *m, OptItem *opt_item)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:                                     /* waits for the player */
+    case SELECT_STEP_WAIT:                      /* waits for the player */
         m->id = sfMenuGetId(&m->menu);
         if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
             sfMenuSetCurSelId(&m->menu, exit_no[mng->active]);
@@ -1050,7 +1075,7 @@ static int opt_Select(OptMng *mng, OptPage *m, OptItem *opt_item)
             rtv = SELECT_END;
         } else if ((mouseLeftPressed() && (mouseInLeftArrow() || mouseInRightArrow())) || (trig_menu & (SF_PAD_L1 | SF_PAD_R1))) {
             /* the arrows at the top: the next page or the one before; past the last comes the first */
-            mng->active_change_flag = 1;
+            mng->active_change_flag = TURN_BY_ARROW;
             if (mouseInRightArrow() || (trig_menu & SF_PAD_R1)) {
                 mng->dir = -1;
                 mng->next_active = mng->active + 1;
@@ -1108,7 +1133,7 @@ static int opt_Select(OptMng *mng, OptPage *m, OptItem *opt_item)
                 item = &opt_item[m->id];
                 switch (item->change(&mng->option_val, item->MesId_val_num)) {
                 case CHANGE_PAGE:               /* never reached: no change function returns it any more */
-                    mng->active_change_flag = 2;
+                    mng->active_change_flag = TURN_BY_LINE;
                     rtv = SELECT_PAGE;
                     break;
                 case CHANGE_KEYCONF:
@@ -1174,11 +1199,11 @@ static int opt_Select(OptMng *mng, OptPage *m, OptItem *opt_item)
             }
         }
         break;
-    case 1:                                     /* a frame later: the newly chosen line shakes */
+    case SELECT_STEP_MOVED:                     /* a frame later: the newly chosen line shakes */
         m->id = selected_id;
         miscOptSetBuruCnt(opt_item, m->num, selected_id);
         mng->expl_timer = 0;
-        miscStepSet(0);
+        miscStepSet(SELECT_STEP_WAIT);
         break;
     }
     miscStepPop();
@@ -1204,8 +1229,8 @@ static int opt_Change(OptMng *mng)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
-        if (mng->active_change_flag == 2) {     /* never. There are still the texts "Go to Option 2" and "Go to Option 1", 0x2d and 0x2e */
+    case CHANGE_STEP_BEGIN:
+        if (mng->active_change_flag == TURN_BY_LINE) {  /* never. There are still the texts "Go to Option 2" and "Go to Option 1", 0x2d and 0x2e */
             if (mng->active == PAGE_VIDEO_SOUND) {
                 mng->next_active = PAGE_CONTROL;
                 mng->dir = -1;
@@ -1228,7 +1253,7 @@ static int opt_Change(OptMng *mng)
         sfSeSysCallEx(SE_PAGE_TURN);
         miscStepUp();
     /* fall through */
-    case 1:
+    case CHANGE_STEP_SLIDE:
         ratio = get_ratio(mng->slide_cnt, SLIDE_TIME);
         slide_ofs_x = ratio * sfSysEnvDrawBufferWidth() * dir;
         ratio = get_ratio(mng->slide_cnt, SLIDE_TIME);
@@ -1243,7 +1268,7 @@ static int opt_Change(OptMng *mng)
         }
         opt_MenuDraw(mng, dst_active, dst_opt, dst_item, dst_slide_ofs_x);
         break;
-    case 2:
+    case CHANGE_STEP_END:
         slide_ofs_x = 0;
         opt_item = next_item[mng->active];
         miscOptSetBuruCnt(opt_item, mng->opt[mng->active].num, buru_menu_id);
@@ -1270,11 +1295,11 @@ static int opt_Exec(OptMng *mng)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case EXEC_STEP_INIT:
         miscOptClearAllBuruCnt(opt_item, m->num);
         miscStepUp();
     /* fall through */
-    case 1:                                     /* the player chooses and changes */
+    case EXEC_STEP_SELECT:                      /* the player chooses and changes */
         sel_id = sfMenuGetId(&m->menu);
         switch (opt_Select(mng, m, opt_item)) {
         case SELECT_END: rtv = NEXT_END; break;
@@ -1285,8 +1310,8 @@ static int opt_Exec(OptMng *mng)
         }
         expl_ok = 1;
         break;
-    case 2:                                     /* the page turns; no explanation */
-        if (opt_Change(mng)) miscStepSet(1);
+    case EXEC_STEP_CHANGE:                      /* the page turns; no explanation */
+        if (opt_Change(mng)) miscStepSet(EXEC_STEP_SELECT);
         break;
     }
     miscStepPop();
@@ -1325,7 +1350,7 @@ static int opt_Confirm(OptMng *mng)
     switch (miscStepGet()) {
     case CONFIRM_CHECK:
         if (miscOptionIsChangeAll(mng)) miscStepUp();
-        else rtv = 1;
+        else rtv = CONFIRM_LEAVE;
         break;
     case CONFIRM_ASK:
         back_to_option = 0;
@@ -1340,9 +1365,9 @@ static int opt_Confirm(OptMng *mng)
             sfSeSysCallEx(SE_CANCEL);
         } else if (MessageStatusCheck() == MES_STATUS_SELECT_END) {
             selected_id = MessageNowSelect();
-            if (selected_id == 1) {             /* No */
+            if (selected_id == MES_ANSWER_NO) {
                 mng->canceled_flag = 1;
-            } else if (selected_id == 0) {      /* Yes. In the save file only the options are replaced */
+            } else if (selected_id == MES_ANSWER_YES) {         /* in the save file only the options are replaced */
                 resolution_at_start = 0;
                 pcResolutionToSystem(mng->option_val.resolution);
                 if (saveMakeFile()) {
@@ -1358,8 +1383,8 @@ static int opt_Confirm(OptMng *mng)
         break;
     case CONFIRM_END:
         sfMenuDestruct(&select);
-        if (back_to_option) rtv = -1;
-        else rtv = 1;
+        if (back_to_option) rtv = CONFIRM_BACK;
+        else rtv = CONFIRM_LEAVE;
         break;
     }
     miscStepPop();
@@ -1418,10 +1443,10 @@ static int opt_Main(OptMng *mng)
         break;
     case MENU_CONFIRM:
         switch (opt_Confirm(mng)) {
-        case 1:
+        case CONFIRM_LEAVE:
             miscStepUp();
             break;
-        case -1:
+        case CONFIRM_BACK:
             miscStepSet(MENU_EXEC);
             break;
         }
@@ -1467,11 +1492,11 @@ static int opt_FadeIn(void)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case FADE_IN_STEP_INIT:
         depth = FADE_MAX;
         miscStepUp();
     /* fall through */
-    case 1:
+    case FADE_IN_STEP_RUN:
         depth -= FADE_SPEED;
         if (depth <= 0) {
             depth = 0;
@@ -1597,7 +1622,7 @@ void miscOptionWorkSave(MiscOption *dst) { miscOptionCopy(dst, &option_mng.optio
 // PC 0x00524680
 void miscOptionStepInit(void) { miscStepInit(); }
 
-/* The whole options screen; called in every frame until it returns 1. mode 0: from the title, 1: from the pause, where the game's picture then comes
+/* The whole options screen; called in every frame until it returns 1. mode: OPTION_FROM_TITLE, or OPTION_FROM_PAUSE, where the game's picture then comes
    back out of the dark. The buttons, brightness and gamma have screens of their own, each of which returns 1 when the player leaves it. */
 // PC 0x00526be0
 int miscOptionMain(int mode)
@@ -1643,7 +1668,7 @@ int miscOptionMain(int mode)
         break;
     case MAIN_CLOSE:
         if (opt_Destruct(&option_mng)) {
-            if (mode == 0) rtv = 1;
+            if (mode == OPTION_FROM_TITLE) rtv = 1;
             else miscStepUp();
         }
         break;
@@ -1787,7 +1812,7 @@ static int change_sound(MiscOption *opt, int num)
     unsigned int trig = sfPadGetTriggerForMenu(0);
 
     if (ENTER || CLICK_LEFT || CLICK_RIGHT || (trig & (SF_PAD_LEFT | SF_PAD_RIGHT))) {
-        if ((trig & SF_PAD_LEFT) || CLICK_LEFT) opt->sound = (opt->sound + 2) % num;
+        if ((trig & SF_PAD_LEFT) || CLICK_LEFT) opt->sound = (opt->sound + 2) % num;           /* one back: num is 3 */
         else opt->sound = (opt->sound + 1) % num;
         sdOutputMono(opt->sound);
         sfSeSysCallEx(SE_CHANGE);

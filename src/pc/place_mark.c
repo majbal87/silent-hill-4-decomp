@@ -5,7 +5,7 @@
 #include "stage_picture.h"
 
 static int unused_6a7d80[2] = { 0 };       /* nothing uses the program's first 8 bytes without a value; what stood there, and whether in this file, is not known. The name is a placeholder of ours */
-int place_mark = 0;                         /* 6a7d88  1: the title; a stage: its number + 2 */
+int place_mark = 0;                         /* 6a7d88  PLACE_MARK_TITLE, or a stage's number + 2 */
 
 // PC 0x00402590
 void placeMarkSet(int place) { place_mark = place; }

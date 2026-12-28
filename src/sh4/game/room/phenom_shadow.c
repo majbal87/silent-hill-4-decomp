@@ -6,6 +6,14 @@
 #include "game_room.h"
 #include "sys_storage.h"
 
+#define SE_SHADOW               0xcac4          /* sounds on and on while it is there */
+#define SHADOW_ANIME_USUAL      PHENOM_FILE2(5)
+/* the steps of PhenomShadowMain */
+#define SHADOW_STEP_START       1
+#define SHADOW_STEP_USUAL       2               /* its usual animation */
+#define SHADOW_STEP_CHOOSE      3               /* one of two others */
+#define SHADOW_STEP_OTHER       4               /* that one, once */
+
 static sgVec4 lit_dirction = { 0.0f, 1.0f, 1.0f, 0.0f };        /* "dirction" is the developers' */
 static sgVec4 lit_color = { 0.5f, 0.5f, 0.5f, 0.0f };
 static sgVec4 lit_pos = { 430.0f, -100.0f, -400.0f, 0.0f };
@@ -46,7 +54,7 @@ static void PhenomShadowMain(sfObj *obj)
 {
     PhenomObj *ppptr = (PhenomObj *)obj->work_pt0;
     PhenomWork *pptr = GetPhenomWork(ppptr->n);
-    int level = pptr->level;
+    int level = pptr->level;                    /* never read */
     int stat = pptr->stat;
     sfCharacter *chara = &ppptr->chara;
     sgAnime *anm = sfCharacterAnime(chara);
@@ -58,16 +66,16 @@ static void PhenomShadowMain(sfObj *obj)
         last_pos[1] += 10000.0f;                /* out of sight, 50 m below */
         break;
     case PHENOM_STAT_ON:
-        PhenomCallLoopSound(ppptr, 0xcac4, 0.0f);
+        PhenomCallLoopSound(ppptr, SE_SHADOW, 0.0f);
         PhenomChangeLoopSound(ppptr);
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             if (ppptr->timer++ >= 4) obj->step++;
             break;
-        case 1:
+        case SHADOW_STEP_START:
             obj->step++;
             break;
-        case 2:                                 /* its usual animation. At the beginning of it one frame in eight leads to another one */
+        case SHADOW_STEP_USUAL:                 /* at the beginning of it one frame in eight leads to another one */
             if (sgAnimeCurrentFloatFrame(anm) < 1.0f) {
                 if ((sgMathRandI() & 7) == 0) {
                     obj->step++;
@@ -75,17 +83,17 @@ static void PhenomShadowMain(sfObj *obj)
                 }
             }
             break;
-        case 3:                                 /* one of two others, once */
+        case SHADOW_STEP_CHOOSE:
             switch (sgMathRandI() & 1) {
             case 0: PhenomAnimeSet(chara, PHENOM_FILE2(6)); break;
             case 1: PhenomAnimeSet(chara, PHENOM_FILE2(7)); break;
             }
             obj->step++;
             break;
-        case 4:                                 /* when it begins again: back to the usual one */
+        case SHADOW_STEP_OTHER:                 /* when it begins again: back to the usual one */
             if (sgAnimeCurrentFloatFrame(anm) < 1.0f) {
-                PhenomAnimeSet(chara, PHENOM_FILE2(5));
-                obj->step = 2;
+                PhenomAnimeSet(chara, SHADOW_ANIME_USUAL);
+                obj->step = SHADOW_STEP_USUAL;
             }
             break;
         }
@@ -95,7 +103,7 @@ static void PhenomShadowMain(sfObj *obj)
         PhenomShadowSetLight();
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         PhenomStopLoopSound(ppptr);
         PhenomShadowRemoveLight();
         last_pos[1] += 10000.0f;
@@ -128,5 +136,5 @@ void PhenomShadowInit(int n)
     sfCharacterSetTrans(chara, ppptr->pos0);
     sfCharacterSetShadowModel(chara, sfFileArcGetAddress(PHENOM_FILE2(4)));
     GameObjEntryCharacter(optr, chara);
-    PhenomAnimeSet(chara, PHENOM_FILE2(5));
+    PhenomAnimeSet(chara, SHADOW_ANIME_USUAL);
 }

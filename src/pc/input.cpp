@@ -27,23 +27,40 @@ extern "C" {
 }
 
 /* The codes of a game pad's parts (pc_input.h). The codes of the keys are DirectInput's own names, DIK_... */
-#define PAD_DIR(n)     (0x2000 | (n))               /* the direction pad */
+#define PAD_DIR_BYTE   0x20                         /* the high byte of the direction pad's codes */
+#define PAD_DIR(n)     (PAD_DIR_BYTE << 8 | (n))    /* the direction pad */
 #define DIR_UP    1
 #define DIR_RIGHT 2
 #define DIR_DOWN  3
 #define DIR_LEFT  4
-#define PAD_LOW(axis)  ((axis) << 8 | 1)            /* an axis pushed to its low end: left or up */
-#define PAD_HIGH(axis) ((axis) << 8 | 3)            /* to its high end: right or down */
+#define END_LOW   1                                 /* an axis pushed to its low end: left or up */
+#define END_HIGH  3                                 /* to its high end: right or down */
+#define PAD_LOW(axis)  ((axis) << 8 | END_LOW)
+#define PAD_HIGH(axis) ((axis) << 8 | END_HIGH)
 #define AXIS_LX 0x00                                /* the left stick */
 #define AXIS_LY 0x04
 #define AXIS_RY 0x08                                /* the right stick */
 #define AXIS_RX 0x14
-#define PAD_BUTTON(n)  (((n) + 0x30) << 8 | 0x80)
+#define PAD_FIRST_BUTTON 0x30                       /* the high byte of button 0's code */
+#define PAD_BUTTON_BYTE  0x80                       /* the low byte of every button's */
+#define PAD_BUTTON(n)  (((n) + PAD_FIRST_BUTTON) << 8 | PAD_BUTTON_BYTE)
 /* The code of an axis is its offset in DIJOYSTATE2. But 08 and 14 are the offsets of lZ and lRz, while the values are read from lRy and lRx. Perhaps
    the program was changed by hand there (docs/hand-edits.md, "only suspected"). */
 
 #define AXIS_RANGE  1000                            /* an axis gives -1000 to 1000 (setRange) ... */
 #define AXIS_PUSHED 300                             /* ... and counts as pushed beyond 300 */
+
+/* What DirectInput gives: in the byte of a key or button this bit is set while it is down; the direction pad is an angle in hundredths of a degree,
+   0 is up, and goes on to the right. Any other value than these eight counts as not pressed. */
+#define IS_DOWN        0x80
+#define POV_UP         0
+#define POV_UP_RIGHT   4500
+#define POV_RIGHT      9000
+#define POV_DOWN_RIGHT 13500
+#define POV_DOWN       18000
+#define POV_DOWN_LEFT  22500
+#define POV_LEFT       27000
+#define POV_UP_LEFT    31500
 
 MouseState mouse = { 1 };              /* 5ff268 */
 MouseState mouse_before = { 1 };       /* 5ff298 */
@@ -863,16 +880,16 @@ void Input::padAxis(int value, int *last, u8 axis)
     int v = value;
 
     if (value > -AXIS_PUSHED && value < AXIS_PUSHED) v = 0;
-    else if (value < -AXIS_PUSHED) end = 1;
-    else if (value > AXIS_PUSHED) end = 3;
+    else if (value < -AXIS_PUSHED) end = END_LOW;
+    else if (value > AXIS_PUSHED) end = END_HIGH;
     if (*last == v) return;
     if (end) {
         padButton(MAKEWORD(end, axis), 0);
         *last = v;
     } else if (*last) {
         *last = 0;
-        padButton(MAKEWORD(1, axis), 1);
-        padButton(MAKEWORD(3, axis), 1);
+        padButton(MAKEWORD(END_LOW, axis), 1);
+        padButton(MAKEWORD(END_HIGH, axis), 1);
     }
 }
 
@@ -929,7 +946,7 @@ extern "C" int pcPadWhichKey(void)
         int i;
         DWORD k;
         for (i = 0; i < 256; i++)
-            if (keys[i] & 0x80)
+            if (keys[i] & IS_DOWN)
                 for (k = 0; k < N_KEY_CODES; k++)
                     if (i == key_codes[k]) return k;
     }
@@ -957,11 +974,11 @@ extern "C" int pcPadWhichPad(void)
         for (at = 0; at < 1; at++) {            /* the first direction pad only */
             int angle = LOWORD(state.rgdwPOV[at]);
             switch (angle) {
-            case 0:
-            case 9000:
-            case 18000:
-            case 27000:
-                code = MAKEWORD(angle / 9000 + 1, 0x20);
+            case POV_UP:
+            case POV_RIGHT:
+            case POV_DOWN:
+            case POV_LEFT:
+                code = MAKEWORD(angle / 9000 + DIR_UP, PAD_DIR_BYTE);        /* a quarter turn: the next DIR_... */
                 RETURN_PAD_CODE(code)
                 break;
             }
@@ -977,15 +994,15 @@ extern "C" int pcPadWhichPad(void)
             }
         }
         if (axis[at] > -AXIS_PUSHED && axis[at] < AXIS_PUSHED) axis[at] = 0;
-        if (axis[at] < -AXIS_PUSHED) end = 1;
-        else if (axis[at] > AXIS_PUSHED) end = 3;
+        if (axis[at] < -AXIS_PUSHED) end = END_LOW;
+        else if (axis[at] > AXIS_PUSHED) end = END_HIGH;
         if (end) {
             code = MAKEWORD(end, offset[at]);
             RETURN_PAD_CODE(code)
         }
         for (i = 0; i < 128; i++) {
-            if (state.rgbButtons[i] & 0x80) {
-                code = MAKEWORD(0x80, i + 0x30);
+            if (state.rgbButtons[i] & IS_DOWN) {
+                code = MAKEWORD(PAD_BUTTON_BYTE, i + PAD_FIRST_BUTTON);
                 RETURN_PAD_CODE(code)
             }
         }
@@ -1074,20 +1091,20 @@ __forceinline void Input::updateMouse()
         if (mouse.own_pointer) {
             POINT corner;
 
-            if (state.rgbButtons[0] & 0x80) {
-                mouse.used |= 8;
+            if (state.rgbButtons[0] & IS_DOWN) {
+                mouse.used |= MOUSE_USED_LEFT;
                 mouse.left = 1;
             }
-            if (state.rgbButtons[1] & 0x80) {
-                mouse.used |= 0x10;
+            if (state.rgbButtons[1] & IS_DOWN) {
+                mouse.used |= MOUSE_USED_RIGHT;
                 mouse.right = 1;
             }
-            if (state.rgbButtons[2] & 0x80) {
-                mouse.used |= 0x20;
+            if (state.rgbButtons[2] & IS_DOWN) {
+                mouse.used |= MOUSE_USED_MIDDLE;
                 mouse.middle = 1;
             }
             if (state.lZ) {
-                mouse.used |= 4;
+                mouse.used |= MOUSE_USED_WHEEL;
                 mouse.wheel = state.lZ;
             }
 
@@ -1104,41 +1121,41 @@ __forceinline void Input::updateMouse()
             mouse.fx = (float)mouse.at.x / (DWORD)d3d_width;
             mouse.fy = (float)mouse.at.y / (DWORD)d3d_height;
             if (state.lX) {
-                mouse.used |= 1;
+                mouse.used |= MOUSE_USED_DX;
                 mouse.dx = state.lX;
             }
             if (state.lY) {
-                mouse.used |= 2;
+                mouse.used |= MOUSE_USED_DY;
                 mouse.dy = state.lY;
             }
         } else {                        /* never reached */
             POINT at;
 
-            if (state.rgbButtons[0] & 0x80) {
-                mouse.used |= 8;
+            if (state.rgbButtons[0] & IS_DOWN) {
+                mouse.used |= MOUSE_USED_LEFT;
                 if (state.lX) {
-                    mouse.used |= 1;
+                    mouse.used |= MOUSE_USED_DX;
                     mouse.dx = state.lX;
                 }
                 if (state.lY) {
-                    mouse.used |= 2;
+                    mouse.used |= MOUSE_USED_DY;
                     mouse.dy = state.lY;
                 }
             }
             GetCursorPos(&at);
-            if (state.rgbButtons[1] & 0x80) {
-                mouse.used |= 0x10;
+            if (state.rgbButtons[1] & IS_DOWN) {
+                mouse.used |= MOUSE_USED_RIGHT;
                 if (state.lX) {
-                    mouse.used |= 1;
+                    mouse.used |= MOUSE_USED_DX;
                     mouse.dx = state.lX;
                 }
                 if (state.lY) {
-                    mouse.used |= 2;
+                    mouse.used |= MOUSE_USED_DY;
                     mouse.dy = state.lY;
                 }
             }
             if (state.lZ) {
-                mouse.used |= 4;
+                mouse.used |= MOUSE_USED_WHEEL;
                 mouse.wheel = state.lZ;
             }
         }
@@ -1161,48 +1178,48 @@ __forceinline void Input::updateJoystick()
         }
         if (FAILED(joystick->GetDeviceState(sizeof state, &state))) return;
 
-        /* the direction pad: lets go what was pressed, then presses what is pressed now. It gives an angle in hundredths of a degree, 0 is up */
+        /* the direction pad: lets go what was pressed, then presses what is pressed now */
         for (i = 0; i < 4; i++) {
             if (direction_pad[i]) {
                 direction_pad[i] = 0;
-                padButton((i + 1) | 0x2000, 1);
+                padButton((i + DIR_UP) | PAD_DIR_BYTE << 8, 1);
             }
         }
         {
             int angle = LOWORD(state.rgdwPOV[0]);
             u16 code;
             switch (angle) {
-            case 0:
-            case 9000:
-            case 18000:
-            case 27000:
-                code = MAKEWORD(angle / 9000 + 1, 0x20);
+            case POV_UP:
+            case POV_RIGHT:
+            case POV_DOWN:
+            case POV_LEFT:
+                code = MAKEWORD(angle / 9000 + DIR_UP, PAD_DIR_BYTE);        /* a quarter turn: the next DIR_... */
                 padButton(code, 0);
-                direction_pad[LOBYTE(code) - 1] = 1;
+                direction_pad[LOBYTE(code) - DIR_UP] = 1;
                 break;
-            case 4500:
+            case POV_UP_RIGHT:
                 padButton(PAD_DIR(DIR_UP), 0);
                 padButton(PAD_DIR(DIR_RIGHT), 0);
-                direction_pad[0] = 1;
-                direction_pad[1] = 1;
+                direction_pad[DIR_UP - 1] = 1;
+                direction_pad[DIR_RIGHT - 1] = 1;
                 break;
-            case 13500:
+            case POV_DOWN_RIGHT:
                 padButton(PAD_DIR(DIR_RIGHT), 0);
                 padButton(PAD_DIR(DIR_DOWN), 0);
-                direction_pad[1] = 1;
-                direction_pad[2] = 1;
+                direction_pad[DIR_RIGHT - 1] = 1;
+                direction_pad[DIR_DOWN - 1] = 1;
                 break;
-            case 22500:
+            case POV_DOWN_LEFT:
                 padButton(PAD_DIR(DIR_DOWN), 0);
                 padButton(PAD_DIR(DIR_LEFT), 0);
-                direction_pad[3] = 1;
-                direction_pad[2] = 1;
+                direction_pad[DIR_LEFT - 1] = 1;
+                direction_pad[DIR_DOWN - 1] = 1;
                 break;
-            case 31500:
+            case POV_UP_LEFT:
                 padButton(PAD_DIR(DIR_LEFT), 0);
                 padButton(PAD_DIR(DIR_UP), 0);
-                direction_pad[3] = 1;
-                direction_pad[0] = 1;
+                direction_pad[DIR_LEFT - 1] = 1;
+                direction_pad[DIR_UP - 1] = 1;
                 break;
             }
         }
@@ -1213,8 +1230,8 @@ __forceinline void Input::updateJoystick()
         padAxis(state.lRx, &axis_rz, AXIS_RX);
 
         for (i = 0; i < 128; i++) {
-            u16 code = MAKEWORD(0x80, i + 0x30);
-            if (state.rgbButtons[i] & 0x80) {
+            u16 code = MAKEWORD(PAD_BUTTON_BYTE, i + PAD_FIRST_BUTTON);
+            if (state.rgbButtons[i] & IS_DOWN) {
                 padButton(code, 0);
                 OLD_BUTTON(i) = 1;
             } else if (OLD_BUTTON(i)) {
@@ -1254,10 +1271,10 @@ int Input::update()
     sub_before = sub;
     before = now;
     for (i = 0; i < 256; i++) {
-        if (keys_now[i] & 0x80) {
+        if (keys_now[i] & IS_DOWN) {
             key(1, i);
-            keys[i] = (char)0x80;
-        } else if (keys[i] & 0x80) {
+            keys[i] = (char)IS_DOWN;
+        } else if (keys[i] & IS_DOWN) {
             keys[i] = 0;
             key(0, i);
         }

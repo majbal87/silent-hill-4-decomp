@@ -18,8 +18,12 @@
    Enemies:
      ENEMY(kind)                              ENEMY_KIND_...; gives the four functions as well. The files of that enemy must stand in the scene's list
                                               in gamemain/scene_file
-     INI(n)  DIF(n)                           GameObjEnemyData.ini (bits 0 to 3 EnemyFirstStatus, 4 to 7 the place, ENEMY_PLACE_..., 8 to 11 and
-                                              12 to 15 two types, which differ from kind to kind) and .dif
+     INI(n)  DIF(n)                           GameObjEnemyData.ini: how it begins (enemy.h), a sum of TYPE(n), TYPE2(n), an ENEMY_PLACE_... and an
+                                              ENEMY_STATUS_...; what is 0 is left out, so INI(0) is type 0 in the usual state. The two types differ from
+                                              kind to kind; those that have names are in the enemy's own header. As numbers stand: TYPE2 of HIL and CELL,
+                                              the area it keeps to (en_hil.c, en_cell.c); TYPE2 of JINMEN, the golf club it has (JIN_CLUB_... in
+                                              en_jinmen.c); TYPE of MM, which of the worms of its scene; TYPE(6) of KILLER, his real body. .dif: the
+                                              levels of the game it is there, a bit for each (1 << ACTION_LEVEL_...); always 0x1f, all of them
      ID2(n)  SERIAL(n)                        .id2: GHOST_ID(n), or an object of a list: OBJ_ID, OBJ_ID_L; .serial: its number in the stage
    What the player can use, take or read (event_hit.c):
      EVENT(driver)                            what happens
@@ -28,8 +32,8 @@
      HIT_CHECK(func)                          asked too
      ITEM(item)  ITEM_SERIAL(n)               the item, and its number among those of the scene
      TRIGGER_ITEM(item)                       the item the player must use here
-     LEVEL(bits)                              the levels of the game it is there: 1, 2 or 3 easy, 4 normal, 8 hard, 7 easy and normal, 15 all; no
-                                              other sums. Without it: all
+     LEVEL(LEVELS_...)                        the levels of the game it is there. Without it: all. As bits: 1, 2 or 3 easy, 4 normal, 8 hard, 7 easy
+                                              and normal, 15 all; no other sums
      MODEL(file)  TEX(file)                   other files than the item's own (OBJ_FILE); -1: nothing to see
      QUAT(x, y, z, w)                         how the item lies
    Points Henry looks at: PRIORITY(n), LOOK_AT(x, y, z): another place than its own.
@@ -42,6 +46,21 @@
 #define SCENE_OBJ_DATA_H
 #include "game_event.h"
 #include "enemy.h"
+/* the names of the enemies' types */
+#include "en_buzz.h"
+#include "en_cell.h"
+#include "en_flames.h"
+#include "en_hil.h"
+#include "en_hyena.h"
+#include "en_jinmen.h"
+#include "en_kabe.h"
+#include "en_killer.h"
+#include "en_mm.h"
+#include "en_multi.h"
+#include "en_mush.h"
+#include "en_pickgirl.h"
+#include "en_twins.h"
+#include "en_wheel.h"
 
 typedef struct { unsigned int head; int v; } ObjsetInt;
 typedef struct { unsigned int head; float v; } ObjsetFloat;
@@ -56,6 +75,12 @@ enum { EVCAM_TYPE_ANG, EVCAM_TYPE_WATCHPOS };           /* the same as in event_
 #define OBJ_ID(stage, scene, n) ((stage) << 24 | (scene) << 16 | (n))           /* object n of a scene, as GameObjSetMakeID numbers them */
 #define OBJ_ID_L(stage, scene, n) (0x80000000 | OBJ_ID(stage, scene, n))        /* the same in the second half of the game */
 #define OBJ_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))             /* file n of an archive, for sfFileArcGetAddress */
+#define TYPE(n) ((n) << 8)                              /* the two types in INI: EnemyObjType, EnemyObjType2 */
+#define TYPE2(n) ((n) << 12)
+#define LEVELS_EASY   3                                 /* 1 << ACTION_LEVEL_..., for every level of the game that counts as easy */
+#define LEVELS_NORMAL 4
+#define LEVELS_HARD   8
+#define LEVELS_ALL    15
 /* the bits of HIT_ATTR under short names */
 #define RANGE OBJ_HIT_ATTR_RANGE
 #define FRONT OBJ_HIT_ATTR_FRONT
@@ -63,7 +88,11 @@ enum { EVCAM_TYPE_ANG, EVCAM_TYPE_WATCHPOS };           /* the same as in event_
 #define ITEM_SIZE OBJ_HIT_ATTR_ITEM_SIZE
 #define NOT_HIT OBJ_HIT_ATTR_NOT
 
+#ifdef __clang__        /* clang leaves out a static variable that nothing names, so nearly the whole lists, unless it is marked like this */
+#define OBJSET_NAME2(kind, line) __attribute__((used)) kind##_##line
+#else
 #define OBJSET_NAME2(kind, line) kind##_##line
+#endif
 #define OBJSET_NAME(kind, line) OBJSET_NAME2(kind, line)
 
 #define OBJSET_ENTRY(type, kind, words, v) static type OBJSET_NAME(kind, __LINE__) = { OBJSET_##kind | (words) << 16, v };

@@ -31,7 +31,7 @@ static void waitScreenDraw(void)
     pcPrimRect(0.0f, 0.0f, 640.0f, 480.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0x10101010, 0x10101010);         /* the whole screen darker */
     pcPrimRect(100.0f, 140.0f, 540.0f, 340.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0x80303080, 0x80303080);     /* the box's edge, red */
     pcPrimRect(104.0f, 143.0f, 536.0f, 337.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0x80141414, 0x80141414);     /* the box, dark gray */
-    pcPrimDraw(ALPHA_MIX, PRIM_RECT_TEX_GOURAUD, 0x21003, 0, NULL, 1.0f, 1.0f, NULL, 0.0f, 1, PC_SPACE_640);
+    pcPrimDraw(ALPHA_MIX, PRIM_RECT_TEX_GOURAUD, TEST_NONE_PASS, 0, NULL, 1.0f, 1.0f, NULL, 0.0f, 1, PC_SPACE_640);
 }
 
 /* Called at the end of every frame (SwapFrameBuffer). If the box is needed (never, see above), the game stands still in here until START or the decide

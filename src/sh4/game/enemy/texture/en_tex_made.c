@@ -19,7 +19,7 @@ typedef struct {
     int base_x, base_y;                         /* 18 not used on the PC */
 } EnemyTexMadeWork;                             /* 0x20 bytes */
 static EnemyTexMadeWork enemy_tex_made_work;    /* fd1044 */
-static IDirect3DTexture8 *pc_made_textures[EN_TEX_MADE_PAGE_MAX];               /* fd1064 PC only */
+static IDirect3DTexture8 *pc_made_textures[EN_TEX_MADE_PAGE_MAX];               /* fd1064 not in the PS2 prototype */
 
 // PC 0x004c51a0
 void *EnemyTexMadePcTexture(EnemyTexMadePage page)
@@ -77,5 +77,5 @@ u32 EnemyTexMadeTEX0(EnemyTexMadePage page)
     sgTexture *tex = sgTexManageTexture((void *)enemy_tex_made_work.tmade[page].tex_manage_id);
 
     if (!tex) return 0;
-    return (u32)sgTextureTEX0(tex, 1, 0);      /* u64 on the PS2 */
+    return (u32)sgTextureTEX0(tex, TCC_ALPHA, TFX_MODULATE);     /* u64 on the PS2 */
 }

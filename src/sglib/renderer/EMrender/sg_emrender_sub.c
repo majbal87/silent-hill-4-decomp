@@ -23,7 +23,7 @@ static sgVec4 vf18;
 /* STAND-IN: nobody calls it; it only mentions the three, so that they get their place (docs/stand-ins.md) */
 static void unused_registers(void) { vf11[0] = vf16[0] = vf18[0] = 0.0f; }
 
-static u32 clip_flags = 0;                        /* 6 bits per vclipw, the newest lowest: +x -x +y -y +z -z */
+static u32 clip_flags = 0;                        /* CLIP_..., 6 bits per vclipw, the newest lowest */
 
 /* These four together multiply a matrix by a vector: ACC = x axis * v.x, + y axis * v.y, + z axis * v.z, and fd = ACC + movement * v.w. */
 static __inline void vmulax(float *fs, float *ft)
@@ -50,12 +50,12 @@ static __inline void vmaddw(float *fd, float *fs, float *ft)
 static __forceinline void vclipw(float *fs, float *ft)
 {
     clip_flags <<= 6;
-    if (fs[0] > sgMathAbsF(ft[3])) clip_flags |= 1;
-    if (fs[0] < -sgMathAbsF(ft[3])) clip_flags |= 2;
-    if (fs[1] > sgMathAbsF(ft[3])) clip_flags |= 4;
-    if (fs[1] < -sgMathAbsF(ft[3])) clip_flags |= 8;
-    if (fs[2] > sgMathAbsF(ft[3])) clip_flags |= 0x10;
-    if (fs[2] < -sgMathAbsF(ft[3])) clip_flags |= 0x20;
+    if (fs[0] > sgMathAbsF(ft[3])) clip_flags |= CLIP_X_MAX;
+    if (fs[0] < -sgMathAbsF(ft[3])) clip_flags |= CLIP_X_MIN;
+    if (fs[1] > sgMathAbsF(ft[3])) clip_flags |= CLIP_Y_MAX;
+    if (fs[1] < -sgMathAbsF(ft[3])) clip_flags |= CLIP_Y_MIN;
+    if (fs[2] > sgMathAbsF(ft[3])) clip_flags |= CLIP_Z_MAX;
+    if (fs[2] < -sgMathAbsF(ft[3])) clip_flags |= CLIP_Z_MIN;
 }
 
 /* Returns 1 if nothing of the box can be seen: all eight corners lie beyond the same side of the view (left, right, top, bottom, near or far).
@@ -89,7 +89,7 @@ int sgEMRenderViewClipAABB(float *bmin, float *bmax)
         vclipw(vf10, vf10);
         fc_and &= clip_flags;
     }
-    if (fc_and & 0x3f) return 1;
+    if (fc_and & CLIP_SIDES) return 1;
     return 0;
 }
 

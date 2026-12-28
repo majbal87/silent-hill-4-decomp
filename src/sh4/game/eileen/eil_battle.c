@@ -364,7 +364,7 @@ void EilBattleHitProcess(EileenWork *eil)
     c_damage = BattleHitGetDamage(b_hit);
     EilBattleInflictDamage(eil, c_damage);
     at_kind = BattleHitGetKind(b_hit);
-    if (BattleAttackStrength(at_kind) == 1) eil->damage_is_large = 1;
+    if (BattleAttackStrength(at_kind) == BATTLE_STRENGTH_CHARGED) eil->damage_is_large = 1;
     else eil->damage_is_large = 0;
 }
 
@@ -475,8 +475,8 @@ static sfObj *EilCheckNearEnemy(EileenWork *eil, EilBattleTarget *bw)
     return target_candidate;
 }
 
-/* Returns 1 if somebody stands right before her: in a box from 0.25 to 0.65 m before her and 0.4 m wide. w_size 1: 1.2 m wide; z_size 1: up to
-   1.25 m before her. check_target: EIL_CHECK_..., never BOTH. z_size is always 0. */
+/* Returns 1 if somebody stands right before her: in a box from 0.25 to 0.65 m before her and 0.4 m wide. With EIL_BOX_LARGE as
+   w_size it is 1.2 m wide, as z_size it goes up to 1.25 m before her. check_target: EIL_CHECK_..., never BOTH. z_size is always EIL_BOX_SMALL. */
 // PC 0x0043f160
 int EilBattleNearFrontCheck(EileenWork *eil, int check_target, int w_size, int z_size)
 {
@@ -498,9 +498,9 @@ int EilBattleNearFrontCheck(EileenWork *eil, int check_target, int w_size, int z
     sfCldPartSetType(cld_part, SF_CLD_TYPE_OBB);
     obb = &cld_part->local_hit.obb;
     sgMatrixCopy(obb->mat, sg_matrix_unit);
-    if (w_size == 0) w = METER(0.2f);
+    if (w_size == EIL_BOX_SMALL) w = METER(0.2f);
     else w = METER(0.6f);
-    if (z_size == 0) {
+    if (z_size == EIL_BOX_SMALL) {
         z = METER(0.2f);
         z_offset = z + METER(0.25f);
     } else {
@@ -534,7 +534,7 @@ int EilBattleNearFrontCheck(EileenWork *eil, int check_target, int w_size, int z
     return 0;
 }
 
-/* The same along a line, half a meter above the floor: 4 m, or 10 m with z_size 1. Called only before she shoots, for Henry and 10 m: he must not
+/* The same along a line, half a meter above the floor: 4 m, or 10 m with EIL_BOX_LARGE. Called only before she shoots, for Henry and 10 m: he must not
    stand in the line of fire. */
 // PC 0x0043f310
 int EilBattleStraightFrontCheck(EileenWork *eil, int check_target, int z_size)
@@ -562,7 +562,7 @@ int EilBattleStraightFrontCheck(EileenWork *eil, int check_target, int z_size)
     sgVectorCopy(v, eil->body_dir);
     v[1] = 0.0f;
     sgVector3Normalize(v, v);
-    if (z_size == 0) z = METER(4.0f);
+    if (z_size == EIL_BOX_SMALL) z = METER(4.0f);
     else z = METER(10.0f);
     sgVector3Scale(v, v, z);
     sgVector3Add(line->end, line->start, v);
@@ -627,6 +627,11 @@ static int SpecialOK(EileenWork *eil)
     return 0;
 }
 
+/* how high the enemy is; with 1 more it is EIL_ATTACK_NORMAL, ..._MIDDLE or ..._LOWER */
+#define LEVEL_HIGH              0               /* above 1.25 m */
+#define LEVEL_MIDDLE            1
+#define LEVEL_LOW               2               /* below half a meter */
+
 /* Returns which attack suits this enemy, EIL_ATTACK_...: by its kind and by how high its middle is. The gun makes no difference between them.
    An enemy on the floor gets the last attacks, but not with the club: with it she then has no attack at all. */
 // PC 0x0043f660
@@ -635,7 +640,7 @@ static int TakeAttackMethod(EileenWork *eil, sfObj *enemy, float *target_pos)
     EnemyKind enemy_kind;
     EnemyCondition target_condition;
     float h;
-    int level = 1, atk_method;                  /* level 0: higher than 1.25 m, 1: between, 2: lower than half a meter */
+    int level = LEVEL_MIDDLE, atk_method;
 
     if (!enemy) return EIL_ATTACK_NONE;
     enemy_kind = EnemyObjKind(enemy);
@@ -645,17 +650,16 @@ static int TakeAttackMethod(EileenWork *eil, sfObj *enemy, float *target_pos)
     if (target_condition == ENEMY_CONDITION_DYING) return eil->weapon_type == EIL_ARMS_CLUB ? EIL_ATTACK_NONE : EIL_ATTACK_FINISH;
 
     h = target_pos[1] - (eil->local_pos[1] - METER(1.0f));
-    if (h < -METER(0.25f)) level = 0;
-    if (h > METER(0.5f)) level = 2;
+    if (h < -METER(0.25f)) level = LEVEL_HIGH;
+    if (h > METER(0.5f)) level = LEVEL_LOW;
 
-    /* level + 1 is EIL_ATTACK_NORMAL, _MIDDLE or _LOWER */
     switch (enemy_kind) {
     case ENEMY_KIND_BUZZ:
-        if (level <= 0) atk_method = EIL_ATTACK_NORMAL;
+        if (level <= LEVEL_HIGH) atk_method = EIL_ATTACK_NORMAL;
         else atk_method = EIL_ATTACK_MIDDLE;
         break;
     case ENEMY_KIND_WALLMAN:
-        if (level <= 1) atk_method = EIL_ATTACK_NORMAL;
+        if (level <= LEVEL_MIDDLE) atk_method = EIL_ATTACK_NORMAL;
         else atk_method = EIL_ATTACK_MIDDLE;
         break;
     case ENEMY_KIND_WHEEL:
@@ -663,24 +667,24 @@ static int TakeAttackMethod(EileenWork *eil, sfObj *enemy, float *target_pos)
         break;
     case ENEMY_KIND_JINMEN:
         atk_method = level + 1;
-        if (level == 1) {
+        if (level == LEVEL_MIDDLE) {
             if (SpecialOK(eil)) atk_method = EIL_ATTACK_SPECIAL;
         }
         break;
     case ENEMY_KIND_TWINS:
-        if (level <= 1) atk_method = EIL_ATTACK_NORMAL;
+        if (level <= LEVEL_MIDDLE) atk_method = EIL_ATTACK_NORMAL;
         else atk_method = EIL_ATTACK_MIDDLE;
-        if (level == 1) {
+        if (level == LEVEL_MIDDLE) {
             if (SpecialOK(eil)) atk_method = EIL_ATTACK_SPECIAL;
         }
         break;
     case ENEMY_KIND_HYENA:
-        if (level <= 0) atk_method = EIL_ATTACK_MIDDLE;
+        if (level <= LEVEL_HIGH) atk_method = EIL_ATTACK_MIDDLE;
         else atk_method = EIL_ATTACK_LOWER;
         break;
     default:
         atk_method = level + 1;
-        if (level == 1) {
+        if (level == LEVEL_MIDDLE) {
             if (SpecialOK(eil)) atk_method = EIL_ATTACK_SPECIAL;
         }
         break;
@@ -719,9 +723,10 @@ void EilBattleEnemyAnalize(EileenWork *eil)
     eil->attack_method_suggest = TakeAttackMethod(eil, enemy, bw->target_pos);
 }
 
-/* Returns how dangerous the enemies in the scene are: 0 there are none that count (MUSH do not), 1, or 2 from one full point on. That takes, for
-   example, two TWINS, nurses, JINMEN or ghosts, three dogs (HYENA), five BUZZ, ten WHEELs or twenty Wall Men. When Henry leaves her there, she pays
-   for it in life (EileenSceneStart) and in curse (CalcCurseBaseValue). Other callers only ask whether there is an enemy at all. eil is not used. */
+/* Returns how dangerous the enemies in the scene are: EIL_DANGER_NONE if there are none that count (MUSH do not), ..._GREAT from one full point on,
+   else ..._SOME. A full point takes, for example, two TWINS, nurses, JINMEN or ghosts, three dogs (HYENA), five BUZZ, ten WHEELs or twenty Wall Men.
+   When Henry leaves her there, she pays for it in life (EileenSceneStart) and in curse (CalcCurseBaseValue). Other callers only ask whether there is
+   an enemy at all. eil is not used. */
 // PC 0x0043f8e0
 int EilBattleSceneLeftEnemyCheck(EileenWork *eil)
 {
@@ -747,9 +752,9 @@ int EilBattleSceneLeftEnemyCheck(EileenWork *eil)
         }
     }
 
-    if (point == 0.0f) return 0;
-    if (point < 1.0f) return 1;
-    return 2;
+    if (point == 0.0f) return EIL_DANGER_NONE;
+    if (point < 1.0f) return EIL_DANGER_SOME;
+    return EIL_DANGER_GREAT;
 }
 
 /* the distance to the enemy that suits the weapon in her hand (attack_ranges in eil_weapon.c) */

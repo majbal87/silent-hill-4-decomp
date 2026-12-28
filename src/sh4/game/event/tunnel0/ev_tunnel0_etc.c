@@ -31,7 +31,7 @@ static int ev_tunnel0_gt01_first_exit_exec(sfObj *obj)
 static int ev_tunnel0_gt01_first_exit_end()
 {
     sgVec4 start_pos = { -9800.0f, 0.0f, -50.0f, 0.0f };
-    GameSetNextStage(GAME_STAGE_SUBWAY, 1);
+    GameSetNextStage(GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL);
     PlayerSetNextStartPos(start_pos, 1.57f);
     EVENT_FLAG_ON(EVENT_TUNNEL_PASSED);
     return 1;

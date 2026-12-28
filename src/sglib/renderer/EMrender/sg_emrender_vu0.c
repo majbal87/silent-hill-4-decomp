@@ -188,16 +188,16 @@ static void UpdateVUEnv(void)
 
 static __inline void UpdateTexture(sgEMDrawBlock *block) { vu0_gs_env.tex0 = sgEMRenderTextureSetup(block); }
 
-/* the registers for one block. prim: 8 shaded, 0x20 fog, 0x40 blended with what is behind */
+/* the registers for one block. prim: PRIM_... (sf_2d.h) */
 // PC 0x004236b0
 static void UpdateGSEnv(sgEMDrawBlock *block)
 {
     EMVu0GsEnv *ptr = &vu0_gs_env;
     sgEMDrawBlockParams *params = (sgEMDrawBlockParams *)((char *)block + block->params_offset);
-    u32 prim = 8;
+    u32 prim = PRIM_GOURAUD;
 
-    prim |= 0x40;
-    if (em_render_work.fog_enable) prim |= 0x20;
+    prim |= PRIM_BLEND;
+    if (em_render_work.fog_enable) prim |= PRIM_FGE;
     ptr->prim = params->prim | prim;
     ptr->clamp = params->clamp;
     if (em_render_work.gs_alpha_alter == 0) ptr->alpha = params->alpha;

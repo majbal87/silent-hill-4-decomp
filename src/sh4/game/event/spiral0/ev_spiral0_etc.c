@@ -20,23 +20,40 @@ typedef struct {
 
 /* The object that carries a door's event says in its kind which line is meant, from 0 on. By the stairs' scenes: 0 and 1 are the doors of scene 1,
    2 and 3 of scene 2, 4 and 5 of scene 3, 6 and 7 of scene 6, 8 and 9 of scene 4, 10 and 11 of scene 7, 12 and 13 of scene 5. This is also the way
-   down. The flags, ..._SECOND_VISIT, say that he has come to that world from the stairs. */
+   down. The flags, ..._SECOND_VISIT, say that he has come to that world from the stairs; for the past home they are 917 and
+   1173, for which nobody asks. */
 static _StNextStage st_next_stage[] = {
-    { GAME_STAGE_HOSPITAL, 34, { 0.0f, 2619.0f, 5858.0f, 0.0f }, 3.1415927f, 1, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_SUBWAY, 19, { -400.0f, -2.849f, -1890.0f, 0.0f }, 0.0f, 1, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_SB_SECOND_VISIT, 0 },
-    { GAME_STAGE_SUBWAY, 23, { 48.0f, 0.0f, -2922.0f, 0.0f }, 0.0f, 2, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_FOREST, 19, { 239.0f, 0.0f, 2725.0f, 0.0f }, 3.1415927f, 2, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_FR_SECOND_VISIT, EVENT_FR_SECOND_VISIT_B },
-    { GAME_STAGE_FOREST, 22, { -171.0f, 0.0f, 390.0f, 0.0f }, 2.531f, 3, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_SPIRAL, 6, { -326.0f, 0.0f, 8.0f, 0.0f }, 1.57f, 3, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_SPIRAL, 3, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, 6, { -326.0f, 0.0f, 8.0f, 0.0f }, 1.57f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_WATER, 43, { 75.0f, 0.0f, -350.0f, 0.0f }, 3.1415927f, 6, { -406.675f, 0.0f, 2.144f, 0.0f }, -1.57f, DOOR_MAT_NONE, 0, 0 },
-    { GAME_STAGE_WATER, 42, { -4278.0f, 0.0f, -4280.0f, 0.0f }, 0.768f, 4, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_BUILDING, 3, { -2250.0f, 1600.0f, 1627.0f, 0.0f }, 1.57f, 4, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_BD_SECOND_VISIT, 0 },
-    { GAME_STAGE_BUILDING, 27, { 141.0f, 6400.0f, 0.0f, 0.0f }, 1.57f, 7, { 79.0f, 0.0f, -755.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_SPIRAL, 5, { -52.0f, -8.219f, 0.0f, 0.0f }, 0.0f, 7, { 73.0f, 0.0f, 1705.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_SPIRAL, 7, { 73.0f, 0.0f, 1705.0f, 0.0f }, 3.1415927f, 5, { -52.0f, -8.219f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
-    { GAME_STAGE_PAST_HOME, 21, { 649.0f, 0.0f, 411.0f, 0.0f }, -1.57f, 5, { -1094.0f, 6287.474f, 863.0f, 0.0f }, 3.1415927f, DOOR_MAT_WOOD, 917, 1173 }
+    { GAME_STAGE_HOSPITAL, 34, { 0.0f, 2619.0f, 5858.0f, 0.0f }, 3.1415927f,
+      SCENE_ST01_UNDER_HOSPITAL, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_SUBWAY, 19, { -400.0f, -2.849f, -1890.0f, 0.0f }, 0.0f,
+      SCENE_ST01_UNDER_HOSPITAL, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_SB_SECOND_VISIT, 0 },
+    { GAME_STAGE_SUBWAY, SCENE_SB23_WALTER, { 48.0f, 0.0f, -2922.0f, 0.0f }, 0.0f,
+      SCENE_ST02_UNDER_SUBWAY, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_FOREST, 19, { 239.0f, 0.0f, 2725.0f, 0.0f }, 3.1415927f,
+      SCENE_ST02_UNDER_SUBWAY, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_FR_SECOND_VISIT, EVENT_FR_SECOND_VISIT_B },
+    { GAME_STAGE_FOREST, 22, { -171.0f, 0.0f, 390.0f, 0.0f }, 2.531f,
+      SCENE_ST03_UNDER_FOREST, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_SPIRAL, 6, { -326.0f, 0.0f, 8.0f, 0.0f }, 1.57f,
+      SCENE_ST03_UNDER_FOREST, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_SPIRAL, SCENE_ST03_UNDER_FOREST, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f,
+      6, { -326.0f, 0.0f, 8.0f, 0.0f }, 1.57f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_WATER, SCENE_MZ43_SECOND_START, { 75.0f, 0.0f, -350.0f, 0.0f }, 3.1415927f,
+      6, { -406.675f, 0.0f, 2.144f, 0.0f }, -1.57f, DOOR_MAT_NONE, 0, 0 },
+    { GAME_STAGE_WATER, 42, { -4278.0f, 0.0f, -4280.0f, 0.0f }, 0.768f,
+      SCENE_ST04_UNDER_WATER, { -55.0f, -1.052f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_BUILDING, SCENE_BD03_SCRATCH, { -2250.0f, 1600.0f, 1627.0f, 0.0f }, 1.57f,
+      SCENE_ST04_UNDER_WATER, { -55.0f, 3811.0f, 0.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, EVENT_BD_SECOND_VISIT, 0 },
+    { GAME_STAGE_BUILDING, 27, { 141.0f, 6400.0f, 0.0f, 0.0f }, 1.57f,
+      SCENE_ST07_WALL_MEN, { 79.0f, 0.0f, -755.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_SPIRAL, SCENE_ST05_UNDER_BUILDING, { -52.0f, -8.219f, 0.0f, 0.0f }, 0.0f,
+      SCENE_ST07_WALL_MEN, { 73.0f, 0.0f, 1705.0f, 0.0f }, 3.1415927f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_SPIRAL, SCENE_ST07_WALL_MEN, { 73.0f, 0.0f, 1705.0f, 0.0f }, 3.1415927f,
+      SCENE_ST05_UNDER_BUILDING, { -52.0f, -8.219f, 0.0f, 0.0f }, 0.0f, DOOR_MAT_STEEL, 0, 0 },
+    { GAME_STAGE_PAST_HOME, SCENE_CM21_OLD_ROOM_302, { 649.0f, 0.0f, 411.0f, 0.0f }, -1.57f,
+      SCENE_ST05_UNDER_BUILDING, { -1094.0f, 6287.474f, 863.0f, 0.0f }, 3.1415927f, DOOR_MAT_WOOD, 917, 1173 }
 };
+
+#define SPDOOR_TO_WATER 7                       /* the line above that has a rule of its own: sfObj.kind of its door */
 
 /* the door's sounds: it opens now, and closes when the next scene is there */
 static void EvSpiralDoorSeOpenClose(DOOR_MAT mat)
@@ -83,7 +100,7 @@ static int ev_spiral0_door_exec(sfObj *obj)
         switch (obj->step_s) {
         case SPDOOR_SUB_ASK:                    /* never reached: only ev_spiral0_elevator asks */
             if (ev_cmn_exec_mcd(obj)) {
-                if (MessageCtrlDtSelectedAtLast()) ret = 1;
+                if (MessageCtrlDtSelectedAtLast() != MES_ANSWER_YES) ret = 1;
                 else obj->step_s = SPDOOR_SUB_LEAVE;
             }
             break;
@@ -93,10 +110,11 @@ static int ev_spiral0_door_exec(sfObj *obj)
             if (i >= sizeof(st_next_stage) / sizeof(st_next_stage[0])) i = 0;
             next = &st_next_stage[i];
 
-            /* Line 7 goes to the water prison. The first time after Henry has left the forest with Eileen, scene 33 comes first, where event 186
+            /* To the water prison. The first time after Henry has left the forest with Eileen, scene 33 comes first, where event 186
                plays its demo; after that he goes straight to scene 43. */
-            if ((short)obj->kind == 7) {
-                if (!EVENT_FLAG_CHECK(EVENT_MZ33_DEMO_OVER) && EVENT_FLAG_CHECK(EVENT_FR_LEFT_WITH_EILEEN)) GameSetNextStage(GAME_STAGE_WATER, 33);
+            if ((short)obj->kind == SPDOOR_TO_WATER) {
+                if (!EVENT_FLAG_CHECK(EVENT_MZ33_DEMO_OVER) && EVENT_FLAG_CHECK(EVENT_FR_LEFT_WITH_EILEEN))
+                    GameSetNextStage(GAME_STAGE_WATER, SCENE_MZ33_TOWER_TOP);
                 else St03GotoMz43SetPlayerPos();
             } else {
                 if (gamew.stage == next->stage) GameSetNextScene(next->scene);
@@ -120,9 +138,8 @@ static int ev_spiral0_door_exec(sfObj *obj)
 }
 _EventDriver ev_spiral0_door = { 0, ev_cmn_trgchk_mcd, ev_spiral0_door_init, ev_spiral0_door_exec };
 
-#define EVENT_ST07_DOOR_OPEN 1856               /* event 3167, at the end of this file, after the Wall Men are beaten */
-
-/* The door out of scene 7, where the Wall Men hang. Until it is open there is only a text: "There's a message carved into the door." */
+/* The door out of scene 7, where the Wall Men hang. Until it is open (event 3167, at the end of this file) there is only a
+   text: "There's a message carved into the door." */
 // PC 0x004e6f60
 static int ev_spiral0_door_boss_init(sfObj *obj)
 {
@@ -167,19 +184,22 @@ static int ev_spiral0_elevator_init(sfObj *obj)
 _EventDriver ev_spiral0_elevator = { 0, ev_cmn_trgchk_mcd, ev_spiral0_elevator_init, ev_spiral0_door_exec };
 _EventDriver ev_spiral0_elevator_non_eileen = { 0, 0, 0, ev_spiral0_door_exec };
 
-/* The second door of scene 2, to the forest. The first time Henry only unlocks it (3120, event flag 1852), from then on he goes through (3121). The
-   door in the forest waits for the same flag (ev_forest0_text.c). */
+/* The second door of scene 2, to the forest. The first time Henry only unlocks it (3120, which sets EVENT_ST02_DOOR_UNLOCKED), from then on he goes
+   through (3121). The door in the forest waits for the same flag (ev_forest0_text.c). */
+#define UNLOCK_STEP_BEGIN 0                     /* sfObj.step */
+#define UNLOCK_STEP_TEXT 1
+
 // PC 0x004e7050
 static int ev_spiral0_st02_under_unlock_exec(sfObj *obj)
 {
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case UNLOCK_STEP_BEGIN:
         sfSeCallEx(SE_STEEL_DOOR_UNLOCK, 1.0f, 0.0f, 0, 1);
         obj->step++;
     /* fall through */
-    case 1:
+    case UNLOCK_STEP_TEXT:
         if (MessageCtrlDtMain()) ret = 1;
         break;
     }
@@ -230,6 +250,8 @@ void EvGotoSpiral(void)
 _EventDriver ev_spiral0_1400 = { 1400, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgSpiral0_1400 } };
 
 #define ST07_CAM_ANG_X (-25.8f)
+#define ST07_OPEN_STEP_BEGIN 0                  /* sfObj.step */
+#define ST07_OPEN_STEP_TEXT 1
 
 /* 3167, once the bodies of the Wall Men have come down (EVENT_KABEBOSS_FALLEN): the door of scene 7 opens. A camera of its own looks at it while the
    text is shown.
@@ -243,12 +265,12 @@ static int ev_spiral0_st07_door_open_exec(sfObj *obj)
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case ST07_OPEN_STEP_BEGIN:
         view_angle = CameraEngine_GetViewAngle();
         CameraEngine_SetBypassCameraByAngle(cam_pos, ST07_CAM_ANG_X, 0.0f, view_angle);
         obj->step++;
         break;
-    case 1:
+    case ST07_OPEN_STEP_TEXT:
         view_angle = CameraEngine_GetViewAngle();
         CameraEngine_SetBypassCameraByAngle(cam_pos, ST07_CAM_ANG_X, 0.0f, view_angle);
         if (ev_cmn_exec_mcd(obj)) {

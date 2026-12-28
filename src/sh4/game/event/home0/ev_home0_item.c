@@ -43,22 +43,22 @@ _EventDriver ev_home0_ie24_key = {
 };
 _EventDriver ev_home0_ie09_key = {
     3171, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgHome0_use_key_of_superintendant, ITEM_KEY_OF_SUPERINTENDANT, 2101 }
+    { (int)MsgHome0_use_key_of_superintendant, ITEM_KEY_OF_SUPERINTENDANT, EVENT_IE_DOOR3_UNLOCKED }
 };
-_EventDriver ev_home0_iexx_key_1 = EV_MASTER_KEY(3172, 2102);
-_EventDriver ev_home0_iexx_key_2 = EV_MASTER_KEY(3173, 2103);
-_EventDriver ev_home0_iexx_key_6 = EV_MASTER_KEY(3174, 2104);
-_EventDriver ev_home0_iexx_key_7 = EV_MASTER_KEY(3175, 2105);
-_EventDriver ev_home0_iexx_key_8 = EV_MASTER_KEY(3176, 2106);
-_EventDriver ev_home0_iexx_key_9 = EV_MASTER_KEY(3177, 2107);
-_EventDriver ev_home0_iexx_key_10 = EV_MASTER_KEY(3178, 2108);
-_EventDriver ev_home0_iexx_key_11 = EV_MASTER_KEY(3179, 2109);
-_EventDriver ev_home0_iexx_key_12 = EV_MASTER_KEY(3180, 2110);
-_EventDriver ev_home0_iexx_key_15 = EV_MASTER_KEY(3181, 2111);
-_EventDriver ev_home0_iexx_key_16 = EV_MASTER_KEY(3182, 2112);
-_EventDriver ev_home0_iexx_key_17 = EV_MASTER_KEY(3183, 2113);
-_EventDriver ev_home0_iexx_key_18 = EV_MASTER_KEY(3184, 2114);
-_EventDriver ev_home0_iexx_key_19 = EV_MASTER_KEY(3185, 2115);
+_EventDriver ev_home0_iexx_key_1 = EV_MASTER_KEY(3172, EVENT_IE_DOOR1_UNLOCKED);
+_EventDriver ev_home0_iexx_key_2 = EV_MASTER_KEY(3173, EVENT_IE_DOOR2_UNLOCKED);
+_EventDriver ev_home0_iexx_key_6 = EV_MASTER_KEY(3174, EVENT_IE_DOOR6_UNLOCKED);
+_EventDriver ev_home0_iexx_key_7 = EV_MASTER_KEY(3175, EVENT_IE_DOOR7_UNLOCKED);
+_EventDriver ev_home0_iexx_key_8 = EV_MASTER_KEY(3176, EVENT_IE_DOOR8_UNLOCKED);
+_EventDriver ev_home0_iexx_key_9 = EV_MASTER_KEY(3177, EVENT_IE_DOOR9_UNLOCKED);
+_EventDriver ev_home0_iexx_key_10 = EV_MASTER_KEY(3178, EVENT_IE_DOOR10_UNLOCKED);
+_EventDriver ev_home0_iexx_key_11 = EV_MASTER_KEY(3179, EVENT_IE_DOOR11_UNLOCKED);
+_EventDriver ev_home0_iexx_key_12 = EV_MASTER_KEY(3180, EVENT_IE_DOOR12_UNLOCKED);
+_EventDriver ev_home0_iexx_key_15 = EV_MASTER_KEY(3181, EVENT_IE_DOOR15_UNLOCKED);
+_EventDriver ev_home0_iexx_key_16 = EV_MASTER_KEY(3182, EVENT_IE_DOOR16_UNLOCKED);
+_EventDriver ev_home0_iexx_key_17 = EV_MASTER_KEY(3183, EVENT_IE_DOOR17_UNLOCKED);
+_EventDriver ev_home0_iexx_key_18 = EV_MASTER_KEY(3184, EVENT_IE_DOOR18_UNLOCKED);
+_EventDriver ev_home0_iexx_key_19 = EV_MASTER_KEY(3185, EVENT_IE_DOOR19_UNLOCKED);
 
 // PC 0x004e2800
 static int ev_home0_ie01_041_getdoll_trgchk(sfObj *obj)
@@ -68,7 +68,7 @@ static int ev_home0_ie01_041_getdoll_trgchk(sfObj *obj)
 }
 
 // PC 0x004e2820
-static int ev_home0_ie09_Msg_126c_trgchk(sfObj *obj) { return EVENT_FLAG_CHECK(1150) != 0; }
+static int ev_home0_ie09_Msg_126c_trgchk(sfObj *obj) { return EVENT_FLAG_CHECK(EVENT_IE_RED_PAPER_TAKEN) != 0; }
 
 /* the sub-machine gun lies there only for one who has had 90 points or more before, and not in a game with one weapon */
 static int ev_home0_ie05_submachinegun_trgchk(sfObj *obj)

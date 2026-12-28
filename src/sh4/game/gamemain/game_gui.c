@@ -12,14 +12,19 @@ typedef struct {
     int disp_flag;                              /* 8c */
     int flag;                                   /* 90 1: the quad has been set up */
 } GuiBelt;                                      /* 0x98 bytes */
+/* the access mark: AccessMark.step, and step_s while it goes away */
+#define ACCESS_MARK_SHOWN      0
+#define ACCESS_MARK_GOES_AWAY  1
+#define ACCESS_MARK_GO_BEGIN   0
+#define ACCESS_MARK_GO_FLATTEN 1                /* it grows wide and flat, and fades; after ten frames nothing is drawn */
 typedef struct {
     sf2dQuad img;                               /* 00 */
     float x, y;                                 /* 78 */
     float scale_x, scale_y;                     /* 80 */
     int timer;                                  /* 88 frames */
     unsigned char alpha;                        /* 8c */
-    unsigned char step;                         /* 8d 0: it is shown, 1: it goes away */
-    unsigned char step_s;                       /* 8e */
+    unsigned char step;                         /* 8d ACCESS_MARK_... */
+    unsigned char step_s;                       /* 8e ACCESS_MARK_GO_... */
     unsigned char disp_flag;                    /* 8f 0: switched off, with the rest of the GUI or by an event alone */
     unsigned char draw_cmd;                     /* 90 1: show it in this frame */
 } AccessMark;                                   /* 0x98 bytes */
@@ -237,15 +242,15 @@ void GameGuiAccessMarkDraw(void)
 
     if (gamew.stage != GAME_STAGE_3LDK) return;
     if (access_mark.draw_cmd) {
-        access_mark.step = 0;
-        access_mark.step_s = 0;
-    } else if (access_mark.step == 0) {
-        access_mark.step = 1;
-        access_mark.step_s = 0;
+        access_mark.step = ACCESS_MARK_SHOWN;
+        access_mark.step_s = ACCESS_MARK_GO_BEGIN;
+    } else if (access_mark.step == ACCESS_MARK_SHOWN) {
+        access_mark.step = ACCESS_MARK_GOES_AWAY;
+        access_mark.step_s = ACCESS_MARK_GO_BEGIN;
     }
     if (GameGuiIsAccessMarkOk()) {
         switch (access_mark.step) {
-        case 0: {
+        case ACCESS_MARK_SHOWN: {
             float val = sgMathSinF(access_mark.timer * (6.2831855f / 24.0f));
             int i;
             float r;
@@ -290,13 +295,13 @@ void GameGuiAccessMarkDraw(void)
             access_mark.timer++;
             break;
         }
-        case 1:
+        case ACCESS_MARK_GOES_AWAY:
             switch (access_mark.step_s) {
-            case 0:
+            case ACCESS_MARK_GO_BEGIN:
                 access_mark.timer = 0;
                 access_mark.step_s++;
                 /* no break */
-            case 1:
+            case ACCESS_MARK_GO_FLATTEN:
                 ratio = get_ratio(access_mark.timer, 10);
                 bri = (1.0f - ratio) * access_mark.alpha;
                 bri_i = ftoi(bri);

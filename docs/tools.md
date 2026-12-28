@@ -6,7 +6,7 @@ needs a file of `work/` makes it or says what makes it.
 ## The checks and what belongs to them
 | Tool | What it does |
 |---|---|
-| `setup.py` (with `fetch.py`, `needed.txt`) | checks what the project needs, makes `work/sh4.exe` and the prototype's lists; `--fetch` first loads Microsoft's and GOG's files from the second repository, whose address is in `needed.txt`; `--check` then runs the three checks and ends with 0 when the first two pass and all names are defined; `--ghidra` makes `work/pc`; `--other-wibo` allows a wibo for another system |
+| `setup.py` (with `fetch.py`, `needed.txt`) | checks what the project needs, makes `work/sh4.exe` and the prototype's lists; `--xbox` sets up the Xbox version; `--fetch` first loads Microsoft's and GOG's files from the second repository, whose address is in `needed.txt`, or from the folder or address behind it; `--library-source` with it loads `libs/` too; `--check` then runs the checks of the version: for the PC the three checks and ends with 0 when the first two pass and all names are defined; `--ghidra` makes `work/pc`; `--other-wibo` allows a wibo for another system |
 | `match.py` | compares every function with the program and says whether all names are defined (`tools/matched.txt`: the functions that matched before, so that none can vanish unseen. Only `--accept` writes it; a list that is gone, or that lacks a function that matches, is a fault. `tools/blocks.tsv`, made by `make_blocks.py`: the places of tables that nothing in the code points at) |
 | `prove_templates.py <file.cpp>` | the same for functions the compiler makes from C++ templates and for its own helpers |
 | `link/final.py`, `link/konami.py` | make and compare the whole program. `final.py` also holds each function that the game's linker made one with an identical one against the copy that was kept, because such a function is not in the file it compares: docs/final-link.md, "The tools", also for the other files in `tools/link` |
@@ -23,6 +23,8 @@ needs a file of `work/` makes it or says what makes it.
 | `run-test/build.py` | makes `rooms_watch.exe`, which watches these places while the game runs (Windows or Wine; how to use it: the first lines of `run-test/rooms_watch.c`) |
 | `hand-edits.tsv`, `hand_edits.py` | the changes by hand; the search that found the jumps among them (docs/hand-edits.md) |
 | `progress.py`, `unwritten.py` | docs/progress.md, with the count of the functions in `src/` that are not in the program; the bytes of the game's code no function of ours covers |
+| `reached.py [name]` | which functions something in the program leads to, and who refers to a function or variable; `--now`: today's program with the changes by hand; `--check`: the same looked for in the bytes alone. Needs the original libraries and the objects of `link/konami.py` |
+| `plain_forms.py [name]` | puts plain C in the place of each assembly and each stand-in, one at a time, in a copy, and says whether it is needed |
 | `file_map.py` | docs/file-map.md |
 | `tests/run.py [name]` | small programs that call single functions of the source and check what they give |
 | `porting_places.py [part] [-v]` | lists the places somebody meets who moves the game to another system: addresses in 32 bits, structures that change size, Direct3D's calls and states, the functions of Windows, the compiler's specialties (docs/porting.md). Needs clang; `doors` needs match.py's object files and says so when they are not there |

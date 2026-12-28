@@ -2,6 +2,11 @@
    at the end it stands still. Above half of the strength the hands jump about at random. */
 #include "game_room.h"
 
+#define SE_CLOCK                0xcac5          /* sounds on and on while it is haunted */
+/* the bones of the hands */
+#define HAND_MINUTES            1
+#define HAND_HOURS              2
+
 /* where the clock is; kept from room to room and in the saved game */
 static int clock_last_frame;                    /* of its animation */
 static float clock_last_short;                  /* the hands' angles: hours */
@@ -28,13 +33,13 @@ void PhenomClockTimeWhenLoad(PhenomClockSave *sc)
 static void PhenomClockGetFirstHand(sfCharacter *chara)
 {
     sgBone *bone;
-    bone = sgAnimeBone(sfCharacterAnime(chara), 1);
+    bone = sgAnimeBone(sfCharacterAnime(chara), HAND_MINUTES);
     sgBoneGetLocalRot(bone, cloakc_first_long);
-    bone = sgAnimeBone(sfCharacterAnime(chara), 2);
+    bone = sgAnimeBone(sfCharacterAnime(chara), HAND_HOURS);
     sgBoneGetLocalRot(bone, cloakc_first_short);
 }
 
-/* turns a hand. n: 1 minutes, 2 hours */
+/* turns a hand. n: HAND_... */
 // PC 0x00546ce0
 static void PhenomClockHand(sfCharacter *chara, int n, float r)
 {
@@ -43,7 +48,7 @@ static void PhenomClockHand(sfCharacter *chara, int n, float r)
     sgVec4 rot1;
 
     bone = sgAnimeBone(sfCharacterAnime(chara), n);
-    if (n == 1) sgQuatCopy(rot1, cloakc_first_long);
+    if (n == HAND_MINUTES) sgQuatCopy(rot1, cloakc_first_long);
     else sgQuatCopy(rot1, cloakc_first_short);
     sgQuatFromAxisAngle(rot, sg_vector_unit_x, r);
     sgQuatMul(rot1, rot, rot1);
@@ -71,11 +76,11 @@ static void PhenomClockMain(sfObj *obj)
         clock_last_long = 0.0f;
         clock_last_short = 0.0f;
         PhenomClockSpeed(chara, 0.0f);
-        PhenomClockHand(chara, 1, 0.0f);
-        PhenomClockHand(chara, 2, 0.0f);
+        PhenomClockHand(chara, HAND_MINUTES, 0.0f);
+        PhenomClockHand(chara, HAND_HOURS, 0.0f);
         break;
     case PHENOM_STAT_ON:
-        PhenomCallLoopSound(ppptr, 0xcac5, 0.0f);
+        PhenomCallLoopSound(ppptr, SE_CLOCK, 0.0f);
         PhenomChangeLoopSound(ppptr);
         speed = level / 1000.0f;
         if (level > 5000) {
@@ -86,16 +91,16 @@ static void PhenomClockMain(sfObj *obj)
             clock_last_short = sgMathAngleRegulateF(clock_last_short - speed / 12.0f);
         }
         PhenomClockSpeed(chara, speed);
-        PhenomClockHand(chara, 1, clock_last_long);
-        PhenomClockHand(chara, 2, clock_last_short);
+        PhenomClockHand(chara, HAND_MINUTES, clock_last_long);
+        PhenomClockHand(chara, HAND_HOURS, clock_last_short);
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         PhenomStopLoopSound(ppptr);
         sgAnimeSetCurrentFrame(sfCharacterAnime(chara), clock_last_frame);
         PhenomClockSpeed(chara, 0.0f);
-        PhenomClockHand(chara, 1, clock_last_long);
-        PhenomClockHand(chara, 2, clock_last_short);
+        PhenomClockHand(chara, HAND_MINUTES, clock_last_long);
+        PhenomClockHand(chara, HAND_HOURS, clock_last_short);
         break;
     }
     sgAnimeProcess(sfCharacterAnime(chara));

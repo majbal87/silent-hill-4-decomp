@@ -136,21 +136,21 @@ DemoEventTable demo_event_rl150 = { 150, DemoEventInitRL150, DemoEventExecFan, D
 DemoEventTable demo_event_rl066 = { 66, DemoEventInitRL066, 0, 0, 0 };
 DemoEventTable demo_event_rl060 = { 60, DemoEventInitRL060, 0, 0, 0 };
 
-/* ---------------------------------------------------------------- the fan. kind: daytime, evening, night */
+/* ---------------------------------------------------------------- the fan. kind: GAME_3LDK_TIME_... */
 
-/* in the living room; kind 1 is never asked for */
+/* in the living room; it is never asked for the evening */
 static void DemoOkimonoRL00FanSet(int kind)
 {
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     switch (kind) {
-    case 0:
+    case GAME_3LDK_TIME_DAYTIME:
         fanobj = DemoEventSetOkimono(0xf005f018, 0xf006f018, 0, sg_vector_zero, rot);
         break;
-    case 1:
+    case GAME_3LDK_TIME_EVENING:
         fanobj = DemoEventSetOkimono(0xf007f018, 0xf008f018, 0, sg_vector_zero, rot);
         break;
-    case 2:
+    case GAME_3LDK_TIME_NIGHT:
         fanobj = DemoEventSetOkimono(0xf011f017, 0xf012f017, 0, sg_vector_zero, rot);
         break;
     }
@@ -165,13 +165,13 @@ static void DemoOkimonoRL01FanSet(int kind)
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     switch (kind) {
-    case 0:
+    case GAME_3LDK_TIME_DAYTIME:
         fanobj = DemoEventSetOkimono(0xf002f01b, 0xf003f01b, 0, sg_vector_zero, rot);
         break;
-    case 1:
+    case GAME_3LDK_TIME_EVENING:
         fanobj = DemoEventSetOkimono(0xf004f01b, 0xf005f01b, 0, sg_vector_zero, rot);
         break;
-    case 2:
+    case GAME_3LDK_TIME_NIGHT:
         fanobj = DemoEventSetOkimono(0xf000f01a, 0xf001f01a, 0, sg_vector_zero, rot);
         break;
     }
@@ -183,15 +183,15 @@ static void DemoOkimonoRL01FanSet(int kind)
 static void DemoOkimonoFanAnm(void) { sgAnimeProcess(fananm); }
 
 // PC 0x005086a0
-static void DemoEventInitRL00Fan0(sfObj *obj) { DemoOkimonoRL00FanSet(0); }
+static void DemoEventInitRL00Fan0(sfObj *obj) { DemoOkimonoRL00FanSet(GAME_3LDK_TIME_DAYTIME); }
 // PC 0x00508720
-static void DemoEventInitRL00Fan2(sfObj *obj) { DemoOkimonoRL00FanSet(2); }
+static void DemoEventInitRL00Fan2(sfObj *obj) { DemoOkimonoRL00FanSet(GAME_3LDK_TIME_NIGHT); }
 // PC 0x005087a0
-static void DemoEventInitRL01Fan0(sfObj *obj) { DemoOkimonoRL01FanSet(0); }
+static void DemoEventInitRL01Fan0(sfObj *obj) { DemoOkimonoRL01FanSet(GAME_3LDK_TIME_DAYTIME); }
 // PC 0x00508820
-static void DemoEventInitRL01Fan1(sfObj *obj) { DemoOkimonoRL01FanSet(1); }
+static void DemoEventInitRL01Fan1(sfObj *obj) { DemoOkimonoRL01FanSet(GAME_3LDK_TIME_EVENING); }
 // PC 0x005088a0
-static void DemoEventInitRL01Fan2(sfObj *obj) { DemoOkimonoRL01FanSet(2); }
+static void DemoEventInitRL01Fan2(sfObj *obj) { DemoOkimonoRL01FanSet(GAME_3LDK_TIME_NIGHT); }
 
 // PC 0x00508920
 static void DemoEventExecFan(sfObj *obj) { DemoOkimonoFanAnm(); }

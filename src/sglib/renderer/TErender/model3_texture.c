@@ -11,7 +11,8 @@
    pictures and of color tables count from 1 there. */
 typedef struct TextPos { int block_index; int texture_no; } TextPos;      /* texture_no: the color table, whatever its name says */
 
-static sgTexture dummy_tex;                     /* PC only: always empty; the TEX0 functions get it in place of the real texture. ORDER: the name */
+static sgTexture dummy_tex;                     /* not in the PS2 prototype: always empty; the TEX0 functions get it in place of the real
+                                                   texture. ORDER: the name */
 static void *tex_data_addr;
 static void *global_tex_data_addr;
 
@@ -48,9 +49,9 @@ void sgModelDefaultTextureLoad(sgTEModelTexReg *param_, int texture_no, int clut
     if (clut_no >= 0) {
         sgTexArcGetClut(tdata_addr, clut_no);
         param->clut = pcTexArcClutTexture(tdata_addr, clut_no);
-        tex0 = sgTextureTEX02(&dummy_tex, 1, 0, 0, 0, 1);
+        tex0 = sgTextureTEX02(&dummy_tex, TCC_ALPHA, TFX_MODULATE, 0, 0, 1);
     } else {
-        tex0 = sgTextureTEX0(&dummy_tex, 1, 0);
+        tex0 = sgTextureTEX0(&dummy_tex, TCC_ALPHA, TFX_MODULATE);
     }
 
     param->tex0 = tex0;

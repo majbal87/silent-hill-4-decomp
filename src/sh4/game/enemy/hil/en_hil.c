@@ -1,10 +1,9 @@
 /* sh4/game/enemy/hil/en_hil.c: the leeches. One crawls over floors, walls and ceilings and leaves a wet trail (EnemyHilMucus...); it follows the
    smell of blood (APPROACH). On a wall it hurts Henry when he comes near, from the ceiling it drops on him (FALL2), and on the floor it can be
    trodden on, by Eileen too: that hurts a little, and only a stain is left (CRUSH). A clean hit crushes it as well; any other hit makes it fall from
-   its wall and lie on its back for a while (FALL); on the floor it goes on as before. The spray drives it away (ESCAPE). EnemyObjType: 0 to 2 are
-   three sizes (in the water prison with other models, 3 to 5). All are bigger the more leeches en_manage.c has forgotten, and smaller the more have
-   died (EnemyManageHilSize). EnemyObjType2: the area it keeps to (limit_move), until it first falls. Every frame EnemyHilHandle runs one step
-   (EnemyHilControl, EnemyHilStep). */
+   its wall and lie on its back for a while (FALL); on the floor it goes on as before. The spray drives it away (ESCAPE). EnemyObjType: one of
+   three sizes (HIL_TYPE_...). All are bigger the more leeches en_manage.c has forgotten, and smaller the more have died (EnemyManageHilSize).
+   EnemyObjType2: the area it keeps to (limit_move), until it first falls. Every frame EnemyHilHandle runs one step (EnemyHilControl, EnemyHilStep). */
 #include "en_hil.h"
 #include "en_hit_effect.h"
 
@@ -15,6 +14,36 @@
 #define SE_HIL_MUCUS  0xef10                            /* goes on until it is stopped */
 
 #define HIL_SIZE 24.0f                                  /* how high its middle is above the ground, at scale 1; also the size of its move part */
+
+/* EnemyHilWork.on_attack, and which of its attacks for EnemyParameterAttackPoint */
+#define HIL_ATTACK_NONE  0
+#define HIL_ATTACK_FLOOR 1                              /* somebody has trodden on it */
+#define HIL_ATTACK_WALL  2                              /* from the wall */
+
+/* pictures for EnemyTexCrushHilParameterSet; 0 to 2 are the stains */
+#define CRUSH_TEX_NONE (-1)
+#define CRUSH_TEX_DRIP 3                                /* 3 and 4: what runs down a wall */
+
+/* what check_clean_hit returns */
+#define HIL_HIT_NONE  0
+#define HIL_HIT_HURT  1
+#define HIL_HIT_CLEAN 2                                 /* it is crushed */
+#define HIL_HIT_SPRAY 3
+
+/* sub steps of WANDER ... */
+#define WANDER_CRAWL 0
+#define WANDER_REST  1
+/* ... and after ENEMY_SUB_STEP_BEGIN of FALL, FALL2 and CRUSH */
+#define FALL_TURN   1
+#define FALL_DROP   2
+#define FALL_BOUNCE 3
+#define FALL_LANDED 4
+#define FALL_LIE    5
+#define FALL_RISE   6
+#define FALL_DIE    7
+#define FALL2_DROP  1
+#define CRUSH_DRIP  1
+#define CRUSH_STAY  2                                   /* only a stain, nothing changes any more */
 
 static void EnemyHilSkeletonReset(sfObj *obj);
 static void EnemyHilSkeletonRelease(sfObj *obj);
@@ -77,7 +106,7 @@ void EnemyHilConstruct(sfObj *obj)
     int type;
 
     EnemyObjConstruct(obj, ENEMY_KIND_HIL);
-    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == 3 && EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[2] > 150.0f) {
+    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == SCENE_SB03_TOILETS && EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[2] > 150.0f) {
         EnemyObjCommitSuicideDirect(obj);
         return;
     }
@@ -87,16 +116,16 @@ void EnemyHilConstruct(sfObj *obj)
         return;
     }
     type = EnemyObjType(obj);
-    if (type < 3 && EnemyNowStage() == GAME_STAGE_WATER) type += 3;
+    if (type < HIL_TYPE_WATER && EnemyNowStage() == GAME_STAGE_WATER) type += HIL_TYPE_WATER;
     EnemyObjCharaConstruct(obj, type, type);
     size = EnemyManageHilSize();
     switch (type) {
-    case 1:
-    case 4:
+    case HIL_TYPE_MIDDLE:
+    case HIL_TYPE_WATER + HIL_TYPE_MIDDLE:
         size *= 1.5f;
         break;
-    case 2:
-    case 5:
+    case HIL_TYPE_BIG:
+    case HIL_TYPE_WATER + HIL_TYPE_BIG:
         size *= 2.0f;
         break;
     }
@@ -136,7 +165,7 @@ void EnemyHilConstruct(sfObj *obj)
     EnemyHilSkeletonReset(obj);
     EnemyHilMucusInit(obj);
     EnemySoundTypeEntry(obj, EN_SOUND_TYPE_MUCUS);
-    ew->tex_type = -1;
+    ew->tex_type = CRUSH_TEX_NONE;
 }
 
 // PC 0x00488880
@@ -296,10 +325,10 @@ void EnemyHilDataExtract(sfObj *obj)
     EnemyObjSetStep(obj, EN_HIL_STEP_INIT);
 }
 
-/* What has it been hit by in this frame? Returns 0 if by nothing, or by a shot that is not clean, which does nothing; 1 if it was only hurt, 2 after
-   a clean hit, which crushes it, 3 after the spray. Clean are: a finishing attack on the floor, a charged attack, any shot of the revolver, a thrust,
-   the chainsaw, a shot of Henry's that is meant for this leech; of all other shots and attacks those that pass its middle at less than 15 cm, and
-   hits that take its last health. */
+/* What has it been hit by in this frame? Returns HIL_HIT_NONE if by nothing, or by a shot that is not clean, which does nothing; HIL_HIT_HURT if it
+   was only hurt, HIL_HIT_CLEAN after a clean hit, which crushes it, HIL_HIT_SPRAY after the spray. Clean are: a finishing attack on the floor, a
+   charged attack, any shot of the revolver, a thrust, the chainsaw, a shot of Henry's that is meant for this leech; of all other shots and attacks
+   those that pass its middle at less than 15 cm, and hits that take its last health. */
 // PC 0x00488b00
 static int check_clean_hit(sfObj *obj)
 {
@@ -316,31 +345,31 @@ static int check_clean_hit(sfObj *obj)
     ew = EnemyObjWork(obj);
     cpos = EnemyObjCharaCenterPos(obj);
     bd = 0;
-    r = 0;
+    r = HIL_HIT_NONE;
     while ((bd = EnemyBattleDamageCheckObj(obj, bd)) != 0) {
         kind = bd->kind;
         type = BattleDamageTypeGet(kind);
         if (BattleAttackIsFinish(kind)) {
-            if (EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) == 1 && ew->wall_normal[1] < -COS15) {
+            if (EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) == EN_FIGHT_THIS && ew->wall_normal[1] < -COS15) {
                 EnemySoundCallT(obj, SE_HIL_FINISH);
-                return 2;
+                return HIL_HIT_CLEAN;
             }
         } else if (type == BDT_OTHER) {
             EnemyBattleReduceHP(obj, bd->damage);
-            if (bd->kind == BAK_PLAYER_SPRAY) return 3;
-            return 1;
-        } else if (BattleAttackStrength(kind) == 1 || BattleAttackAttributeGet(kind) == BAA_STAB || type == BDT_CHAINSAW ||
+            if (bd->kind == BAK_PLAYER_SPRAY) return HIL_HIT_SPRAY;
+            return HIL_HIT_HURT;
+        } else if (BattleAttackStrength(kind) == BATTLE_STRENGTH_CHARGED || BattleAttackAttributeGet(kind) == BAA_STAB || type == BDT_CHAINSAW ||
                    type == BDT_CHAINSAW_ST) {
             if (EnemySoundCheckFinish()) EnemySoundCallT(obj, SE_HIL_CRUSH);
-            return 2;
+            return HIL_HIT_CLEAN;
         } else if (type == BDT_GUN || type == BDT_REVOLVER) {
-            if (EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) == 1) return 2;
+            if (EnemyIsPlayerAttacking(ENEMY_PLAYER_TYPE_PLAYER, obj) == EN_FIGHT_THIS) return HIL_HIT_CLEAN;
             sgVectorCopy(line.start, bd->pos);
             sgVector3Add(line.end, line.start, bd->dir);
             d = sgPointToInfiniteLineNearestPoint(cpos, &line, tpos);
             if (d < 30.0f) {
                 if (EnemySoundCheckFinish()) EnemySoundCallT(obj, SE_HIL_CRUSH);
-                return 2;
+                return HIL_HIT_CLEAN;
             }
         } else if (kind >= BAK_PLAYER_TABLE_START && kind <= BAK_PLAYER_TABLE_END) {
             sgVectorCopy(line.start, bd->pos);
@@ -349,9 +378,9 @@ static int check_clean_hit(sfObj *obj)
             d = sgPointToInfiniteLineNearestPoint(cpos, &line, tpos);
             if (d < 30.0f || EnemyBattleHP(obj) <= 0.0f) {
                 if (EnemySoundCheckFinish()) EnemySoundCallT(obj, SE_HIL_CRUSH);
-                return 2;
+                return HIL_HIT_CLEAN;
             }
-            r = 1;
+            r = HIL_HIT_HURT;
         }
     }
     return r;
@@ -376,9 +405,9 @@ static void limit_move(sfObj *obj)
             break;
         case GAME_STAGE_WATER:
             switch (EnemyNowScene()) {
-            case 1:
-            case 11:
-            case 21:
+            case SCENE_MZ01_CORRIDOR_1F:
+            case SCENE_MZ11_CORRIDOR_2F:
+            case SCENE_MZ21_CORRIDOR_3F:
                 plp = &limit_pos_mzx1;
                 break;
             case 34:
@@ -397,7 +426,7 @@ static void limit_move(sfObj *obj)
             case 11:
                 plp = &limit_pos_bd11[type - 1];
                 break;
-            case 14:
+            case SCENE_BD14_BAR:
                 plp = &limit_pos_bd14[type - 1];
                 break;
             }
@@ -417,9 +446,9 @@ static void EnemyHilControl(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     if (ew->on_attack) {
-        if (ew->on_attack == 2 && EnemyBattleAttackResult(obj, 0) != GB_HIT_RES_NONE) ew->attack_timer = 3.0f;
+        if (ew->on_attack == HIL_ATTACK_WALL && EnemyBattleAttackResult(obj, 0) != GB_HIT_RES_NONE) ew->attack_timer = 3.0f;
         EnemyBattleAttackEnd(obj, 0);
-        ew->on_attack = 0;
+        ew->on_attack = HIL_ATTACK_NONE;
     }
     switch (EnemyObjStep(obj)) {
     case EN_HIL_STEP_INIT:
@@ -465,7 +494,7 @@ static void EnemyHilControlInit(sfObj *obj)
     ew->move_speed = 0.0f;
     ew->move_speed_add = 0.0f;
     ew->is_limit = 0;
-    ew->on_attack = 0;
+    ew->on_attack = HIL_ATTACK_NONE;
     EnemyObjSetTargetHeight(obj, 0.0f);
     EnemyObjSetMode(obj, EN_HIL_MODE_CRAWL);
     cres = EnemyClHitResultTmpNew();
@@ -509,15 +538,15 @@ static int common_control(sfObj *obj)
     else EnemyClPartChangeRadius(obj, 0, 60.0f);
     if (EnemyBattleDamageCheckObj(obj, 0)) {
         switch (check_clean_hit(obj)) {
-        case 2:
+        case HIL_HIT_CLEAN:
             ew->tex_type = sgMathRandF() < 0.5f ? 1 : 0;
             EnemyObjSetStep(obj, EN_HIL_STEP_CRUSH);
             return 1;
-        case 1:
+        case HIL_HIT_HURT:
             if (ew->wall_normal[1] < -COS15) break;
             if (EnemyObjStep(obj) != EN_HIL_STEP_FALL) EnemyObjSetStep(obj, EN_HIL_STEP_FALL);
             return 1;
-        case 3:
+        case HIL_HIT_SPRAY:
             if (EnemyObjStep(obj) == EN_HIL_STEP_WANDER || EnemyObjStep(obj) == EN_HIL_STEP_APPROACH) {
                 EnemyObjSetStep(obj, EN_HIL_STEP_ESCAPE);
                 return 1;
@@ -529,9 +558,10 @@ static int common_control(sfObj *obj)
         if (EnemyMeasureTargetDistXZSq(ppos, pos) < bsize * bsize * 0.6f && sgMathAbsF(ppos[1] - pos[1]) < 10.0f &&
             EnemyMayAttackPlayer(ENEMY_PLAYER_TYPE_PLAYER) && EnemyIsPlayerInAction(ENEMY_PLAYER_TYPE_PLAYER)) {
             ew->tex_type = (sgMathRandF() < 0.5f ? 1 : 0) * 2;
-            if (EnemyBattleAttackStart(obj, 0, BAK_HIL_FLOOR, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, 1), 0.0f, SF_CLD_TYPE_SPHERE, 1)) {
+            if (EnemyBattleAttackStart(obj, 0, BAK_HIL_FLOOR, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, HIL_ATTACK_FLOOR), 0.0f,
+                                       SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
                 EnemyBattleAttackChangePos(obj, 0, pos, bsize);
-                ew->on_attack = 1;
+                ew->on_attack = HIL_ATTACK_FLOOR;
             }
             if (EnemySoundCheckFinish()) EnemySoundCallT(obj, SE_HIL_CRUSH);
             EnemyBattleSetLastHitKind(obj, BAK_PLAYER_FINISH);
@@ -543,9 +573,10 @@ static int common_control(sfObj *obj)
             if (EnemyMeasureTargetDistXZSq(epos, pos) < bsize * bsize * 0.6f && sgMathAbsF(epos[1] - pos[1]) < 10.0f &&
                 EnemyMayAttackPlayer(ENEMY_PLAYER_TYPE_HEROINE) && EnemyIsPlayerInAction(ENEMY_PLAYER_TYPE_HEROINE)) {
                 ew->tex_type = (sgMathRandF() < 0.5f ? 1 : 0) * 2;
-                if (EnemyBattleAttackStart(obj, 0, BAK_HIL_FLOOR, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, 1), 0.0f, SF_CLD_TYPE_SPHERE, 1)) {
+                if (EnemyBattleAttackStart(obj, 0, BAK_HIL_FLOOR, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, HIL_ATTACK_FLOOR), 0.0f,
+                                           SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
                     EnemyBattleAttackChangePos(obj, 0, pos, bsize);
-                    ew->on_attack = 1;
+                    ew->on_attack = HIL_ATTACK_FLOOR;
                 }
                 if (EnemySoundCheckFinish()) EnemySoundCallT(obj, SE_HIL_CRUSH);
                 EnemyBattleSetLastHitKind(obj, BAK_PLAYER_EIL_HANDBAG_FINISH);
@@ -563,7 +594,7 @@ static int common_control(sfObj *obj)
             if (EnemyClCheckHitOnlyWall(cres, vec, pos)) EnemyClHitResultGetPos(cres, vec);
             EnemyClHitResultTmpDelete(cres);
             if (EnemyMeasureFloor(&mres, vec) && mres.normal[1] < -COS15 &&
-                EnemyClCheckTargetSpace(mres.pos, mres.normal, bsize, 1.0f) == 2) {
+                EnemyClCheckTargetSpace(mres.pos, mres.normal, bsize, 1.0f) == EN_CL_SPACE_CAN_CATCH) {
                 sgVector3Sub(vec, vec, EnemyObjCharaCenterPos(obj));
                 vec[1] += bsize;
                 EnemyClAddMove(obj, vec);
@@ -574,7 +605,7 @@ static int common_control(sfObj *obj)
         }
     } else if (ew->wall_normal[1] > COS15) {            /* on the ceiling: drops when he is below */
         if (sgMathRandF() < 0.1f && ppos[1] > pos[1] && EnemyMeasureTargetDistXZSq(ppos, pos) < 300.0f * 300.0f && EnemyMeasureFloor(&mres, pos) &&
-            mres.normal[1] < -COS15 && EnemyClCheckTargetSpace(mres.pos, mres.normal, bsize, 1.0f) == 2) {
+            mres.normal[1] < -COS15 && EnemyClCheckTargetSpace(mres.pos, mres.normal, bsize, 1.0f) == EN_CL_SPACE_CAN_CATCH) {
             EnemyObjSetStep(obj, EN_HIL_STEP_FALL2);
             return 1;
         }
@@ -582,9 +613,10 @@ static int common_control(sfObj *obj)
         float d = bsize * 0.5f + 80.0f;
         if (EnemyMeasureTargetDistXZSq(ppos, pos) < d * d) {
             if (ew->attack_timer <= 0.0f) {
-                if (EnemyBattleAttackStart(obj, 0, BAK_HIL_WALL, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, 2), 0.0f, SF_CLD_TYPE_SPHERE, 1)) {
+                if (EnemyBattleAttackStart(obj, 0, BAK_HIL_WALL, EnemyParameterAttackPoint(ENEMY_KIND_HIL, 0, HIL_ATTACK_WALL), 0.0f,
+                                           SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
                     EnemyBattleAttackChangePos(obj, 0, pos, bsize * 0.5f);
-                    ew->on_attack = 2;
+                    ew->on_attack = HIL_ATTACK_WALL;
                 }
             } else {
                 ew->attack_timer -= dt;
@@ -649,7 +681,7 @@ static void EnemyHilControlWander(sfObj *obj)
     ew = EnemyObjWork(obj);
     EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case WANDER_CRAWL:
         if (ew->wall_normal[1] < -COS15) EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         else EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         if (sgMathRandF() < 0.002f) {                   /* rests for a while */
@@ -663,7 +695,7 @@ static void EnemyHilControlWander(sfObj *obj)
             return;
         }
         break;
-    case 1:
+    case WANDER_REST:
         ew->timer -= EnemySecondPerFrame();
         if (ew->timer < 0.0f && EnemyAnimeIsOver(obj)) {
             EnemyHilSkeletonReset(obj);
@@ -692,13 +724,13 @@ static void EnemyHilControlApproach(sfObj *obj)
     EnemyHilWork *ew;
     sgVec4 vec;
     float dir;
-    float dt;
+    float dt;                                           /* never read */
     EnemySenseResult sres;
 
     if (common_control(obj)) return;
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyAnimeSetForce(obj, EN_HIL_ANM_NT);
         EnemyAnimeSetFrame(obj, -1);
         EnemyAnimeProcess(obj);
@@ -730,7 +762,7 @@ static void EnemyHilControlEscape(sfObj *obj)
     if (common_control(obj)) return;
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyAnimeSetForce(obj, EN_HIL_ANM_NT);
         EnemyAnimeSetFrame(obj, -1);
         EnemyAnimeProcess(obj);
@@ -774,7 +806,7 @@ static void EnemyHilControlFall(sfObj *obj)
     dt = EnemySecondPerFrame();
     scale = EnemyObjCharaScale(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyQuatToVectorY(vec, rot);
@@ -811,7 +843,7 @@ static void EnemyHilControlFall(sfObj *obj)
         EnemyClExistPlayerMove(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                             /* turns level; the animation lays it on its back */
+    case FALL_TURN:                                     /* turns level; the animation lays it on its back */
         sgQuatFromAxisAngle(quat, sg_vector_unit_y, ew->dir);
         d = ew->dir_add;
         ew->dir_add += dt * 2.0f;
@@ -824,8 +856,8 @@ static void EnemyHilControlFall(sfObj *obj)
         }
         EnemyObjSetCharaRot(obj, rot);
     /* fall through */
-    case 2:                                             /* falls and bounces */
-    case 3:                                             /* ... has touched the floor */
+    case FALL_DROP:                                     /* falls and bounces */
+    case FALL_BOUNCE:                                   /* ... has touched the floor */
         ew->move[1] += dt * 1960.0f;
         d = EnemyGetAbyssHeightInScene() + 10.0f;
         if (pos[1] > d) {
@@ -854,16 +886,18 @@ static void EnemyHilControlFall(sfObj *obj)
                 sgVectorCopy(ew->wall_normal, nom);
                 EnemyObjSetMode(obj, EN_HIL_MODE_BOUNCE);
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
-                if (EnemyNowStage() == GAME_STAGE_BUILDING && EnemyNowScene() == 14 && pos[1] < -100.0f) {
+                if (EnemyNowStage() == GAME_STAGE_BUILDING && EnemyNowScene() == SCENE_BD14_BAR && pos[1] < -100.0f) {
                     /* off what stands there, it seems: it is more than 100 above the floor */
                     if (EnemyObjType2(obj) == 1) ew->move[0] = 600.0f;
                     else ew->move[0] = -600.0f;
                 }
-                if (EnemyNowStage() == GAME_STAGE_WATER && (EnemyNowScene() == 1 || EnemyNowScene() == 11 || EnemyNowScene() == 21) &&
+                if (EnemyNowStage() == GAME_STAGE_WATER &&
+                    (EnemyNowScene() == SCENE_MZ01_CORRIDOR_1F || EnemyNowScene() == SCENE_MZ11_CORRIDOR_2F ||
+                     EnemyNowScene() == SCENE_MZ21_CORRIDOR_3F) &&
                     pos[1] < -100.0f) {
                     ew->move[0] = -400.0f;
                 }
-                if (EnemyObjSubStep(obj) == 2) EnemyObjNextSubStep(obj);
+                if (EnemyObjSubStep(obj) == FALL_DROP) EnemyObjNextSubStep(obj);
                 if (!ew->fall_sound) {
                     EnemySoundCallTX(obj, SE_HIL_LAND);
                     ew->fall_sound = 1;
@@ -875,7 +909,7 @@ static void EnemyHilControlFall(sfObj *obj)
         EnemyClAddMove(obj, vec);
         sgVectorCopy(vec2, ew->old_pos);
         sgVectorCopy(ew->old_pos, pos);
-        if (EnemyObjSubStep(obj) == 3) {
+        if (EnemyObjSubStep(obj) == FALL_BOUNCE) {
             sgVector3Sub(vec, pos, vec2);
             if (sgVector3Dot(vec, vec) < 10.0f) {
                 ew->move_speed += dt;
@@ -890,20 +924,21 @@ static void EnemyHilControlFall(sfObj *obj)
             }
         }
         break;
-    case 4:                                             /* has come to rest */
+    case FALL_LANDED:                                   /* has come to rest */
         if (common_control(obj)) return;
         if (EnemyAnimeIsEnd(obj)) {
             EnemyAnimeStop(obj);
             if (EnemyBattleHP(obj) <= 0.0f) {           /* only the spray can have done that */
                 ew->timer = sgMathRandF() * 5.0f + 3.0f;
-                EnemyObjSetSubStep(obj, 6);             /* BUG (original): 7 must have been meant. Nothing leads there, and it turns over at once */
+                EnemyObjSetSubStep(obj, FALL_RISE);     /* BUG (original): FALL_DIE must have been meant. Nothing leads there, and it turns over
+                                                           at once */
             } else {
                 ew->timer = sgMathRandF() * 10.0f;
                 EnemyObjNextSubStep(obj);
             }
         }
         break;
-    case 5:                                             /* lies on its back */
+    case FALL_LIE:                                      /* lies on its back */
         if (common_control(obj)) return;
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
@@ -911,7 +946,7 @@ static void EnemyHilControlFall(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 6:                                             /* turns over again */
+    case FALL_RISE:                                     /* turns over again */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyHilSkeletonReset(obj);
             EnemyAnimeStop(obj);
@@ -928,12 +963,12 @@ static void EnemyHilControlFall(sfObj *obj)
             else EnemyClPartChangeRadius(obj, 0, scale * 60.0f);
         }
         break;
-    case 7:                                             /* dies; never reached */
+    case FALL_DIE:                                      /* dies; never reached */
         if (common_control(obj)) return;
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
-            ew->tex_type = -1;
+            ew->tex_type = CRUSH_TEX_NONE;
             EnemyClDestruct(obj);
             EnemyBattleKilledCountUpByLastHitKind(obj);
             EnemyManageHilDeflate();
@@ -962,7 +997,7 @@ static void EnemyHilControlFall2(sfObj *obj)
     dt = EnemySecondPerFrame();
     scale = EnemyObjCharaScale(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyHilSkeletonRelease(obj);
         EnemyObjSetMode(obj, EN_HIL_MODE_FALL);
@@ -981,7 +1016,7 @@ static void EnemyHilControlFall2(sfObj *obj)
         EnemyAnimeProcess(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case FALL2_DROP:
         if (!EnemyMeasureMyFloor(&mres, obj)) {
             if (pos[1] > EnemyGetAbyssHeightInScene() + 60.0f) EnemyObjCommitSuicide(obj);
             else EnemyClFreeFall(obj);
@@ -1026,7 +1061,7 @@ static void EnemyHilControlCrush(sfObj *obj)
     ew = EnemyObjWork(obj);
     pos = EnemyObjCharaCenterPos(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
         EnemyBattleKilledCountUpByLastHitKind(obj);
@@ -1048,16 +1083,16 @@ static void EnemyHilControlCrush(sfObj *obj)
         ew->dir = s;
         ew->dir_add = ew->dir * 0.25f;
         if (sgMathAbsF(ew->wall_normal[1]) < COS45) {   /* on a wall it runs down */
-            ew->drip_tex_type = (sgMathRandF() < 0.5f ? 1 : 0) + 3;
+            ew->drip_tex_type = (sgMathRandF() < 0.5f ? 1 : 0) + CRUSH_TEX_DRIP;
             ew->drip_range = 0.0f;
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, CRUSH_DRIP);
         } else {
             ew->drip_tex_type = 0;
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, CRUSH_STAY);
         }
         EnemyEffectSetBloodPoolDummy(EnemyObjCharaPos(obj), ew->dir_add);
         break;
-    case 1:
+    case CRUSH_DRIP:
         ew->drip_range += EnemySecondPerFrame() * 10.0f;
         if (ew->drip_range > 400.0f) {
             ew->drip_range = 400.0f;

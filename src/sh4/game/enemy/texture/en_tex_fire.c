@@ -2,34 +2,38 @@
 #define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
 #include "en_texture.h"
 
+#define FIRE_TEX_FILE  0xf003f020       /* part 3 of enemy_tex.bin: picture 0 the sparks; 1 is a light by its name, and nothing draws it */
+#define FLAME_TEX_FILE 0xf000f0bf       /* part 0 of flame_tex.bin: the two flames */
+#define TOACH_TEX_FILE 0xf001f0bf       /* part 1 */
+
 // PC 0x004c4f80
 void *EnemyTexFireTexData(void)
 {
-    return EnemyTexDataAddress(0xf003f020, 0);
+    return EnemyTexDataAddress(FIRE_TEX_FILE, 0);
 }
 
 // PC 0x004c4f90
 void *EnemyTexFireLightTexData(void)
 {
-    return EnemyTexDataAddress(0xf003f020, 1);
+    return EnemyTexDataAddress(FIRE_TEX_FILE, 1);
 }
 
 // PC 0x004c4fa0
 void *EnemyTexFlame1TexData(void)
 {
-    return EnemyTexDataAddress(0xf000f0bf, 0);
+    return EnemyTexDataAddress(FLAME_TEX_FILE, 0);
 }
 
 // PC 0x004c4fb0
 void *EnemyTexFlame2TexData(void)
 {
-    return EnemyTexDataAddress(0xf000f0bf, 1);
+    return EnemyTexDataAddress(FLAME_TEX_FILE, 1);
 }
 
 // PC 0x004c4fc0
 void *EnemyTexToachTexData(void)
 {
-    return EnemyTexDataAddress(0xf001f0bf, 0);
+    return EnemyTexDataAddress(TOACH_TEX_FILE, 0);
 }
 
 // PC 0x004c4fd0

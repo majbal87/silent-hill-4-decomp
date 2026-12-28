@@ -22,6 +22,9 @@ _EventDriver ev_forest0_fr22_183 = { 183, ev_cmn_trgchk_mcd, ev_forest0_fr22_183
 
 static int ev_forest0_fr22_185_init(sfObj *obj) { return ev_cmn_init_mcd_val0(obj); }
 
+#define SE_MEDAL_SET 50101
+#define SE_DOLL_PART_LAID 50103
+
 /* the medal goes into its place */
 // PC 0x004e0bc0
 static int ev_forest0_fr22_185_exec(sfObj *obj)
@@ -30,7 +33,7 @@ static int ev_forest0_fr22_185_exec(sfObj *obj)
 
     ret = ev_cmn_exec_mcd(obj);
     if (ret) {
-        sfSeCallEx(0xc3b5, 1.0f, 0.0f, 0, 1);
+        sfSeCallEx(SE_MEDAL_SET, 1.0f, 0.0f, 0, 1);
         miscItemmenuEraseItemByKind(ITEM_ARMORIAL_MEDAL);
     }
     return ret;
@@ -40,11 +43,14 @@ _EventDriver ev_forest0_fr22_185 = {
 };
 _EventDriver ev_forest0_fr22_185_move = { 3113, ev_cmn_trgchk_mcd, ev_goto_spiral_with_eileen_init, ev_goto_spiral_with_eileen_exec };
 
-/* the door of scene 19. Later (event flag 1852) it leads to the spiral stairs */
+/* the door of scene 19. Later (EVENT_ST02_DOOR_UNLOCKED) it leads to the spiral stairs */
+#define FR19_DOOR_STEP_BEGIN 0                  /* sfObj.step while it is locked */
+#define FR19_DOOR_STEP_TEXT 1
+
 // PC 0x004e0c00
 static int ev_forest0_fr19_247_init(sfObj *obj)
 {
-    if (EVENT_FLAG_CHECK(1852)) return ev_goto_spiral_with_eileen_init(obj);
+    if (EVENT_FLAG_CHECK(EVENT_ST02_DOOR_UNLOCKED)) return ev_goto_spiral_with_eileen_init(obj);
     return ev_cmn_init_mcd_val0(obj);
 }
 
@@ -53,16 +59,16 @@ static int ev_forest0_fr19_247_exec(sfObj *obj)
 {
     int ret = 0;
 
-    if (EVENT_FLAG_CHECK(1852)) {
+    if (EVENT_FLAG_CHECK(EVENT_ST02_DOOR_UNLOCKED)) {
         ret = ev_goto_spiral_with_eileen_exec(obj);
     } else {
         switch (obj->step) {
-        case 0:
+        case FR19_DOOR_STEP_BEGIN:
             miscMapDoorSetHistory(GAME_STAGE_FOREST, MAP_MARK_NO_DOOR, DOOR_HISTORY_LOCKED);
             sfSeCallEx(SE_STEEL_DOOR_LOCKED, 1.0f, 0.0f, 0, 1);
             obj->step++;
         /* fall through */
-        case 1:
+        case FR19_DOOR_STEP_TEXT:
             if (MessageCtrlDtMain()) ret = 1;
             break;
         }
@@ -83,7 +89,7 @@ static int ev_forest0_frxx_249_init(sfObj *obj)
 
     evinst = EventObjEventinst(obj);
     EventInstSetSitRotMessage(evinst, 1);
-    if (EVENT_FLAG_CHECK(502)) {
+    if (EVENT_FLAG_CHECK(EVENT_FR_WRITING_SEEN)) {
         switch (sgMathRandI() % 3) {
         case 0:
             MessageCtrlDtInit((McdData *)MsgForest0_249_02);
@@ -104,24 +110,26 @@ static int ev_forest0_frxx_249_init(sfObj *obj)
 // PC 0x004e0d20
 static int ev_forest0_frxx_249_end(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(502)) EVENT_FLAG_ON(502);
+    if (!EVENT_FLAG_CHECK(EVENT_FR_WRITING_SEEN)) EVENT_FLAG_ON(EVENT_FR_WRITING_SEEN);
     return 1;
 }
 _EventDriver ev_forest0_frxx_249 = { 249, ev_cmn_trgchk_mcd, ev_forest0_frxx_249_init, ev_cmn_exec_mcd, 0, ev_forest0_frxx_249_end };
 
-/* the answer yes takes Henry through door 21 */
+/* the answer yes takes Henry through this door of scene 23 */
+#define FR23_DOOR 21
+
 // PC 0x004e0d40
 void ev_forest0_fr23_180_MoveExecute(void)
 {
     int *door;
     int next_scene;
 
-    door = GameSceneLinkGetDoor(gamew.scene, 21);
+    door = GameSceneLinkGetDoor(gamew.scene, FR23_DOOR);
     if (door) {
-        gamew.player_touch_door_no = 21;
-        EVENT_FLAG_ON(527);
+        gamew.player_touch_door_no = FR23_DOOR;
+        EVENT_FLAG_ON(EVENT_FR23_DOOR21_PASSED);
         next_scene = GameSceneLinkDoorNextSceneNo(door);
-        GameSetNextSceneDoor(next_scene, 21);
+        GameSetNextSceneDoor(next_scene, FR23_DOOR);
     }
 }
 _EventDriver ev_forest0_fr23_180 = EV_TEXT(180, MsgForest0_180);
@@ -137,7 +145,7 @@ static int ev_forest0_fr20_098_msg_trgchk(sfObj *obj)
 // PC 0x004e0da0
 static int ev_forest0_fr20_098_msg_init(sfObj *obj)
 {
-    DoorSeCallKeyLock(20, 19);
+    DoorSeCallKeyLock(SCENE_FR20_HOUSE, FR20_DOOR);
     return ev_cmn_init_mcd_val0(obj);
 }
 _EventDriver ev_forest0_fr20_098_msg = {
@@ -160,14 +168,14 @@ static int ev_forest0_fr07_thing_end(sfObj *obj)
 }
 _EventDriver ev_forest0_fr07_thing = { 0, ev_forest0_fr07_thing_trgchk, 0, 0, 0, ev_forest0_fr07_thing_end };
 
-/* a candle stand: with the torch in his hand he may light the torch at it (yes is the answer 0) */
+/* a candle stand: with the torch in his hand he may light the torch at it */
 // PC 0x004e0df0
 static int ev_forest0_candlestand_trgchk(sfObj *obj) { return miscItemmenuGetEquipWeaponKind() == ITEM_CLUB; }
 
 // PC 0x004e0e00
 static int ev_forest0_candlestand_end(sfObj *obj)
 {
-    if (!MessageCtrlDtSelectedAtLast()) PlayerStickSetFire();
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) PlayerStickSetFire();
     return 1;
 }
 _EventDriver ev_forest0_candlestand = {
@@ -190,7 +198,7 @@ _EventDriver ev_forest0_fr23_2268 = { 2268, 0, 0, ev_cmn_flagset_val0 };
 static int ev_forest0_fr23_2268_cmn_exec(sfObj *obj)
 {
     if (ev_cmn_exec_item_consume(obj)) {
-        sfSeCallEx(0xc3b7, 1.0f, 0.0f, 0, 1);
+        sfSeCallEx(SE_DOLL_PART_LAID, 1.0f, 0.0f, 0, 1);
         return 1;
     }
     return 0;
@@ -225,7 +233,7 @@ _EventDriver ev_forest0_msg_701_03 = EV_TEXT(0, MsgForest0_701_03);
 // PC 0x004e0e80
 static int ev_forest0_msg_701_0405_init(sfObj *obj)
 {
-    if (EVENT_FLAG_CHECK(538)) MessageCtrlDtInit((McdData *)MsgForest0_701_04);
+    if (EVENT_FLAG_CHECK(EVENT_FR_TEXT_701_05_SEEN)) MessageCtrlDtInit((McdData *)MsgForest0_701_04);
     else MessageCtrlDtInit((McdData *)MsgForest0_701_05);
     return 1;
 }
@@ -233,7 +241,7 @@ static int ev_forest0_msg_701_0405_init(sfObj *obj)
 // PC 0x004e0eb0
 static int ev_forest0_msg_701_0405_end(sfObj *obj)
 {
-    EVENT_FLAG_ON(538);
+    EVENT_FLAG_ON(EVENT_FR_TEXT_701_05_SEEN);
     return 1;
 }
 _EventDriver ev_forest0_msg_701_0405 = {
@@ -254,14 +262,14 @@ _EventDriver ev_forest0_msg_702_05 = EV_TEXT(0, MsgForest0_702_05);
 // PC 0x004e0ec0
 static int ev_forest0_msg_702_05_FirstTouch_trgchk(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(570)) return ev_cmn_trgchk_mcd(obj);
+    if (!EVENT_FLAG_CHECK(EVENT_FR08_SIGN_READ)) return ev_cmn_trgchk_mcd(obj);
     return 0;
 }
 
 // PC 0x004e0ee0
 static int ev_forest0_msg_702_05_FirstTouch_end(sfObj *obj)
 {
-    EVENT_FLAG_ON(570);
+    EVENT_FLAG_ON(EVENT_FR08_SIGN_READ);
     return 1;
 }
 _EventDriver ev_forest0_msg_702_05_FirstTouch = {
@@ -298,17 +306,17 @@ _EventDriver ev_forest0_msg_712_12 = EV_TEXT(0, MsgForest0_712_12);
 _EventDriver ev_forest0_msg_712_13 = EV_TEXT(0, MsgForest0_712_13);
 _EventDriver ev_forest0_msg_712_14 = EV_TEXT(0, MsgForest0_712_14);
 
-/* the lake: one text the first time (567 is this event's own flag), one for later, and one for later in the second half of the game */
+/* the lake: one text the first time (EVENT_FR_LAKE_SEEN is this event's own flag), one for later, and one for later in the second half of the game */
 // PC 0x004e0ef0
 static int ev_forest0_msg_712_lake_init(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(567)) {
+    if (!EVENT_FLAG_CHECK(EVENT_FR_LAKE_SEEN)) {
         MessageCtrlDtInit((McdData *)MsgForest0_712_15);
     } else if (!EVENT_FLAG_CHECK(EVENT_LATTER_HALF)) {
         MessageCtrlDtInit((McdData *)MsgForest0_712_16);
     } else {
         MessageCtrlDtInit((McdData *)MsgForest0_712_17);
-        EVENT_FLAG_ON(568);
+        EVENT_FLAG_ON(EVENT_FR_LAKE_SEEN_LATE);
     }
     return 1;
 }

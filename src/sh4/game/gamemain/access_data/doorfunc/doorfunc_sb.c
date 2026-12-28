@@ -12,7 +12,7 @@
 /* A row: the door, the kind of its lock, then what that kind needs (LDOOR_... in gamemain.h): for LDOOR_CONDITION pairs of an event flag and what
    it must be, where 0 may be left out at the end. A door with two rows must pass both. */
 LockDoor sb_stg_ld[53] = {
-    { 1, LDOOR_UNLOCK_ONESIDE_TOUCH, 2118, 19, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
+    { 1, LDOOR_UNLOCK_ONESIDE_TOUCH, EVENT_SB_DOOR1_UNLOCKED, 19, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
     { 4, LDOOR_CONDITION, EVENT_SB13_REACHED, 0 },
     { 7, LDOOR_CONDITION, EVENT_SB13_REACHED, 0 },
     { 5, LDOOR_CONDITION, EVENT_SB13_REACHED, 0 },
@@ -33,13 +33,13 @@ LockDoor sb_stg_ld[53] = {
     { 66, LDOOR_CONDITION, EVENT_SB13_REACHED, 1, EVENT_LATTER_HALF },
     { 9, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 0 },
     { 32, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 0 },
-    { 32, LDOOR_UNLOCK_ONESIDE_TOUCH, 2117, 11, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
+    { 32, LDOOR_UNLOCK_ONESIDE_TOUCH, EVENT_SB_DOOR32_UNLOCKED, SCENE_SB11_LADDER, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
     { 11, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 0 },
     { 12, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 0 },
     { 19, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 0 },
     { 55, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 1 },
     { 56, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 1 },
-    { 56, LDOOR_UNLOCK_ONESIDE_TOUCH, 2117, 11, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
+    { 56, LDOOR_UNLOCK_ONESIDE_TOUCH, EVENT_SB_DOOR32_UNLOCKED, SCENE_SB11_LADDER, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
     { 57, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 1 },
     { 58, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 1 },
     { 59, LDOOR_CONDITION, EVENT_SB15_BUTTON_PRESSED, 1 },
@@ -49,7 +49,8 @@ LockDoor sb_stg_ld[53] = {
     { 60, LDOOR_CONDITION, EVENT_SB_TRAIN_MOVED, 1 },
     { 61, LDOOR_CONDITION, EVENT_SB_TRAIN_MOVED, 1 },
     { 68, LDOOR_CONDITION, EVENT_SB_TRAIN_MOVED, 1 },
-    { 70, LDOOR_UNLOCK_ITEM_USE, 2127, 20, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock, (int)MsgSubway0_use_sb24_key, ITEM_SB24_KEY },
+    { 70, LDOOR_UNLOCK_ITEM_USE, EVENT_SB_DOOR70_UNLOCKED, SCENE_SB20_TURNSTILES_LATE, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock,
+      (int)MsgSubway0_use_sb24_key, ITEM_SB24_KEY },
     { 85, LDOOR_CONDITION, EVENT_PLATE_OF_TEMPTATION_TAKEN, 1 },            /* the plate of temptation, which hung on it, is taken */
     { 71, LDOOR_HARD_CLOSE, (int)MsgCommon_HardClose },
     { 72, LDOOR_HARD_CLOSE, (int)MsgCommon_HardClose },

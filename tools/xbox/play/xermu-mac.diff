@@ -1,0 +1,79 @@
+diff --git a/src/gpu/shaders/nv2a_draw.frag.glsl b/src/gpu/shaders/nv2a_draw.frag.glsl
+index 81ee403..d2be1c1 100644
+--- a/src/gpu/shaders/nv2a_draw.frag.glsl
++++ b/src/gpu/shaders/nv2a_draw.frag.glsl
+@@ -270,7 +270,7 @@ vec4 fetch(uint base, uint x, uint y, uint z, uvec3 s, bool want_bytes, out uvec
+ // 3 = clamp to edge, 4 = border, 5 = clamp.  A border texel is -1 (the
+ // border colour), or with the border in the texture, that border's texel:
+ // the result is then in the stored level, offset by 4.
+-int address(int c, int size, uint mode) {
++int wrap_address(int c, int size, uint mode) {
+     int o = g_tex.d.border ? 4 : 0;
+     if (mode == 1u) return nv_wrap_coord(c, size) + o;
+     if (mode == 2u) {
+@@ -377,8 +377,8 @@ vec4 sample_level(uint face, uint level, vec3 p, bool linear, uvec3 modes, uint
+         else if (conv != 0u) w = o == ivec3(0) ? 0.5 : o.x != 0 && o.y >= 0 ? 0.125 : 0.0;
+         if (w == 0.0 && !seq) continue;
+         ivec3 i = i0 + o;
+-        ivec3 a = ivec3(address(i.x, is.x, modes.x), address(i.y, is.y, modes.y),
+-                        vol ? address(i.z, is.z, modes.z) : 0);
++        ivec3 a = ivec3(wrap_address(i.x, is.x, modes.x), wrap_address(i.y, is.y, modes.y),
++                        vol ? wrap_address(i.z, is.z, modes.z) : 0);
+         vec4 t = g_tex.border_color;
+         uvec4 tb = g_tex.border_bytes;
+         if (w != 0.0 && !any(lessThan(a, ivec3(0)))) t = fetch(base, uint(a.x), uint(a.y), uint(a.z), ss, bytes_sum, tb);
+@@ -405,11 +405,11 @@ vec4 sample_level(uint face, uint level, vec3 p, bool linear, uvec3 modes, uint
+ // mode, power-of-two sizes: exact in float), which the device filters to
+ // S / (255 * 65536) closely enough for nv_unorm_sum() (the renderer's filter
+ // self-test found this device exact, or no stage has bit 9).
+-// address() for a host image of a power-of-two size (no border, modes 1
+-// to 3): wrap is a mask, no integer remainder; mirror stays address()'s.
++// wrap_address() for a host image of a power-of-two size (no border, modes 1
++// to 3): wrap is a mask, no integer remainder; mirror stays wrap_address()'s.
+ int address_pow2(int c, int size, uint mode) {
+     if (mode == 1u) return c & (size - 1);
+-    if (mode == 2u) return address(c, size, mode);
++    if (mode == 2u) return wrap_address(c, size, mode);
+     return clamp(c, 0, size - 1);
+ }
+ // Stage t's host image: one texel of a level / the device's filter at uv,
+@@ -435,11 +435,11 @@ vec4 sample_host_level(uint t, uint face, uint level, vec3 p, bool linear, uvec3
+     if (!linear && g_tex_tie) q.y += min(g_tex_tie_dy / float(1u << level), 1.0) / 32768.0;
+     q = clamp(q, vec2(-1073741824.0), vec2(1073741824.0));
+     ivec2 i0 = ivec2(floor(q));
+-    // (A linear texture's size need not be a power of two: address().  Only
++    // (A linear texture's size need not be a power of two: wrap_address().  Only
+     // a stage keyed as one, class bit 16, compiles that.)
+     bool npot = (TK_WORD[t] & TK_NPOT) != 0u && any(notEqual(is & (is - 1), ivec2(0)));
+     if (!linear) {
+-        ivec2 a = npot ? ivec2(address(i0.x, is.x, modes.x), address(i0.y, is.y, modes.y))
++        ivec2 a = npot ? ivec2(wrap_address(i0.x, is.x, modes.x), wrap_address(i0.y, is.y, modes.y))
+                        : ivec2(address_pow2(i0.x, is.x, modes.x), address_pow2(i0.y, is.y, modes.y));
+         vec4 tx = host_texel(t, a, face, int(level));
+         uvec4 b = uvec4(round(tx * 255.0));
+@@ -452,7 +452,7 @@ vec4 sample_host_level(uint t, uint face, uint level, vec3 p, bool linear, uvec3
+         uvec4 sum = uvec4(0u);
+         [[dont_unroll]] for (uint c = 0u; c < 4u; c++) {
+             ivec2 o = ivec2(c & 1u, c >> 1), i = i0 + o;
+-            ivec2 a = ivec2(address(i.x, is.x, modes.x), address(i.y, is.y, modes.y));
++            ivec2 a = ivec2(wrap_address(i.x, is.x, modes.x), wrap_address(i.y, is.y, modes.y));
+             uvec4 b = uvec4(round(host_texel(t, a, face, int(level)) * 255.0));
+             sum += (o.x != 0 ? w.x : 256u - w.x) * (o.y != 0 ? w.y : 256u - w.y) * b;
+         }
+diff --git a/src/gpu/vk_loader.hpp b/src/gpu/vk_loader.hpp
+index 7c83ae1..332cf52 100644
+--- a/src/gpu/vk_loader.hpp
++++ b/src/gpu/vk_loader.hpp
+@@ -80,6 +80,12 @@ inline std::vector<const char*> instance_extensions(const char* const* required,
+         listed = true;
+     }
+ #endif
++    if (listed && !instance_extension_available(portability)) {   // MoltenVK without a loader does not have it
++        std::vector<const char*> kept;
++        for (const char* e : out) if (strcmp(e, portability) != 0) kept.push_back(e);
++        out = kept;
++        listed = false;
++    }
+     if (listed) flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+     return out;
+ }

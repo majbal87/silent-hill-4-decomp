@@ -21,7 +21,7 @@ typedef struct {
     RailBd17 rail_bd17;
 } RailFileBd;
 __declspec(align(16)) RailFileBd en_raildata_bd = {
-    { { 17, (EnemyRailJunction *)&en_raildata_bd.rail_bd17 }, { 0, 0 } },
+    { { SCENE_BD17_WHEELCHAIRS, (EnemyRailJunction *)&en_raildata_bd.rail_bd17 }, { 0, 0 } },
     {
         { -940, -40, 8, { 2, 4, 0 } },
         { -400, -40, 10, { 1, 3, 5, 0 } },
@@ -73,7 +73,7 @@ typedef struct {
     RailHs32 rail_hs32;
 } RailFileHs;
 __declspec(align(16)) RailFileHs en_raildata_hs = {
-    { { 32, (EnemyRailJunction *)&en_raildata_hs.rail_hs32 }, { 0, 0 } },
+    { { SCENE_HS32_CORRIDOR, (EnemyRailJunction *)&en_raildata_hs.rail_hs32 }, { 0, 0 } },
     {
         { -180, 4900, 10, { 2, 4, 5, 0 } },
         { 0, 4900, 12, { 1, 3, 4, 5, 6, 0 } },

@@ -40,10 +40,18 @@ static struct {
     unsigned char menu_id;                      /* the item's place, 0 to 9 */
 } force_item_info = { 0 };                      /* Henry has found something new: the item menu opens by itself and shows it */
 
+/* texts of MES_PACK_COMMON: the entries of the menu, and the question whether to leave */
+#define MES_PAUSE_CONTINUE 0x7a
+#define MES_PAUSE_OPTION   0x7b
+#define MES_PAUSE_MAP      0x7c
+#define MES_PAUSE_MEMO     0x7d
+#define MES_PAUSE_QUIT     0x7e
+#define MES_PAUSE_ASK_QUIT 0x7f
+
 /* The entries of the menu, from the top. ORDER: do not rename or move the variables below. */
 enum { PAUSE_MENU_CONTINUE, PAUSE_MENU_OPTION, PAUSE_MENU_MAP, PAUSE_MENU_MEMO, PAUSE_MENU_QUIT, PAUSE_MENU_MAX };
 static int pause_menu_cursor = 0;               /* PAUSE_MENU_... */
-static int pause_map_mode = 0;                  /* 1: the map, 2: the memos */
+static int pause_map_mode = 0;                  /* PC_PAUSE_MAP or PC_PAUSE_MEMO */
 static int pause_map_direct = 0;                /* 1: opened from the play, not from the menu */
 
 /* Should sfSdPause make a sound when the menu opens and closes? The first is 1 since the menu was last there, but 0 after it has led to the map, the
@@ -55,7 +63,8 @@ static int pause_se_flag2 = 1;
 static __inline void pcPauseMenuPut(int item, unsigned int color)
 {
     static const struct { int item, message; } menu[PAUSE_MENU_MAX] = {
-        { PAUSE_MENU_CONTINUE, 0x7a }, { PAUSE_MENU_OPTION, 0x7b }, { PAUSE_MENU_MAP, 0x7c }, { PAUSE_MENU_MEMO, 0x7d }, { PAUSE_MENU_QUIT, 0x7e }
+        { PAUSE_MENU_CONTINUE, MES_PAUSE_CONTINUE }, { PAUSE_MENU_OPTION, MES_PAUSE_OPTION }, { PAUSE_MENU_MAP, MES_PAUSE_MAP },
+        { PAUSE_MENU_MEMO, MES_PAUSE_MEMO }, { PAUSE_MENU_QUIT, MES_PAUSE_QUIT }
     };
     int message = menu[item].message;
     int y = item * 28 + 126;
@@ -167,7 +176,7 @@ int GamePauseSet(void)
         if (miscMapCanGo()) {
             miscMapMemoInit();
             pause_enter(PAUSE_STATUS_MAP, SD_PAUSE_NO_VOICES);
-            pause_map_mode = 1;
+            pause_map_mode = PC_PAUSE_MAP;
             pause_map_direct = 1;
         } else {
             sfSeSysCallEx(SE_REFUSED);
@@ -177,7 +186,7 @@ int GamePauseSet(void)
     if (sfPadGet(0) & GamePadGetWork(PC_KEY_MEMO)) {
         miscMapMemoInit();
         pause_enter(PAUSE_STATUS_MAP, SD_PAUSE_NO_VOICES);
-        pause_map_mode = 2;
+        pause_map_mode = PC_PAUSE_MEMO;
         pause_map_direct = 1;
         return 1;
     }
@@ -262,7 +271,7 @@ static void pcPauseMenuExec(void)
         case PAUSE_MENU_MAP:
             if (miscMapCanGo()) {
                 miscMapMemoInit();
-                pause_map_mode = 1;
+                pause_map_mode = PC_PAUSE_MAP;
                 pause_se_flag = 0;
                 pause_map_direct = 0;
                 pause_work.status = PAUSE_STATUS_MAP;
@@ -275,24 +284,24 @@ static void pcPauseMenuExec(void)
             pause_se_flag = 0;
             pause_map_direct = 0;
             pause_work.status = PAUSE_STATUS_MAP;
-            pause_map_mode = 2;
+            pause_map_mode = PC_PAUSE_MEMO;
             break;
         case PAUSE_MENU_QUIT:
             sfSeSysCallEx(SE_PAUSE);
             pause_se_flag = 0;
             pause_work.status = PAUSE_STATUS_QUIT;
-            MessageSubtitlesPut(MES_PACK_COMMON, 0x7f);
+            MessageSubtitlesPut(MES_PACK_COMMON, MES_PAUSE_ASK_QUIT);
             break;
         }
         return;
     }
-    if (mouseWheelUp() || mouseWheelDown() || (rep & 3)) {
-        if (mouseWheelUp() || (rep & 1)) {
+    if (mouseWheelUp() || mouseWheelDown() || (rep & (SF_PAD_UP | SF_PAD_DOWN))) {
+        if (mouseWheelUp() || (rep & SF_PAD_UP)) {
             if (pause_menu_cursor > 0) {
                 pause_menu_cursor--;
                 sfSeSysCallEx(SE_SELECT);
             }
-        } else if (mouseWheelDown() || (rep & 2)) {
+        } else if (mouseWheelDown() || (rep & SF_PAD_DOWN)) {
             if (pause_menu_cursor < PAUSE_MENU_MAX - 1) {
                 pause_menu_cursor++;
                 sfSeSysCallEx(SE_SELECT);
@@ -348,7 +357,7 @@ void GamePauseMain(void)
         if (GamePadChkTrg(0, KEY_CANCEL)) {     /* only the sound: the question itself takes it as "no" (message_handle.c) */
             sfSeSysCallEx(SE_CANCEL);
         } else if (MessageStatusCheck() == MES_STATUS_SELECT_END) {
-            if (MessageNowSelect() == 1) {      /* no */
+            if (MessageNowSelect() == MES_ANSWER_NO) {
                 pause_work.status = PAUSE_STATUS_USER;
             } else {
                 if (!pcTitleRequest) pcTitleRequest = PC_TITLE_ASKED;
@@ -384,7 +393,7 @@ void GamePauseMain(void)
         break;
     case PAUSE_STATUS_OPTION:
         MessageUiResume();
-        if (miscOptionMain(1)) pause_work.status = PAUSE_STATUS_USER;
+        if (miscOptionMain(OPTION_FROM_PAUSE)) pause_work.status = PAUSE_STATUS_USER;
         GamePadVibeDrive();                     /* so that the player feels the vibration he switches on */
         break;
     }

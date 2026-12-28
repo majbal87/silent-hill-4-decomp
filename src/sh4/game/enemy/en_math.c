@@ -34,7 +34,7 @@ void EnemySinCosEasy(float *vec, int n, int div)
 
     if (n > div || n < -div) n %= div;
     if (n < 0) n += div;
-    switch (div) {
+    switch (div) {                          /* n becomes that many 48ths of a circle, for the table; other divisions are calculated */
     case 1: n = 0; break;
     case 2: n *= 24; break;
     case 3: n *= 16; break;

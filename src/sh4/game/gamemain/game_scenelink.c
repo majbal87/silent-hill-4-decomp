@@ -206,7 +206,7 @@ int GameSceneLinkhs32DoorReplaceScene(void)
     SceneDoor *linkdoor;
     int i;
 
-    linkdoor = (SceneDoor *)GameSceneLinkGetDoorByIndex(32, 0);
+    linkdoor = (SceneDoor *)GameSceneLinkGetDoorByIndex(SCENE_HS32_CORRIDOR, 0);
     for (i = 0; i < HS32_DOORS; i++) linkdoor[i].door_no = hs32_roomdata.door_num[i];
     return 1;
 }

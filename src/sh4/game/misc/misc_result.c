@@ -23,8 +23,31 @@
 #define COL_NORMAL 0x404040                     /* the stars' colors */
 #define COL_PERFECT 0x304030                    /* for 100 points: a little green */
 #define COL_SHADOW 0x202020
-#define LEVEL_HARD 3
 #define LINE_Y(id) (0x38 + (id) * 40)
+/* the lines, from the top: places in id_result */
+#define LINE_LEVEL     0
+#define LINE_TIME      1
+#define LINE_SAVES     2
+#define LINE_CONTINUES 3
+#define LINE_ENEMIES   4
+#define LINE_MEMOS     5
+#define LINE_ENDING    6
+#define LINE_RANK      7
+
+/* the picture behind the page, for each ending */
+#define RESULT_TEX_ESCAPE     0xf000f206
+#define RESULT_TEX_MOTHER     0xf000f207
+#define RESULT_TEX_EILEEN     0xf000f208
+#define RESULT_TEX_SACRAMENTS 0xf000f209
+
+/* the steps of miscResult */
+#define RESULT_STEP_INIT      0
+#define RESULT_STEP_LOAD_WAIT 1
+#define RESULT_STEP_FADE_IN   2
+#define RESULT_STEP_TEXT_IN   3
+#define RESULT_STEP_SHOW      4
+#define RESULT_STEP_FADE_OUT  5
+#define RESULT_STEP_END       6
 
 typedef enum { RESULT_STAR_TYPE_LARGE, RESULT_STAR_TYPE_SMALL } RESULT_STAR_TYPE;       /* ten points, one point */
 typedef enum { RESULT_STAR_SIZE_NORMAL, RESULT_STAR_SIZE_MINI } RESULT_STAR_SIZE;
@@ -37,7 +60,7 @@ typedef struct {
     sf2dQuad img;                               /* 18 */
 } ResultStar;                                   /* 0x90 bytes */
 typedef struct {
-    unsigned int play_level;                    /* 00 0 and 1 easy, 2 normal, 3 hard */
+    unsigned int play_level;                    /* 00 GAME_LEVEL_...; 0 counts as easy, but gives no points */
     unsigned int save_count;                    /* 04 */
     unsigned int continue_count;                /* 08 */
     unsigned int killed_enemy;                  /* 0c */
@@ -283,7 +306,7 @@ static __inline sfMessageColor col_for(int point, int max)
 
 static __inline sfMessageColor col_for_level(unsigned int level)
 {
-    if (level == LEVEL_HARD) return SF_MES_COLOR_GREEN;
+    if (level == GAME_LEVEL_HARD) return SF_MES_COLOR_GREEN;
     return SF_MES_COLOR_WHITE;
 }
 
@@ -313,23 +336,23 @@ static int result_draw(void)
     sf2dSetClutData(&img, SF_2D_QUAD, g_cbp, 0);
     sf2dDraw(&img, SF_2D_QUAD);
 
-    result_draw_member0(0, lv_id[misc_result.play_level], col_for_level(misc_result.play_level));
+    result_draw_member0(LINE_LEVEL, lv_id[misc_result.play_level], col_for_level(misc_result.play_level));
     t = misc_result.play_time / 3600.0f;
     h = t;
     t = (t - h) * 60.0f;
     m = t;
     time_to_str(h, m, (t - m) * 60.0f);
-    result_draw_member1(1, lstr, col_for(miscResult_calc_playtime(), POINT_MAX));
+    result_draw_member1(LINE_TIME, lstr, col_for(miscResult_calc_playtime(), POINT_MAX));
     num_to_str(misc_result.save_count);
-    result_draw_member1(2, lstr, col_for(miscResult_calc_save(), SAVE_POINT_MAX));
+    result_draw_member1(LINE_SAVES, lstr, col_for(miscResult_calc_save(), SAVE_POINT_MAX));
     num_to_str(misc_result.continue_count);
-    result_draw_member1(3, lstr, col_for(miscResult_calc_continue(), CONTINUE_POINT_MAX));
+    result_draw_member1(LINE_CONTINUES, lstr, col_for(miscResult_calc_continue(), CONTINUE_POINT_MAX));
     num_to_str(misc_result.killed_enemy);
-    result_draw_member1(4, lstr, col_for(miscResult_calc_killed_enemy(), POINT_MAX));
+    result_draw_member1(LINE_ENEMIES, lstr, col_for(miscResult_calc_killed_enemy(), POINT_MAX));
     sprintf(lstr, "%2d / %2d", misc_result.memo_item, MEMO_ITEM_MAX);
-    result_draw_member1(5, lstr, col_for(miscResult_calc_memo_item(), POINT_MAX));
-    result_draw_member0(6, edtype_id[misc_result.ending_type], SF_MES_COLOR_WHITE);
-    result_draw_member1(7, 0, SF_MES_COLOR_WHITE);              /* the rank: only the name, the stars are its value */
+    result_draw_member1(LINE_MEMOS, lstr, col_for(miscResult_calc_memo_item(), POINT_MAX));
+    result_draw_member0(LINE_ENDING, edtype_id[misc_result.ending_type], SF_MES_COLOR_WHITE);
+    result_draw_member1(LINE_RANK, 0, SF_MES_COLOR_WHITE);      /* the rank: only the name, the stars are its value */
     return 1;
 }
 
@@ -355,7 +378,7 @@ static void miscResult_StarEntry(void)
 // PC 0x00527410
 static int miscResultBgPicLoad(void)
 {
-    int pic_index[5] = { 0xf000f206, 0xf000f206, 0xf000f207, 0xf000f208, 0xf000f209 };
+    int pic_index[5] = { RESULT_TEX_ESCAPE, RESULT_TEX_ESCAPE, RESULT_TEX_MOTHER, RESULT_TEX_EILEEN, RESULT_TEX_SACRAMENTS };
     sfFileLoad(pic_index[misc_result.ending_type]);
     return 1;
 }
@@ -363,7 +386,7 @@ static int miscResultBgPicLoad(void)
 // PC 0x00527450
 static int miscResultBgPicDataSet(void)
 {
-    int pic_emt_index[5] = { 0xf000f206, 0xf000f206, 0xf000f207, 0xf000f208, 0xf000f209 };
+    int pic_emt_index[5] = { RESULT_TEX_ESCAPE, RESULT_TEX_ESCAPE, RESULT_TEX_MOTHER, RESULT_TEX_EILEEN, RESULT_TEX_SACRAMENTS };
     g_tex = sf2dGetTex(pic_emt_index[misc_result.ending_type], 0);
     g_cbp = sf2dGetCBP(pic_emt_index[misc_result.ending_type], 0);
     return 1;
@@ -378,7 +401,7 @@ int miscResult(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:                                     /* takes the numbers, starts loading the picture */
+    case RESULT_STEP_INIT:                      /* takes the numbers, starts loading the picture */
         miscResult_init();
         miscResultBgPicLoad();
         sfStepUp();
@@ -387,7 +410,7 @@ int miscResult(void)
         bg_flag = 0;
         miscResult_StarEntry();
     /* fall through */
-    case 1:                                     /* loaded: music, and the page comes out of the dark */
+    case RESULT_STEP_LOAD_WAIT:                 /* loaded: music, and the page comes out of the dark */
         if (sfFileWait(1) == 1) {
             sfSdCallEx(SE_RESULT, SD_TRACK_AUTO, 1.0f, 0.0f, SD_VOL_FIXED, SD_STOP_NEVER);
             sfStepUp();
@@ -395,23 +418,23 @@ int miscResult(void)
             bg_flag = 1;
         }
         break;
-    case 2:
+    case RESULT_STEP_FADE_IN:
         if (sfFilterAutoFadeCheckEnd()) sfStepUp();
         break;
-    case 3:                                     /* the texts and stars come in; the player can already leave */
+    case RESULT_STEP_TEXT_IN:                   /* the texts and stars come in; the player can already leave */
         if (result_msg_alpha++ == 0x80) sfStepUp();
     /* fall through */
-    case 4:                                     /* waits for the player; then the texts and stars vanish at once and the picture fades out */
+    case RESULT_STEP_SHOW:                      /* waits for the player; then the texts and stars vanish at once and the picture fades out */
         if (mouseLeftPressed() || GamePadChkTrg(0, KEY_ACTION)) {
             sfFilterAutoFadeSetTarget(0x80, 0x10);
-            sfStepSet(5);
+            sfStepSet(RESULT_STEP_FADE_OUT);
             result_msg_alpha = 0;
         }
         break;
-    case 5:
+    case RESULT_STEP_FADE_OUT:
         if (sfFilterAutoFadeCheckEnd()) sfStepUp();
         break;
-    case 6:
+    case RESULT_STEP_END:
         while (obj = sfObjSearchFunc(result_star_draw)) result_star_destruct(obj);
         sfSdStop(SE_RESULT, SD_FADE_0_5_SEC);
         rtv = 1;
@@ -429,7 +452,7 @@ int miscResult(void)
 // PC 0x005274b0
 int result_check_complete(void)
 {
-    if (misc_result.play_level == LEVEL_HARD && miscResult_calc_playtime() >= POINT_MAX && miscResult_calc_save() >= SAVE_POINT_MAX
+    if (misc_result.play_level == GAME_LEVEL_HARD && miscResult_calc_playtime() >= POINT_MAX && miscResult_calc_save() >= SAVE_POINT_MAX
         && miscResult_calc_continue() >= CONTINUE_POINT_MAX && miscResult_calc_killed_enemy() >= POINT_MAX && miscResult_calc_memo_item() >= POINT_MAX) return 1;
     return 0;
 }

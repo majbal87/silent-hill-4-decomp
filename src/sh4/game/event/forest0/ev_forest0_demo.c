@@ -22,6 +22,13 @@ typedef struct {
 } JasperWork;                                   /* 0x2f0 bytes */
 #define CHARA_JASPER 308                        /* their numbers in the demos */
 #define CHARA_CHOCOLATE 511
+/* sfObj.step of 020, 022, 024, 025 and 026; the last four only of 025 */
+#define JASPER_STEP_BEGIN 0
+#define JASPER_STEP_HALF_DEMO 1
+#define JASPER_STEP_GIVE 2                      /* Henry gives him the milk: the half demo ends, the picture goes dark, ... */
+#define JASPER_STEP_FADE_OUT 3
+#define JASPER_STEP_DRINK 4                     /* ... the full demo plays, ... */
+#define JASPER_STEP_AGAIN 5                     /* ... and the half demo goes on, now with the bottle */
 
 /* Jasper's demos. ..._WAIT plays round and round, in the others he speaks: */
 #define JASPER_DEMO_STONE_WAIT    303
@@ -64,7 +71,7 @@ static int ev_forest0_fr01_090_end(sfObj *obj)
 }
 static unsigned int ev_forest0_fr01_090_file[] = { DEMO_FILE_HENRY, ARC(0xb9, 0), EVENT_FILE_END };
 _EventDriver ev_forest0_fr01_090 = {
-    90, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr01_090_end, ev_forest0_fr01_090_file, { 9 }
+    90, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr01_090_end, ev_forest0_fr01_090_file, { DEMO_FR01_ARRIVAL }
 };
 
 /* at the end of a frame: this one becomes the last, and the rest is forgotten */
@@ -110,7 +117,7 @@ static int ev_forest0_fr06_020_exec(sfObj *obj)
 
     PlayerMoveNeckSetTarget(hitpos);
     switch (obj->step) {
-    case 0:
+    case JASPER_STEP_BEGIN:
         wk->demo_id = JASPER_DEMO_STONE_WAIT;
         DemoSet(JASPER_DEMO_STONE_WAIT);
         DemoSetHalfDemo(1);
@@ -121,19 +128,19 @@ static int ev_forest0_fr06_020_exec(sfObj *obj)
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
-    case 1:
+    case JASPER_STEP_HALF_DEMO:
         if (jasper_event_flag & (JASPER_COME | JASPER_BUTTON) && !wk->speeching) {
             wk->next_speech = 1;
             DemoSetPlayHighSpeed(1);
         }
         if (DemoMain()) {
             if (wk->next_speech) {
-                if (!EVENT_FLAG_CHECK(503)) {
+                if (!EVENT_FLAG_CHECK(EVENT_JASPER_STONE_TALK)) {
                     wk->speeching = 1;
                     DemoSet(JASPER_DEMO_STONE_TALK);
                     DemoSetHalfDemo(1);
                     DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
-                    EVENT_FLAG_ON(503);
+                    EVENT_FLAG_ON(EVENT_JASPER_STONE_TALK);
                 } else {
                     if (!wk->speeching) {
                         wk->demo_id = JASPER_DEMO_STONE_AGAIN + sgMathRandI() % 2;
@@ -216,7 +223,7 @@ static int ev_forest0_fr06_022_exec(sfObj *obj)
 
     PlayerMoveNeckSetTarget(hitpos);
     switch (obj->step) {
-    case 0:
+    case JASPER_STEP_BEGIN:
         DemoSet(JASPER_DEMO_HOUSE_WAIT);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
@@ -226,15 +233,15 @@ static int ev_forest0_fr06_022_exec(sfObj *obj)
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
-    case 1:
+    case JASPER_STEP_HALF_DEMO:
         if (jasper_event_flag & (JASPER_COME | JASPER_BUTTON)) {
-            if (!EVENT_FLAG_CHECK(505)) {
+            if (!EVENT_FLAG_CHECK(EVENT_JASPER_HOUSE_TALK)) {
                 wk->speeching = 1;
                 DemoDestroy();
                 DemoSet(JASPER_DEMO_HOUSE_TALK);
                 DemoSetHalfDemo(1);
                 DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
-                EVENT_FLAG_ON(505);
+                EVENT_FLAG_ON(EVENT_JASPER_HOUSE_TALK);
             } else if (!wk->speeching) {
                 wk->speeching = 1;
                 DemoDestroy();
@@ -281,8 +288,8 @@ static int ev_forest0_fr19_023_init(sfObj *obj)
 static int ev_forest0_fr19_023_end(sfObj *obj)
 {
     sgVec4 pos = { 25.0f, 0.0f, -154.0f, 0.0f };
-    PlayerSetLocalPos(pos, 0);
-    PlayerSetAngleY(2.9f, 0);
+    PlayerSetLocalPos(pos, PLAYER_HENRY);
+    PlayerSetAngleY(2.9f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
 static unsigned int ev_forest0_fr19_023_file[] = { DEMO_FILE_HENRY, ARC(0xc0, 0), EVENT_FILE_END };
@@ -320,7 +327,7 @@ static int ev_forest0_fr09_024_exec(sfObj *obj)
 
     PlayerMoveNeckSetTarget(neck_pos);
     switch (obj->step) {
-    case 0:
+    case JASPER_STEP_BEGIN:
         DemoSet(JASPER_DEMO_THIRSTY_WAIT);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
@@ -330,24 +337,24 @@ static int ev_forest0_fr09_024_exec(sfObj *obj)
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
-    case 1:
+    case JASPER_STEP_HALF_DEMO:
         if (jasper_event_flag & JASPER_BUTTON && !wk->speeching) {
             wk->next_speech = 1;
             DemoSetPlayHighSpeed(1);
         }
         if (DemoMain()) {
             if (wk->next_speech) {
-                if (!EVENT_FLAG_CHECK(509)) {
+                if (!EVENT_FLAG_CHECK(EVENT_JASPER_OFFERED)) {
                     wk->demo_id = JASPER_DEMO_THIRSTY_OFFER;
-                    EVENT_FLAG_ON(509);
+                    EVENT_FLAG_ON(EVENT_JASPER_OFFERED);
                     wk->speeching = 1;
-                } else if (!EVENT_FLAG_CHECK(510)) {
+                } else if (!EVENT_FLAG_CHECK(EVENT_JASPER_WANTS_MILK)) {
                     wk->demo_id = JASPER_DEMO_THIRSTY_MILK;
-                    EVENT_FLAG_ON(510);
+                    EVENT_FLAG_ON(EVENT_JASPER_WANTS_MILK);
                     wk->speeching = 1;
                 } else {
                     wk->demo_id = JASPER_DEMO_THIRSTY_AGAIN;
-                    EVENT_FLAG_ON(511);
+                    EVENT_FLAG_ON(EVENT_JASPER_DREAMED);
                     wk->speeching = 1;
                 }
             } else {
@@ -432,7 +439,7 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
 
     PlayerMoveNeckSetTarget(neck_pos);
     switch (obj->step) {
-    case 0:
+    case JASPER_STEP_BEGIN:
         if (EVENT_FLAG_CHECK(EVENT_JASPER_HAS_MILK)) {
             DemoSet(JASPER_DEMO_DRUNK_WAIT);
             DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
@@ -449,7 +456,7 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(0xc2, 0)), sfFileArcGetAddress(ARC(0xc2, 1)));
         obj->step++;
         break;
-    case 1:                                     /* the half demo */
+    case JASPER_STEP_HALF_DEMO:
         if (jasper_event_flag & JASPER_ACTION) {
             PlayerUIMotionStop();
             obj->step++;
@@ -474,8 +481,8 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
 
         if (DemoMain()) {                       /* the demo is over: the next one */
             if (wk->next_speech) {
-                if (!EVENT_FLAG_CHECK(509)) {
-                    EVENT_FLAG_ON(509);
+                if (!EVENT_FLAG_CHECK(EVENT_JASPER_OFFERED)) {
+                    EVENT_FLAG_ON(EVENT_JASPER_OFFERED);
                     DemoSet(JASPER_DEMO_THIRSTY_OFFER);
                 } else {
                     DemoSet(JASPER_DEMO_THIRSTY_BRING);
@@ -507,7 +514,7 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         if (!wk->half_demo_start) sfFilterAutoFadeSetCurrent(0x80);
         break;
 
-    case 2:                                     /* Henry gives him the milk: the half demo ends, the picture goes dark, ... */
+    case JASPER_STEP_GIVE:
         DemoDestroy();
         wk->speeching = 0;
         wk->next_speech = 0;
@@ -515,7 +522,7 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 3:
+    case JASPER_STEP_FADE_OUT:
         sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
         if (sfFilterAutoFadeCheckEnd()) {
             DemoSet(JASPER_DEMO_DRINK);
@@ -527,19 +534,19 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         }
         break;
 
-    case 4:                                     /* ... the full demo plays, ... */
+    case JASPER_STEP_DRINK:
         GameGuiDispOff();
         if (DemoMain()) {
             sgVectorSet(pos, 945.0f, 0.0f, 2220.0f, 0.0f);
-            PlayerSetLocalPos(pos, 0);
-            PlayerSetAngleY(1.85f, 0);
+            PlayerSetLocalPos(pos, PLAYER_HENRY);
+            PlayerSetAngleY(1.85f, PLAYER_HENRY);
             sfFilterAutoFadeSetCurrent(0x80);
             sfObjSetThread(obj, GAME_THREAD_ETC);
             DemoModeExit();
-            EVENT_FLAG_ON(509);
-            EVENT_FLAG_ON(510);
-            EVENT_FLAG_ON(511);
-            EVENT_FLAG_ON(512);
+            EVENT_FLAG_ON(EVENT_JASPER_OFFERED);
+            EVENT_FLAG_ON(EVENT_JASPER_WANTS_MILK);
+            EVENT_FLAG_ON(EVENT_JASPER_DREAMED);
+            EVENT_FLAG_ON(512);                 /* that of event 3029, which does not exist; nobody asks for it */
             EVENT_FLAG_ON(EVENT_JASPER_HAS_MILK);
             wk->half_demo_start = 1;
             miscItemmenuEraseItemByKind(ITEM_CHOCOLATE_MILK);
@@ -548,14 +555,14 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 5:                                     /* ... and the half demo goes on, now with the bottle */
+    case JASPER_STEP_AGAIN:
         DemoSet(JASPER_DEMO_DRUNK_WAIT);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
         DemoCharacterAddHalfDemo(&wk->chara[1], CHARA_CHOCOLATE);
         EventInstSetFadeflag(evinst, 0);
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
-        obj->step = 1;
+        obj->step = JASPER_STEP_HALF_DEMO;
         wk->pause_enable = 1;
         break;
     }
@@ -628,7 +635,7 @@ static int ev_forest0_fr09_026_exec(sfObj *obj)
 
     PlayerMoveNeckSetTarget(neck_pos);
     switch (obj->step) {
-    case 0:
+    case JASPER_STEP_BEGIN:
         DemoSet(JASPER_DEMO_DRUNK_WAIT);
         DemoSetHalfDemo(1);
         ev_demo_set_hit(hitpos, 120.0f, 1.2f);
@@ -640,7 +647,7 @@ static int ev_forest0_fr09_026_exec(sfObj *obj)
         sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(0xc2, 0)), sfFileArcGetAddress(ARC(0xc2, 1)));
         obj->step++;
         break;
-    case 1:
+    case JASPER_STEP_HALF_DEMO:
         if (jasper_event_flag & (JASPER_COME | JASPER_BUTTON) && !wk->speeching) {
             wk->speeching = 1;
             DemoDestroy();
@@ -648,7 +655,7 @@ static int ev_forest0_fr09_026_exec(sfObj *obj)
             DemoSetHalfDemo(1);
             DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
             DemoCharacterAddHalfDemo(&wk->chara[1], CHARA_CHOCOLATE);
-            EVENT_FLAG_ON(517);
+            EVENT_FLAG_ON(EVENT_JASPER_DRUNK_TALK);
         }
         if (DemoMain()) {
             DemoSet(JASPER_DEMO_DRUNK_WAIT);
@@ -728,7 +735,7 @@ static int ev_forest0_fr21_028_end(sfObj *obj)
     DemoModeExit();
     sfFilterAutoFadeSetCurrent(0x80);
     GameCommonMapDrawOn();
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     WakedemoSetNextPlayerPositionRot();
     EnemyManageStageEnemyDestroy(GAME_STAGE_FOREST);
     return 1;
@@ -786,8 +793,8 @@ static int ev_forest0_fr16_047_end(sfObj *obj)
     sfLightAddForShadow(&light);
     sfLightActivateForBg(id);
     PlayerStickSetScene();
-    PlayerSetLocalPos(hen_pos, 0);
-    PlayerSetAngleY(-3.1f, 0);
+    PlayerSetLocalPos(hen_pos, PLAYER_HENRY);
+    PlayerSetAngleY(-3.1f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
 
@@ -799,4 +806,4 @@ _EventDriver ev_forest0_fr16_047 = {
 };
 
 /* a film, on the second visit */
-_EventDriver ev_forest0_fr06_2702 = { 2702, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { 11 } };
+_EventDriver ev_forest0_fr06_2702 = { 2702, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { MOVIE_ENFLA } };

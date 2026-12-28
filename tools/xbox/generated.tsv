@@ -1,0 +1,8 @@
+# Functions of the Xbox program that the compiler writes by itself: no text of the source has them, so no // XBOX line can stand above one.
+# Read by tools/xbox/match.py (compared like every other function), tools/xbox/link/final.py and tools/xbox/unwritten.py.
+# address	file	the compiler's name	what it is and who calls it
+0x000162f0	xbox/src/pc/sound/sound_pack.cpp	??_H@YGXPAXIHP6EPAX0@Z@Z	runs a constructor for each member of an array ("vector constructor iterator"). SoundPack::SoundPack needs it for its voices but has the loop in place; the program's one copy is called 23 times, all by Microsoft's libraries (22 in D3DX, 1 in XPP), which have it from the game's object because that comes first in the link
+0x0017f100	xbox/src/pc/sound/sound.cpp	$E1	at the start of the program: makes sound_engine and hands its end code to the C library. The list at 0x20feb4 names it. It stands behind Microsoft's library code
+0x0017f120	xbox/src/pc/movie.cpp	$E1	at the start: makes player, likewise. The list at 0x20feb8 names it. It stands behind Microsoft's library code
+0x0017f140	xbox/src/pc/sound/sound.cpp	$E2	at the end of the program: the end of sound_engine (SoundEngine::~SoundEngine). It stands behind Microsoft's library code
+0x0017f150	xbox/src/pc/movie.cpp	$E2	at the end: the end of player (XmvPlayer::~XmvPlayer). It stands behind Microsoft's library code

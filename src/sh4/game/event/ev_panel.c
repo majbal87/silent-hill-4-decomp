@@ -43,12 +43,12 @@ int ev_panel_init(EvPanel *pnl, EvPanelButton *button, int button_num, int max_f
     return rtv;
 }
 
-/* One frame: a button is pressed, or the player breaks off, or the cursor moves. Returns 1 when as many buttons have been pressed as an answer has,
-   -1 when the player breaks off, otherwise 0. Whether the answer is right: ev_panel_check_answer. */
+/* One frame: a button is pressed, or the player breaks off, or the cursor moves. Returns PANEL_FULL when as many buttons have been pressed as an
+   answer has, PANEL_QUIT when the player breaks off, otherwise PANEL_GOES_ON. Whether the answer is right: ev_panel_check_answer. */
 // PC 0x004ce540
 int ev_panel_exec(EvPanel *pnl)
 {
-    int rtv = 0;
+    int rtv = PANEL_GOES_ON;
     float x;
     float y;
     short id;
@@ -71,11 +71,11 @@ int ev_panel_exec(EvPanel *pnl)
             if (id != -1) {                     /* the cursor is on a button */
                 pnl->result_stack[pnl->cur_figure] = id;
                 pnl->cur_figure++;
-                if (pnl->cur_figure >= pnl->max_figure) rtv = 1;
+                if (pnl->cur_figure >= pnl->max_figure) rtv = PANEL_FULL;
             }
         } else if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
             result_clear(pnl->result_stack);
-            rtv = -1;
+            rtv = PANEL_QUIT;
         } else {
             /* the cursor stays 16 pixels away from the edge */
             x_max = (float)sfSysEnvDrawBufferWidth() - 16.0f;

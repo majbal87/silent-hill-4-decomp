@@ -74,7 +74,7 @@ float sgPointToLineNearestPoint(float *p, sgLine *line, float *near_p)
     return sgMathSqrtF(c);
 }
 
-/* the same; *type tells what is nearest: 0 the start, 1 the end, 2 a point between them */
+/* the same; *type tells what is nearest: SG_LINE_NEAR_... */
 // PC 0x0041e370
 float sgPointToLineNearestPointAndType(float *p, sgLine *line, float *near_p, int *type)
 {
@@ -86,7 +86,7 @@ float sgPointToLineNearestPointAndType(float *p, sgLine *line, float *near_p, in
     if (sgVector3Dot(ld, ov) < 0.0f) {
         sgVectorCopy(near_p, line->end);
         sgVector3Sub(v, p, line->end);
-        *type = 1;
+        *type = SG_LINE_NEAR_END;
         return sgVector3Length(v);
     }
     sgVector3Sub(ov, p, line->start);
@@ -94,10 +94,10 @@ float sgPointToLineNearestPointAndType(float *p, sgLine *line, float *near_p, in
     if (sgVector3Dot(ld, ov) < 0.0f) {
         sgVectorCopy(near_p, line->start);
         sgVector3Sub(v, p, line->start);
-        *type = 0;
+        *type = SG_LINE_NEAR_START;
         return sgVector3Length(v);
     }
-    *type = 2;
+    *type = SG_LINE_NEAR_BETWEEN;
     sgVector3Normalize(ld, ld);
     a = sgVector3Dot(ov, ov);
     b = sgVector3Dot(ld, ov);
@@ -198,7 +198,7 @@ int sgLineIntersectOBB(sgLine *line, sgOBB *obb, float *point)
 // PC 0x0041e9c0
 int sgLineIntersectPlane(sgLine *line, sgPlane *plane, float *point)
 {
-    float len_s = sgPlaneDistance(plane, line->start), len_e, d;
+    float len_s = sgPlaneDistance(plane, line->start), len_e, d;            /* d: never used */
     sgSide s = sgSideOf(len_s), e;
 
     len_e = sgPlaneDistance(plane, line->end);
@@ -319,8 +319,12 @@ static float DistanceXYZ(float *a, float *b)
 
 static __inline int IsPositive(float f) { return f > -0.00001f ? 1 : 0; }
 
+#define BETWEEN_X 1
+#define BETWEEN_Y 2
+#define BETWEEN_Z 4
+
 /* Does the ball touch the box with the center ao and half the size ar? The box is the same on all sides of its center, so the ball is moved to where
-   its coordinates are positive. A bit of flag is set for each axis (1 x, 2 y, 4 z) on which the ball's center lies between the box's sides. With
+   its coordinates are positive. A bit of flag (BETWEEN_...) is set for each axis on which the ball's center lies between the box's sides. With
    none, the nearest point of the box is a corner; with one, a point on an edge; with two, a point on a face; with three the center is inside. */
 // PC 0x0041ef70
 static int sgSphereCollideAABB_Sub(sgSphere *sphere, float *ao, float *ar)
@@ -340,13 +344,13 @@ static int sgSphereCollideAABB_Sub(sgSphere *sphere, float *ao, float *ar)
     }
     switch (flag) {
     case 0: return DistanceXYZ(o_pos, pos) - r < 0.00001f;
-    case 1: o_pos[0] = pos[0]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
-    case 2: o_pos[1] = pos[1]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
-    case 4: o_pos[2] = pos[2]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
-    case 3: return o_pos[2] + r - pos[2] > -0.00001f;
-    case 5: return o_pos[1] + r - pos[1] > -0.00001f;
-    case 6: return o_pos[0] + r - pos[0] > -0.00001f;
-    case 7: return 1;
+    case BETWEEN_X: o_pos[0] = pos[0]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
+    case BETWEEN_Y: o_pos[1] = pos[1]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
+    case BETWEEN_Z: o_pos[2] = pos[2]; return DistanceXYZ(o_pos, pos) - r < 0.00001f;
+    case BETWEEN_X | BETWEEN_Y: return o_pos[2] + r - pos[2] > -0.00001f;
+    case BETWEEN_X | BETWEEN_Z: return o_pos[1] + r - pos[1] > -0.00001f;
+    case BETWEEN_Y | BETWEEN_Z: return o_pos[0] + r - pos[0] > -0.00001f;
+    case BETWEEN_X | BETWEEN_Y | BETWEEN_Z: return 1;
     }
     return 0;
 }

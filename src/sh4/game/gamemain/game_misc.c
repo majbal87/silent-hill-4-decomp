@@ -10,7 +10,6 @@
 #include "game_misc_map.h"
 #include "sys_storage_mc.h"
 
-#define EVENT_PIPE_TAKEN      1515              /* event 6: Henry has the iron pipe from the bathroom */
 #define WAKE_EVENT_MAX        5                 /* there is room for so many events of a frame */
 
 /* serial numbers of items (ITEM_SERIAL in scene_obj_data_*.c) */
@@ -19,8 +18,16 @@
 #define HELP_ITEM_AMPLE       0x29              /* an ampoule */
 #define CHOICE_ITEM_FIRST     11                /* in scene 1 of the subway: eleven weapons side by side */
 #define CHOICE_ITEM_NUM       11
+#define PRIZE_DRINK_FIRST     0x14              /* in the living room, in the refrigerator: ten health drinks */
+#define PRIZE_BULLET_FIRST    0x14              /* in the store room: six packs of bullets for the handgun */
 
-static int helper_rank;                         /* which help the player gets: 0 none, 1 a drink, 2 a first aid kit, 3 and 4 an ampoule */
+/* helper_rank: which help the player gets */
+#define HELP_RANK_NONE        0
+#define HELP_RANK_DRINK       1
+#define HELP_RANK_AID_KIT     2
+#define HELP_RANK_AMPLE       3                 /* or 4 */
+
+static int helper_rank;                         /* HELP_RANK_... */
 
 // PC 0x004f7080
 void GameCameraMatrixSet(float vwm[4][4]) { sgMatrixCopy(gamew.next_camera_mtx, vwm); }
@@ -302,9 +309,9 @@ void GameSetGameLevel(int lv)
 {
     if (lv > 0) {
         gamew.level = lv;
-        if (lv <= 3) return;
+        if (lv <= ACTION_LEVEL_HARD) return;
     }
-    gamew.level = 2;
+    gamew.level = ACTION_LEVEL_NORMAL;
 }
 
 // PC 0x004f7640
@@ -353,9 +360,9 @@ void GameHelpClumsyItemGameStartCheck(void)
     _GAME_WORK *w = &gamew;
     unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
 
-    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_DRINK);
-    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AID_KIT);
-    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AMPLE);
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_DRINK);
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_AID_KIT);
+    GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_AMPLE);
 
     if (!w->continue_play) {
         w->risky_continue_count = 0;
@@ -371,12 +378,12 @@ void GameHelpClumsyItemCheck(void)
     _GAME_WORK *w = &gamew;
     int game_level;
     int has_recover_item;
-    int rank = 0;
+    int rank = HELP_RANK_NONE;
     float hp_ratio;
     float hp_max;
     float hp;
 
-    helper_rank = 0;
+    helper_rank = HELP_RANK_NONE;
     if (!StageInfoIsLatterHalf()) {
         w->risky_continue_count = 0;
         return;
@@ -388,7 +395,7 @@ void GameHelpClumsyItemCheck(void)
         return;
     }
     if (w->continue_item) {
-        helper_rank = 0;
+        helper_rank = HELP_RANK_NONE;
         return;
     }
 
@@ -397,17 +404,17 @@ void GameHelpClumsyItemCheck(void)
     if (hp_max == 0.0f) hp_max = 100.0f;
     hp_ratio = hp / hp_max;
     switch (game_level) {
-    case 1:                                     /* easy */
+    case ACTION_LEVEL_EASY:
         if (w->risky_continue_count >= 1) {
-            if (hp_ratio < 0.5f) rank = 2;
-            if (hp_ratio < 0.25f) rank = 3;
+            if (hp_ratio < 0.5f) rank = HELP_RANK_AID_KIT;
+            if (hp_ratio < 0.25f) rank = HELP_RANK_AMPLE;
             if (w->risky_continue_count >= 3) rank++;
         }
         break;
-    case 2:                                     /* normal */
+    case ACTION_LEVEL_NORMAL:
         if (w->risky_continue_count >= 3) {
-            if (hp_ratio < 0.5f) rank = 1;
-            if (hp_ratio < 0.25f) rank = 2;
+            if (hp_ratio < 0.5f) rank = HELP_RANK_DRINK;
+            if (hp_ratio < 0.25f) rank = HELP_RANK_AID_KIT;
             if (w->risky_continue_count >= 5) rank++;
         }
         break;
@@ -424,16 +431,16 @@ void GameHelpClumsyItemSet(void)
     if (gamew.continue_item) return;
     item_set_table = GameGetItemDiasableDataFlagPtr();
     switch (helper_rank) {
-    case 0:
+    case HELP_RANK_NONE:
         break;
-    case 1:
-        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_DRINK);
+    case HELP_RANK_DRINK:
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_DRINK);
         break;
-    case 2:
-        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AID_KIT);
+    case HELP_RANK_AID_KIT:
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_AID_KIT);
         break;
-    default:
-        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, HELP_ITEM_AMPLE);
+    default:                                    /* HELP_RANK_AMPLE */
+        GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, HELP_ITEM_AMPLE);
         break;
     }
     gamew.continue_item = 1;
@@ -442,8 +449,8 @@ void GameHelpClumsyItemSet(void)
 /* ---------------------------------------------------------------- the two special kinds of game */
 
 /* MC_GAME_ALL_WEAPONS: whenever the flat or the tunnel begins, ten health drinks stand in the refrigerator and six packs of bullets for the
-   handgun lie in the store room, unless the box holds plenty of them already. In other games they are never there. The bullets' number 0x1a does
-   not exist; that it is only switched on, and never off, makes no difference. */
+   handgun lie in the store room, unless the box holds plenty of them already. In other games they are never there. There is no
+   seventh pack, PRIZE_BULLET_FIRST + 6; that it is only switched on, and never off, makes no difference. */
 // PC 0x004f78a0
 void GamePrize3LDKItemSet(void)
 {
@@ -454,43 +461,43 @@ void GamePrize3LDKItemSet(void)
 
     if (set_items) {
         if (GameItemBoxNumberSum(ITEM_HEALTH_DRINK) < 900) {
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x14);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x15);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x16);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x17);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x18);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x19);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1a);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1b);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1c);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 1, 0x1d);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 1);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 2);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 3);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 4);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 5);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 6);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 7);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 8);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 9);
         }
         if (GameItemBoxNumberSum(ITEM_SMALL_BULLET) < 500) {
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x14);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x15);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x16);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x17);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x18);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x19);
-            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, 4, 0x1a);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 1);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 2);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 3);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 4);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 5);
+            GameGetItemSetPutEnable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 6);
         }
     } else {
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x14);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x15);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x16);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x17);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x18);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x19);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1a);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1b);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1c);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 0x1d);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x14);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x15);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x16);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x17);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x18);
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 4, 0x19);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 1);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 2);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 3);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 4);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 5);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 6);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 7);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 8);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, PRIZE_DRINK_FIRST + 9);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 1);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 2);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 3);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 4);
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL03_STORE_ROOM, PRIZE_BULLET_FIRST + 5);
     }
 }
 
@@ -503,33 +510,33 @@ void GameSpecialModeItemInit(void)
     unsigned char *item_set_table = GameGetItemDiasableDataFlagPtr();
 
     if (McGetGameMode() == MC_GAME_ONE_WEAPON) {
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 3, 1);                /* iron pipe */
-        event_flag.flag[EVENT_PIPE_TAKEN / 8] |= 1 << (EVENT_PIPE_TAKEN & 7);           /* so that the story goes on without it */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, 1, 6);                /* wine bottle */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_WATER, 14, 0x3f);           /* stun gun */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 8, 0x3f);         /* metal bat */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 13, 0x3d);        /* scoop */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 14, 0x32);        /* rusty hatchet */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 13, 0x3f);            /* spray */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 13, 0x3f);       /* spray */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 17, 1);               /* revolver */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 17, 1);          /* revolver */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOSPITAL, 5, 0x3f);         /* cutter knife */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 11, 2);             /* pick of despair */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 5, 10);             /* chainsaw */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL02_BATHROOM, 1);                      /* iron pipe */
+        event_flag.flag[EVENT_IRON_PIPE_TAKEN / 8] |= 1 << (EVENT_IRON_PIPE_TAKEN & 7); /* so that the story goes on without it */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM, 6);                   /* wine bottle */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_WATER, SCENE_MZ14_CELL_HOLE, 0x3f);                 /* stun gun */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 8, 0x3f);                                 /* metal bat */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, 13, 0x3d);                                /* scoop */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_BUILDING, SCENE_BD14_BAR, 0x32);                    /* rusty hatchet */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 13, 0x3f);                                    /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 13, 0x3f);                               /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOME, 17, 1);                                       /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_PAST_HOME, 17, 1);                                  /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_HOSPITAL, 5, 0x3f);                                 /* cutter knife */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 11, 2);                                     /* pick of despair */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_FOREST, 5, 10);                                     /* chainsaw */
     }
     if (McGetGameMode() == MC_GAME_NORMAL) {
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 11);             /* iron pipe */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 12);             /* wine bottle */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 13);             /* stun gun */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 14);             /* metal bat */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 15);             /* scoop */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 16);             /* rusty hatchet */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 17);             /* spray */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 18);             /* revolver */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 19);             /* cutter knife */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 20);             /* pick of despair */
-        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, 21);             /* chainsaw */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST);     /* iron pipe */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 1); /* wine bottle */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 2); /* stun gun */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 3); /* metal bat */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 4); /* scoop */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 5); /* rusty hatchet */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 6); /* spray */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 7); /* revolver */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 8); /* cutter knife */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 9); /* pick of despair */
+        GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, CHOICE_ITEM_FIRST + 10); /* chainsaw */
     }
 }
 
@@ -545,17 +552,17 @@ void GameSpecialModeItemSelect(void)
     if (McGetGameMode() == MC_GAME_NORMAL) {
         for (i = 0; i < CHOICE_ITEM_NUM; i++) {
             n = i + CHOICE_ITEM_FIRST;
-            GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n);
+            GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, n);
         }
     } else if (McGetGameMode() == MC_GAME_ONE_WEAPON) {
         for (i = 0; i < CHOICE_ITEM_NUM; i++) {                 /* is one of them gone? */
             n = i + CHOICE_ITEM_FIRST;
-            if (!GameGetItemCheckPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n)) break;
+            if (!GameGetItemCheckPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, n)) break;
         }
         if (i != CHOICE_ITEM_NUM) {
             for (i = 0; i < CHOICE_ITEM_NUM; i++) {
                 n = i + CHOICE_ITEM_FIRST;
-                GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, 1, n);
+                GameGetItemSetPutDisable(item_set_table, GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL, n);
             }
         }
     }

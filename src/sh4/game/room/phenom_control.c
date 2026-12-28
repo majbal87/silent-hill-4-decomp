@@ -22,6 +22,29 @@
 #define PHENOM_TIME_AWAY 1800                   /* frames (1 minute): so long Henry must have been away for a new one to start */
 #define MARK_MAX 5
 
+/* the steps of PhenomSetAll */
+#define SET_STEP_BEGIN          0
+#define SET_STEP_WAIT_FILES     1
+#define SET_STEP_END            2
+/* the steps of PhenomControlSet */
+#define CONTROL_STEP_BEGIN      0
+#define CONTROL_STEP_RUN        1
+#define CONTROL_STEP_MENU       2               /* the developers' test menu; never reached */
+#define CONTROL_STEP_OFF        999             /* the flat is not haunted yet: nothing more in this room */
+/* pwd_proc: the pages of the test menu */
+#define PAGE_FORGET             0               /* forgets everything */
+#define PAGE_HAUNT              1               /* begins the haunting */
+#define PAGE_LEVEL              2               /* the strength */
+#define PAGE_POS_X              3               /* the place, three pages */
+#define PAGE_POS_Y              4
+#define PAGE_POS_Z              5
+#define PAGE_RANGE              6               /* how far the curse reaches */
+#define PAGE_ENDING             7               /* which ending it would be */
+#define PAGE_MAX                8
+/* for PhenomAddMark: which kind of mark */
+#define MARK_CRACK              0
+#define MARK_GHOST              1
+
 /* event flags */
 #define EVENT_COIN_WASHED 1634                  /* event 2212: he has washed the dirty coin at the sink */
 
@@ -38,7 +61,7 @@ static int pw_curse;                            /* how many ended without being 
 static int pw_frame;                            /* the play time in the last frame Henry was in the flat; -1: not since it is haunted */
 static PhenomWork pw[PHENOM_MAX];               /* the state of each phenomenon, PHENOM_... */
 static int pwd_num;                             /* the phenomenon the menu works on */
-static int pwd_proc;                            /* what its buttons change: see PhenomDebug */
+static int pwd_proc;                            /* PAGE_...: what its buttons change */
 static int pwd_timer;                           /* counted, never read */
 static int pwd_now;                             /* 1: the menu is on. Always 0 in the finished game */
 static struct { PhenomMark crack[MARK_MAX]; PhenomMark ghost[MARK_MAX]; int crack_no; int ghost_no; } pmw;     /* see PhenomAddMark */
@@ -283,15 +306,15 @@ static void PhenomStartOne(int n)
     if (n == PHENOM_SOFA) PhenomSofaStart();
 }
 
-/* Remembers where a crack (fn 0) or a ghost (fn 1) was on the wall, the last five of each. They are saved with the game, but nothing else uses
-   them. */
+/* Remembers where a crack (MARK_CRACK) or a ghost (MARK_GHOST) was on the wall, the last five of each. They are saved with the
+   game, but nothing else uses them. */
 // PC 0x00547700
 static void PhenomAddMark(int fn)
 {
     PhenomMark *pmwptr;
     sgVec4 sv;
 
-    if (fn == 0) {
+    if (fn == MARK_CRACK) {
         pmwptr = &pmw.crack[pmw.crack_no];
         PhenomCopyCrackMark(sv);
         pmwptr->dir = 0;
@@ -389,9 +412,8 @@ static int PhenomDebugCheckLR(void)
     return 1;
 }
 
-/* A frame of the menu; never reached. pwd_proc is the page: 0 forget everything, 1 begin the haunting, 2 the strength, 3 to 5 the place (x, y, z), 6
-   how far the curse reaches, 7 which ending it would be. SF_PAD_CANCEL goes to the next page; SF_PAD_DECIDE does what pages 0, 1 and 7 say, and on
-   the others it hides or shows the model. */
+/* A frame of the menu; never reached. pwd_proc is the page. SF_PAD_CANCEL goes to the next one; SF_PAD_DECIDE does what the pages PAGE_FORGET,
+   PAGE_HAUNT and PAGE_ENDING say, and on the others it hides or shows the model. */
 // PC 0x00547950
 static void PhenomDebug(void)
 {
@@ -404,7 +426,7 @@ static void PhenomDebug(void)
     pptr->level = 5000.0f;
 
     switch (pwd_proc) {
-    case 2:
+    case PAGE_LEVEL:
         if (PhenomDebugCheckLR()) return;
         if (sfPadGetTrigger(0) & SF_PAD_ITEM) PhenomStartOne(pwd_num);
         if (sfPadGet(0) & SF_PAD_DOWN) {
@@ -416,30 +438,30 @@ static void PhenomDebug(void)
             if (pptr->level > PHENOM_LEVEL_MAX) pptr->level = PHENOM_LEVEL_MAX;
         }
         break;
-    case 3:
-    case 4:
-    case 5:
+    case PAGE_POS_X:
+    case PAGE_POS_Y:
+    case PAGE_POS_Z:
         if (PhenomDebugCheckLR()) return;
-        if (sfPadGet(0) & SF_PAD_DOWN) pptr->pos0[pwd_proc - 3] -= 10.0f;
-        if (sfPadGet(0) & SF_PAD_UP) pptr->pos0[pwd_proc - 3] += 10.0f;
+        if (sfPadGet(0) & SF_PAD_DOWN) pptr->pos0[pwd_proc - PAGE_POS_X] -= 10.0f;
+        if (sfPadGet(0) & SF_PAD_UP) pptr->pos0[pwd_proc - PAGE_POS_X] += 10.0f;
         break;
-    case 6:
+    case PAGE_RANGE:
         if (PhenomDebugCheckLR()) return;
         if (sfPadGet(0) & SF_PAD_DOWN) phenom_data[pwd_num].rad--;
         if (sfPadGet(0) & SF_PAD_UP) phenom_data[pwd_num].rad++;
         break;
-    case 7: PhenomDebugEnding(); break;
+    case PAGE_ENDING: PhenomDebugEnding(); break;
     }
 
     if (sfPadGetTrigger(0) & SF_PAD_CANCEL) {
         pwd_proc++;
-        if (pwd_proc == 8) pwd_proc = 0;
+        if (pwd_proc == PAGE_MAX) pwd_proc = PAGE_FORGET;
     }
     if (sfPadGetTrigger(0) & SF_PAD_DECIDE) {
         switch (pwd_proc) {
-        case 0: PhenomSysInit(); break;
-        case 1: PhenomSysStart(); break;
-        case 7: printf("good ending? %d\n", PhenomGetCurseForEnding()); break;
+        case PAGE_FORGET: PhenomSysInit(); break;
+        case PAGE_HAUNT: PhenomSysStart(); break;
+        case PAGE_ENDING: printf("good ending? %d\n", PhenomGetCurseForEnding()); break;
         default: pptr->mdl_disp = 1 - pptr->mdl_disp; break;
         }
     }
@@ -456,8 +478,8 @@ static void PhenomSetAll(sfObj *obj)
     int room_no = gamew.scene;
 
     switch (obj->step) {
-    case 0: obj->step++; break;
-    case 1:
+    case SET_STEP_BEGIN: obj->step++; break;
+    case SET_STEP_WAIT_FILES:
         if (sfFileWait(1) == 1) {
             for (i = 0; i < PHENOM_MAX; i++) {
                 if (phenom_data[i].room_no & (1 << room_no)) {
@@ -470,10 +492,10 @@ static void PhenomSetAll(sfObj *obj)
             obj->step++;
         }
         SetFirstPwdNum();
-        pwd_proc = 2;
+        pwd_proc = PAGE_LEVEL;
         pwd_test = 0;
         break;
-    case 2: sfObjDestruct(obj); break;
+    case SET_STEP_END: sfObjDestruct(obj); break;
     }
 }
 
@@ -498,8 +520,8 @@ static void PhenomAddTimer(int n, int time)
         }
 
         if (pw[n].level <= 0.0f) {              /* also when candles or the medallion took the rest */
-            if (n == PHENOM_CRACK) PhenomAddMark(0);
-            else if (n == PHENOM_GHOST) PhenomAddMark(1);
+            if (n == PHENOM_CRACK) PhenomAddMark(MARK_CRACK);
+            else if (n == PHENOM_GHOST) PhenomAddMark(MARK_GHOST);
             pw[n].stat = PHENOM_STAT_END;
             if (pw[n].damage < PHENOM_DAMAGE_DRIVEN_OUT) pw_curse++;
             else pw_not_curse++;
@@ -529,9 +551,9 @@ static void PhenomUpdate(void)
 
         if (diff / PHENOM_TIME_AWAY) {
             if (sgMathRandI() % 100 < 90) {
-                s_level = 1;                    /* how far the story is: PhenomData.timing */
-                if (EVENT_FLAG_CHECK(EVENT_FR_SECOND_VISIT)) s_level = 2;
-                if (EVENT_FLAG_CHECK(EVENT_FR_LEFT_WITH_EILEEN)) s_level = 3;
+                s_level = PHENOM_FROM_BEGINNING;                /* how far the story is */
+                if (EVENT_FLAG_CHECK(EVENT_FR_SECOND_VISIT)) s_level = PHENOM_FROM_FOREST;
+                if (EVENT_FLAG_CHECK(EVENT_FR_LEFT_WITH_EILEEN)) s_level = PHENOM_AFTER_FOREST;
                 retry = 3;
                 while (retry > 0) {
                     /* BUG (original): with this random number % 15 never gives 2, 5, 8, 11 or 14 (sg_math.h), so the superintendent at the front door,
@@ -574,11 +596,11 @@ static void PhenomUpdate(void)
                         continue;
                     }
 
-                    /* One that comes only in the bedroom must wait for those of the living room (scene 1) that have the same timing: until all of
+                    /* One that comes only in the bedroom must wait for those of the living room that have the same timing: until all of
                        them have started at least once, or until three have, and at most half of all phenomena so far were driven out. */
-                    if (phenom_data[i].room_no == 1 << 2) {
+                    if (phenom_data[i].room_no == PHENOM_IN_BEDROOM) {
                         for (j = 0; j < PHENOM_MAX; j++) {
-                            if (phenom_data[j].room_no & 1 << 1 && phenom_data[j].timing == phenom_data[i].timing
+                            if (phenom_data[j].room_no & PHENOM_IN_LIVING_ROOM && phenom_data[j].timing == phenom_data[i].timing
                                 && pw[j].stat == PHENOM_STAT_NONE) break;
                         }
                         if (j != PHENOM_MAX) {
@@ -588,7 +610,7 @@ static void PhenomUpdate(void)
                             }
                             n = 0;
                             for (k = 0; k < PHENOM_MAX; k++) {
-                                if (phenom_data[k].room_no & 1 << 1 && phenom_data[k].timing == phenom_data[i].timing
+                                if (phenom_data[k].room_no & PHENOM_IN_LIVING_ROOM && phenom_data[k].timing == phenom_data[i].timing
                                     && pw[k].stat != PHENOM_STAT_NONE) n++;
                             }
                             if (n < 3) {
@@ -608,7 +630,8 @@ static void PhenomUpdate(void)
 
 static int CheckPhenomDebug(void) { return 0; }
 
-/* The object itself: see the head of the file. Steps 2, 11 and 12 are never reached. */
+/* The object itself: see the head of the file. Nothing sets the steps 11 and 12: they are a second pair of RUN and MENU in which nobody would be hurt
+   and no time would pass. */
 // PC 0x005480f0
 void PhenomControlSet(sfObj *obj)
 {
@@ -619,9 +642,9 @@ void PhenomControlSet(sfObj *obj)
     int room_no;
 
     switch (obj->step) {
-    case 0:
+    case CONTROL_STEP_BEGIN:
         if (!EVENT_FLAG_CHECK(EVENT_FLAT_HAUNTED)) {
-            obj->step = 999;                    /* nothing more in this room */
+            obj->step = CONTROL_STEP_OFF;
             break;
         }
         PhenomSysStart();
@@ -631,14 +654,14 @@ void PhenomControlSet(sfObj *obj)
         PhenomUpdate();
         obj->step++;
         break;
-    case 1:
+    case CONTROL_STEP_RUN:
     case 11:
         if (CheckPhenomDebug()) {
             pwd_now = 1;
             obj->step++;
         }
         break;
-    case 2:
+    case CONTROL_STEP_MENU:
     case 12:
         PhenomDebug();
         if (CheckPhenomDebug()) {
@@ -649,7 +672,7 @@ void PhenomControlSet(sfObj *obj)
     }
 
     room_no = gamew.scene;
-    if (pw_cover && (obj->step == 1 || obj->step == 2)) {
+    if (pw_cover && (obj->step == CONTROL_STEP_RUN || obj->step == CONTROL_STEP_MENU)) {
         for (i = 0; i < PHENOM_MAX; i++) {
             if (phenom_data[i].room_no & (1 << room_no)) {
                 if (i == PHENOM_ENT && EVENT_FLAG_CHECK(EVENT_FRONT_DOOR_OPEN)) continue;

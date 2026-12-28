@@ -11,8 +11,6 @@ _EventDriver ev_subway0_074 = { 74, 0, CynthiaFollowingInit, CynthiaFollowing, 0
 /* ---------------------------------------------------------------- scene 3, after the telephone in the flat (EVENT_PHONE_OVER): a mannequin of a
    woman that holds out one hand, and the coin in it. dmy[8] and dmy[9] are what the scene's table says with IF_FLAG and IF_NOT_FLAG */
 
-#define EVENT_SB03_COIN_TAKEN 329               /* event 3021 */
-
 typedef struct {
     sfCharacter chara;                          /* 000 */
     sfCldObject cld_obj;                        /* 0f0 */
@@ -150,6 +148,8 @@ typedef struct {
 #define THROUGH_STEP_MOVE 11
 #define THROUGH_STEP_WAIT 12
 #define THROUGH_STEP_LIGHT 13
+#define THROUGH_WITH_COIN 1                     /* use_coin */
+#define THROUGH_WITH_TICKET 0
 
 static void through_init(void)
 {
@@ -159,7 +159,7 @@ static void through_init(void)
     GamePauseDisable();
 }
 
-/* use_coin 1: Lynch Street, with the coin; 0: King Street, with Cynthia's ticket. Returns 1 when it is over. */
+/* use_coin: THROUGH_WITH_COIN at Lynch Street, THROUGH_WITH_TICKET, Cynthia's, at King Street. Returns 1 when it is over. */
 // PC 0x004ee8a0
 static int through_gate(sfObj *obj, int use_coin)
 {
@@ -202,8 +202,8 @@ static int through_gate(sfObj *obj, int use_coin)
     case THROUGH_STEP_MOVE:                     /* a second after the coin */
         if (wk->cnt++ >= sfSysEnvFPS()) {
             if (use_coin) sfSeCallEx(SE_TURNSTILE, 1.0f, 0.0f, 0, 1);
-            PlayerSetLocalPos(wk->dst, 0);
-            PlayerSetAngleY(wk->rot, 0);
+            PlayerSetLocalPos(wk->dst, PLAYER_HENRY);
+            PlayerSetAngleY(wk->rot, PLAYER_HENRY);
             if (EileenIsWithHenry()) {
                 /* BUG (original): the angle is meant for the y axis, not for z. With 0 it makes no difference; in the other direction Eileen is put
                    there upside down, and looks the wrong way */
@@ -273,7 +273,7 @@ static int ev_subway0_084_construct(sfObj *obj)
 static int ev_subway0_084_exec(sfObj *obj)
 {
     int rtv;
-    rtv = through_gate(obj, 1);
+    rtv = through_gate(obj, THROUGH_WITH_COIN);
     return rtv;
 }
 
@@ -290,7 +290,7 @@ _EventDriver ev_subway0_084 = { 84, 0, ev_subway0_084_construct, ev_subway0_084_
 static int ev_subway0_173_exec(sfObj *obj)
 {
     int rtv;
-    rtv = through_gate(obj, 1);
+    rtv = through_gate(obj, THROUGH_WITH_COIN);
     return rtv;
 }
 _EventDriver ev_subway0_173 = { 173, 0, ev_subway0_084_construct, ev_subway0_173_exec, 0, ev_subway0_084_end, 0, { (int)MsgSubway0_173 } };
@@ -329,7 +329,7 @@ static int ev_subway0_177_construct(sfObj *obj)
 static int ev_subway0_177_exec(sfObj *obj)
 {
     int rtv;
-    rtv = through_gate(obj, 0);
+    rtv = through_gate(obj, THROUGH_WITH_TICKET);
     return rtv;
 }
 
@@ -344,11 +344,14 @@ _EventDriver ev_subway0_177 = { 177, 0, ev_subway0_177_construct, ev_subway0_177
    while the player goes on */
 
 #define VOICE_016 0x7633                        /* the stream */
+#define VOICE_016_STEP_LOAD 0                   /* sfObj.step; after VOICE_016_STEP_PLAY the stream is over */
+#define VOICE_016_STEP_PLAY 1
 
 /* "...Henry, I found the exit." "Come to the turnstile..." "...Henry, I found the exit. Come to the turnstile..." "...Hurry, hurry...!" "It's
    him...!" "...He's coming!" */
 static _SubtitleMessageData ev_016_mes[] = {
-    { 5, 22, 3.0f }, { 5, 23, 2.0f }, { 5, 24, 5.0f }, { 5, 25, 3.0f }, { 5, 26, 2.0f }, { 5, 27, 3.0f }, { -2, -1, 0.0f }
+    { MES_PACK_SUBWAY, 22, 3.0f }, { MES_PACK_SUBWAY, 23, 2.0f }, { MES_PACK_SUBWAY, 24, 5.0f }, { MES_PACK_SUBWAY, 25, 3.0f },
+    { MES_PACK_SUBWAY, 26, 2.0f }, { MES_PACK_SUBWAY, 27, 3.0f }, { -2, -1, 0.0f }
 };
 
 // PC 0x004eecc0
@@ -368,13 +371,13 @@ static int ev_subway0_016_exec(sfObj *obj)
     int subtitle_end = 0;
 
     switch (obj->step) {
-    case 0:                                     /* the stream is being loaded */
+    case VOICE_016_STEP_LOAD:
         if (StreamReadyOK()) {
             StreamPlay();
             obj->step++;
         }
         break;
-    case 1:
+    case VOICE_016_STEP_PLAY:
         if (StreamIsPlayEnd(VOICE_016)) obj->step++;
         break;
     default:
@@ -382,7 +385,7 @@ static int ev_subway0_016_exec(sfObj *obj)
         break;
     }
 
-    if (obj->step > 0) subtitle_end = PlayableSubtitleCall();
+    if (obj->step > VOICE_016_STEP_LOAD) subtitle_end = PlayableSubtitleCall();
     if (stream_end && subtitle_end) rtv = 1;
     return rtv;
 }
@@ -400,6 +403,8 @@ _EventDriver ev_subway0_016 = { 16, 0, ev_subway0_016_init, ev_subway0_016_exec,
    by one car. The station with the train there is another scene, 22; enemies and swords in the train go with it */
 
 #define SB_TRAIN_WAY 3978.0f                    /* 19.9 m */
+#define SE_TRAIN_HANDLE 50306                   /* these two are named after the moment they are played in: the handle has been put in its place */
+#define SE_TRAIN_HAS_MOVED 50305                /* in the dark, before "The car moved about one car length." */
 
 static int dummy(sfObj *obj) { return 1; }
 static int ev_subway0_sb14_2224_exec(sfObj *obj) { return 1; }
@@ -409,16 +414,23 @@ static int ev_subway0_sb14_2224_end(sfObj *obj)
 {
     static const sgVec4 train_move = { SB_TRAIN_WAY, 0.0f, 0.0f, 0.0f };
 
-    sfSeCallEx(0xc482, 1.0f, 0.0f, 0, 1);
-    GameSetNextScene(22);
-    EnemyManageMoveScene(14, 22, EN_MOVESCENE_IN_SB14_TRAIN, (float *)train_move);
-    PlayerSwordMoveScene(14, 22, 1, (float *)train_move);
+    sfSeCallEx(SE_TRAIN_HANDLE, 1.0f, 0.0f, 0, 1);
+    GameSetNextScene(SCENE_SB22_TRAIN_MOVED);
+    EnemyManageMoveScene(SCENE_SB14_TRAIN, SCENE_SB22_TRAIN_MOVED, EN_MOVESCENE_IN_SB14_TRAIN, (float *)train_move);
+    PlayerSwordMoveScene(SCENE_SB14_TRAIN, SCENE_SB22_TRAIN_MOVED, EN_MOVESCENE_IN_SB14_TRAIN, (float *)train_move);
     return 1;
 }
 _EventDriver ev_subway0_sb14_2224 = { 2224, 0, dummy, ev_subway0_sb14_2224_exec, 0, ev_subway0_sb14_2224_end };
 
 /* 3149, right after it, in scene 22: from the dark Henry and Eileen are put into the train, then "The car moved about one car length.", and the
    handle is gone. */
+#define TRAIN_MOVED_STEP_BEGIN 0                /* sfObj.step */
+#define TRAIN_MOVED_STEP_DARK 1
+#define TRAIN_MOVED_STEP_LIGHT 2
+#define TRAIN_MOVED_STEP_FADE_IN 3
+#define TRAIN_MOVED_STEP_TEXT 4
+#define TRAIN_MOVED_STEP_END 5
+
 // PC 0x004eedd0
 static int ev_subway0_sb14_after_2224_exec(sfObj *obj)
 {
@@ -427,32 +439,32 @@ static int ev_subway0_sb14_after_2224_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
-        sfSeCallEx(0xc481, 1.0f, 0.0f, 0, 1);
+    case TRAIN_MOVED_STEP_BEGIN:
+        sfSeCallEx(SE_TRAIN_HAS_MOVED, 1.0f, 0.0f, 0, 1);
         sfFilterAutoFadeSetTarget(0x80, 1);     /* over at once if the picture is still dark from the change of scene, as is surely meant */
         obj->step++;
     /* fall through */
-    case 1:
+    case TRAIN_MOVED_STEP_DARK:
         if (sfFilterAutoFadeCheckEnd()) {
-            PlayerSetLocalPos(pos, 0);
-            if (EileenExistence() == 1) EileenWarp(GAME_STAGE_SUBWAY, 22, eil_pos, sg_vector_unit_w);
+            PlayerSetLocalPos(pos, PLAYER_HENRY);
+            if (EileenExistence() == EILEEN_IS_HERE) EileenWarp(GAME_STAGE_SUBWAY, SCENE_SB22_TRAIN_MOVED, eil_pos, sg_vector_unit_w);
             obj->step++;
         }
         break;
-    case 2:
+    case TRAIN_MOVED_STEP_LIGHT:
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         obj->step++;
         break;
-    case 3:
+    case TRAIN_MOVED_STEP_FADE_IN:
         if (sfFilterAutoFadeCheckEnd()) {
             ev_cmn_init_mcd_val0(obj);
             obj->step++;
         }
         break;
-    case 4:
+    case TRAIN_MOVED_STEP_TEXT:
         if (ev_cmn_exec_mcd(obj)) obj->step++;
         break;
-    case 5:
+    case TRAIN_MOVED_STEP_END:
         miscItemmenuEraseItemByKind(ITEM_HANDLE);
         rtv = 1;
         break;

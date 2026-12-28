@@ -8,6 +8,7 @@
 #include "game_misc.h"          /* miscOptionGetPtr: the color of blood */
 #include "game_effect.h"        /* SCR_X ... */
 #include "en_hit_effect.h"
+#include "en_texture.h"         /* BLOOD_POOL_TEX_FILE */
 #include "sf_2d.h"
 #include "sf_filter.h"          /* ALPHA_SUB, ALPHA_MIX */
 #include "sg_texture.h"
@@ -40,7 +41,7 @@ sfObj *EnemyEffectSetBloodPool(float *pos, float size)
 {
     sfObj *obj;
 
-    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 31) return 0;
+    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ31_TOWER) return 0;
     obj = EnemyEffectObjSet(ENEMY_EFFECT_BLOODPOOL, pos, size, BLOODPOOL_TYPE_GROW);
     EnemyManageDataSetBloodPool(pos, size);
     return obj;
@@ -88,7 +89,7 @@ void EnemyEffectBloodPoolConstruct(sfObj *obj)
     /* where the floor is uneven or ends: smaller, until it has room; after nine tries there is no pool. Not asked in the forest */
     if (type != BLOODPOOL_TYPE_DUMMY && EnemyNowStage() != GAME_STAGE_FOREST) {
         c = 0;
-        while (EnemyClCheckTargetSpace(pd->pos, pd->normal, pd->max_size, 100.0f) <= 0) {
+        while (EnemyClCheckTargetSpace(pd->pos, pd->normal, pd->max_size, 100.0f) <= EN_CL_SPACE_NOT_FLAT) {
             pd->max_size *= 0.8f;
             c++;
             if (c > 8) {
@@ -170,8 +171,6 @@ void EnemyEffectBloodPoolDraw(sfObj *obj)
     }
 }
 
-#define BLOOD_POOL_TEX_FILE 0xf002f020          /* see texture/en_tex_bloodpool.c */
-
 /* Sets the texture for drawing. The first half sets nothing: the file has the picture only together with its colors. Returns the picture (the PS2:
    its TEX0 register). BUG (original): if the file is not loaded, nothing sets tex_data. It never happens: enemy_tex.bin belongs to every stage in
    which a pool can be. And pcPrimDraw only asks whether it is 0. */
@@ -235,7 +234,7 @@ static void make_packet_of_blood_pool(float *CenterPos, float *Normal, sgTexData
         default:
             ;
         /* fall through */
-        case 0:
+        case 0:                                 /* the middle */
             WPos[1] -= 4.0f;
             sfSceneFogValue(WPos);              /* nobody takes the answer */
             fq = CenterTexQ;
@@ -243,7 +242,7 @@ static void make_packet_of_blood_pool(float *CenterPos, float *Normal, sgTexData
             fT = 0.5f;
             rgb_rate = 1.0f;
             break;
-        case 1:
+        case 1:                                 /* the first corner, and again at the end */
         case 5:
             WPos[0] += C2Pos1x; WPos[1] += C2Pos1y; WPos[2] += C2Pos1z;
             fq = 1.0f;

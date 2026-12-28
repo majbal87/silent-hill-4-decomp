@@ -6,6 +6,12 @@
 #include "sys_sound.h"
 #include "pc_sound.h"
 
+/* the parts of a bank's file (sdLoadExec), and the type of sdTrgSetData. What is in each follows only from the names */
+#define LOAD_PART_HD  0                         /* a table of the sounds */
+#define LOAD_PART_BD  1                         /* the sounds; the memory they are sent to, trans_addr, is used for every bank */
+#define LOAD_PART_TD  2                         /* the effects ("triggers") made of them */
+#define LOAD_PARTS    3
+
 typedef struct { int command; int data[3]; } SD_OPERATE;                            /* a place in the queue (sd.c) */
 typedef struct { int step; int cnt; int id; char *trans_addr; } SD_LOAD_SYSTEM;     /* loading a bank (sd_load.c) */
 typedef struct { int id; char *addr; } SD_LOAD_DATA;

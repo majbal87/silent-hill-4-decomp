@@ -13,7 +13,7 @@
 #include "en_texture.h"
 
 /* the last four bits of the first status: an EnemyFirstStatus */
-#define FIRST_STATUS(obj) (EnemyObjFirstStatus(obj) & 0xf)
+#define FIRST_STATUS(obj) (EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK)
 #define FLOAT_BIG 1.7014118e38f             /* greater than any distance */
 
 #define NEAR_DIST    METER(12.0f)           /* nearer than this he is there, farther than FAR_DIST he hides */
@@ -21,6 +21,32 @@
 #define ATTACK_DIST  METER(3.5f)            /* his reach */
 #define CLOSE_DIST   METER(1.8f)            /* so near that he comes out */
 #define ABOVE_HEIGHT METER(8.0f)            /* so much higher those from above hang */
+
+/* sub steps (EnemyObjSubStep), named after their step. EnemyObjNextSubStep goes to the next number */
+#define WAIT_CHOOSE       1
+#define WAIT_NOT_HERE     2
+#define LOOK_ROUND        1
+#define LOOK_THEN_WAIT    2                 /* these three: his head goes in, and then the step WAIT, APPEAR or HIDDEN follows */
+#define LOOK_THEN_APPEAR  3
+#define LOOK_THEN_HIDE    4
+#define ATTACK_STRIKE     1                 /* of ATTACK_W and ATTACK_A: until he has hit somebody */
+#define ATTACK_HAS_HIT    2
+#define APPEAR_COME_OUT   1
+#define STAY_WAIT         1
+#define DISAPPEAR_GO_IN   1
+#define DAMAGE_STAND      1                 /* these three: the KABE_HIT_... plus 1 */
+#define DAMAGE_LIMP       2
+#define DAMAGE_CHAINSAW   3
+#define DOWN_HANG         1
+#define DOWN_RECOVER      2
+#define DOWN_KILLED       3
+#define DEAD_FADE         1
+#define EVENT_PLAY        1
+#define WAIT2_HANG        1
+#define APPEAR2_COME_DOWN 1
+#define APPEAR2_BOUNCE    2
+#define DISAPPEAR2_GO_UP  1
+#define DEAD2_GO_UP       1
 
 static void EnemyKabeAnimeSet(sfObj *obj, int anime);
 static void EnemyKabeControl(sfObj *obj);
@@ -126,7 +152,7 @@ static void check_shadow(sfObj *obj)
         f = 0;
         break;
     }
-    if (f) EnemyObjDisplayShadow(obj, 0);
+    if (f) EnemyObjDisplayShadow(obj, KABE_TYPE_WALL);
     else EnemyObjEraseShadow(obj);
 }
 
@@ -405,7 +431,7 @@ static void EnemyKabeControlInit(sfObj *obj)
         EnemyObjSetStep(obj, EN_KABE_STEP_WAIT2);
         return;
     }
-    if (FIRST_STATUS(obj) == ENEMY_STATUS_EVENT_1) {        /* never: see EnemyKabeControlEvent */
+    if (FIRST_STATUS(obj) == ENEMY_STATUS_EVENT_1) {        /* seen through the peephole: see EnemyKabeControlEvent */
         ew->transparency = 0.0f;
         EnemyObjSetStep(obj, EN_KABE_STEP_EVENT);
         if (pos[2] > -800.0f) {
@@ -435,7 +461,7 @@ static void EnemyKabeControlHidden(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     pos = EnemyObjCharaCenterPos(obj);
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyObjNextSubStep(obj);
@@ -447,7 +473,7 @@ static void EnemyKabeControlHidden(sfObj *obj)
     if (ew->transparency >= 1.0f && EnemyObjAnimeWork(obj)) EnemyAnimeDestruct(obj);
 }
 
-/* In the wall; he cannot be hurt. Sub step 1 chooses at random what he does, but the last lines have the last word: if somebody is within reach and
+/* In the wall; he cannot be hurt. WAIT_CHOOSE chooses at random what he does, but the last lines have the last word: if somebody is within reach and
    he may attack, he strikes out of the wall. So what is chosen for somebody so near counts only while he may not attack. */
 // PC 0x0049d270
 static void EnemyKabeControlWait(sfObj *obj)
@@ -461,16 +487,16 @@ static void EnemyKabeControlWait(sfObj *obj)
     ew->target_player = EnemySearchNearestPlayerWithHit(pos);
     dist = ew->target_player == ENEMY_PLAYER_TYPE_NOTHING ? FLOAT_BIG : EnemyPlayerDistanceXZ(obj, ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_HIDDEN);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case WAIT_CHOOSE:
         if (!EnemyKabeCheckPlayerInSamePartition(obj)) {
-            EnemyObjSetSubStep(obj, 2);
-        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 || dist < CLOSE_DIST) {
+            EnemyObjSetSubStep(obj, WAIT_NOT_HERE);
+        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS || dist < CLOSE_DIST) {
             EnemyObjSetStep(obj, EN_KABE_STEP_APPEAR);
         } else if (dist < ATTACK_DIST && sgMathRandF() < 0.1f) {
             if (EnemyKabeCanAttack(obj)) EnemyObjSetStep(obj, EN_KABE_STEP_ATTACK_W);
@@ -480,8 +506,8 @@ static void EnemyKabeControlWait(sfObj *obj)
             else EnemyObjSetStep(obj, EN_KABE_STEP_APPEAR);
         }
         break;
-    case 2:                                 /* the player is in another part of the scene: only his head comes out */
-        if (EnemyKabeCheckPlayerInSamePartition(obj)) EnemyObjSetSubStep(obj, 1);
+    case WAIT_NOT_HERE:                     /* the player is in another part of the scene: only his head comes out */
+        if (EnemyKabeCheckPlayerInSamePartition(obj)) EnemyObjSetSubStep(obj, WAIT_CHOOSE);
         else if (sgMathRandF() < 0.01f) EnemyObjSetStep(obj, EN_KABE_STEP_LOOK);
         break;
     }
@@ -507,36 +533,36 @@ static void EnemyKabeControlLook(sfObj *obj)
     if (ew->target_player == ENEMY_PLAYER_TYPE_NOTHING) ew->target_player = EnemySearchNearestPlayer(pos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_PEEP);
         ew->timer = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* looks round, again and again */
+    case LOOK_ROUND:                        /* again and again */
         if (EnemyAnimeIsEnd(obj) && (ew->timer -= dt) <= 0.0f) {
             if (sgMathRandF() < 0.2f) {
                 EnemyKabeAnimeSet(obj, EN_KABE_ANM_PEEP_END);
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, LOOK_THEN_WAIT);
             } else {
                 EnemyKabeAnimeSet(obj, EN_KABE_ANM_LOOK);
                 ew->timer = sgMathRandF();
             }
-        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 || EnemyClCheckLastCollidePlayer(obj)) {
+        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS || EnemyClCheckLastCollidePlayer(obj)) {
             EnemyKabeAnimeSet(obj, EN_KABE_ANM_PEEP_END);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, LOOK_THEN_APPEAR);
         } else if (EnemyPlayerDistanceXZ(obj, ew->target_player) < CLOSE_DIST && EnemyKabeCanAttack(obj)) {
             EnemyObjSetStep(obj, EN_KABE_STEP_ATTACK_W);
         }
         break;
-    case 2:                                 /* goes in */
+    case LOOK_THEN_WAIT:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_WAIT);
         return;
-    case 3:                                 /* goes in, to come out whole */
+    case LOOK_THEN_APPEAR:                  /* comes out whole */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_KABE_STEP_APPEAR);
         return;
-    case 4:                                 /* goes in: everybody is far away */
+    case LOOK_THEN_HIDE:                    /* everybody is far away */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_HIDDEN);
         return;
     }
@@ -544,7 +570,7 @@ static void EnemyKabeControlLook(sfObj *obj)
     if (ew->target_player != ENEMY_PLAYER_TYPE_NOTHING && EnemyPlayerDistanceXZ(obj, ew->target_player) > FAR_DIST &&
         EnemyCameraDistance(pos) > FAR_DIST) {
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_PEEP_END);
-        EnemyObjSetSubStep(obj, 4);
+        EnemyObjSetSubStep(obj, LOOK_THEN_HIDE);
     } else {
         EnemyKabeSetEventDamageCheck(obj);
     }
@@ -564,7 +590,7 @@ static void EnemyKabeControlAttackW(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:                                 /* d: where the player is; 0: straight ahead, above 0: to his right */
+    case ENEMY_SUB_STEP_BEGIN:              /* d: where the player is; 0: straight ahead, above 0: to his right */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         r = EnemyPlayerDirection(obj, ew->target_player);
@@ -576,19 +602,19 @@ static void EnemyKabeControlAttackW(sfObj *obj)
         EnemyAnimeSetSpeed(obj, sgMathRandF() * 0.5f + 0.5f);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ATTACK_STRIKE:
         if (EnemyAnimeFrameRatio(obj) > 0.7f && EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < CLOSE_DIST) {
             EnemyObjSetStep(obj, EN_KABE_STEP_APPEAR);
             return;
         }
     /* fall through */
-    case 2:                                 /* he has hit somebody */
+    case ATTACK_HAS_HIT:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_WAIT);
         break;
     }
     EnemyKabeSetEventDamageCheck(obj);
 
-    if (EnemyObjSubStep(obj) <= 1) {
+    if (EnemyObjSubStep(obj) <= ATTACK_STRIKE) {
         switch (EnemyObjAnimeNum(obj)) {
         default:
             bn = KABE_BONE_HEAD;
@@ -611,11 +637,11 @@ static void EnemyKabeControlAttackW(sfObj *obj)
                     ew->on_attack = 0;
                 }
             } else {
-                switch (EnemyBattleAttackStart(obj, 0, ak, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-                case 1:
+                switch (EnemyBattleAttackStart(obj, 0, ak, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+                case EN_ATTACK_START_NEW:
                     ew->on_attack = 1;
                 /* fall through */
-                case 2:
+                case EN_ATTACK_START_GOES_ON:
                     if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                         EnemyKabeSetAttackWait(obj);
                         EnemyBattleAttackEnd(obj, 0);
@@ -636,13 +662,13 @@ static void EnemyKabeControlAttackW(sfObj *obj)
 static void EnemyKabeControlAppear(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_APPEAR);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case APPEAR_COME_OUT:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_KABE_STEP_STAY);
         break;
     }
@@ -663,14 +689,14 @@ static void EnemyKabeControlStay(sfObj *obj)
     ew->target_player = EnemySearchNearestPlayerWithHit(pos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         ew->timer = sgMathRandF() * 10.0f + 5.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case STAY_WAIT:
         if (ew->target_player == ENEMY_PLAYER_TYPE_NOTHING) {
             if (EnemyObjParameterType(obj) == KABE_PARAM_WALL) EnemyObjSetStep(obj, EN_KABE_STEP_DISAPPEAR);
             ew->target_player = EnemySearchNearestPlayer(pos);
@@ -697,13 +723,13 @@ static void EnemyKabeControlStay(sfObj *obj)
 static void EnemyKabeControlDisappear(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_DISAPPEAR);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case DISAPPEAR_GO_IN:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_WAIT);
         break;
     }
@@ -725,7 +751,7 @@ static void EnemyKabeControlAttackA(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         d = EnemyPlayerDirection(obj, ew->target_player);
@@ -748,8 +774,8 @@ static void EnemyKabeControlAttackA(sfObj *obj)
         EnemyKabeAnimeSet(obj, anime);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
-    case 2:                                 /* he has hit somebody */
+    case ATTACK_STRIKE:
+    case ATTACK_HAS_HIT:
         switch (EnemyObjAnimeNum(obj)) {
         case EN_KABE_ANM_ATT1:
         case EN_KABE_ANM_ATT2:
@@ -764,7 +790,7 @@ static void EnemyKabeControlAttackA(sfObj *obj)
     }
     EnemyKabeSetEventDamageCheck(obj);
 
-    if (EnemyObjSubStep(obj) <= 1) {
+    if (EnemyObjSubStep(obj) <= ATTACK_STRIKE) {
         switch (EnemyObjAnimeNum(obj)) {
         case EN_KABE_ANM_ATT1:
             bn = KABE_BONE_HAND1;
@@ -796,11 +822,11 @@ static void EnemyKabeControlAttackA(sfObj *obj)
                     ew->on_attack = 0;
                 }
             } else {
-                switch (EnemyBattleAttackStart(obj, 0, ak, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-                case 1:
+                switch (EnemyBattleAttackStart(obj, 0, ak, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+                case EN_ATTACK_START_NEW:
                     ew->on_attack = 1;
                 /* fall through */
-                case 2:
+                case EN_ATTACK_START_GOES_ON:
                     if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                         EnemyKabeSetAttackWait(obj);
                         EnemyBattleAttackEnd(obj, 0);
@@ -817,8 +843,8 @@ static void EnemyKabeControlAttackA(sfObj *obj)
     }
 }
 
-/* Starts the animation and the sound for a hit. Returns 0 if he stands it, 1 if he goes limp, 2 if a chainsaw holds him. He goes limp when his
-   endurance is used up; pickaxe, and shovel or hatchet with full force, always do it. */
+/* Starts the animation and the sound for a hit, and returns what it does to him, a KABE_HIT_... He goes limp when his endurance is used up; pickaxe,
+   and shovel or hatchet with full force, always do it. */
 // PC 0x0049c300
 static int set_damage_anime(sfObj *obj, EnemyBattleDamage *bd)
 {
@@ -852,13 +878,13 @@ static int set_damage_anime(sfObj *obj, EnemyBattleDamage *bd)
         anime = d ? EN_KABE_ANM_XXP2 : EN_KABE_ANM_DMP3;
         break;
     case BDT_PICK:
-        d = 1;
+        d = KABE_HIT_LIMP;
         anime = EN_KABE_ANM_XXG2;
         break;
     case BDT_SCOOP_ST:
     case BDT_HATCHET_ST:
     case BDT_PICK_ST:
-        d = 1;
+        d = KABE_HIT_LIMP;
         anime = EN_KABE_ANM_XXG1;
         break;
     case BDT_STUNGUN:
@@ -866,7 +892,7 @@ static int set_damage_anime(sfObj *obj, EnemyBattleDamage *bd)
         break;
     case BDT_CHAINSAW:
     case BDT_CHAINSAW_ST:
-        d = 2;
+        d = KABE_HIT_CHAINSAW;
         anime = EN_KABE_ANM_XXC1;
         break;
     }
@@ -889,26 +915,26 @@ static void EnemyKabeControlDamage(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyBattleDamageSynthesize(&bd, obj);
         EnemyBattleReduceHP(obj, bd.damage);
-        EnemyObjSetSubStep(obj, set_damage_anime(obj, &bd) + 1);
+        EnemyObjSetSubStep(obj, set_damage_anime(obj, &bd) + DAMAGE_STAND);
         ew->timer = 0.0f;
         break;
-    case 1:                                 /* stands it */
+    case DAMAGE_STAND:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_STAY);
         EnemyKabeSetEventDamageCheck(obj);
         break;
-    case 2:                                 /* goes limp */
+    case DAMAGE_LIMP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_DOWN);
         EnemyKabeSetEventAdditionalDamageCheck(obj);
         break;
-    case 3:                                 /* shaken by the chainsaw, for half a second; the next hit ends it (EnemyEDKabeAdditionalDamage) */
+    case DAMAGE_CHAINSAW:                   /* shaken by the chainsaw, for half a second; the next hit ends it (EnemyEDKabeAdditionalDamage) */
         ew->timer += dt;
         if (ew->timer >= 0.5f) {
             EnemyKabeAnimeSet(obj, EN_KABE_ANM_XXC2);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, DAMAGE_LIMP);
         }
         EnemyKabeSetEventAdditionalDamageCheck(obj);
         break;
@@ -926,7 +952,7 @@ static void EnemyKabeControlDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         if (EnemyBattleHP(obj) <= 0.0f) {   /* killed by the hit that made him go limp */
             EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
@@ -943,7 +969,7 @@ static void EnemyKabeControlDown(sfObj *obj)
         ew->timer = sgMathRandF() * 7.0f + 3.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case DOWN_HANG:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
@@ -955,10 +981,10 @@ static void EnemyKabeControlDown(sfObj *obj)
         if (EnemyObjAnimeNum(obj) == EN_KABE_ANM_DDM && EnemyAnimeIsEnd(obj)) EnemyAnimeSet(obj, EN_KABE_ANM_ROD);
         EnemyKabeSetEventAdditionalDamageCheck(obj);
         break;
-    case 2:                                 /* recovers; now he cannot be hurt */
+    case DOWN_RECOVER:                      /* now he cannot be hurt */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_KABE_STEP_STAY);
         break;
-    case 3:                                 /* killed while he hung limp (EnemyEDKabeAdditionalDamage) */
+    case DOWN_KILLED:                       /* killed while he hung limp (EnemyEDKabeAdditionalDamage) */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
             EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -982,13 +1008,13 @@ static void EnemyKabeControlDead(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyCameraDistance(EnemyObjCharaCenterPos(obj)) > METER(12.0f) && EnemyAnimeIsEnd(obj)) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:
+    case DEAD_FADE:
         if (ew->transparency >= 1.0f) EnemyObjCommitSuicide(obj);
         break;
     }
@@ -999,7 +1025,7 @@ static void EnemyKabeControlDead(sfObj *obj)
 static void EnemyKabeControlDeadSinceStart(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -1011,13 +1037,13 @@ static void EnemyKabeControlDeadSinceStart(sfObj *obj)
     }
 }
 
-/* A part in the story (ENEMY_STATUS_EVENT_1): plays one animation again and again, at random forwards or backwards, until ENEMY_EVENT_PEEP_END.
-   Never reached: no scene has a Wall Man with that status. */
+/* One of the two in cell 26 of the water prison while Henry looks in through the peephole of scene 23 (ENEMY_STATUS_EVENT_1, see
+   GameObjSetSceneOnlyEnemy): plays one animation again and again, at random forwards or backwards, until ENEMY_EVENT_PEEP_END. */
 // PC 0x0049c560
 static void EnemyKabeControlEvent(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_EVENT);
@@ -1027,7 +1053,7 @@ static void EnemyKabeControlEvent(sfObj *obj)
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT_PLAY:
         if (EnemyAnimeIsEnd(obj)) {
             if (sgMathRandF() < 0.5f) {
                 EnemyAnimeSetFrame(obj, 0);
@@ -1047,7 +1073,7 @@ static void EnemyKabeControlEvent(sfObj *obj)
 static void EnemyKabeControlNoMove(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         EnemyAnimeStop(obj);
@@ -1066,7 +1092,7 @@ static void EnemyKabeControlWait2(sfObj *obj)
     sgVec4 tpos;
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyObjGetDefaultPos(obj, tpos);
         tpos[1] -= ABOVE_HEIGHT;
@@ -1075,7 +1101,7 @@ static void EnemyKabeControlWait2(sfObj *obj)
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WAIT2_HANG:
         if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(5.0f)) EnemyObjSetStep(obj, EN_KABE_STEP_APPEAR2);
         break;
     }
@@ -1094,17 +1120,17 @@ static void EnemyKabeControlAppear2(sfObj *obj)
     EnemyObjGetDefaultPos(obj, tpos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
-    case 2:
+    case APPEAR2_COME_DOWN:
+    case APPEAR2_BOUNCE:
         sgVectorClear(vec);
         if (pos[1] < tpos[1]) {
             vec[1] = dt * METER(5.0f);
-        } else if (EnemyObjSubStep(obj) == 1) {
+        } else if (EnemyObjSubStep(obj) == APPEAR2_COME_DOWN) {
             EnemySoundCallTX(obj, SE_KABE_STOP);
             vec[1] = -METER(0.1f);
             EnemyObjNextSubStep(obj);
@@ -1131,12 +1157,12 @@ static void EnemyKabeControlDisappear2(sfObj *obj)
     EnemyObjGetDefaultPos(obj, tpos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case DISAPPEAR2_GO_UP:
         sgVectorClear(vec);
         if (pos[1] > tpos[1] - ABOVE_HEIGHT) vec[1] = dt * -METER(5.0f);
         else EnemyObjSetStep(obj, EN_KABE_STEP_WAIT2);
@@ -1160,12 +1186,12 @@ static void EnemyKabeControlDead2(sfObj *obj)
     EnemyObjGetDefaultPos(obj, tpos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyKabeAnimeSet(obj, EN_KABE_ANM_NT);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case DEAD2_GO_UP:
         sgVectorClear(vec);
         if (pos[1] > tpos[1] - ABOVE_HEIGHT) vec[1] = dt * -METER(5.0f);
         else EnemyObjCommitSuicide(obj);
@@ -1227,12 +1253,12 @@ static void EnemyEDKabeAdditionalDamage(void *obj, int result)
     if (EnemyObjStep(obj) == EN_KABE_STEP_DAMAGE) {
         ew->timer = sgMathRandF() * 4.0f + 3.0f;
         EnemyObjSetStep(obj, EN_KABE_STEP_DOWN);
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, DOWN_HANG);
     }
-    if (EnemyObjStep(obj) == EN_KABE_STEP_DOWN && EnemyObjSubStep(obj) == 1) {
+    if (EnemyObjStep(obj) == EN_KABE_STEP_DOWN && EnemyObjSubStep(obj) == DOWN_HANG) {
         if (EnemyBattleHP(obj) <= 0.0f) {
             EnemyKabeAnimeSet(obj, EN_KABE_ANM_DIE);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, DOWN_KILLED);
         } else {
             EnemyKabeAnimeSet(obj, EN_KABE_ANM_DDM);
             ew->timer = sgMathMinF(ew->timer + sgMathRandF() * 3.0f, sgMathRandF() * 7.0f + 3.0f);
@@ -1299,7 +1325,7 @@ static void EnemyKabeDrawWall(sfObj *obj)
         case GAME_STAGE_WATER:
             light_on = GameWaterIsWaterTurbineOk();
             switch (EnemyNowScene()) {
-            case 23:                        /* there is no Wall Man in this scene */
+            case SCENE_MZ23_MIDDLE_3F:      /* those of cell 26, seen through the peephole, have no piece of wall */
                 return;
             case 26:                        /* a prison cell: a smaller piece */
                 wy *= 0.5f;
@@ -1315,7 +1341,7 @@ static void EnemyKabeDrawWall(sfObj *obj)
                     light[2] += 0.375f;
                 }
                 break;
-            case 40:
+            case SCENE_MZ40_FAT:
                 sgVector3Scale(light, light, 0.4f);
                 break;
             }

@@ -59,7 +59,8 @@ public:
     // PCT 0x00417770 ResourceList: all
     // PCT ~ResourceList: IDirect3DTexture8 0x004177b0, IDirect3DIndexBuffer8 0x004177e0, IDirect3DVertexBuffer8 0x00417810
 
-    void add(T **place) { map.insert(Map::value_type(*place, place)); }
+    /* the pair is Map::value_type: clang wants `typename` before that name here, and the compiler of 2002 refuses it */
+    void add(T **place) { map.insert(std::pair<T *const, T **>(*place, place)); }
 
     /* Gives the resource back to Direct3D and forgets it. Returns what Release() returned, or 0 if the list does not have it. */
     int release(T *resource)

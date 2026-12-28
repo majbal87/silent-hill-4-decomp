@@ -25,7 +25,7 @@ int EnemyStageBuildingGetFloorNumber(int scene)
 
     if (!StageInfoIsLatterHalf()) {
         switch (scene) {
-        case 7:
+        case SCENE_BD07_PINNED_GHOST:
         case 10:
         case 13:
         case 16:
@@ -36,14 +36,14 @@ int EnemyStageBuildingGetFloorNumber(int scene)
         }
     } else {
         switch (scene) {
-        case 7:
+        case SCENE_BD07_PINNED_GHOST:
         case 10:
         case 23:
         case 28:
             r = 1;
             break;
         case 2:
-        case 3:
+        case SCENE_BD03_SCRATCH:
         case 8:
         case 16:
         case 22:
@@ -60,7 +60,7 @@ int EnemyStageBuildingGetPartitionInScene(float *pos, int scene)
     int r = 0;
 
     switch (scene) {
-    case 3:
+    case SCENE_BD03_SCRATCH:
         if (pos[1] < 800.0f) r = 0;
         else if (pos[2] > 2400.0f) r = 2;
         else r = 1;
@@ -75,12 +75,12 @@ float EnemyStageBuildingGetBottomHeightInScene(int scene)
     float r = 0.0f;
 
     switch (scene) {
-    case 17:
+    case SCENE_BD17_WHEELCHAIRS:
     case 20:
         r = 800.0f;
         break;
     case 1:
-    case 3:
+    case SCENE_BD03_SCRATCH:
     case 19:
     case 21:
     case 22:
@@ -129,7 +129,7 @@ EnemyAreaBox *EnemyStageBuildingDoNotEnterArea(int scene, int index)
             break;
         }
         break;
-    case 17:
+    case SCENE_BD17_WHEELCHAIRS:
         if (index == 0) pa = &do_not_enter_bd17a;
         else if (index == 1 && StageInfoIsLatterHalf()) pa = &do_not_enter_bd17b;
         break;
@@ -144,7 +144,7 @@ int EnemyStageBuildingMayShowShadowInScene(int scene, EnemyKind kind)
 
     switch (scene) {
     case 11:
-    case 14:
+    case SCENE_BD14_BAR:
         if (kind == ENEMY_KIND_HIL) r = 0;
         break;
     }
@@ -185,7 +185,7 @@ int EnemyStageBuildingGetLostItemPosNum(int scene)
     case 2:
         r = 2;
         break;
-    case 18:
+    case SCENE_BD18_ARRIVAL:
         r = 3;
         break;
     }
@@ -199,7 +199,7 @@ void EnemyStageBuildingGetLostItemPos(int num, float *pos, int scene)
     case 2:
         sgVectorCopy(pos, (float *)bd02_lost_item_pos[num]);
         break;
-    case 18:
+    case SCENE_BD18_ARRIVAL:
         sgVectorCopy(pos, (float *)bd18_lost_item_pos[num]);
         break;
     default:

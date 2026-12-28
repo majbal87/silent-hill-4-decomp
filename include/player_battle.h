@@ -46,8 +46,17 @@ void PlWeaponAdjustHitEileenArms(sfCldObject *cld_object, EileenArmsTypeNo weapo
 #define SWORD_STAT_MISS_START     13
 #define SWORD_STAT_MISS           14
 
-/* What a hit does to him: battle_hit_type (battle_damage_table.c), a row of dam_tbl in player_battle_hit.c. 1, 3 and 5: he staggers, pushed
-   by the hit. 2, 4, 6 and 7: he only flinches. The others: */
+/* What a hit does to him: a row of dam_tbl in player_battle_hit.c. Which attack has which: battle_hit_type (battle_damage_table.c). STAGGER: he
+   staggers, pushed by the hit. FLINCH and PECK: he only flinches. The three of a kind differ in the motion; STAGGER_3 also pushes a little
+   shorter */
+#define HIT_TYPE_NONE        0                  /* the weapons of Henry and Eileen */
+#define HIT_TYPE_STAGGER_1   1
+#define HIT_TYPE_FLINCH_1    2
+#define HIT_TYPE_STAGGER_2   3
+#define HIT_TYPE_FLINCH_2    4
+#define HIT_TYPE_STAGGER_3   5                  /* en_hyena.c calls it HIT_TYPE_BITE */
+#define HIT_TYPE_FLINCH_3    6
+#define HIT_TYPE_PECK        7                  /* a Buzz pecks him or sucks his blood */
 #define HIT_TYPE_BLAST       8                  /* he staggers, faster */
 #define HIT_TYPE_THROWN      9                  /* 9 to 14: he is thrown to the floor */
 #define HIT_TYPE_THROWN_LAST 14
@@ -173,12 +182,14 @@ int PlayerBattleSearchNearEnemies(void);
 
 #define WEAPON_FILE(n) (0xf000f057 + ((n) << 16))       /* file n of the archive with the weapons, the candle and the sword */
 
-/* ---------------------------------------------------------------- player_weapon.c. num: ATTACK_..., but for GetSidestepAnim: 0 left, 1 right.
+/* ---------------------------------------------------------------- player_weapon.c. num: ATTACK_..., but for GetSidestepAnim: SIDESTEP_...
    Times are seconds in the motion */
 
 #define ATTACK_NORMAL 0
 #define ATTACK_LOW    1                         /* at something low or on the floor */
 #define ATTACK_STRONG 2
+#define SIDESTEP_LEFT  0
+#define SIDESTEP_RIGHT 1
 /* mode of PlayerWeaponAttack */
 #define WEAPON_MODE_NORMAL 0                    /* normal or low, by target_mode */
 #define WEAPON_MODE_STRONG 1

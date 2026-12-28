@@ -13,7 +13,7 @@
 #include <stdio.h>
 
 sgEMRenderWork em_render_work;
-u8 pc_em_block_to_skip = 0;                       /* PC, 1: leave out the 4th block, 2: the 17th */
+u8 pc_em_block_to_skip = EM_SKIP_NONE;                       /* PC: EM_SKIP_... */
 
 // PC 0x00422420
 void sgEMRenderStateSetCamera(sgCamera *camera_) { em_render_work.camera = camera_; }
@@ -237,7 +237,7 @@ static void UpdateRenderWork(sgEMModel *em_model)
     if (parent) {
         sgBoneGetAbsMatrix(parent, em_render_work.local_world);
         /* PC only: in two demos the model stays at 0, 0, 0 whatever its bone says */
-        if (DemoPlayFlag() && (GetDemoID() == 16 || GetDemoID() == 15)) {
+        if (DemoPlayFlag() && (GetDemoID() == DEMO_MZ_FLOOR_LEFT || GetDemoID() == DEMO_MZ_FLOOR_RIGHT)) {
             em_render_work.local_world[3][0] = 0.0f;
             em_render_work.local_world[3][1] = 0.0f;
             em_render_work.local_world[3][2] = 0.0f;
@@ -306,7 +306,7 @@ void sgEMRenderDraw(sgEMModel *em_model)
     }
 }
 
-/* PC only: in two scenes of the building one block of the second group is left out (block 4 in scene 23, block 17 in scene 28) */
+/* Not in the PS2 prototype: in two scenes of the building one block of the second group is left out (block 4 in scene 23, block 17 in scene 28) */
 // PC 0x00422c50
 void sgEMRenderDrawVU1Part(sgEMModel *em_model)
 {
@@ -333,11 +333,11 @@ void sgEMRenderDrawVU1Part(sgEMModel *em_model)
         SetOverDrawGSEnv();
         group = (sgEMDrawGroup *)((char *)model_top + model_top->overdraw_group_offset);
         if (stage == GAME_STAGE_BUILDING) {
-            if (scene == 23) pc_em_block_to_skip = 1;
-            else if (scene == 28) pc_em_block_to_skip = 2;
+            if (scene == 23) pc_em_block_to_skip = EM_SKIP_4TH;
+            else if (scene == 28) pc_em_block_to_skip = EM_SKIP_17TH;
         }
         DrawNormalGroupBlocks(group);
-        pc_em_block_to_skip = 0;
+        pc_em_block_to_skip = EM_SKIP_NONE;
     }
 }
 

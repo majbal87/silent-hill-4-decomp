@@ -14,8 +14,8 @@
 
 #define HAND_PRINT_MAX 5
 static int hand_dt[HAND_PRINT_MAX][2] = {       /* event flag, model */
-    { 1608, OKIMONO_FILE(0x17, 3) }, { 1609, OKIMONO_FILE(0x17, 4) }, { 1610, OKIMONO_FILE(0x17, 5) }, { 1611, OKIMONO_FILE(0x17, 6) },
-    { 1612, OKIMONO_FILE(0x17, 7) }
+    { EVENT_HAND_PRINT_1, OKIMONO_FILE(0x17, 3) }, { EVENT_HAND_PRINT_2, OKIMONO_FILE(0x17, 4) }, { EVENT_HAND_PRINT_3, OKIMONO_FILE(0x17, 5) },
+    { EVENT_HAND_PRINT_4, OKIMONO_FILE(0x17, 6) }, { EVENT_HAND_PRINT_5, OKIMONO_FILE(0x17, 7) }
 };
 static sgEMModel hand_chr[HAND_PRINT_MAX];
 
@@ -72,7 +72,7 @@ void TextPrintDraw()
     sgDmaDrawPathWait();
 }
 
-/* --------- the plates in the store room's wall. sfObj.kind says which: 0 temptation, 1 origin, 2 surveillance, 3 chaos. Each is drawn from the moment
+/* --------- the plates in the store room's wall. sfObj.kind says which: PLATE_TEMPTATION to PLATE_CHAOS. Each is drawn from the moment
    ev_3ldk0_rl03_153_plate_set_exec (ev_3ldk0_etc.c) sets its flag */
 
 static __inline short sfObjKind(sfObj *obj) { return obj->kind; }
@@ -83,8 +83,8 @@ typedef struct { sfCharacter chr; } _PlateWork;
 void PlateConstruct(sfObj *obj)
 {
     _PlateWork *wk;
-    unsigned int model[4] = { OKIMONO_FILE(3, 0x12), OKIMONO_FILE(3, 0x14), OKIMONO_FILE(3, 0x16), OKIMONO_FILE(3, 0x18) };
-    unsigned int tex[4] = { OKIMONO_FILE(3, 0x13), OKIMONO_FILE(3, 0x15), OKIMONO_FILE(3, 0x17), OKIMONO_FILE(3, 0x19) };
+    unsigned int model[PLATE_NUM] = { OKIMONO_FILE(3, 0x12), OKIMONO_FILE(3, 0x14), OKIMONO_FILE(3, 0x16), OKIMONO_FILE(3, 0x18) };
+    unsigned int tex[PLATE_NUM] = { OKIMONO_FILE(3, 0x13), OKIMONO_FILE(3, 0x15), OKIMONO_FILE(3, 0x17), OKIMONO_FILE(3, 0x19) };
 
     wk = (_PlateWork *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_PlateWork)));
     sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(model[sfObjKind(obj)]), sfFileArcGetAddress(tex[sfObjKind(obj)]));
@@ -98,9 +98,11 @@ typedef struct {
     short flag;                                 /* 00 event flag: the plate is there */
     sgVec4 pos;                                 /* 10 */
 } _PlatePos;                                    /* 0x20 bytes */
-static const _PlatePos plate_pos[4] = {
-    { 1647, { -448.91293f, -248.29388f, -16.448883f, 0.0f } }, { 1648, { -448.91293f, -248.29388f, 282.41708f, 0.0f } },
-    { 1649, { -448.91293f, -404.7835f, 136.38666f, 0.0f } }, { 1650, { -448.91293f, -97.477005f, 136.38666f, 0.0f } }
+static const _PlatePos plate_pos[PLATE_NUM] = {
+    { EVENT_PLATE_OF_TEMPTATION_SHOWN, { -448.91293f, -248.29388f, -16.448883f, 0.0f } },
+    { EVENT_PLATE_OF_ORIGIN_SHOWN, { -448.91293f, -248.29388f, 282.41708f, 0.0f } },
+    { EVENT_PLATE_OF_SURVEILLANCE_SHOWN, { -448.91293f, -404.7835f, 136.38666f, 0.0f } },
+    { EVENT_PLATE_OF_CHAOS_SHOWN, { -448.91293f, -97.477005f, 136.38666f, 0.0f } }
 };
 
 /* The loop asks for the same flag four times. */
@@ -112,7 +114,7 @@ void PlateDraw(sfObj *obj)
     sgVec4 quat = { 0.0f, 0.0f, 0.0f, 1.0f };
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PLATE_NUM; i++) {
         if (EVENT_FLAG_CHECK(pl->flag)) {
             GameObjEntryCharacter(obj, &wk->chr);
             sfCharacterSetTrans(&wk->chr, (float *)pl->pos);
@@ -131,7 +133,7 @@ void WalterBodyConstruct(sfObj *obj)
 {
     _WalterBody *wk;
 
-    if (gamew.real_scene != 5) {
+    if (gamew.real_scene != RL_MAP_HIDDEN_ROOM) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;
@@ -185,7 +187,7 @@ void KabeShimiConstruct(sfObj *obj)
 {
     _KabeShimiWork *wk;
 
-    if (gamew.real_scene != 20) {
+    if (gamew.real_scene != RL_MAP_LIVING_NIGHT) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;
@@ -215,7 +217,7 @@ void DoorTextConstruct(sfObj *obj)
 {
     _DoorTextWork *wk;
 
-    if (gamew.real_scene != 1) {
+    if (gamew.real_scene != RL_MAP_LIVING_DAYTIME) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;

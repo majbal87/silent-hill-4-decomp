@@ -30,6 +30,9 @@ void EnemyHyenaTongueStraight(sfObj *obj, HyenaTonguePoint *ton, int num, float 
 void EnemyHyenaTongueReflectionRot(sfObj *obj, HyenaTonguePoint *ton, int num);
 
 /* ---------------------------------------------------------------- en_hyena.c */
+/* EnemyObjType: the model */
+#define HYENA_TYPE_NORMAL 0
+#define HYENA_TYPE_HOLD   1                 /* after its bite it holds on to the leg (EN_HYENA_STEP_HOLDING) */
 typedef enum {                              /* what it is after. It never chooses EILEEN, and never finds a TERRITORY: EnemyHyenaTargetSearch_sub */
     HYENA_TARGET_NONE = -1, HYENA_TARGET_PLAYER = 0, HYENA_TARGET_HENRY = 0, HYENA_TARGET_EILEEN = 1, HYENA_TARGET_PLAYER_MAX = 1,
     HYENA_TARGET_BLOOD = 100, HYENA_TARGET_TERRITORY = 200
@@ -80,6 +83,9 @@ typedef struct {                            /* how far an animation carries it i
 #define HYENA_TONGUE_HANGS      0
 #define HYENA_TONGUE_STRAIGHT   1
 #define HYENA_TONGUE_AS_IT_IS   2           /* as the animation has it */
+/* EnemyHyenaWork.down_lr */
+#define HYENA_SIDE_LEFT         0
+#define HYENA_SIDE_RIGHT        1
 
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 target_pos;                      /* 000 where it wants to go. If it is after Henry this follows him (EnemyHyenaTargetPosUpdate) */
@@ -102,7 +108,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     char wander_lr;                         /* 051 the side of a turn that is not toward Henry; at random */
     char wander_horming;                    /* 052 "homing". 1: the next turn is toward Henry */
     char target_find;                       /* 053 1: it has noticed something, and goes there when the round of the animation is over */
-    char down_lr;                           /* 054 the side it has fallen to. 0: left, also while it stands; 1: right */
+    char down_lr;                           /* 054 the side it has fallen to, HYENA_SIDE_...; LEFT also while it stands */
     char set_blood;                         /* 055 1: its pool of blood is there */
     char bone_ctrl_false;                   /* 056 1: it lies dead from the beginning, only the animation moves its body */
     char anime_chg;                         /* 057 set and cleared, but nobody asks for it */

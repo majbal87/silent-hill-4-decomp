@@ -420,7 +420,7 @@ float FilterCameraMove_CalcAreaNearestPos(float *AreaNearestPos, float *ChkPos, 
     Dist = sgPointToLineNearestPointAndType(ChkPos, &line, NearestLinePos, &Type);
     sgVector3Sub(LineDir, line.end, line.start);
     sgVector3Normalize(LineDir, LineDir);
-    if (!CylinderMode || Type == 2) {
+    if (!CylinderMode || Type == SG_LINE_NEAR_BETWEEN) {
         float SideDist;
         sgVectorCopy(AreaNearestPos, ChkPos);
         if (Dist > LRadius) move_to_capsule_line_area(AreaNearestPos, NearestLinePos, Dist, LRadius);

@@ -5,6 +5,13 @@
 #include "player.h"
 #include "enemy.h"
 
+/* EnemyObjType: the first two are also the model (en_modeldata.c). For those that only leap by (ENEMY_STATUS_EVENT_1) type 1 does not mean a thief:
+   these begin up to 3 m to the side and go askew (EnemyJinmenControlJump) */
+#define EN_JIN_TYPE_NORMAL 0
+#define EN_JIN_TYPE_THIEF  1                /* faster, and steals from Henry */
+#define EN_JIN_TYPE_GUARD  2                /* added to one of the two: stays where it was put (EN_JIN_STEP_GUARD), and never steals */
+#define EN_JIN_MODEL_JUMP  2                /* only a model: of those that leap by (EN_JIN_STEP_JUMP) */
+
 typedef enum {                              /* where its first head looks. Nothing sets OBJ and TARGET */
     EN_JIN_VIEW_NOTHING,                    /* straight ahead; at the start and after DAMAGE as the animation has it */
     EN_JIN_VIEW_PLAYER, EN_JIN_VIEW_OBJ,
@@ -67,6 +74,13 @@ typedef enum {                              /* EnemyObjMode: how it stands on th
     EN_JIN_MODE_FLY = 7,                    /* comes down from above, or leaps by */
     EN_JIN_MODE_NONE                        /* 8 waits (EN_JIN_STEP_WAIT) */
 } EnemyJinmenMode;
+/* EnemyJinmenWork.head_mode: what turns the first head */
+#define JIN_HEAD_ANIME   0                  /* the animation */
+#define JIN_HEAD_LOOK    1                  /* head_rot: it looks at view_target */
+/* EnemyJinmenWork.head2_mode: ... and the second */
+#define JIN_HEAD2_ANIME  0
+#define JIN_HEAD2_SWING  1                  /* head2_rot: it swings by itself (EnemyJinmenHead2Control) */
+#define JIN_HEAD2_RETURN 2                  /* goes back to the animation */
 
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 target_pos;                      /* 00 where it wants to go */
@@ -81,8 +95,8 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     EnemySearchData *search;                /* 78 */
     EnemySenseData *player_check;           /* 7c */
     EnemyJinmenViewType view_type;          /* 80 */
-    int head_mode;                          /* 84 1: head_rot counts, 0: the animation */
-    int head2_mode;                         /* 88 0: the animation, 1: swings, 2: goes back to the animation */
+    int head_mode;                          /* 84 JIN_HEAD_... */
+    int head2_mode;                         /* 88 JIN_HEAD2_... */
     float anime_speed;                      /* 8c */
     float timer;                            /* 90 seconds; each step uses it for its own purpose */
     float move_speed;                       /* 94 how fast it falls (DESCENT) or leaps by (JUMP) */

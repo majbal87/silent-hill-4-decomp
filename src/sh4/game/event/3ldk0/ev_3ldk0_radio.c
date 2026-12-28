@@ -8,6 +8,16 @@
 
 #define SE_RADIO_SWITCH 0xc356
 
+/* the streams of the programs, named after the lists of their subtitles */
+#define SD_RADIO_01  10050
+#define SD_RADIO_03  10049
+#define SD_RADIO_04  10053
+#define SD_RADIO_06  10051
+#define SD_RADIO_07  10047
+#define SD_RADIO_08  10048
+#define SD_RADIO_019 10060                      /* the police, about Cynthia ... */
+#define SD_RADIO_038 10061                      /* ... and Richard */
+
 static int ev_radio_poweron_init(sfObj *obj);
 static void radio_sound_play(void);
 static void radio_sound_stop(void);
@@ -29,27 +39,28 @@ static const __declspec(align(16)) float sd_pos[4][4] = {
 
 /* the programs. News: shots at a demonstration for stricter gun laws ... */
 static _SubtitleMessageData radio_allpurpose_01[] = {
-    { 4, 372, 5.75f }, { 4, 373, 5.0f }, { 4, 374, 4.5f }, { 4, 375, 3.5f }, { 4, 376, 4.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 372, 5.75f }, { MES_PACK_3LDK, 373, 5.0f }, { MES_PACK_3LDK, 374, 4.5f }, { MES_PACK_3LDK, 375, 3.5f },
+    { MES_PACK_3LDK, 376, 4.0f }, { -2, -1 }
 };
 /* ... the walrus Wally is a mother ... */
 static _SubtitleMessageData radio_allpurpose_03[] = {
-    { 4, 380, 7.25f }, { 4, 381, 6.75f }, { -2, -1 }
+    { MES_PACK_3LDK, 380, 7.25f }, { MES_PACK_3LDK, 381, 6.75f }, { -2, -1 }
 };
 /* ... a man has been arrested */
 static _SubtitleMessageData radio_allpurpose_04[] = {
-    { 4, 382, 5.25f }, { 4, 383, 3.75f }, { -2, -1 }
+    { MES_PACK_3LDK, 382, 5.25f }, { MES_PACK_3LDK, 383, 3.75f }, { -2, -1 }
 };
 /* an advertisement for Silent Hill */
 static _SubtitleMessageData radio_allpurpose_06[] = {
-    { 4, 387, 5.5f }, { 4, 388, 8.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 387, 5.5f }, { MES_PACK_3LDK, 388, 8.0f }, { -2, -1 }
 };
 /* the weather */
 static _SubtitleMessageData radio_allpurpose_07[] = {
-    { 4, 389, 6.0f }, { 4, 390, 5.25f }, { 4, 391, 6.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 389, 6.0f }, { MES_PACK_3LDK, 390, 5.25f }, { MES_PACK_3LDK, 391, 6.0f }, { -2, -1 }
 };
 /* news: a tiger is born in the zoo */
 static _SubtitleMessageData radio_allpurpose_08[] = {
-    { 4, 392, 2.75f }, { 4, 393, 7.5f }, { -2, -1 }
+    { MES_PACK_3LDK, 392, 2.75f }, { MES_PACK_3LDK, 393, 7.5f }, { -2, -1 }
 };
 static _SubtitleMessageData *allpurpose_msg_tbl[] = {
     radio_allpurpose_01, radio_allpurpose_03, radio_allpurpose_04, radio_allpurpose_06, radio_allpurpose_07, radio_allpurpose_08
@@ -115,7 +126,7 @@ static int radio_is_on(void) { return EVENT_FLAG_CHECK(EVENT_RADIO_ON); }
 static int ev_radio_resumu_noise_trgchk(sfObj *obj)
 {
     if (radio_is_on()) return 0;
-    if (EventFlagCheckMayBegin(19) || EventFlagCheckMayBegin(38)) return 0;
+    if (EventFlagCheckMayBegin(19) || EventFlagCheckMayBegin(38)) return 0;    /* the police will come first (below) */
     if (EVENT_FLAG_CHECK(EVENT_RADIO_LEFT_ON)) return 1;
     return 0;
 }
@@ -136,14 +147,16 @@ static int ev_radio_poweron_init_noiseoff(sfObj *obj)
 
 static int ev_radio_poweron_trgchk(sfObj *obj);
 static _SubtitleMessageData radio_message_019[] = {
-    { 4, 54, 3.5f }, { 4, 55, 3.5f }, { 4, 56, 5.5f }, { 4, 57, 2.0f }, { 4, 58, 2.0f }, { 4, 59, 2.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 54, 3.5f }, { MES_PACK_3LDK, 55, 3.5f }, { MES_PACK_3LDK, 56, 5.5f }, { MES_PACK_3LDK, 57, 2.0f },
+    { MES_PACK_3LDK, 58, 2.0f }, { MES_PACK_3LDK, 59, 2.0f }, { -2, -1 }
 };
 _EventDriver ev_3ldk0_rl00_019_radio = {
     19, ev_radio_poweron_trgchk, ev_radio_poweron_init_noiseoff, ev_radio_poweron_exec, 0, 0, 0, { (int)radio_message_019 }
 };
 static _SubtitleMessageData radio_message_038[] = {
-    { 4, 99, 0.5f }, { 4, 100, 2.5f }, { 4, 101, 6.0f }, { 4, 102, 3.7f }, { 4, 103, 3.5f }, { 4, 104, 5.0f }, { 4, 105, 3.0f },
-    { 4, 106, 4.0f }, { -2, -1 }
+    { MES_PACK_3LDK, 99, 0.5f }, { MES_PACK_3LDK, 100, 2.5f }, { MES_PACK_3LDK, 101, 6.0f }, { MES_PACK_3LDK, 102, 3.7f },
+    { MES_PACK_3LDK, 103, 3.5f }, { MES_PACK_3LDK, 104, 5.0f }, { MES_PACK_3LDK, 105, 3.0f }, { MES_PACK_3LDK, 106, 4.0f },
+    { -2, -1 }
 };
 _EventDriver ev_3ldk0_rl00_038_radio = {
     38, ev_radio_poweron_trgchk, ev_radio_poweron_init_noiseoff, ev_radio_poweron_exec, 0, 0, 0, { (int)radio_message_038 }
@@ -262,9 +275,9 @@ void RadioLiquidCrystalConstruct(sfObj *obj)
     int i;
 
     liquid_crystal = (sfCharacter *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(sfCharacter)));
-    sfCharacterConstruct(liquid_crystal, sfFileArcGetAddress(0xf000f017), sfFileArcGetAddress(0xf001f017));
+    sfCharacterConstruct(liquid_crystal, sfFileArcGetAddress(RADIO_LCD_MODEL), sfFileArcGetAddress(RADIO_LCD_TEX));
     anm = sfCharacterAnime(liquid_crystal);
-    sgAnimeSetPlayData(anm, sfFileArcGetAddress(0xf002f017));
+    sgAnimeSetPlayData(anm, sfFileArcGetAddress(RADIO_LCD_ANIM));
     if (!reserve_allpurpose_msg && !radio_is_on()) {
         if (sgMathRandI() % 100 < 30) {
             i = sgMathRandI() % ALLPURPOSE_MSG_NUM;
@@ -380,9 +393,9 @@ _EventDriver ev_3ldk0_radio_off = { 0, ev_radio_poweroff_trgchk, ev_radio_powero
 static void radio_sound_play(void)
 {
     sfWork msg2sd[9][2] = {                     /* subtitles and their sound */
-        { (int)radio_allpurpose_01, 10050 }, { (int)radio_allpurpose_03, 10049 }, { (int)radio_allpurpose_04, 10053 },
-        { (int)radio_allpurpose_06, 10051 }, { (int)radio_allpurpose_07, 10047 }, { (int)radio_allpurpose_08, 10048 },
-        { (int)radio_allpurpose_noise, SE_RADIO_NOISE }, { (int)radio_message_019, 10060 }, { (int)radio_message_038, 10061 }
+        { (int)radio_allpurpose_01, SD_RADIO_01 }, { (int)radio_allpurpose_03, SD_RADIO_03 }, { (int)radio_allpurpose_04, SD_RADIO_04 },
+        { (int)radio_allpurpose_06, SD_RADIO_06 }, { (int)radio_allpurpose_07, SD_RADIO_07 }, { (int)radio_allpurpose_08, SD_RADIO_08 },
+        { (int)radio_allpurpose_noise, SE_RADIO_NOISE }, { (int)radio_message_019, SD_RADIO_019 }, { (int)radio_message_038, SD_RADIO_038 }
     };
     int i;
     float angle;

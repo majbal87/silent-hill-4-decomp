@@ -30,7 +30,9 @@ static int NL_UV_data[18] = {                   /* where they are in the texture
 #define NL_TEX_FILE 0xf003f1df
 static NowLoadingWork nl_work;
 
-/* obj->step. 1 waits ten frames; 0, 2 and 3 take one each */
+/* obj->step. The steps 2 and 3 have no name: they only pass, one frame each */
+#define NL_STEP_INIT   0
+#define NL_STEP_WAIT   1                        /* ten frames */
 #define NL_STEP_CHOOSE 4
 #define NL_STEP_FADE   5                        /* until the game's fade to black is over */
 #define NL_STEP_SHOWN  6
@@ -44,11 +46,11 @@ void NowLoadingMain(sfObj *obj)
     int cnt;
 
     switch (obj->step) {
-    case 0:
+    case NL_STEP_INIT:
         nl_work.timer = 10;
         obj->step++;
         break;
-    case 1:
+    case NL_STEP_WAIT:
         if (--nl_work.timer == 0) obj->step++;
         break;
     default:
@@ -122,7 +124,7 @@ void NowLoadingDrawFunc(sfObj *obj)
     int nl_x0_limit, nl_y0_limit, nl_x1_limit, nl_y1_limit;
 
     switch (obj->step) {
-    case 8:                                     /* does not occur: the object goes at the end of step 7 */
+    case 8:                                     /* does not occur: the object goes at the end of NL_STEP_END */
     case NL_STEP_END:
     case NL_STEP_SHOWN:
         /* the screen black */

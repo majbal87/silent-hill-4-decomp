@@ -121,7 +121,7 @@ void LightSetDir(int n, float *dir)
     }
 }
 
-/* shadow_density comes to nothing: only UpdateShadows asks for it, and only for the kinds 5 and 6 (see there). */
+/* shadow_density comes to nothing: only UpdateShadows asks for it, and only for LIGHT_SHADOW1 and 2 (see there). */
 // PC 0x004260e0
 void LightSetColor(int n, float *color)
 {
@@ -134,8 +134,8 @@ void LightSetColor(int n, float *color)
     case LIGHT_POINT:
         l->shadow_density = l->intensity;
         break;
-    case 5:
-    case 6:
+    case LIGHT_SHADOW1:
+    case LIGHT_SHADOW2:
         break;
     default:
         l->shadow_density = 0.0f;
@@ -226,7 +226,7 @@ static void UpdateViewParams(void)
     sceVu0CopyMatrix(wvm, *sgTERenderWorldViewMatrix());
     for (i = 0; i < 16; i++) {
         l = LightPointer(i);
-        if (l->kind > 0 && l->kind <= 6) {
+        if (l->kind > LIGHT_NONE && l->kind <= LIGHT_SHADOW2) {
             ktVu0ApplyMatrixXYZ1(l->vpos, wvm, l->pos);
             ktVu0ApplyMatrixXYZ0(l->vdir, wvm, l->dir);
         }
@@ -379,7 +379,7 @@ void UpdateReflections(void)
 static sgVec4 unused_numbers = { -11.105f, -11.5428f, -11.9768f, 0.0f };
 static sgVec4 unused_color = { 0.8f, 0.8f, 0.8f, 0.0f };
 
-/* The lights of kind 5 and 6, which throw a shadow: the eight densest are kept. It never finds any: no function makes a light of these kinds, and
+/* The lights that throw a shadow (LIGHT_SHADOW1 and 2): the eight densest are kept. It never finds any: no function makes a light of these kinds, and
    nobody asks for valid_shadows. The game's shadows are the SV renderer's. */
 // PC 0x004267d0
 static void UpdateShadows(void)
@@ -392,8 +392,8 @@ static void UpdateShadows(void)
     for (i = 0; i < 16; i++) {
         Light *l = LightPointer(i);
         switch (l->kind) {
-        case 5:
-        case 6:
+        case LIGHT_SHADOW1:
+        case LIGHT_SHADOW2:
             if (!(l->shadow_density <= 0.0f)) a[n_shadows++] = l;
             break;
         }
@@ -404,8 +404,8 @@ static void UpdateShadows(void)
         for (i = 0; i < light_work.n_valid_shadows; i++) {
             Light *l = a[i];
             switch (l->kind) {
-            case 5:
-            case 6:
+            case LIGHT_SHADOW1:
+            case LIGHT_SHADOW2:
                 light_work.valid_shadows[i] = l;
                 break;
             }

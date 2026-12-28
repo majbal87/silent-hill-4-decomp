@@ -10,8 +10,10 @@
    it must be. The first row that keeps the door shut ends the search, so the second rows of doors 43 and 48 are never reached. */
 LockDoor bd_stg_ld[44] = {
     { 4, LDOOR_CONDITION, EVENT_PLATE_OF_CHAOS_TAKEN, 1 },             /* the plate of chaos, which hung on it, is taken */
-    { 3, LDOOR_UNLOCK_ITEM_USE, 930, 7, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock, (int)MsgBuilding0_msg_475_03, ITEM_GHOSTS_KEY },
-    { 6, LDOOR_UNLOCK_ITEM_USE, 932, 8, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock, (int)MsgBuilding0_msg_456_05, ITEM_ALBERT_SPORTS_KEY },
+    { 3, LDOOR_UNLOCK_ITEM_USE, EVENT_BD_DOOR3_UNLOCKED, SCENE_BD07_PINNED_GHOST, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock,
+      (int)MsgBuilding0_msg_475_03, ITEM_GHOSTS_KEY },
+    { 6, LDOOR_UNLOCK_ITEM_USE, EVENT_BD_DOOR6_UNLOCKED, 8, (int)MsgCommon_LockedKey, (int)MsgCommon_BacksideLock, (int)MsgBuilding0_msg_456_05,
+      ITEM_ALBERT_SPORTS_KEY },
     /* When the newspaper in scene 20 has been read, event 3153 sets EVENT_BD_SCENE_28_OPEN. Until then doors 10 and 11 lead to scene 23, afterwards 35
        and 36 at the same places to scene 28. */
     { 10, LDOOR_CONDITION, EVENT_BD_SCENE_28_OPEN, 0 },
@@ -19,7 +21,7 @@ LockDoor bd_stg_ld[44] = {
     { 35, LDOOR_CONDITION, EVENT_BD_SCENE_28_OPEN, 1 },
     { 36, LDOOR_CONDITION, EVENT_BD_SCENE_28_OPEN, 1 },
     { 12, LDOOR_CONDITION, EVENT_CLOCK_GOES, 1 },
-    { 21, LDOOR_UNLOCK_ONESIDE_TOUCH, 2125, 22, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
+    { 21, LDOOR_UNLOCK_ONESIDE_TOUCH, EVENT_BD_DOOR21_UNLOCKED, 22, (int)MsgCommon_OpenKey, (int)MsgCommon_BacksideLock },
     /* The bar's door with the lock with numbers: 30 on the first visit, 32 on the second. */
     { 30, LDOOR_CONDITION, EVENT_LATTER_HALF, 0, EVENT_BD_LOCK_SOLVED, 1 },
     { 32, LDOOR_CONDITION, EVENT_LATTER_HALF, 1, EVENT_BD_LOCK_SOLVED_2, 1 },
@@ -59,7 +61,17 @@ LockDoor bd_stg_ld[44] = {
 };
 static _EventDriver message_door = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd };
 
-/* The doors of the shaft, scene 12: those of the elevators open only while the elevator stands at that floor, and none while one moves. Two doors
+/* The doors of the shaft, scene 12: ELV0 and ELV1 are the two elevators, FLOOR0 is the lowest of the three floors. */
+#define DOOR_ELV0_FLOOR2   17
+#define DOOR_ELV1_FLOOR2   15                   /* from scene 3 ... */
+#define DOOR_ELV1_FLOOR2_B 16                   /* ... and on the other side to scene 13 */
+#define DOOR_ELV0_FLOOR1   20
+#define DOOR_ELV0_FLOOR0   31
+#define DOOR_ELV1_FLOOR0   25
+#define DOOR_LADDER_A      22                   /* ladders down to scene 11 */
+#define DOOR_LADDER_B      26
+
+/* The doors of the shaft: those of the elevators open only while the elevator stands at that floor, and none while one moves. Two doors
    are ladders. For all others (65 to 68) the door is shut tight. Returns 1 if Henry may go through, -1 if not. */
 // PC 0x004fca60
 int ElvDoorCheckBD(int scene_no, int next_scene_no)
@@ -70,14 +82,14 @@ int ElvDoorCheckBD(int scene_no, int next_scene_no)
     MsgClose.pt = MsgBuilding0_elv_notopen;
     if (EVENT_FLAG_CHECK(EVENT_LIFT_MOVES)) return -1;
     switch (gamew.player_touch_door_no) {       /* ev_building0_elvflag[elevator][floor]: it stands there */
-    case 17: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][2]) ? 1 : -1; break;
-    case 15:
-    case 16: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[1][2]) ? 1 : -1; break;
-    case 20: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][1]) ? 1 : -1; break;
-    case 31: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][0]) ? 1 : -1; break;
-    case 25: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[1][0]) ? 1 : -1; break;
-    case 22: return LadderCheckFunc(scene_no, next_scene_no);
-    case 26: return LadderCheckFunc(scene_no, next_scene_no);
+    case DOOR_ELV0_FLOOR2: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][2]) ? 1 : -1; break;
+    case DOOR_ELV1_FLOOR2:
+    case DOOR_ELV1_FLOOR2_B: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[1][2]) ? 1 : -1; break;
+    case DOOR_ELV0_FLOOR1: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][1]) ? 1 : -1; break;
+    case DOOR_ELV0_FLOOR0: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[0][0]) ? 1 : -1; break;
+    case DOOR_ELV1_FLOOR0: ret = EVENT_FLAG_CHECK(ev_building0_elvflag[1][0]) ? 1 : -1; break;
+    case DOOR_LADDER_A: return LadderCheckFunc(scene_no, next_scene_no);
+    case DOOR_LADDER_B: return LadderCheckFunc(scene_no, next_scene_no);
     default:
         MsgClose.pt = MsgCommon_HardClose;
         ret = -1;

@@ -26,7 +26,16 @@
 #define KIND_EVENING 0x10
 #define KIND_NIGHT   0x20
 #define KIND_TIME    0xf0
-#define OUTSIDE_STEP_LEAVE 0xff                         /* a step of RoomOutSideWindow */
+/* the steps of RoomOutSideWindow */
+#define OUTSIDE_STEP_INIT       0               /* out of the flat */
+#define OUTSIDE_STEP_SET_UP     1               /* the street, the camera's place, light and fog, and all that moves */
+#define OUTSIDE_STEP_LIGHTEN    2               /* two lights more, and the picture grows light */
+#define OUTSIDE_STEP_LOOK       3               /* he looks out */
+#define OUTSIDE_STEP_LEAVE      0xff            /* back into the flat, once the picture is dark */
+/* and those inside OUTSIDE_STEP_LEAVE (step_s) */
+#define LEAVE_STEP_DARKEN       0
+#define LEAVE_STEP_WAIT         1
+#define LEAVE_STEP_END          2
 
 /* These structures are unnamed in the prototype */
 typedef struct {
@@ -313,7 +322,7 @@ int RoomOutSideWindow(sfObj *obj)
     sgLight light;
 
     switch (obj->step) {
-    case 0:                                     /* out of the flat */
+    case OUTSIDE_STEP_INIT:
         DemoModeEnter();
         sfObjSetThread(obj, GAME_THREAD_DEMO);
         GameCommonMapDrawOff();
@@ -321,7 +330,7 @@ int RoomOutSideWindow(sfObj *obj)
         sfObjSetDestructor(obj, RoomOutSideWindowDestruct);
         obj->step++;
         /* fall through */
-    case 1:                                     /* the street, the camera's place, light and fog, and all that moves */
+    case OUTSIDE_STEP_SET_UP:
         work = (OutSideWork *)obj->work_pt0;
         work->stand_position = obj->kind & KIND_WINDOW;
         work->time = (obj->kind & KIND_TIME) >> 4;
@@ -362,7 +371,7 @@ int RoomOutSideWindow(sfObj *obj)
         SetCharacters(work);
         obj->step++;
         break;
-    case 2:                                     /* two lights more, and the picture grows light */
+    case OUTSIDE_STEP_LIGHTEN:
         sgLightConstruct(&light);
         sgLightSetType(&light, SG_LIGHT_AMBIENT);
         sgLightSetColor(&light, ambi_color);
@@ -377,7 +386,7 @@ int RoomOutSideWindow(sfObj *obj)
         sfFilterAutoFadeSetTarget(0, 128 / sfSysEnvFPS() * 4);
         obj->step++;
         break;
-    case 3:                                     /* he looks out. While a scene runs he can only wait for its end */
+    case OUTSIDE_STEP_LOOK:                     /* while a scene runs he can only wait for its end */
         if (work->demo_mob == 0 && !RoomOutSideEventMovingCheck()) SetMobCharacters(work);      /* a scene is over: now the tenants */
         if (work->debug_flag == 0) {
             MoveView(work);
@@ -386,7 +395,7 @@ int RoomOutSideWindow(sfObj *obj)
         if (!RoomOutSideEventMovingCheck()) {
             gamew.game_in_action = 1;           /* this frame counts as play time */
             if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
-                obj->step_s = 0;
+                obj->step_s = LEAVE_STEP_DARKEN;
                 obj->step = OUTSIDE_STEP_LEAVE;
             }
             if (mouseLeftPressed() || GamePadChkTrg(0, KEY_ACTION)) {
@@ -397,21 +406,21 @@ int RoomOutSideWindow(sfObj *obj)
             }
         }
         break;
-    case OUTSIDE_STEP_LEAVE:                    /* back into the flat, once the picture is dark */
+    case OUTSIDE_STEP_LEAVE:
         switch (obj->step_s) {
-        case 0:
+        case LEAVE_STEP_DARKEN:
             sfFilterAutoFadeSetTarget(128, 128 / sfSysEnvFPS() * 4);
             sfSdStop(SD_STREET, SD_FADE_0_5_SEC2);
             obj->step_s++;
             /* fall through */
-        case 1:
+        case LEAVE_STEP_WAIT:
             UpdataCamera(work);
             if (sfFilterAutoFadeCheckEnd()) {
                 sfSdStop(SD_STREET, SD_FADE_0_5_SEC2);
                 obj->step_s++;
             }
             break;
-        case 2:
+        case LEAVE_STEP_END:
             return 1;
         }
         break;
@@ -424,7 +433,7 @@ int RoomOutSideWindowDraw(sfObj *obj)
 {
     OutSideWork *work = (OutSideWork *)obj->work_pt0;
 
-    if (obj->step < 3) return 1;
+    if (obj->step < OUTSIDE_STEP_LOOK) return 1;
     RoomOutSideDemoMobControlDraw();
     sgEMRenderDraw(&work->em_model);
     RoomOutSideMobControlDraw();

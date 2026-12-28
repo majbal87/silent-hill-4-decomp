@@ -4,6 +4,8 @@
 #include "sg_texture.h"
 #include "sys_storage.h"
 
+#define FLASH_TEST (3 << 4 | TEST_NEAR_ALPHA)   /* only what has an alpha above 3 */
+
 typedef struct { int u0, v0, u1, v1; } GunUV;                           /* A part of the picture, in pixels */
 
 static GunUV fire_uv[3] = { { 193, 193, 223, 223 }, { 225, 193, 255, 223 }, { 193, 225, 223, 255 } };
@@ -57,7 +59,7 @@ int PlayerGunEffectDraw(float *pos, int id, int alpha)
     pcPrimNoZWrite = 1;
     pcPrimClear();
     pcPrimRect(f_vec[0][0], f_vec[0][1], f_vec[1][0], f_vec[1][1], fuv->u0, fuv->v0, fuv->u1, fuv->v1, col, col);
-    pcPrimDraw((u64)alpha << 32 | ALPHA_ADD, PRIM_RECT_TEX, 0x5003d, 1, tex, -1.0f, -1.0f, 0, f_vec[0][2], 1, PC_SPACE_PS2);
+    pcPrimDraw((u64)alpha << 32 | ALPHA_ADD, PRIM_RECT_TEX, FLASH_TEST, 1, tex, -1.0f, -1.0f, 0, f_vec[0][2], 1, PC_SPACE_PS2);
     pcPrimNoZWrite = 0;
     return 1;
 }

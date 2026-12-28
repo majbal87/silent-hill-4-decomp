@@ -34,8 +34,80 @@
 #define EIL_AVOID_TURN          3               /* ... turns to it ... */
 #define EIL_AVOID_GO_START      4               /* ... and goes there: the first frame */
 #define EIL_AVOID_GO            5               /* and all others */
+#define EIL_AVOID_ENTER_NONE    0
 #define EIL_AVOID_ENTER_SIDESTEP 1              /* she is stuck, or there is no path to Henry */
 #define EIL_AVOID_ENTER_POINT   2               /* and stepping aside has not helped three times */
+
+/* The steps inside an action (sfObj.step_s), named after the action. Each begins with EIL_STEP_BEGIN (StepChange) and goes on to the next number
+   with step_s++, so the order counts. ..._END: over, back to waiting (ActionEndByWait); GUN_END and FIT_END first wait for the end of an animation */
+#define WAIT_STAND              1               /* EilWait */
+#define FOLLOW_ANIME            1               /* EilFollow: takes the walk or the limp; here again when that changes on the way */
+#define FOLLOW_GO               2
+#define RUN_STOP_SLOW_DOWN      1               /* EilRunStop */
+#define RUN_STOP_END            2
+#define TURN_GO                 1               /* EilTurn */
+#define TURN_END                2
+#define TARGETING_GO            1               /* EilTargetingMove */
+#define SLIDE_GO                1               /* EilSlideMove */
+#define DAMAGE_REEL             1               /* EilDamage */
+#define DAMAGE_END              2
+#define PUSHED_FRONT_START      1               /* EilPushed: Henry walks into her from the front; she goes backwards */
+#define PUSHED_FRONT            2
+#define PUSHED_FRONT_HARD_START 3               /* he runs into her */
+#define PUSHED_FRONT_HARD       4
+#define PUSHED_BEHIND_START     5               /* the same from behind; she goes forwards */
+#define PUSHED_BEHIND           6
+#define PUSHED_BEHIND_HARD_START 7
+#define PUSHED_BEHIND_HARD      8
+#define STAND_BY_PLAY           1               /* EilStandBy */
+#define STAND_BY_END            2
+#define BREATH_PANT             1               /* EilBreath */
+#define BREATH_END              2
+#define EQUIP_CHANGE            1               /* EilEquip: waits for the frame in which the weapon changes */
+#define EQUIP_FINISH            2               /* the rest of the animation */
+#define EQUIP_END               3
+#define ATTACK_SWING            1               /* EilAttack, EilMiddleAttack, EilLowerAttack: until the weapon can hit */
+#define ATTACK_HIT              2               /* until it cannot any more */
+#define ATTACK_RECOVER          3               /* until the animation ends; from some frame on she can be interrupted */
+#define ATTACK_END              4
+#define SPECIAL_SWING_1         1               /* EilAttackSpecial: the same for three strikes */
+#define SPECIAL_HIT_1           2
+#define SPECIAL_SWING_2         3
+#define SPECIAL_HIT_2           4
+#define SPECIAL_SWING_3         5
+#define SPECIAL_HIT_3           6
+#define SPECIAL_RECOVER         7
+#define SPECIAL_END             8
+#define FINISH_SWING_1          1               /* EilAttackFinish: for two */
+#define FINISH_HIT_1            2
+#define FINISH_SWING_2          3
+#define FINISH_HIT_2            4               /* and until the animation ends */
+#define FINISH_END              5
+#define GUN_RAISE               1               /* EilGunAttack: until the gun is up, then: how many bursts? */
+#define GUN_BURST               2               /* begins a burst */
+#define GUN_FIRE                3               /* one shot */
+#define GUN_NEXT                4               /* waits for the next shot or burst */
+#define GUN_LOWER               5
+#define GUN_END                 6               /* until it is down */
+#define TALK_PAUSE              1               /* EilTalk: up to two seconds */
+#define TALK_MOTION             2               /* the animation plays */
+#define TALK_STAND              3               /* until the order ends */
+#define TALK_END                4
+#define FIT_START               1               /* EilInsane: the animation in which the fit begins; of the third kind the only one */
+#define FIT_RUN                 2               /* until the order ends */
+#define FIT_END                 3               /* the last animation */
+#define DOWN_FALL               1               /* EilDown */
+#define DOWN_LIE_START          2               /* with down_at_first she comes here without falling */
+#define DOWN_LIE                3               /* until enough of her life is back */
+#define DOWN_GET_UP             4
+#define FOLLOW_LAST_ANIME       1               /* EilFollow_LAST */
+#define FOLLOW_LAST_WALK        2
+#define FOLLOW_LAST_REST        3
+
+/* EileenWork.breath_type */
+#define BREATH_TYPE_SLOW        0               /* the animation plays at half speed */
+#define BREATH_TYPE_NORMAL      1
+#define BREATH_TYPE_HARD        2               /* she pants hard */
 
 static sfObj *eileen_obj = 0;
 
@@ -131,9 +203,9 @@ void EileenGameInit(void)
 static void EileenInit(EileenWork *eil)
 {
     sfCharacter *chara;
-    int model_type = 0, with_henry = 0;
+    int model_type = EIL_MODEL_OWN_DRESS, with_henry = 0;
 
-    if (McGetEileenDress()) model_type = 1;
+    if (McGetEileenDress()) model_type = EIL_MODEL_OTHER_DRESS;
     EilPlayerWorkSyncFirst(eil);
     EilDataInit();
     chara = eil->chara;
@@ -146,19 +218,19 @@ static void EileenInit(EileenWork *eil)
         with_henry = 1;
     }
     EilMoveInit(eil, with_henry);
-    EilAnimeInit(eil, EilDataAnime(EIL_ANIME_WAIT), 0);
+    EilAnimeInit(eil, EilDataAnime(EIL_ANIME_WAIT), EIL_SKELETON_EILEEN);
     EilPathSearchInit(eil);
     EileenBattleInit(eil);
     EileenEventInit(eil);
     EileenWeaponInit();
 
-    /* her model has two parts that change: 1 is shown without a weapon, 2 with one */
+    /* her model has two parts that change with it */
     if (eil->weapon_type == EIL_ARMS_NONE) {
-        sgTEModelSetPartUnHide(&chara->model_work, 1);
-        sgTEModelSetPartHide(&chara->model_work, 2);
+        sgTEModelSetPartUnHide(&chara->model_work, EIL_PART_NO_WEAPON);
+        sgTEModelSetPartHide(&chara->model_work, EIL_PART_WEAPON);
     } else {
-        sgTEModelSetPartHide(&chara->model_work, 1);
-        sgTEModelSetPartUnHide(&chara->model_work, 2);
+        sgTEModelSetPartHide(&chara->model_work, EIL_PART_NO_WEAPON);
+        sgTEModelSetPartUnHide(&chara->model_work, EIL_PART_WEAPON);
         EileenWeaponCreate(eil, eil->weapon_type);
     }
 
@@ -194,7 +266,7 @@ void EilDrawPre(sfObj *obj)
 
     /* the toilets of the subway: while Henry is on one side of the scene and she on the other, she gets no light. Why is not known */
     if (eil) {
-        if (eil->stage_no == GAME_STAGE_SUBWAY && eil->scene_no == 3) {
+        if (eil->stage_no == GAME_STAGE_SUBWAY && eil->scene_no == SCENE_SB03_TOILETS) {
             eil_side = 0;
             henry_side = 0;
             if (eil->local_pos[2] > 150.0f) eil_side = 1;
@@ -548,11 +620,11 @@ static void EilEscapeThink(EileenWork *eil)
 
     if (eil->to_battle_target > METER(2.5f)) {
         if (eil->action != EIL_ACTION_FOLLOW) {
-            back = EilCheckBackSide(eil);       /* 2: room behind her on both sides, 0: only right, 1: only left, -1: none */
-            if (back == -1) {
+            back = EilCheckBackSide(eil);       /* on which sides is there room behind her? */
+            if (back == EIL_SIDE_NONE) {
                 eil->next_action = EIL_ACTION_WAIT;
                 eil->next_action_target = EIL_TARGET_ENEMY;
-            } else if (back == 2) {
+            } else if (back == EIL_SIDE_BOTH) {
                 sgVectorCopy(eil->target_dir, eil->battle_target_direction);
                 sgVector3Scale(eil->move_dir, eil->target_dir, -1.0f);
                 eil->next_action = EIL_ACTION_TARGETING_MOVE;
@@ -591,9 +663,9 @@ static void EilEscapeThink(EileenWork *eil)
     sgVector3Normalize(eil->target_dir, v);
     NEXT_ACTION(eil, EIL_ACTION_FOLLOW, EIL_TARGET_ENEMY);
     eil->follow_to_target = FOLLOW_FAR;
-    if (EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, 0, 0)) {          /* Henry stands in the way */
+    if (EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, EIL_BOX_SMALL, EIL_BOX_SMALL)) {          /* Henry stands in the way */
         NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_ENEMY);
-        eil->slide_side_in = -1;
+        eil->slide_side_in = EIL_SIDE_ROOMIER;
     }
     angle = AngleZXFromVertices(eil->body_dir, eil->target_dir);
     if (sgMathAbsF(angle) > RAD(90.0f)) {
@@ -621,15 +693,15 @@ static void EilAttackThink(EileenWork *eil)
 
     /* Henry stands before her: she steps to the side */
     if (eil->weapon_type == EIL_ARMS_GUN) {
-        if (EilBattleStraightFrontCheck(eil, EIL_CHECK_HENRY, 1)) {
+        if (EilBattleStraightFrontCheck(eil, EIL_CHECK_HENRY, EIL_BOX_LARGE)) {
             NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_ENEMY);
-            eil->slide_side_in = -1;
+            eil->slide_side_in = EIL_SIDE_ROOMIER;
             return;
         }
     } else {
-        if (EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, 0, 0)) {
+        if (EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, EIL_BOX_SMALL, EIL_BOX_SMALL)) {
             NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_ENEMY);
-            eil->slide_side_in = -1;
+            eil->slide_side_in = EIL_SIDE_ROOMIER;
             return;
         }
     }
@@ -724,12 +796,12 @@ static void EileenThink_ToEnemy(EileenWork *eil)
     case ATTITUDE_ALWAYS: r = METER(6.5f); break;
     }
     if (eil->distance_to_henry > r) ignore_enemy = 1;
-    if (eil->stage_no == GAME_STAGE_SPIRAL && eil->scene_no == 7) ignore_enemy = 0;
+    if (eil->stage_no == GAME_STAGE_SPIRAL && eil->scene_no == SCENE_ST07_WALL_MEN) ignore_enemy = 0;
     if (ignore_enemy) {
         if (eil->next_action == EIL_ACTION_FOLLOW) {
-            if (EilBattleNearFrontCheck(eil, EIL_CHECK_ENEMY, 0, 0)) {
+            if (EilBattleNearFrontCheck(eil, EIL_CHECK_ENEMY, EIL_BOX_SMALL, EIL_BOX_SMALL)) {
                 NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_ENEMY);
-                eil->slide_side_in = -1;
+                eil->slide_side_in = EIL_SIDE_ROOMIER;
             }
         }
         return;
@@ -778,12 +850,12 @@ static void EileenThink_ToCommand(EileenWork *eil)
                 break;
             }
             /* Henry stands in the way: she steps aside. Once she has begun she needs more room to go on (the wider box) */
-            if (!eil->go_slide_flag) rt = EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, 0, 0);
-            else rt = EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, 1, 0);
+            if (!eil->go_slide_flag) rt = EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, EIL_BOX_SMALL, EIL_BOX_SMALL);
+            else rt = EilBattleNearFrontCheck(eil, EIL_CHECK_HENRY, EIL_BOX_LARGE, EIL_BOX_SMALL);
             if (rt) {
                 eil->go_slide_flag = 1;
                 NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_NONE);
-                eil->slide_side_in = -1;
+                eil->slide_side_in = EIL_SIDE_ROOMIER;
                 break;
             }
             eil->go_slide_flag = 0;
@@ -838,7 +910,7 @@ static void EileenThink_Collision(EileenWork *eil)
         break;
     case EIL_HIT_HENRY_BODY:
         if (gamew.stage == GAME_STAGE_HOSPITAL) {
-            if (gamew.scene == 12) break;       /* the floor of flesh: he cannot push her there */
+            if (gamew.scene == SCENE_HS12_FLESH_FLOOR) break;           /* he cannot push her there */
         }
         NEXT_ACTION(eil, EIL_ACTION_PUSHED, EIL_TARGET_HENRY);
         break;
@@ -867,7 +939,7 @@ static void EileenThink_HurdleAvoid(EileenWork *eil)
         if (eil->action == EIL_ACTION_PUSHED) {
             eil->action_mask = 0;
             NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_HENRY);
-            eil->slide_side_in = -1;
+            eil->slide_side_in = EIL_SIDE_ROOMIER;
             eil->hurdle_avoid_timer = 30;
             eil->hurdle_avoid = EIL_AVOID_SIDESTEP;
             break;
@@ -881,7 +953,7 @@ static void EileenThink_HurdleAvoid(EileenWork *eil)
         if (eil->hurdle_avoid_enter == EIL_AVOID_ENTER_SIDESTEP) {
             /* to the side where the way ahead is free; if that is both or none, to the one with more room */
             res = EilCheckFrontSide(eil);
-            if (res >= 2) res = -1;
+            if (res >= EIL_SIDE_BOTH) res = EIL_SIDE_ROOMIER;
             eil->action_mask = 0;
             NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_NONE);
             eil->slide_side_in = res;
@@ -904,7 +976,7 @@ static void EileenThink_HurdleAvoid(EileenWork *eil)
             eil->hurdle_avoid_tried_check++;
         } else {
             NEXT_ACTION(eil, EIL_ACTION_SLIDE_MOVE, EIL_TARGET_HENRY);
-            eil->slide_side_in = -1;            /* without effect: she keeps to the side she has begun with */
+            eil->slide_side_in = EIL_SIDE_ROOMIER;            /* without effect: she keeps to the side she has begun with */
         }
         eil->hurdle_avoid_retry_timer = 60;
         break;
@@ -954,7 +1026,7 @@ static void EileenThink_HurdleAvoid(EileenWork *eil)
         eil->hurdle_avoid = EIL_AVOID_GO;
         break;
     }
-    eil->hurdle_avoid_enter = 0;
+    eil->hurdle_avoid_enter = EIL_AVOID_ENTER_NONE;
 }
 
 /* What does she want to do? The answer is left in next_action and next_action_target; later calls overrule earlier ones. While she lies on the floor
@@ -1004,7 +1076,7 @@ static void StepChange(sfObj *obj, int new_step)
     if (eil->step_counter > 0) return;
     if (obj->step != new_step) {
         obj->step = new_step;
-        obj->step_s = 0;
+        obj->step_s = EIL_STEP_BEGIN;
         eil->step_counter = 5;
         eil->action_mask = 1;
         EilSeFrameReset(eil);
@@ -1059,7 +1131,7 @@ static void EilWait(sfObj *obj)
     int i;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         i = eil_wait_type(eil);
         eil->wait_type = i;
@@ -1067,13 +1139,13 @@ static void EilWait(sfObj *obj)
         eil->action_frames = 5.0f + 300.0f * sgMathRandF();
         obj->step_s++;
         /* fall through */
-    case 1:
+    case WAIT_STAND:
         eil->action_target = eil->next_action_target;
         if (eil->action_target == EIL_TARGET_ENEMY) FaceToEnemy(eil);
         else FaceToHenry(eil);
         eil->speed = eil->last_speed * 0.7f;
         if (eil->wait_type != eil_wait_type(eil)) {
-            obj->step_s = 0;
+            obj->step_s = EIL_STEP_BEGIN;
             break;
         }
         if (eil->wait_type == 0 && eil->action_target == EIL_TARGET_HENRY) {
@@ -1104,14 +1176,14 @@ static void EilFollow(sfObj *obj)
 
     eil->action_target = eil->next_action_target;
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         eil->speed_ratio = 0.05f;
         sgVectorCopy(eil->move_dir, eil->body_dir);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case FOLLOW_ANIME:
         if (eil->limping) {                     /* here again when that changes on the way */
             EilAnimeSetLink(eil, EIL_ANIME_LIMP, EIL_ANIME_LIMP_RUN);
             eil->limping_move = 1;
@@ -1121,7 +1193,7 @@ static void EilFollow(sfObj *obj)
         }
         obj->step_s++;
         /* fall through */
-    case 2:
+    case FOLLOW_GO:
         follow_type = FOLLOW_TYPE_TARGET;
         if (eil->path_search_status) follow_type = FOLLOW_TYPE_PATH;
         if (eil->out_of_scene) follow_type = FOLLOW_TYPE_OUT_OF_SCENE;
@@ -1169,7 +1241,7 @@ static void EilFollow(sfObj *obj)
             }
             break;
         }
-        if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == 12) {
+        if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == SCENE_HS12_FLESH_FLOOR) {
             /* the floor of flesh: she nearly stops when a foot comes down */
             frame = sgAnimeCurrentFrame(EilGetAnime(eil));
             if (frame >= 7 && frame <= 8) sp = 0.02f;
@@ -1219,17 +1291,17 @@ static void EilRunStop(sfObj *obj)
     EileenWork *eil = EIL_WORK(obj);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         FaceToNone(eil);
         eil->action_mask = 0;
         EilAnimeSet(eil, EIL_ANIME_RUN_STOP);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case RUN_STOP_SLOW_DOWN:
         eil->speed = eil->last_speed * 0.8f;
-        if (eil->anime_end) obj->step_s = 2;
+        if (eil->anime_end) obj->step_s = RUN_STOP_END;
         break;
-    case 2:
+    case RUN_STOP_END:
         ActionEndByWait(obj);
         break;
     }
@@ -1247,7 +1319,7 @@ void EilTurn(sfObj *obj)
     int animation, n_fr;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1269,7 +1341,7 @@ void EilTurn(sfObj *obj)
         eil->angle_speed = turn_angle / eil->action_frames;
         obj->step_s++;
         /* fall through */
-    case 1:
+    case TURN_GO:
         anm = EilGetAnime(eil);
         if (eil->turn_large) n_fr = 20;
         else n_fr = 15;
@@ -1296,7 +1368,7 @@ void EilTurn(sfObj *obj)
         sgVectorCopy(eil->move_dir, eil->body_dir);
         eil->action_frames -= 1.0f;
         break;
-    case 2:
+    case TURN_END:
         ActionEndByWait(obj);
         break;
     }
@@ -1321,7 +1393,7 @@ static void EilTargetingMove(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         eil->action_target = eil->next_action_target;
@@ -1333,7 +1405,7 @@ static void EilTargetingMove(sfObj *obj)
         eil->speed_ratio = 0.0f;
         obj->step_s++;
         /* fall through */
-    case 1:
+    case TARGETING_GO:
         d = sgVector3Dot(eil->body_dir, eil->move_dir);
         sp_r = eil_towards(eil->speed_ratio, d, 0.2f);
         sp_r = sgMathClampF(sp_r, -1.0f, 1.0f);
@@ -1362,7 +1434,7 @@ void EilSlideMove(sfObj *obj)
     float *body_dir;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         eil->action_target = eil->next_action_target;
@@ -1378,7 +1450,7 @@ void EilSlideMove(sfObj *obj)
         } else {
             eil->slide_side = eil->slide_side_in;
         }
-        if (eil->slide_side == 0) sgVector3Cross(v, sg_vector_unit_y, eil->body_dir);
+        if (eil->slide_side == EIL_SIDE_RIGHT) sgVector3Cross(v, sg_vector_unit_y, eil->body_dir);
         else sgVector3Cross(v, eil->body_dir, sg_vector_unit_y);
         sgVector3Normalize(eil->move_dir, v);
         EilAnimeSetLink(eil, EIL_ANIME_SLIDE_0, EIL_ANIME_SLIDE_1);
@@ -1387,8 +1459,8 @@ void EilSlideMove(sfObj *obj)
         eil->speed_ratio = 0.0f;
         obj->step_s++;
         /* fall through */
-    case 1:
-        if (eil->slide_side == 0) sgVector3Cross(v, sg_vector_unit_y, eil->body_dir);
+    case SLIDE_GO:
+        if (eil->slide_side == EIL_SIDE_RIGHT) sgVector3Cross(v, sg_vector_unit_y, eil->body_dir);
         else sgVector3Cross(v, eil->body_dir, sg_vector_unit_y);
         sgVector3Normalize(eil->move_dir, v);
         /* d: 1 to the right, -1 to the left */
@@ -1428,7 +1500,7 @@ static void EilDamage(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
         if (eil->action_target == EIL_TARGET_HIT) FaceToHit(eil);
@@ -1466,7 +1538,7 @@ static void EilDamage(sfObj *obj)
         eil->angle_speed = turn_angle / 10.0f;
         obj->step_s++;
         /* fall through */
-    case 1:
+    case DAMAGE_REEL:
         anm = EilGetAnime(eil);
         if (sgAnimeCurrentFrame(anm) > sgAnimeEndFrame(anm) / 2) eil->action_mask = 0;
         eil->angle_speed *= 0.5f;
@@ -1476,14 +1548,14 @@ static void EilDamage(sfObj *obj)
             obj->step_s++;
         }
         break;
-    case 2:
+    case DAMAGE_END:
         ActionEndByWait(obj);
         break;
     }
 }
 
-/* Henry walks or runs into her. If he walks, she goes along with him, backwards or forwards, until he has let go of her for half a second (steps 1
-   and 2, 5 and 6). If he runs, she staggers and comes to a stop (3 and 4, 7 and 8). */
+/* Henry walks or runs into her. If he walks, she goes along with him, backwards or forwards, until he has let go of her for half a second. If he
+   runs, she staggers and comes to a stop (the ..._HARD steps). */
 // PC 0x00448150
 static void EilPushed(sfObj *obj)
 {
@@ -1499,34 +1571,34 @@ static void EilPushed(sfObj *obj)
     if (sgVector3Dot(v, eil->body_dir) < 0.0f) hit_front = 1;
     else hit_front = 0;
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
         FaceToHenry(eil);
         plw = &playerw[PLAYER_HENRY];           /* how fast does he move? 15 in a frame are 2.25 m a second */
         sgVector3Sub(v, plw->v_pos, plw->prev_pos);
         r = sgVector3Length(v);
         if (hit_front) {
-            if (r > 15.0f) obj->step_s = 3;
-            else obj->step_s = 1;
+            if (r > 15.0f) obj->step_s = PUSHED_FRONT_HARD_START;
+            else obj->step_s = PUSHED_FRONT_START;
         } else {
-            if (r > 15.0f) obj->step_s = 7;
-            else obj->step_s = 5;
+            if (r > 15.0f) obj->step_s = PUSHED_BEHIND_HARD_START;
+            else obj->step_s = PUSHED_BEHIND_START;
         }
         eil->timer = 15;
         EilPushed(obj);
         break;
-    case 1:                                     /* gently, from the front */
+    case PUSHED_FRONT_START:
         EilAnimeSet(eil, EIL_ANIME_PUSHED_BACK);
         sgVector3Scale(eil->move_dir, eil->body_dir, -1.0f);
         eil->accel = 0.5f;
         eil->speed = 1.0f;
         obj->step_s++;
         break;
-    case 2:
+    case PUSHED_FRONT:
         sp = eil->last_speed + eil->accel;
         if (sp > 8.0f) sp = 8.0f;
         eil->speed = sp;
-        if (!hit_front) obj->step_s = 0;        /* she has him behind her now: begin again */
+        if (!hit_front) obj->step_s = EIL_STEP_BEGIN;        /* she has him behind her now: begin again */
         if (eil->hit_status != EIL_HIT_HENRY_BODY) {
             eil->action_mask = 0;
             if (eil->timer-- < 0) ActionEndByWait(obj);
@@ -1535,7 +1607,7 @@ static void EilPushed(sfObj *obj)
         eil->action_mask = 1;
         eil->timer = 15;
         break;
-    case 3:                                     /* hard, from the front */
+    case PUSHED_FRONT_HARD_START:
         EilAnimeSetImmediate(eil, EIL_ANIME_PUSHED_FRONT_HARD);
         sgVector3Scale(eil->move_dir, eil->body_dir, -1.0f);
         eil->accel = -0.25f;
@@ -1543,25 +1615,25 @@ static void EilPushed(sfObj *obj)
         if ((sgMathRandI() >> 8 & 1) == 0) EilSe(eil, EIL_SE_PUSHED);
         obj->step_s++;
         break;
-    case 4:
+    case PUSHED_FRONT_HARD:
         sp = eil->last_speed + eil->accel;
         if (sp < 0.0f) sp = 0.0f;
         eil->speed = sp;
         eil->accel -= 0.1f;
         if (eil->anime_end) ActionEndByWait(obj);
         break;
-    case 5:                                     /* gently, from behind */
+    case PUSHED_BEHIND_START:
         EilAnimeSet(eil, EIL_ANIME_WALK);
         sgVector3Scale(eil->move_dir, eil->body_dir, 1.0f);
         eil->accel = 1.0f;
         eil->speed = 1.0f;
         obj->step_s++;
         break;
-    case 6:
+    case PUSHED_BEHIND:
         sp = eil->last_speed + eil->accel;
         if (sp > 10.0f) sp = 10.0f;
         eil->speed = sp;
-        if (hit_front) obj->step_s = 0;
+        if (hit_front) obj->step_s = EIL_STEP_BEGIN;
         if (eil->hit_status != EIL_HIT_HENRY_BODY) {
             eil->action_mask = 0;
             if (eil->timer-- < 0) ActionEndByWait(obj);
@@ -1570,7 +1642,7 @@ static void EilPushed(sfObj *obj)
         eil->action_mask = 1;
         eil->timer = 15;
         break;
-    case 7:                                     /* hard, from behind */
+    case PUSHED_BEHIND_HARD_START:
         sgVector3Scale(eil->move_dir, eil->body_dir, 1.0f);
         eil->speed = 10.0f;
         eil->accel = -0.15f;
@@ -1578,7 +1650,7 @@ static void EilPushed(sfObj *obj)
         if ((sgMathRandI() >> 8 & 1) == 0) EilSe(eil, EIL_SE_PUSHED);
         obj->step_s++;
         break;
-    case 8:
+    case PUSHED_BEHIND_HARD:
         sp = eil->last_speed + eil->accel;
         if (sp < 0.0f) sp = 0.0f;
         eil->speed = sp;
@@ -1610,7 +1682,7 @@ static void EilStandBy(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToNone(eil);
@@ -1642,22 +1714,22 @@ static void EilStandBy(sfObj *obj)
         if (i == 1) EilSeFrameSet(eil, EIL_SE_STAND_BY_1, 18);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case STAND_BY_PLAY:
         anm = EilGetAnime(eil);
         if (sgAnimeCurrentFrame(anm) > 4) eil->action_mask = 0;
         if (eil->action_frames != 0.0f) {
-            if (sgAnimeCurrentFrame(anm) >= (int)eil->action_frames) obj->step_s = 2;
+            if (sgAnimeCurrentFrame(anm) >= (int)eil->action_frames) obj->step_s = STAND_BY_END;
         }
-        if (eil->anime_end) obj->step_s = 2;
+        if (eil->anime_end) obj->step_s = STAND_BY_END;
         break;
-    case 2:
+    case STAND_BY_END:
         ActionEndByWait(obj);
         break;
     }
 }
 
 /* She has walked or run and gets her breath back, until tired_param is low enough; below 0x400 she does not need to. From 0x1200 on she pants hard
-   (type 2), and goes on to the lighter kind when she is below that. */
+   (BREATH_TYPE_HARD), and goes on to the lighter kind when she is below that. */
 // PC 0x00448740
 void EilBreath(sfObj *obj)
 {
@@ -1666,44 +1738,44 @@ void EilBreath(sfObj *obj)
     int breath_type, action_type;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToNone(eil);
-        breath_type = 0;
+        breath_type = BREATH_TYPE_SLOW;
         action_type = EIL_ANIME_BREATH;
         if (eil->tired_param < 0x400) {
             ActionEndByWait(obj);
             break;
         }
-        if (eil->tired_param > 0xc00) breath_type = 1;
+        if (eil->tired_param > 0xc00) breath_type = BREATH_TYPE_NORMAL;
         if (eil->tired_param > 0x1200) {
             action_type = EIL_ANIME_BREATH_HARD;
-            breath_type = 2;
+            breath_type = BREATH_TYPE_HARD;
         }
         eil->breath_type = breath_type;
         EilAnimeSet(eil, action_type);
         anm = EilGetAnime(eil);
         eil->action_frames = (float)sgAnimeEndFrame(anm);
-        if (breath_type == 0) {
+        if (breath_type == BREATH_TYPE_SLOW) {
             sgAnimeSetPlaySpeedRatio(anm, 0.5f);
             eil->action_frames *= 2.0f;
         }
         obj->step_s++;
         /* fall through */
-    case 1:
+    case BREATH_PANT:
         eil->action_mask = 0;
-        if (eil->breath_type == 2) EilSeFrame(eil, EIL_SE_BREATH, 16);
+        if (eil->breath_type == BREATH_TYPE_HARD) EilSeFrame(eil, EIL_SE_BREATH, 16);
         else EilSeFrame(eil, EIL_SE_BREATH, 20);
         if (eil->tired_param < 0xc00) {
             eil->action_frames -= 1.0f;
             if (eil->action_frames < 0.0f) obj->step_s++;
         }
-        if (eil->breath_type == 2) {
-            if (eil->tired_param < 0x1200) obj->step_s = 0;     /* begin again with the lighter kind */
+        if (eil->breath_type == BREATH_TYPE_HARD) {
+            if (eil->tired_param < 0x1200) obj->step_s = EIL_STEP_BEGIN;     /* begin again with the lighter kind */
         }
         break;
-    case 2:
+    case BREATH_END:
         ActionEndByWait(obj);
         break;
     }
@@ -1717,7 +1789,7 @@ static void EilHenryDead(sfObj *obj)
 
     EilAnimeSetToeControlOff(eil);
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToHenry(eil);
@@ -1736,14 +1808,14 @@ static void EilEquip(sfObj *obj)
     sfCharacter *chara;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToNone(eil);
         EilAnimeSet(eil, EIL_ANIME_EQUIP);
         obj->step_s++;
         break;
-    case 1:
+    case EQUIP_CHANGE:
         anm = EilGetAnime(eil);
         if (sgAnimeCurrentFrame(anm) < 12) break;
         EileenWeaponDelete();
@@ -1751,27 +1823,27 @@ static void EilEquip(sfObj *obj)
         eil->weapon_type = eil->weapon_to_equip;
         chara = eil->chara;
         if (eil->weapon_type != EIL_ARMS_NONE) {
-            sgTEModelSetPartHide(&chara->model_work, 1);
-            sgTEModelSetPartUnHide(&chara->model_work, 2);
+            sgTEModelSetPartHide(&chara->model_work, EIL_PART_NO_WEAPON);
+            sgTEModelSetPartUnHide(&chara->model_work, EIL_PART_WEAPON);
         } else {
-            sgTEModelSetPartUnHide(&chara->model_work, 1);
-            sgTEModelSetPartHide(&chara->model_work, 2);
+            sgTEModelSetPartUnHide(&chara->model_work, EIL_PART_NO_WEAPON);
+            sgTEModelSetPartHide(&chara->model_work, EIL_PART_WEAPON);
         }
         eil->action_mask = 0;
         obj->step_s++;
         /* fall through */
-    case 2:
-        if (eil->anime_end) obj->step_s = 3;
+    case EQUIP_FINISH:
+        if (eil->anime_end) obj->step_s = EQUIP_END;
         break;
-    case 3:
+    case EQUIP_END:
         ActionEndByWait(obj);
         break;
     }
 }
 
-/* The attacks. These three have the same steps: 0 begin, 1 wait until the weapon can hit, 2 wait until it cannot any more, 3 until she can be
-   interrupted and the animation ends. The frames differ. Steps 1 to 3 run into each other: each only asks whether its frame has been reached. Until
-   the strike is over the club and the rod are held straight in her hand (EilWeaponRotHoseiSet, for one frame). */
+/* The attacks. These three have the same steps (ATTACK_...); the frames differ. The steps from ATTACK_SWING to ATTACK_RECOVER run into each other:
+   each only asks whether its frame has been reached. Until the strike is over the club and the rod are held straight in
+   her hand (EilWeaponRotHoseiSet, for one frame). */
 // PC 0x004489f0
 static void EilAttack(sfObj *obj)
 {
@@ -1779,7 +1851,7 @@ static void EilAttack(sfObj *obj)
     sgAnime *anm = EilGetAnime(eil);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1790,30 +1862,30 @@ static void EilAttack(sfObj *obj)
         anm = EilGetAnime(eil);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case ATTACK_SWING:
         if (sgAnimeCurrentFrame(anm) > 9) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_NORMAL);
             obj->step_s++;
         }
         /* fall through */
-    case 2:
+    case ATTACK_HIT:
         if (sgAnimeCurrentFrame(anm) > 30) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 3:
+    case ATTACK_RECOVER:
         if (sgAnimeCurrentFrame(anm) > 42) eil->action_mask = 0;
-        if (eil->anime_end) obj->step_s = 4;
+        if (eil->anime_end) obj->step_s = ATTACK_END;
         break;
-    case 4:
+    case ATTACK_END:
         ActionEndByWait(obj);
         return;
     }
     eil->attacking_on = 1;
     TurnToTarget(eil);
-    if (obj->step_s < 3) EilWeaponRotHoseiSet(0);
+    if (obj->step_s < ATTACK_RECOVER) EilWeaponRotHoseiSet(0);
 }
 
 // PC 0x00448b40
@@ -1823,7 +1895,7 @@ static void EilMiddleAttack(sfObj *obj)
     sgAnime *anm = EilGetAnime(eil);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1833,30 +1905,30 @@ static void EilMiddleAttack(sfObj *obj)
         anm = EilGetAnime(eil);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case ATTACK_SWING:
         if (sgAnimeCurrentFrame(anm) > 17) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_NORMAL);
             obj->step_s++;
         }
         /* fall through */
-    case 2:
+    case ATTACK_HIT:
         if (sgAnimeCurrentFrame(anm) > 29) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 3:
+    case ATTACK_RECOVER:
         if (sgAnimeCurrentFrame(anm) > 45) eil->action_mask = 0;
-        if (eil->anime_end) obj->step_s = 4;
+        if (eil->anime_end) obj->step_s = ATTACK_END;
         break;
-    case 4:
+    case ATTACK_END:
         ActionEndByWait(obj);
         return;
     }
     eil->attacking_on = 1;
     TurnToTarget(eil);
-    if (obj->step_s < 3) EilWeaponRotHoseiSet(0);
+    if (obj->step_s < ATTACK_RECOVER) EilWeaponRotHoseiSet(0);
 }
 
 // PC 0x00448c80
@@ -1866,7 +1938,7 @@ static void EilLowerAttack(sfObj *obj)
     sgAnime *anm = EilGetAnime(eil);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1876,30 +1948,30 @@ static void EilLowerAttack(sfObj *obj)
         anm = EilGetAnime(eil);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case ATTACK_SWING:
         if (sgAnimeCurrentFrame(anm) > 19) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_NORMAL);
             obj->step_s++;
         }
         /* fall through */
-    case 2:
+    case ATTACK_HIT:
         if (sgAnimeCurrentFrame(anm) > 34) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 3:
+    case ATTACK_RECOVER:
         if (sgAnimeCurrentFrame(anm) > 52) eil->action_mask = 0;
-        if (eil->anime_end) obj->step_s = 4;
+        if (eil->anime_end) obj->step_s = ATTACK_END;
         break;
-    case 4:
+    case ATTACK_END:
         ActionEndByWait(obj);
         return;
     }
     eil->attacking_on = 1;
     TurnToTarget(eil);
-    if (obj->step_s < 3) EilWeaponRotHoseiSet(0);
+    if (obj->step_s < ATTACK_RECOVER) EilWeaponRotHoseiSet(0);
 }
 
 /* Three strikes in a row. TakeAttackMethod (eil_battle.c) chooses it now and then when she is well.
@@ -1912,7 +1984,7 @@ static void EilAttackSpecial(sfObj *obj)
     sgAnime *anm = EilGetAnime(eil);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1923,54 +1995,54 @@ static void EilAttackSpecial(sfObj *obj)
         anm = EilGetAnime(eil);
         obj->step_s++;
         break;
-    case 1:
+    case SPECIAL_SWING_1:
         if (sgAnimeCurrentFrame(anm) > 15) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_3_1);
             obj->step_s++;
         }
         /* fall through */
-    case 2:
+    case SPECIAL_HIT_1:
         if (sgAnimeCurrentFrame(anm) > 30) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 3:
+    case SPECIAL_SWING_2:
         if (sgAnimeCurrentFrame(anm) > 50) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_3_1);
             obj->step_s++;
         }
         /* fall through */
-    case 4:
+    case SPECIAL_HIT_2:
         if (sgAnimeCurrentFrame(anm) > 67) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 5:
+    case SPECIAL_SWING_3:
         if (sgAnimeCurrentFrame(anm) > 85) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_3_1);
             obj->step_s++;
         }
         /* fall through */
-    case 6:
+    case SPECIAL_HIT_3:
         if (sgAnimeCurrentFrame(anm) > 105) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 7:
+    case SPECIAL_RECOVER:
         if (sgAnimeCurrentFrame(anm) > 124) eil->action_mask = 0;
-        if (eil->anime_end) obj->step_s = 8;
+        if (eil->anime_end) obj->step_s = SPECIAL_END;
         break;
-    case 8:
+    case SPECIAL_END:
         ActionEndByWait(obj);
         return;
     }
-    if (obj->step_s < 7) EilWeaponRotHoseiSet(0);
+    if (obj->step_s < SPECIAL_RECOVER) EilWeaponRotHoseiSet(0);
     eil->attacking_on = 1;
 }
 
@@ -1982,7 +2054,7 @@ static void EilAttackFinish(sfObj *obj)
     sgAnime *anm = EilGetAnime(eil);
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -1993,27 +2065,27 @@ static void EilAttackFinish(sfObj *obj)
         EilBattleFinishReport(eil);
         obj->step_s++;
         break;
-    case 1:
+    case FINISH_SWING_1:
         if (sgAnimeCurrentFrame(anm) > 15) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_FINISH);
             obj->step_s++;
         }
         /* fall through */
-    case 2:
+    case FINISH_HIT_1:
         if (sgAnimeCurrentFrame(anm) > 40) {
             EileenWeaponHitDelete();
             obj->step_s++;
         }
         /* fall through */
-    case 3:
+    case FINISH_SWING_2:
         if (sgAnimeCurrentFrame(anm) > 55) {
             EilSeArmsAttack(eil, eil->weapon_type);
             EileenWeaponHitSet(EIL_AK_FINISH);
             obj->step_s++;
         }
         /* fall through */
-    case 4:
+    case FINISH_HIT_2:
         if (sgAnimeCurrentFrame(anm) > 75) {
             EileenWeaponHitDelete();
             obj->step_s++;
@@ -2021,19 +2093,18 @@ static void EilAttackFinish(sfObj *obj)
         if (sgAnimeCurrentFrame(anm) > 95) eil->action_mask = 0;
         if (eil->anime_end) obj->step_s++;
         break;
-    case 5:
+    case FINISH_END:
         ActionEndByWait(obj);
         break;
     }
     eil->attacking_on = 1;
     TurnToTarget(eil);
-    if (obj->step_s < 4) EilWeaponRotHoseiSet(0);
+    if (obj->step_s < FINISH_HIT_2) EilWeaponRotHoseiSet(0);
 }
 
 /* She fires one to four bursts: within a burst one shot in every fourth frame, until the animation ends. After each burst she stops if the enemy is
    gone or more than 60 degrees to a side, or if none of her shots has hit an enemy yet. Each shot raises the curse by 0.0025, but not in the game
-   with all weapons.
-   Steps: 0 raises the gun, 1 how many bursts?, 2 begins a burst, 3 fires, 4 waits for the next shot or burst, 5 and 6 lowers the gun. */
+   with all weapons. */
 // PC 0x00449140
 static void EilGunAttack(sfObj *obj)
 {
@@ -2041,7 +2112,7 @@ static void EilGunAttack(sfObj *obj)
     float r;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         eil->action_target = eil->next_action_target;
@@ -2051,31 +2122,31 @@ static void EilGunAttack(sfObj *obj)
         EilAnimeSet(eil, EIL_ANIME_GUN_READY);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case GUN_RAISE:
         if (!eil->anime_end) break;
         eil->gun_attack_result = 0;
         eil->attack_times = (sgMathRandI() & 3) + 1;
         obj->step_s++;
         /* fall through */
-    case 2:
+    case GUN_BURST:
         EilAnimeSet(eil, EIL_ANIME_GUN_SHOOT);
         EilAnimeSetGunAimTarget(eil, eil->battle_target_center);
         FaceToEnemy(eil);
         obj->step_s++;
         /* fall through */
-    case 3:
+    case GUN_FIRE:
         EilSeArmsAttack(eil, eil->weapon_type);
         EileenWeaponHitSet(EIL_AK_NORMAL);
         eil->timer = 3;
         EileenWeaponGunfireSet();
         if (McGetGameMode() != MC_GAME_ALL_WEAPONS) EilBattleAdvanceCurse(eil, 0.0025f);
         eil->attacking_on = 1;                  /* for this frame only: a shot can hit for one frame */
-        obj->step_s = 4;
+        obj->step_s = GUN_NEXT;
         /* fall through */
-    case 4:
+    case GUN_NEXT:
         eil->timer--;
         if (eil->timer < 0) {
-            obj->step_s = 3;
+            obj->step_s = GUN_FIRE;
             eil->attacking_on = 0;
             eil->gun_attack_result |= EileenWeaponHitCheck();
         }
@@ -2086,22 +2157,22 @@ static void EilGunAttack(sfObj *obj)
         if (r > RAD(60.0f)) eil->battle_target = 0;
         if (!eil->gun_attack_result) eil->battle_target = 0;
         if (!eil->battle_target) {
-            obj->step_s = 5;
+            obj->step_s = GUN_LOWER;
             break;
         }
         eil->attack_times--;
         if (eil->attack_times <= 0) {
-            obj->step_s = 5;
+            obj->step_s = GUN_LOWER;
             break;
         }
-        obj->step_s = 2;
+        obj->step_s = GUN_BURST;
         break;
-    case 5:
+    case GUN_LOWER:
         EilAnimeGunAimOff(eil);
         EilAnimeSet(eil, EIL_ANIME_GUN_END);
         obj->step_s++;
         /* fall through */
-    case 6:
+    case GUN_END:
         if (eil->anime_end) ActionEndByWait(obj);
         break;
     }
@@ -2118,14 +2189,14 @@ static void EilTalk(sfObj *obj)
     int anm_type;
     float f;
 
-    if (EilCommandStatus(eil, EIL_COMMAND_TALK) != EIL_COMMAND_STATUS_ON) obj->step_s = 4;
+    if (EilCommandStatus(eil, EIL_COMMAND_TALK) != EIL_COMMAND_STATUS_ON) obj->step_s = TALK_END;
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 0;
         if (eil->talk_motion) {
             EilAnimeSet(eil, eil->talk_motion);
-            obj->step_s = 2;
+            obj->step_s = TALK_MOTION;
             break;
         }
         EilAnimeSet(eil, EIL_ANIME_WAIT);
@@ -2133,7 +2204,7 @@ static void EilTalk(sfObj *obj)
         eil->timer = ftoi(f);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case TALK_PAUSE:
         if (eil->timer-- < 0) {
             anm_type = sgMathRandI() >> 10 & 3;
             EilAnimeSet(eil, talk_anime[anm_type]);
@@ -2143,15 +2214,15 @@ static void EilTalk(sfObj *obj)
             obj->step_s++;
         }
         break;
-    case 2:
+    case TALK_MOTION:
         if (eil->anime_end) {
             EilAnimeSet(eil, EIL_ANIME_WAIT);
             obj->step_s++;
         }
         break;
-    case 3:                                     /* until the order ends */
+    case TALK_STAND:
         break;
-    case 4:
+    case TALK_END:
         ActionEndByWait(obj);
         break;
     }
@@ -2162,7 +2233,7 @@ static void EilTalk(sfObj *obj)
 // PC 0x004494b0
 static void EilInsane(sfObj *obj)
 {
-    static struct { int start_motion, running_motion, end_motion; } insane_motions[3] = {
+    static struct { int start_motion, running_motion, end_motion; } insane_motions[3] = {     /* by EIL_INSANE_... */
         { EIL_ANIME_INSANE_0_START, EIL_ANIME_INSANE_0, EIL_ANIME_INSANE_0_END },
         { EIL_ANIME_INSANE_1_START, EIL_ANIME_INSANE_1, EIL_ANIME_INSANE_1_END },
         { EIL_ANIME_INSANE_2, 0, 0 }
@@ -2173,19 +2244,19 @@ static void EilInsane(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToNone(eil);
-        eil->insane_type = sgMathClampI(eil->insane_type, 0, 2);
+        eil->insane_type = sgMathClampI(eil->insane_type, EIL_INSANE_WORDS, EIL_INSANE_ONCE);
         EilAnimeSet(eil, insane_motions[eil->insane_type].start_motion);
         eil->timer = 0;
         EilSeFrameReset(eil);
-        if (eil->insane_type == 2) EilSeFrameSet(eil, EIL_SE_BREATH, 112);
+        if (eil->insane_type == EIL_INSANE_ONCE) EilSeFrameSet(eil, EIL_SE_BREATH, 112);
         obj->step_s++;
         /* fall through */
-    case 1:
-        if (eil->insane_type == 2) {
+    case FIT_START:
+        if (eil->insane_type == EIL_INSANE_ONCE) {
             anm = EilGetAnime(eil);
             if (sgAnimeCurrentFrame(anm) < 100) {
                 eil->timer--;
@@ -2199,17 +2270,17 @@ static void EilInsane(sfObj *obj)
         eil->curse_on_henry = 1;
         if (!eil->anime_end) break;
         if (insane_motions[eil->insane_type].running_motion == 0) {
-            obj->step_s = 3;
+            obj->step_s = FIT_END;
             break;
         }
         EilAnimeSet(eil, insane_motions[eil->insane_type].running_motion);
         EilSeFrameReset(eil);
-        if (eil->insane_type == 1) EilSeFrameSet(eil, EIL_SE_INSANE_1, 5);
+        if (eil->insane_type == EIL_INSANE_CRIES) EilSeFrameSet(eil, EIL_SE_INSANE_1, 5);
         obj->step_s++;
         /* fall through */
-    case 2:
+    case FIT_RUN:
         eil->curse_on_henry = 1;
-        if (eil->insane_type == 1) {
+        if (eil->insane_type == EIL_INSANE_CRIES) {
             eil->timer--;
             if (eil->timer < 0) {
                 if (sgMathRandI() & 1) EilSe(eil, EIL_SE_CRY_0);
@@ -2220,12 +2291,12 @@ static void EilInsane(sfObj *obj)
         if (EilCommandStatus(eil, EIL_COMMAND_INSANE) != EIL_COMMAND_STATUS_ON) {
             EilAnimeSet(eil, insane_motions[eil->insane_type].end_motion);
             EilSeFrameReset(eil);
-            if (eil->insane_type == 0) EilSeFrameSet(eil, EIL_SE_BREATH, 16);
-            if (eil->insane_type == 1) EilSeFrameSet(eil, EIL_SE_PUSHED, 22);
+            if (eil->insane_type == EIL_INSANE_WORDS) EilSeFrameSet(eil, EIL_SE_BREATH, 16);
+            if (eil->insane_type == EIL_INSANE_CRIES) EilSeFrameSet(eil, EIL_SE_PUSHED, 22);
             obj->step_s++;
         }
         break;
-    case 3:
+    case FIT_END:
         if (eil->anime_end) ActionEndByWait(obj);
         break;
     }
@@ -2242,7 +2313,7 @@ static void EilDown(sfObj *obj)
 
     EilAnimeSetToeControlOff(eil);
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->speed = 0.0f;
         eil->action_mask = 1;
         FaceToNone(eil);
@@ -2251,9 +2322,9 @@ static void EilDown(sfObj *obj)
         EilAnimeSet(eil, EIL_ANIME_DOWN);
         EilSe(eil, EIL_SE_DOWN);
         obj->step_s++;
-        if (eil->down_at_first) obj->step_s = 2;
+        if (eil->down_at_first) obj->step_s = DOWN_LIE_START;
         break;
-    case 1:
+    case DOWN_FALL:
         sgVectorCopy(eil->move_dir, eil->body_dir);
         eil->speed = 3.0f;
         anm = EilGetAnime(eil);
@@ -2261,13 +2332,13 @@ static void EilDown(sfObj *obj)
         if (!eil->anime_end) break;
         obj->step_s++;
         /* fall through */
-    case 2:
+    case DOWN_LIE_START:
         eil->speed = 0.0f;
         EilAnimeSetImmediate(eil, EIL_ANIME_DOWN_STAY);
         eil->timer = 4;
         obj->step_s++;
         /* fall through */
-    case 3:
+    case DOWN_LIE:
         eil->timer--;
         if (eil->timer <= 0) {
             EilSe(eil, EIL_SE_BREATH);
@@ -2279,7 +2350,7 @@ static void EilDown(sfObj *obj)
             obj->step_s++;
         }
         break;
-    case 4:
+    case DOWN_GET_UP:
         if (eil->anime_end) {
             eil->down_count++;
             eil->invincible = 0;
@@ -2335,7 +2406,7 @@ static void EileenConstruct(sfObj *obj)
 {
     EileenWork *eil;
 
-    if (obj->step != 0) return;
+    if (obj->step != EIL_ACTION_NONE) return;
     eileen_obj = obj;
     obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(EileenWork));
     if (!obj->work_pt0) {
@@ -2388,7 +2459,7 @@ void Eileen(sfObj *obj)
 {
     EileenWork *eil;
 
-    if (obj->step == 0) EileenConstruct(obj);
+    if (obj->step == EIL_ACTION_NONE) EileenConstruct(obj);
     eil = EIL_WORK(obj);
     EileenFirst(eil);
     EileenAnalize(eil);
@@ -2465,20 +2536,20 @@ static void EilFollow_LAST(sfObj *obj)
 
     eil->limping = 0;
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         sgVectorCopy(eil->move_dir, eil->body_dir);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case FOLLOW_LAST_ANIME:
         EilAnimeSetLink(eil, EIL_ANIME_WAIT, EIL_ANIME_WALK);
         eil->timer = 0;
         eil->wait_type = 0;
         eil->anm_ratio = 1.0f;
         obj->step_s++;
         /* fall through */
-    case 2:
+    case FOLLOW_LAST_WALK:
         r = eil->moving_ratio;
         accel_speed = 0.01f + 0.01f * (1.0f - r);
         max_speed = 0.5f + 0.5f * (1.0f - r);
@@ -2495,7 +2566,7 @@ static void EilFollow_LAST(sfObj *obj)
             eil->wait_type = 0;
             eil->timer = stop_timer;
         }
-        if (frame >= 8 && eil->wait_type == 0) obj->step_s = 3;         /* the step is taken */
+        if (frame >= 8 && eil->wait_type == 0) obj->step_s = FOLLOW_LAST_REST;         /* the step is taken */
 
         eil->speed_ratio = sgMathClampF(speed_ratio, 0.0f, max_speed);
         anm = EilGetAnime(eil);
@@ -2505,7 +2576,7 @@ static void EilFollow_LAST(sfObj *obj)
         eil->anm_ratio += 0.1f;
         if (eil->anm_ratio > 1.0f) eil->anm_ratio = 1.0f;
         break;
-    case 3:                                     /* she rests */
+    case FOLLOW_LAST_REST:
         anm = EilGetAnime(eil);
         sgAnimeSetPlaySpeedRatio(anm, 0.0f);
         eil->anm_ratio -= 0.05f;
@@ -2518,16 +2589,24 @@ static void EilFollow_LAST(sfObj *obj)
             sgAnimeSetCurrentFrame(anm, 0);
             eil->speed_ratio = 0.0f;
             eil->wait_type = 1;
-            obj->step_s = 2;
+            obj->step_s = FOLLOW_LAST_WALK;
         }
         break;
     }
 }
 
+/* the steps of EileenLast (sfObj.step) */
+#define LAST_BEGIN              EIL_ACTION_WAIT /* 1: EileenConstruct has begun this action */
+#define LAST_WAIT               2
+#define LAST_WALK               3
+#define LAST_FALL               4               /* into the machine, in two steps of its own (step_s) */
+#define LAST_GONE               5
+#define LAST_FALL_DOWN          1               /* step_s: until the animation ends */
+
 /* The function of her object in the last fight. She waits for 10 seconds, then walks from z 2800 toward 0; at 650 it is too late: the flag for the
    ending is set, she falls in and is gone. Nothing here lets her stop. The curse she has is what Henry's treatment has made of her
    (curse_value_base), whatever it was before.
-   obj->step counts otherwise than in Eileen(): 1 and 2 wait, 3 walk, 4 fall, 5 gone. */
+   obj->step counts otherwise than in Eileen(): see LAST_... */
 // PC 0x0044b110
 static void EileenLast(sfObj *obj)
 {
@@ -2536,7 +2615,7 @@ static void EileenLast(sfObj *obj)
     EileenWork *eil = EIL_WORK(obj);
     sgVec4 v;
 
-    if (obj->step == 0) {
+    if (obj->step == EIL_ACTION_NONE) {
         EileenConstruct(obj);
         eil = EIL_WORK(obj);
         sfCharacterSetTrans(eil->chara, first_position);
@@ -2553,20 +2632,20 @@ static void EileenLast(sfObj *obj)
     FaceToNone(eil);
     sgVectorCopy(eil->target_dir, eil->body_dir);
     switch (obj->step) {
-    case 1:
+    case LAST_BEGIN:
         eil->moving_ratio = 1.0f - eil->curse_value;
         eil->timer = 300;
         obj->step++;
         /* fall through */
-    case 2:
+    case LAST_WAIT:
         eil->action_frames = 5.0f;
         EilWait(obj);
         if (eil->timer-- < 0) {
-            obj->step_s = 0;
+            obj->step_s = EIL_STEP_BEGIN;
             obj->step++;
         }
         break;
-    case 3:
+    case LAST_WALK:
         EilFollow_LAST(obj);
         if (eil->local_pos[2] < 920.0f) {
             eil->moving_ratio -= 0.2f;
@@ -2574,21 +2653,21 @@ static void EileenLast(sfObj *obj)
         }
         if (eil->local_pos[2] < 650.0f) {
             EileenEventLastBattleDeadSet();
-            EilSd(eil, 0x4f11);
-            obj->step_s = 0;
+            EilSd(eil, EIL_SD_LAST_FALL);
+            obj->step_s = EIL_STEP_BEGIN;
             obj->step++;
         }
         break;
-    case 4:                                     /* she falls in */
+    case LAST_FALL:
         switch (obj->step_s) {
-        case 0:
+        case EIL_STEP_BEGIN:
             EilAnimeSet(eil, EIL_ANIME_DOWN);
             obj->step_s++;
             break;
-        case 1:
+        case LAST_FALL_DOWN:
             if (eil->anime_end) {
                 sfCharacterSetDrawOff(eil->chara, 1);
-                obj->step_s = 0;
+                obj->step_s = EIL_STEP_BEGIN;
                 obj->step++;
             }
             break;
@@ -2597,12 +2676,12 @@ static void EileenLast(sfObj *obj)
         v[1] += 10.0f;
         sfCharacterSetTrans(eil->chara, v);
         break;
-    case 5:
+    case LAST_GONE:
         return;
     }
     EilAnimeSetToeControlOff(eil);
     EilFaceMovement(eil);
-    if (obj->step < 4) EileenMove(eil);
+    if (obj->step < LAST_FALL) EileenMove(eil);
     EileenAnime(eil);
     EileenSound(eil);
 }
@@ -2624,13 +2703,13 @@ void EileenStand(sfObj *obj)
 {
     EileenWork *eil = EIL_WORK(obj);
 
-    if (obj->step == 0) {
+    if (obj->step == EIL_ACTION_NONE) {
         EileenConstruct(obj);
         eil = EIL_WORK(obj);
     }
     FaceToNone(eil);
     switch (obj->step) {
-    case 1:
+    case EIL_ACTION_WAIT:
         eil->action_frames = 5.0f;
         EilWait(obj);
         break;
@@ -2674,7 +2753,7 @@ int EileenStayStage(void)
     sfObj *obj = EileenObj();
     EileenSaveData *save_data = EileenSaveDataGet();
 
-    if (EileenExistence() == 1) {
+    if (EileenExistence() == EILEEN_IS_HERE) {
         if (EIL_WORK(obj)) return EIL_WORK(obj)->stage_no;
     }
     return save_data->stay_stage;
@@ -2686,7 +2765,7 @@ int EileenStayScene(void)
     sfObj *obj = EileenObj();
     EileenSaveData *save_data = EileenSaveDataGet();
 
-    if (EileenExistence() == 1) {
+    if (EileenExistence() == EILEEN_IS_HERE) {
         if (EIL_WORK(obj)) return EIL_WORK(obj)->scene_no;
     }
     return save_data->stay_scene;
@@ -2699,7 +2778,7 @@ void EileenGetPos(float *v)
     EileenSaveData *save_data = EileenSaveDataGet();
     EileenWork *eil;
 
-    if (EileenExistence() == 1) {
+    if (EileenExistence() == EILEEN_IS_HERE) {
         eil = EIL_WORK(obj);
         sgVectorCopy(v, eil->local_pos);
     } else {
@@ -2716,7 +2795,7 @@ void EileenGetRot(float *q)
     EileenSaveData *save_data = EileenSaveDataGet();
     EileenWork *eil;
 
-    if (EileenExistence() == 1) {
+    if (EileenExistence() == EILEEN_IS_HERE) {
         eil = EIL_WORK(obj);
         sgVectorCopy(q, sfCharacterRot(eil->chara));
     } else {
@@ -2730,12 +2809,12 @@ int EileenExistence(void)
     sfObj *obj = EileenObj();
     EileenWork *eil;
 
-    if (gamew.eileen_status == EILEEN_STATUS_NONE) return 0;
-    if (!obj) return 2;
+    if (gamew.eileen_status == EILEEN_STATUS_NONE) return EILEEN_IS_NOWHERE;
+    if (!obj) return EILEEN_IS_ELSEWHERE;
     eil = EIL_WORK(obj);
-    if (!eil) return 2;
-    if (eil->out_of_scene) return 2;
-    return 1;
+    if (!eil) return EILEEN_IS_ELSEWHERE;
+    if (eil->out_of_scene) return EILEEN_IS_ELSEWHERE;
+    return EILEEN_IS_HERE;
 }
 
 /* Puts her into this scene. If she is not in the game yet she comes into it now, with Henry. */
@@ -2845,8 +2924,8 @@ void EileenSceneStart(void)
 
     if (gamew.eileen_status == EILEEN_STATUS_NONE) return;
     n = eil_save->left_with_enemy_status;
-    if (n == 1) EileenBattleSetDamageForce(5.0f);
-    else if (n == 2) EileenBattleSetDamageForce(10.0f);
+    if (n == EIL_DANGER_SOME) EileenBattleSetDamageForce(5.0f);
+    else if (n == EIL_DANGER_GREAT) EileenBattleSetDamageForce(10.0f);
     else EileenBattleSetRecoverForce(1.0f);
     if (gamew.eileen_status == EILEEN_STATUS_WITH_HENRY) {
         EileenCall();
@@ -2855,10 +2934,10 @@ void EileenSceneStart(void)
     if (eil_save->stay_stage != gamew.stage) return;
 
     if (eil_save->stay_stage == GAME_STAGE_SUBWAY) {
-        /* the train has moved: scene 14 is scene 22 now */
-        if (eil_save->stay_scene == 14 && gamew.scene == 22) eil_save->stay_scene = 22;
-        /* from scene 20 she follows only if a way was found when he left (EileenSceneEnd) */
-        if (eil_save->stay_scene == 20 && gamew.scene != 20) {
+        /* the train has moved: another scene stands in for the station now */
+        if (eil_save->stay_scene == SCENE_SB14_TRAIN && gamew.scene == SCENE_SB22_TRAIN_MOVED) eil_save->stay_scene = SCENE_SB22_TRAIN_MOVED;
+        /* from the turnstiles she follows only if a way was found when he left (EileenSceneEnd) */
+        if (eil_save->stay_scene == SCENE_SB20_TURNSTILES_LATE && gamew.scene != SCENE_SB20_TURNSTILES_LATE) {
             if (!EileenSaveGlobalPathEnable()) return;
         }
     }
@@ -2908,20 +2987,20 @@ void EileenSceneEnd(void)
     EilPathUpdateGlobalPathStart(eil);          /* from where she would follow him */
 
     if (stage == GAME_STAGE_SUBWAY) {
-        if (scene == 13) gamew.eileen_status = EILEEN_STATUS_WITH_HENRY;        /* the escalator */
+        if (scene == SCENE_SB13_ESCALATOR) gamew.eileen_status = EILEEN_STATUS_WITH_HENRY;
         if (next_scene == 24) gamew.eileen_status = EILEEN_STATUS_ALONE;        /* why is not known */
-        /* if she cannot walk to him she stays, and does not follow later either: turnstiles divide this scene */
-        if (scene == 20) {
+        /* if she cannot walk to him she stays, and does not follow later either: the turnstiles divide this scene */
+        if (scene == SCENE_SB20_TURNSTILES_LATE) {
             eil->path_search_status = EIL_PATH_NONE;
             if (!eil->path_search_status) eil->path_search_status = EIL_PATH_SEARCH;            /* always true */
             ret = EilPathSearch(eil, eil->pl_pos, v);
             if (ret < 0) {
                 gamew.eileen_status = EILEEN_STATUS_ALONE;
-                eil->global_target_status = 0;
+                eil->global_target_status = EIL_GLOBAL_NONE;
             }
         }
     } else if (stage == GAME_STAGE_BUILDING) {
-        if (scene == 12) {                      /* the lifts and their shafts: only if no wall stands between them */
+        if (scene == SCENE_BD12_LIFTS) {        /* only if no wall stands between them */
             if (EilCheckHurdle(eil, eil->pl_pos)) gamew.eileen_status = EILEEN_STATUS_ALONE;
             else gamew.eileen_status = EILEEN_STATUS_WITH_HENRY;
         }
@@ -2933,8 +3012,8 @@ void EileenSceneEnd(void)
     if (eil->status_when_end == EIL_END_COMES) gamew.eileen_status = EILEEN_STATUS_WITH_HENRY;
 
     if (gamew.eileen_status == EILEEN_STATUS_ALONE) eil_save->left_with_enemy_status = EilBattleSceneLeftEnemyCheck(eil);
-    else eil_save->left_with_enemy_status = 0;
-    if (eil->status_when_end == EIL_END_SAFE) eil_save->left_with_enemy_status = 0;
+    else eil_save->left_with_enemy_status = EIL_DANGER_NONE;
+    if (eil->status_when_end == EIL_END_SAFE) eil_save->left_with_enemy_status = EIL_DANGER_NONE;
     EileenSaveDataFromWork(eil);
 }
 

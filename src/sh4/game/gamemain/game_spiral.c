@@ -2,6 +2,9 @@
 #include "gamemain.h"
 #include "eileen.h"
 
+/* left_enemy_check_step counts the frames up to the look at the enemies, and stands still after it */
+#define LEFT_ENEMY_CHECK_NOW  30
+#define LEFT_ENEMY_CHECK_OVER 31
 static int left_enemy_check_step;
 
 // PC 0x004fa360
@@ -12,13 +15,13 @@ void GameSpiralSceneInit(void) { left_enemy_check_step = 0; }
 // PC 0x004fa370
 void GameSpiralMain(void)
 {
-    if (gamew.scene != 7) return;
+    if (gamew.scene != SCENE_ST07_WALL_MEN) return;
     switch (left_enemy_check_step) {
-    case 30:
+    case LEFT_ENEMY_CHECK_NOW:
         if (!EilBattleSceneLeftEnemyCheck(0) && !EVENT_FLAG_CHECK(EVENT_KABEBOSS_FALLEN)) EVENT_FLAG_ON(EVENT_KABEBOSS_FALLEN);
         left_enemy_check_step++;
         break;
-    case 31:
+    case LEFT_ENEMY_CHECK_OVER:
         break;
     default:
         left_enemy_check_step++;

@@ -22,8 +22,10 @@ typedef struct {
     int flag_off_check;                         /* 4c and this one must not */
     float out_width;                            /* 50 so much larger is the place for one who is inside */
     _ObjHitData bkhit;                          /* 60 the place as it was made */
-    int existence_step;                         /* 90 1: the player is inside, and the place is the larger one */
+    int existence_step;                         /* 90 EVCAM_OUTSIDE or EVCAM_INSIDE */
 } _EvCameraWork;                                /* 0xa0 bytes */
+#define EVCAM_OUTSIDE 0                         /* the player is */
+#define EVCAM_INSIDE  1                         /* ... and the place is the larger one */
 #define EVCAM(obj) ((_EvCameraWork *)(obj)->work_pt0)
 #define EVCAM_RAD (3.1415927f / 180.0f)
 
@@ -66,7 +68,7 @@ static void EventCameraExistenceSet(sfObj *obj)
     chk = 1;
 
     switch (cam->existence_step) {
-    case 0:                                     /* outside: may it begin? */
+    case EVCAM_OUTSIDE:                         /* may it begin? */
         if (cam->flag_check) {
             if (!EVENT_FLAG_CHECK(cam->flag_check)) chk = 0;
         }
@@ -86,12 +88,12 @@ static void EventCameraExistenceSet(sfObj *obj)
         }
         break;
 
-    case 1:                                     /* inside: only whether he is still there */
+    case EVCAM_INSIDE:                          /* only whether he is still there */
         if (!ObjHitPlayerHitCheckDefault(obj)) chk = 0;
         if (chk) {
             GameObjSetExistence(obj);
         } else {
-            cam->existence_step = 0;
+            cam->existence_step = EVCAM_OUTSIDE;
             EventCameraRestoreHitdata(obj);
         }
         break;

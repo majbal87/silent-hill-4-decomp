@@ -82,7 +82,7 @@ static void move_normal(PlayerUIWork *ui_work, float *pos)
             if (tunnel_time > 0.5f) PlayerSESetBattleGeneral(PLAYER_SE_CRAWL, p);
         }
     } else if (!PlayerUIMotion()) {
-        if (gamew.control == 0) p->rot[1] += ui_work->rot / 15.0f;      /* always; 1 is for another world */
+        if (gamew.control == CONTROL_FLAT) p->rot[1] += ui_work->rot / 15.0f;      /* always */
         else p->rot[1] = ui_work->rot;
         move = 10.5f * ui_work->move * (1.0f + 0.29999995f * ui_work->run);
         pos[0] = p->pos[0] + move * sgMathSinF(p->rot[1]);
@@ -109,8 +109,9 @@ void Player3ldkNormalObjConstruct(sfObj *obj)
 {
     _PLAYER_WORK *p = PLAYER_NOW;
 
-    /* only the first time does the player crawl through the tunnel (real_scene 12, see GameMapsetGetFileID); later each way is a demo, without him */
-    if (gamew.stage == GAME_STAGE_TUNNEL && gamew.real_scene != 12) {
+    /* Only the first time does the player crawl through the tunnel (GT_MAP_FIRST_TIME, see GameMapsetGetFileID). Later each way is a demo, without
+       him. */
+    if (gamew.stage == GAME_STAGE_TUNNEL && gamew.real_scene != GT_MAP_FIRST_TIME) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;
@@ -121,7 +122,7 @@ void Player3ldkNormalObjConstruct(sfObj *obj)
         PlayerSetLocalPos(p->pos_bak, PLAYER_HENRY);
         sgVectorCopy(p->rot, p->rot_bak);
         sgVectorCopy(p->v_rot, p->rot_bak);
-        if (gamew.stage == GAME_STAGE_3LDK && gamew.scene == 5) p->rot[1] = p->v_rot[1] = PI;
+        if (gamew.stage == GAME_STAGE_3LDK && gamew.scene == SCENE_RL04_HIDDEN_ROOM) p->rot[1] = p->v_rot[1] = PI;
     }
     if (gamew.stage == GAME_STAGE_TUNNEL) {
         p->pos[0] = 0.0f;

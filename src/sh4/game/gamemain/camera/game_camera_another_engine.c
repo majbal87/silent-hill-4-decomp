@@ -300,7 +300,7 @@ float CameraEngine_GetViewAngle(void) { return ceW.ViewAng; }
 // PC 0x00506270
 sgMatrixPtr CameraEngine_CalcCameraMatrix(int HitCheckWarpedCircleFlag)
 {
-    float dt;
+    float dt;                                   /* never read */
     sgMat4 ViewRotBaseMat;
 
     dt = sfSysEnvSPF();

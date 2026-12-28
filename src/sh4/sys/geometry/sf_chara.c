@@ -333,12 +333,13 @@ void sfCharacterShadowDraw(sfCharacter *chara)
 
     if (!miscOptionGetPtr()->realtime_shadow) {        /* the option "realtime shadows" is off: only in some places */
         if (gamew.stage == GAME_STAGE_HOSPITAL) {
-            if (gamew.scene != 31 && gamew.scene != 1) return;
+            if (gamew.scene != SCENE_HS31_WHEELCHAIR && gamew.scene != SCENE_HS01_ARRIVAL) return;
         } else {
             if (gamew.stage == GAME_STAGE_3LDK) {
-                if (gamew.scene != 2) return;
+                if (gamew.scene != SCENE_RL01_BEDROOM) return;
                 if (!DemoPlayFlag()) draw = 1;
             }
+            /* the cells: all scenes of the three floors but the corridors around them and the rooms in the middle */
             if (gamew.stage == GAME_STAGE_WATER
                 && (gamew.scene == 2 || gamew.scene == 4 || gamew.scene == 5 || gamew.scene == 6 || gamew.scene == 7 || gamew.scene == 8
                     || gamew.scene == 9 || gamew.scene == 10 || gamew.scene == 12 || gamew.scene == 14 || gamew.scene == 15

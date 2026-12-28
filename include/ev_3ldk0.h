@@ -17,6 +17,38 @@
 /* sounds that more than one file uses; more of them in sys_sound.h */
 #define SD_SWEEP_NOISE 20092                    /* a stream: Eileen's broom in the hallway */
 #define SD_CASSETTE    20110                    /* a stream: what is on the cassette "Skinned Mike" */
+#define SE_WINDOW_TEXT 50008                    /* heard when he looks at a window; what it is like is not known */
+
+/* the radio's display: files that two files use */
+#define RADIO_LCD_MODEL 0xf000f017
+#define RADIO_LCD_TEX   0xf001f017
+#define RADIO_LCD_ANIM  0xf002f017
+
+/* sfObj.kind of some events and objects of the flat, given by KIND(...) in the scenes' tables (scene_obj_data_3ldk.c) */
+#define ROOM_SOUND_FRONT_DOOR 0                 /* where a noise comes from: events with ev_room_sound_init (ev_3ldk0_etc.c) */
+#define ROOM_SOUND_BATHROOM   1
+#define ROOM_SOUND_STORE_ROOM 2
+#define ROOM_SOUND_TV         3
+#define HOLE_SOUND_BATHROOM   0                 /* which hole is heard: ev_3ldk0_rl02_hole_sound, ev_3ldk0_rl03_hole_sound */
+#define HOLE_SOUND_STORE_ROOM 1
+#define PHONE_CALL_BEDROOM    0                 /* the room Henry is in while the telephone rings: ev_3ldk0_rl_079_calling */
+#define PHONE_CALL_LIVING_ROOM 1
+#define PHONE_CALL_BATHROOM   2
+#define PHONE_CALL_STORE_ROOM 3
+#define BATHSOUND_LIVING_ROOM 0                 /* the room he is in when he hears the noise from the bathroom: ev_3ldk0_004 */
+#define BATHSOUND_BEDROOM     1
+#define SWEEP_KIND_LIVING_ROOM 0                /* the room he is in while Eileen sweeps the hallway: ev_3ldk0_rl_080 */
+#define SWEEP_KIND_STORE_ROOM 1
+#define SWEEP_KIND_BATHROOM   2                 /* in no scene's table */
+#define SWEEP_KIND_BEDROOM    3
+#define TEXT_SOUND_WINDOW     0                 /* the sound before a text: events with ev_mes_exec_with_se (ev_3ldk0_text.c). None of them has this one */
+#define TEXT_SOUND_FRONT      1
+#define TEXT_SOUND_LOCKED     2
+#define PLATE_TEMPTATION      0                 /* the four plates: PlateConstruct and its neighbors */
+#define PLATE_ORIGIN          1
+#define PLATE_SURVEILLANCE    2
+#define PLATE_CHAOS           3
+#define PLATE_NUM             4
 
 /* ---------------------------------------------------------------- functions that more than one file uses */
 

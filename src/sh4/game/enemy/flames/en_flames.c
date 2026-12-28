@@ -29,21 +29,42 @@
 /* bones */
 enum { FLA_BONE_BODY = 8, FLA_BONE_HEAD = 0xb, FLA_BONE_HAND = 0x10 };
 
-/* sub steps that other functions ask for too */
-#define BITE_MISSED     4
-#define DAMAGE_STAY     1                               /* stays up */
-#define DAMAGE_FALL     2
-#define DAMAGE_CHAINSAW 3
-#define DAMAGE_SPRAY    4
-#define DOWN_LIE        1
-#define DOWN_RISE       2                               /* too late for the sword */
-#define DOWN_GET_UP     3
-#define DOWN_REMEMBERED 98                              /* these two begin the step: it lay here already ... */
-#define DOWN_RELEASED   99                              /* ... or the sword has been pulled out */
-#define EXORCISM_FALL   1
-#define EXORCISM_LIE    2
-#define EXORCISM_RISE   3
-#define FINISHED_NOW    99                              /* begins the step: he has just begun to pin it down. 0: it is found like that */
+#define ATTACK_POINT_BITE 1                             /* EnemyParameterAttackPoint: which of its numbers */
+
+/* sub steps (EnemyObjSubStep), named after their step. EnemyObjNextSubStep and ...PrevSubStep go to the number after and before. IN_WALL and FROM_WALL
+   have those of en_ghost_common_control.c */
+#define FLOAT_WAIT            1
+#define DESCENT_COME_DOWN     1
+#define APPROACH_COME         1
+#define APPROACH_OVER         2
+#define ATTACK_STRIKE         1
+#define BITE_GO               1
+#define BITE_HOLD             2
+#define BITE_LET_GO           3
+#define BITE_MISSED           4
+#define CONFRONT_GO           1
+#define INTERVAL_AWAY         1
+#define INTERVAL_STAY         2
+#define INTERVAL_STAY_CLOSE   3
+#define DAMAGE_STAY           1                         /* stays up */
+#define DAMAGE_FALL           2
+#define DAMAGE_CHAINSAW       3
+#define DAMAGE_SPRAY          4
+#define DOWN_LIE              1
+#define DOWN_RISE             2                         /* too late for the sword */
+#define DOWN_GET_UP           3
+#define DOWN_REMEMBERED       98                        /* these two begin the step: it lay here already ... */
+#define DOWN_RELEASED         99                        /* ... or the sword has been pulled out */
+#define EXORCISM_FALL         1
+#define EXORCISM_LIE          2
+#define EXORCISM_RISE         3                         /* like DOWN_RISE */
+#define EXORCISM_GET_UP       4
+#define FINISHED_WRITHE       1
+#define FINISHED_LIE          2
+#define FINISHED_FIRST_SECOND 3                         /* after FINISHED_NOW: a second later it writhes for the first time */
+#define FINISHED_NOW          99                        /* begins the step: he has just begun to pin it down. ..._BEGIN: it is found like that */
+#define WAIT_BURN             1
+#define EVENT_WAIT_HIDDEN     1
 
 static void EnemyFlamesParticleListConstruct(sfObj *obj);
 static void EnemyFlamesParticleListDestruct(sfObj *obj);
@@ -120,13 +141,13 @@ static const EnemySoundTypeControlData flames_sound = { EN_SOUND_TYPE_FLAMES, 1.
 /* in these three move_speed is set when they are used */
 static EnemyGhostInWallParameter flames_in_wall_parameter = { 0.5f, 0.005f, 0.1f, 0.0f, METER(5.0f), METER(2.0f), METER(0.3f) };
 static EnemyGhostAppearFromWallParameter flames_from_wall_parameter = {
-    EN_FLA_ANM_FROM_WALL, 1, EN_FLA_ANM_NT3, 1, 0.0f, 24.0f, 100.0f, 400.0f, 200.0f, 0.1f, METER(-1.2f), 200, SE_FLA_WALL
+    EN_FLA_ANM_FROM_WALL, GHOST_ANIME_IN_PLACE, EN_FLA_ANM_NT3, 1, 0.0f, 24.0f, 100.0f, 400.0f, 200.0f, 0.1f, METER(-1.2f), 200, SE_FLA_WALL
 };
 static EnemyGhostAppearFromWallParameter oji_from_wall_parameter = {
-    EN_FLA_ANM_FROM_WALL, 1, EN_FLA_ANM_NT3, 1, 0.0f, 24.0f, 100.0f, 400.0f, 200.0f, 0.1f, METER(-1.2f), 200, SE_GHOST_WALL
+    EN_FLA_ANM_FROM_WALL, GHOST_ANIME_IN_PLACE, EN_FLA_ANM_NT3, 1, 0.0f, 24.0f, 100.0f, 400.0f, 200.0f, 0.1f, METER(-1.2f), 200, SE_GHOST_WALL
 };
 /* in the order of EnemyFlamesStep */
-static void (*flames_jump_table[18])(sfObj *) = {
+static void (*flames_jump_table[EN_FLA_STEP_LEAVE])(sfObj *) = {
     EnemyFlamesControlInit, EnemyFlamesControlFloat, EnemyFlamesControlDescent, EnemyFlamesControlApproach, EnemyFlamesControlAttack,
     EnemyFlamesControlBite, EnemyFlamesControlConfront, EnemyFlamesControlInterval, EnemyFlamesControlInWall, EnemyFlamesControlFromWall,
     EnemyFlamesControlDamage, EnemyFlamesControlDown, EnemyFlamesControlExorcismDown, EnemyFlamesControlFinished, EnemyFlamesControlWait,
@@ -178,7 +199,7 @@ void EnemyFlamesConstruct(sfObj *obj)
     EnemyObjEntryAnimeUpdateHook(obj, ew->animeupdate_hook, EnemyFlamesAnimeUpdateHook);
     ew->rw_work = EnemyRwWorkAllocate(obj);
     ew->fm_work = EnemyFmWorkAllocate(obj);
-    if (type == 0) EnemyFlamesParticleListConstruct(obj);
+    if (type == EN_FLA_TYPE_FIRE) EnemyFlamesParticleListConstruct(obj);
     if (!EnemyGhostCommonWorkConstruct(obj, FLA_BONE_BODY)) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ERASE);
         EnemyObjCommitSuicide(obj);
@@ -211,14 +232,14 @@ void EnemyFlamesConstruct(sfObj *obj)
             }
             break;
         }
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_2) {          /* these two: never, no scene places it so */
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_2) {    /* these two: never, no scene places it so */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyObjSetStep(obj, EN_FLA_STEP_EVENT_WAIT);
     } else if ((EnemyObjFirstStatus(obj) & ENEMY_PLACE_MASK) == ENEMY_PLACE_WAIT) {
         EnemyObjSetStep(obj, EN_FLA_STEP_WAIT);
     }
     /* it has come after him from another scene, or its place is inside a wall */
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyObjSetStep(obj, EN_FLA_STEP_IN_WALL);
@@ -244,7 +265,7 @@ void EnemyFlamesConstruct(sfObj *obj)
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
         EnemyObjSetStep(obj, EN_FLA_STEP_FLAG_WAIT);
-    } else if (type == 1) {
+    } else if (type == EN_FLA_TYPE_OJI) {
         EVENT_FLAG_ON(EVENT_FLAMES_WITHOUT_FIRE_MET);
     }
 }
@@ -452,7 +473,7 @@ void EnemyFlamesDataPreserve(sfObj *obj)
     default:
         if (EnemyObjStep(obj) == EN_FLA_STEP_WAIT || EnemyObjStep(obj) == EN_FLA_STEP_EVENT_WAIT) break;
         if (EnemyManageDataAddress(EnemyObjID(obj))) break;
-        if (EnemyObjType(obj) == 0) {
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) {
             if (!EVENT_FLAG_CHECK(EVENT_FR06_FILM_OVER)) break;
         } else {
             if (!EVENT_FLAG_CHECK(EVENT_FLAMES_WITHOUT_FIRE_MET)) break;
@@ -599,7 +620,7 @@ static void EnemyFlamesMoveControl(sfObj *obj)
         dr = dr * dr;
     /* fall through */
     case EN_FLA_MODE_FLOAT:
-        m = 0;
+        m = GHOST_MOVE_ANY;
         break;
     case EN_FLA_MODE_SEIZE:
     case EN_FLA_MODE_FINISHED:
@@ -607,7 +628,7 @@ static void EnemyFlamesMoveControl(sfObj *obj)
         sgVectorClear(ew->moves);
         return;
     }
-    if (m) {
+    if (m != GHOST_MOVE_ANY) {
         EnemyGhostCommonSearchPathDirect(obj, tpos, ew->target, pos, METER(0.3f), METER(2.0f));
         sgVector3Sub(vec, tpos, pos);
         vec[1] = 0.0f;
@@ -617,7 +638,7 @@ static void EnemyFlamesMoveControl(sfObj *obj)
         if (d > d2) sgVector3Scale(vec, vec, d2 / d);
         sgVector3Add(ew->moves, ew->moves, vec);
         d = ew->moves[0] * ew->moves[0] + ew->moves[2] * ew->moves[2];
-        if (m == 1) d2 = EnemyParameterMoveSpeed(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj));
+        if (m == GHOST_MOVE_SLOW) d2 = EnemyParameterMoveSpeed(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj));
         else d2 = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj));
         d2 *= 1.0f - 0.8f * ew->slowly;
         if (d > d2 * d2) {
@@ -658,7 +679,7 @@ static void change_force(sfObj *obj)
     float d;
 
     ew = EnemyObjWork(obj);
-    if (EnemyObjType(obj) == 1) {
+    if (EnemyObjType(obj) == EN_FLA_TYPE_OJI) {
         ew->flame_force = 1.0f;
         return;
     }
@@ -722,7 +743,7 @@ static void EnemyFlamesControlFloat(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_NT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjSetMode(obj, EN_FLA_MODE_FLOAT);
@@ -730,13 +751,13 @@ static void EnemyFlamesControlFloat(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, METER(-2.0f));
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyFlamesSoundStart(obj);
         ew->timer = 5.0f;
         ew->flame_rise_mode = EN_FLA_FIRE_HP;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case FLOAT_WAIT:
         if ((EnemyClCheckInWall(pos) || EnemyCheckCharaClip(obj)) && (ew->timer -= dt) <= 0.0f) {
             EnemyObjSetStep(obj, EN_FLA_STEP_DESCENT);
             break;
@@ -760,7 +781,7 @@ static void EnemyFlamesControlDescent(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_MOVE);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjSetMode(obj, EN_FLA_MODE_MOVE);
@@ -768,12 +789,12 @@ static void EnemyFlamesControlDescent(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_SLOW);
         EnemyGhostCommonResetHeight(obj, METER(-1.2f));
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyFlamesSoundStart(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_RISE;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case DESCENT_COME_DOWN:
         if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(2.5f)) EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
         break;
     }
@@ -782,7 +803,7 @@ static void EnemyFlamesControlDescent(sfObj *obj)
 }
 
 /* Comes closer while he looks at it, and attacks within 1.2 m. If he does not look at it: CONFRONT. If something is in the way it floats over that
-   (sub step 2), or gives up (FLOAT) when he is more than 5 m away. */
+   (APPROACH_OVER), or gives up (FLOAT) when he is more than 5 m away. */
 // PC 0x004802e0
 static void EnemyFlamesControlApproach(sfObj *obj)
 {
@@ -803,7 +824,7 @@ static void EnemyFlamesControlApproach(sfObj *obj)
     ppos[1] -= METER(0.2f);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_MOVE);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyObjSetMode(obj, EN_FLA_MODE_MOVE);
@@ -811,12 +832,12 @@ static void EnemyFlamesControlApproach(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, METER(-1.0f));
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyFlamesSoundStart(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_RISE;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case APPROACH_COME:
         EnemyQuatToVectorZ(dir, EnemyObjCharaRot(obj));
         if (EnemyGetPlayerDirDiff2XZ(ENEMY_PLAYER_TYPE_PLAYER, dir) > -COS75) {        /* he does not look at it: more than 75 degrees aside */
             EnemyObjSetStep(obj, EN_FLA_STEP_CONFRONT);
@@ -842,7 +863,7 @@ static void EnemyFlamesControlApproach(sfObj *obj)
         }
         if (dist < METER(1.2f) && EnemyFlamesCheckCanAttack(obj)) EnemyObjSetStep(obj, EN_FLA_STEP_ATTACK);
         break;
-    case 2:                                             /* over what is in the way */
+    case APPROACH_OVER:                                 /* over what is in the way */
         if (!EnemyClCheckHitOnlyWall(0, pos, ppos)) {
             EnemyGhostCommonResetHeight(obj, METER(-1.0f));
             EnemyObjPrevSubStep(obj);
@@ -870,7 +891,7 @@ static void EnemyFlamesControlAttack(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyBattleHPRate(obj) < 100.0f && EnemyFlamesCheckCanAttack(obj)) {
             sgVec4 dir;
             EnemyQuatToVectorZ(dir, EnemyObjCharaRot(obj));
@@ -888,7 +909,7 @@ static void EnemyFlamesControlAttack(sfObj *obj)
         ew->flame_rise_mode = EN_FLA_FIRE_RISE;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case ATTACK_STRIKE:
         if (EnemyAnimeIsEndSoon(obj, 0.5f)) {
             EnemyBattleAttackEnd(obj, 0);
             EnemyObjSetStep(obj, EN_FLA_STEP_CONFRONT);
@@ -910,7 +931,7 @@ static void EnemyFlamesControlAttack(sfObj *obj)
         if (EnemyAnimeIsOverFrame(obj, sf)) EnemySoundCallTX(obj, sd);
     }
     if (EnemyAnimeIsOverFrame(obj, sf)) EnemySoundCallTX(obj, sd);      /* once more: the sound starts twice in the same frame */
-    if (EnemyAnimeNowFrame(obj) >= sf && EnemyBattleAttackStart(obj, 0, bk, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
+    if (EnemyAnimeNowFrame(obj) >= sf && EnemyBattleAttackStart(obj, 0, bk, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
         EnemyObjGetCharaBonePos(obj, FLA_BONE_HAND, tpos);
         EnemyBattleAttackChangePos(obj, 0, tpos, 80.0f);
     }
@@ -935,7 +956,7 @@ static void EnemyFlamesControlBite(sfObj *obj)
     ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_BITE1);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - METER(1.0f));
@@ -949,7 +970,7 @@ static void EnemyFlamesControlBite(sfObj *obj)
         ew->flame_rise_mode = EN_FLA_FIRE_RISE;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                             /* goes for him */
+    case BITE_GO:
         sgVectorCopy(ew->target, ppos);
         d = RAD(90.0f) * dt;
         if (ew->counter) d *= 4.0f;
@@ -963,7 +984,7 @@ static void EnemyFlamesControlBite(sfObj *obj)
         EnemyClAddMove(obj, vec);
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDFlamesBiteStep1, obj);
         break;
-    case 2:                                             /* holds him, until he gets free */
+    case BITE_HOLD:                                     /* until he gets free */
         ew->timer -= dt;
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), ew->attack_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
@@ -973,7 +994,7 @@ static void EnemyFlamesControlBite(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                             /* lets go */
+    case BITE_LET_GO:
     case BITE_MISSED:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDFlamesBiteEnd, obj);
         break;
@@ -1000,7 +1021,7 @@ static void EnemyFlamesControlConfront(sfObj *obj)
     ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_NT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyObjSetMode(obj, EN_FLA_MODE_MOVE);
@@ -1009,13 +1030,13 @@ static void EnemyFlamesControlConfront(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_SLOW);
         EnemyGhostCommonResetHeight(obj, METER(-1.0f));
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyFlamesSoundStart(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_RISE;
         ew->timer = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case CONFRONT_GO:
         sgVector3Sub(vec, pos, ppos);
         vec[1] = 0.0f;
         EnemyCalcRotFrontVector(trot, vec);
@@ -1046,7 +1067,7 @@ static void EnemyFlamesControlInterval(sfObj *obj)
     EnemyFlamesWork *ew;
     float *pos;
     sgVec4 vec;
-    float *rot;
+    float *rot;                                         /* never read */
     sgVec4 trot;
     float dt;
     float dist;
@@ -1057,7 +1078,7 @@ static void EnemyFlamesControlInterval(sfObj *obj)
     dt = EnemySecondPerFrame();
     dist = EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_BACK);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyObjSetMode(obj, EN_FLA_MODE_MOVE);
@@ -1066,13 +1087,13 @@ static void EnemyFlamesControlInterval(sfObj *obj)
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonResetHeight(obj, METER(-1.2f));
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyFlamesSoundStart(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_BURN;
         ew->timer = 5.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                             /* away */
+    case INTERVAL_AWAY:
         sgVector3Sub(vec, pos, EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER));
         vec[1] = 0.0f;
         EnemyCalcRotFrontVector(trot, vec);
@@ -1083,20 +1104,20 @@ static void EnemyFlamesControlInterval(sfObj *obj)
                     EnemyObjSetStep(obj, EN_FLA_STEP_ATTACK);
                 } else {
                     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
-                    if (EnemyObjType(obj) == 1) EnemySoundCallT(obj, SE_GHOST_VOICE);
+                    if (EnemyObjType(obj) == EN_FLA_TYPE_OJI) EnemySoundCallT(obj, SE_GHOST_VOICE);
                     EnemyFlamesAnimeSet(obj, EN_FLA_ANM_NT3);
                     ew->timer = 1.0f + 5.0f * sgMathRandF();
-                    EnemyObjSetSubStep(obj, 3);
+                    EnemyObjSetSubStep(obj, INTERVAL_STAY_CLOSE);
                 }
             } else {
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
                 EnemyFlamesAnimeSet(obj, EN_FLA_ANM_NT2);
                 ew->flame_rise_mode = EN_FLA_FIRE_FULL;
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, INTERVAL_STAY);
             }
         }
         break;
-    case 2:                                             /* stays there */
+    case INTERVAL_STAY:
         sgVectorCopy(ew->target, pos);
         if (dist < METER(1.2f) && EnemyAnimeFrameRatio(obj) > 0.5f) {
             EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
@@ -1107,7 +1128,7 @@ static void EnemyFlamesControlInterval(sfObj *obj)
             else EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
         }
         break;
-    case 3:                                             /* the same, close to him, when it could not attack */
+    case INTERVAL_STAY_CLOSE:                           /* close to him, when it could not attack */
         sgVectorCopy(ew->target, pos);
         if (dist < METER(1.2f) && EnemyAnimeFrameRatio(obj) > 0.5f) {
             EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
@@ -1127,7 +1148,7 @@ static void EnemyFlamesControlInWall(sfObj *obj)
 {
     EnemyFlamesWork *ew;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         ew = EnemyObjWork(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_FALL;
         EnemyObjSetMode(obj, EN_FLA_MODE_WALL);
@@ -1136,11 +1157,11 @@ static void EnemyFlamesControlInWall(sfObj *obj)
     flames_in_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj));
     if (!EnemyCheckConditionForDraw(obj) || EnemyCheckCharaClip(obj)) flames_in_wall_parameter.move_speed *= 10.0f;      /* where nobody sees it */
     switch (EnemyGhostCommonInWall(obj, &flames_in_wall_parameter)) {
-    case 1:
-    case 2:
+    case GHOST_IN_WALL_READY:
+    case GHOST_IN_WALL_THIN:
         EnemyObjSetStep(obj, EN_FLA_STEP_FROM_WALL);
         break;
-    case 3:                                             /* never: for points in the room, and no scene has any */
+    case GHOST_IN_WALL_ROOM:                            /* never: for points in the room, and no scene has any */
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
         break;
@@ -1157,29 +1178,29 @@ static void EnemyFlamesControlFromWall(sfObj *obj)
     float s;
 
     ew = EnemyObjWork(obj);
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         ew->flame_rise_mode = EN_FLA_FIRE_FALL;
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyObjSetMode(obj, EN_FLA_MODE_WALL);
     }
     s = EnemyCheckCharaClip(obj) ? 5.0f : 1.0f;
-    if (EnemyObjType(obj) == 0) {
-        flames_from_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, 0) * s;
+    if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) {
+        flames_from_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, EN_FLA_TYPE_FIRE) * s;
         r = EnemyGhostCommonAppearFromWall(obj, &flames_from_wall_parameter);
     } else {
-        oji_from_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, 1) * s;
+        oji_from_wall_parameter.move_speed = EnemyParameterMoveSpeed2(ENEMY_KIND_FLAMES, EN_FLA_TYPE_OJI) * s;
         r = EnemyGhostCommonAppearFromWall(obj, &oji_from_wall_parameter);
     }
     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
     switch (r) {
-    case 1:
+    case GHOST_APPEAR_COMING:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         break;
-    case 2:
+    case GHOST_APPEAR_OUT:
         EnemyObjSetMode(obj, EN_FLA_MODE_FLOAT);
         ew->flame_rise_mode = EN_FLA_FIRE_BURN;
         break;
-    case 3:
+    case GHOST_APPEAR_FINISHED:
         EnemyClSetPriority(obj, EN_CL_PRIO_MIDDLE);
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(5.0f)) EnemyObjSetStep(obj, EN_FLA_STEP_CONFRONT);
         else EnemyObjSetStep(obj, EN_FLA_STEP_APPROACH);
@@ -1268,7 +1289,7 @@ static void EnemyFlamesControlDamage(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         sgVec4 dir;
         sgVec4 rrot;
@@ -1287,7 +1308,7 @@ static void EnemyFlamesControlDamage(sfObj *obj)
         ew->counter = 0;
         ew->same_attack = 0;
         EnemyBattleDamageSynthesize(&bd, obj);
-        if (EnemyObjType(obj) == 0) {
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) {
             if (EnemyBattleDamageSoundType(bd.kind)) EnemySoundCallT(obj, SE_FLA_DAMAGE);
             else EnemySoundCallTR(obj, SE_FLA_DAMAGE_S, 1.0f);
         } else {
@@ -1338,7 +1359,7 @@ static void EnemyFlamesControlDamage(sfObj *obj)
     }
 }
 
-/* It lies on the floor, its fire out. Without health it stays there for one or two minutes; a hit halves what is left, but leaves
+/* It lies on the floor, its fire out. Without health it stays there for one to two minutes; a hit halves what is left, but leaves
    half a minute at least; with some left it gets up at once if
    it still has endurance or, by chance, if it has much health (above half always), otherwise after 3 to 10 seconds. As long as it lies (DYING) the
    player can pin it down with a sword (EnemyEDFlamesFinish). */
@@ -1349,7 +1370,7 @@ static void EnemyFlamesControlDown(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DOWN_REMEMBERED:
     case DOWN_RELEASED:
         if (EnemyObjSubStep(obj) == DOWN_RELEASED) {
@@ -1405,7 +1426,7 @@ static void EnemyFlamesControlExorcismDown(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClExistPlayerMove(obj);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
@@ -1421,7 +1442,7 @@ static void EnemyFlamesControlExorcismDown(sfObj *obj)
         EnemyObjSetCenterHeight(obj, METER(0.3f));
         EnemyObjTargetPosIsMovePart(obj, METER(0.2f));
         EnemyGhostCommonEnterPointUnlock(obj);
-        if (EnemyObjType(obj) == 0) EnemySoundCallT(obj, SE_FLA_DAMAGE_S);
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemySoundCallT(obj, SE_FLA_DAMAGE_S);
         else EnemySoundCallT(obj, SE_GHOST_DAMAGE_S);
         EnemyFlamesSoundStop(obj);
         ew->flame_rise_mode = EN_FLA_FIRE_FALL;
@@ -1456,10 +1477,10 @@ static void EnemyFlamesControlExorcismDown(sfObj *obj)
     case EXORCISM_RISE:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyFlamesAnimeSet(obj, EN_FLA_ANM_UP + ew->falling_direction);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, EXORCISM_GET_UP);
         }
         break;
-    case 4:                                             /* gets up */
+    case EXORCISM_GET_UP:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDFlamesRevivalDown, obj);
         break;
     }
@@ -1473,8 +1494,8 @@ static void EnemyFlamesControlFinished(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
-        if (EnemyObjType(obj) == 0) EnemyGhostCommonSoundCall(obj, SE_FLA_PINNED);
+    case ENEMY_SUB_STEP_BEGIN:
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemyGhostCommonSoundCall(obj, SE_FLA_PINNED);
         else EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
     /* fall through */
     case FINISHED_NOW:
@@ -1490,7 +1511,7 @@ static void EnemyFlamesControlFinished(sfObj *obj)
         ew->flame_rise_mode = EN_FLA_FIRE_FALL;
         if (EnemyObjSubStep(obj) == FINISHED_NOW) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISHED_FIRST_SECOND);
             break;
         }
         switch (EnemyObjAnimeNum(obj)) {                /* it is found like that: how it lies is known from its animation */
@@ -1505,15 +1526,15 @@ static void EnemyFlamesControlFinished(sfObj *obj)
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                             /* writhes, or has begun to lie there */
+    case FINISHED_WRITHE:                               /* writhes, or has begun to lie there */
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyObjType(obj) == 0) EnemyGhostCommonSoundCall(obj, SE_FLA_PINNED);
+            if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemyGhostCommonSoundCall(obj, SE_FLA_PINNED);
             else EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
             EnemyFlamesAnimeSet(obj, EN_FLA_ANM_DNT + ew->falling_direction);
             EnemyObjNextSubStep(obj);
         }
     /* fall through */
-    case 2:                                             /* lies */
+    case FINISHED_LIE:
         if (EnemyGhostCheckRemoveSword(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
             EnemyFlamesAnimeSet(obj, EN_FLA_ANM_DDM + ew->falling_direction);
@@ -1524,15 +1545,15 @@ static void EnemyFlamesControlFinished(sfObj *obj)
             EnemyObjSetSubStep(obj, DOWN_RELEASED);
         } else if (EnemyObjAnimeNum(obj) < EN_FLA_ANM_TDM && sgMathRandF() < 0.001f) {
             EnemyFlamesAnimeSet(obj, EN_FLA_ANM_TDM + ew->falling_direction);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
-    case 3:                                             /* a second after he began */
+    case FINISHED_FIRST_SECOND:
         if ((ew->timer -= EnemySecondPerFrame()) <= 0.0f) {
             EnemyFlamesAnimeSet(obj, EN_FLA_ANM_TDM + ew->falling_direction);
-            if (EnemyObjType(obj) == 0) EnemySoundCallT(obj, SE_FLA_DAMAGE);
+            if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemySoundCallT(obj, SE_FLA_DAMAGE);
             else EnemySoundCallT(obj, SE_GHOST_DAMAGE);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
     }
@@ -1546,7 +1567,7 @@ static void EnemyFlamesControlWait(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyFlamesAnimeSet(obj, EN_FLA_ANM_NT);
         EnemyClSetPriority(obj, EN_CL_PRIO_HEAVY);
         EnemyObjSetCenterHeight(obj, METER(1.0f));
@@ -1563,7 +1584,7 @@ static void EnemyFlamesControlWait(sfObj *obj)
         ew->flame_rise_mode = EN_FLA_FIRE_BURN;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WAIT_BURN:
         if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(10.0f)) EnemyObjSetStep(obj, EN_FLA_STEP_CONFRONT);
         break;
     }
@@ -1578,7 +1599,7 @@ static void EnemyFlamesControlEventWait(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -1593,7 +1614,7 @@ static void EnemyFlamesControlEventWait(sfObj *obj)
         ew->flame_rise_mode = EN_FLA_FIRE_FALL;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT_WAIT_HIDDEN:
         if (EVENT_FLAG_CHECK(EVENT_BUILDING_GHOSTS)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
             EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
@@ -1689,7 +1710,7 @@ static void EnemyFlamesCheckExorcismDamage(sfObj *obj)
     ew = EnemyObjWork(obj);
     d = EnemyBattleGetExorcismDamage(obj);
     if (d > 0.0f) {
-        if (EnemyObjType(obj) == 0) d *= 2.0f;
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) d *= 2.0f;
         else d *= 20.0f;
         if (EnemyBattleReduceHPOnly(obj, d) <= 0.0f) {
             if (EnemyObjCondition(obj) == ENEMY_CONDITION_HIDDEN) return;
@@ -1775,7 +1796,7 @@ static void EnemyFlamesSetEventDamageCheck(sfObj *obj)
 
 static void EnemyFlamesSoundStart(sfObj *obj)
 {
-    if (EnemyObjType(obj) == 0) EnemySoundTypeEntry(obj, EN_SOUND_TYPE_FLAMES);
+    if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemySoundTypeEntry(obj, EN_SOUND_TYPE_FLAMES);
 }
 
 static void EnemyFlamesSoundStop(sfObj *obj)
@@ -1787,7 +1808,7 @@ static void EnemyFlamesSoundStop(sfObj *obj)
    something else has changed the step in this frame already */
 
 /* It has gone for him: does it get hold of him? His heart must be within 50 cm of its mouth, and he must have his face to it. The bite costs him
-   ATTACK_POINT 1 and gives the ghost 50 health. */
+   ATTACK_POINT_BITE and gives the ghost 50 health. */
 // PC 0x0047f040
 static void EnemyEDFlamesBiteStep1(void *obj, int result)
 {
@@ -1807,11 +1828,12 @@ static void EnemyEDFlamesBiteStep1(void *obj, int result)
     EnemyGhostCommonPlayerBattleHitGetHeartPos(ppos);
     if (!EnemyIsPlayerInDamage(ENEMY_PLAYER_TYPE_PLAYER) && EnemyGhostCommonCheckPlayerArrival(obj, METER(-1.0f)) &&
         EnemyMeasureTargetDistSq(ppos, tpos) <= 100.0f * 100.0f && EnemyGetPlayerDirDiff2XZ(ENEMY_PLAYER_TYPE_PLAYER, dir) <= -COS45 &&
-        EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f, EnemyParameterAttackPoint(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj), 1))) {
+        EnemyGhostCommonPlayerBattleHitHoldSetHeart(4.0f,
+                                                     EnemyParameterAttackPoint(ENEMY_KIND_FLAMES, EnemyObjParameterType(obj), ATTACK_POINT_BITE))) {
         EnemyObjSetCondition(obj, ENEMY_CONDITION_SEIZE);
         EnemyPlayerTurnAngle(ENEMY_PLAYER_TYPE_PLAYER, sgMathAngleRegulateF(EnemyPlayerDirection(obj, ENEMY_PLAYER_TYPE_PLAYER) + RAD(180.0f)));
         EnemyGhostCommonPlayerBattleHitSetHeartPos(tpos);
-        if (EnemyObjType(obj) == 0) EnemyGhostCommonSoundCall(obj, SE_FLA_SEIZE);
+        if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) EnemyGhostCommonSoundCall(obj, SE_FLA_SEIZE);
         else EnemyGhostCommonSoundCall(obj, SE_GHOST_SEIZE);
         EnemyClIgnorePlayerMove(obj);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
@@ -1872,7 +1894,7 @@ static void EnemyEDFlamesAdditionalDamage(void *obj, int result)
     d = EnemyBattleReduceHP(obj, bd.damage) <= 0.0f ? 1 : 0;
     sgVector3Scale(dir, bd.dir, 16.0f * bd.shock);
     sgVector3Add(ew->moves, ew->moves, dir);
-    if (EnemyObjType(obj) == 0) {
+    if (EnemyObjType(obj) == EN_FLA_TYPE_FIRE) {
         if (EnemyBattleDamageSoundType(bd.kind)) EnemySoundCallT(obj, SE_FLA_DAMAGE);
         else EnemySoundCallTR(obj, SE_FLA_DAMAGE_S, 1.0f);
     } else {
@@ -1922,10 +1944,10 @@ static void EnemyEDFlamesAdditionalDamageDown(void *obj, int result)
     stype = EnemyBattleDamageSoundType(bd.kind);
     sno = damage_sound[EnemyObjType(obj)][stype];
     switch (stype) {
-    case 0:
+    case EN_DAMAGE_SOUND_QUIET:
         EnemySoundCallTR(obj, sno, 1.0f);
         break;
-    case 3:
+    case EN_DAMAGE_SOUND_FINISH:
         EnemySoundCallFinishT(obj, sno);
         break;
     default:
@@ -2009,7 +2031,7 @@ static void EnemyEDFlamesRevivalDown(void *obj, int result)
 
 static int do_use_light(sfObj *obj)
 {
-    return EnemyObjType(obj) == 0;
+    return EnemyObjType(obj) == EN_FLA_TYPE_FIRE;
 }
 
 /* Its fire lights up what is around it: a lamp that moves with it (move_light). */

@@ -16,14 +16,14 @@ static __inline void GameSubwayScene13Init(void) { sfLightCameraZLightSetColor(0
 // PC 0x004fa7a0
 int GameSubwaySceneInit(void)
 {
-    if (gamew.scene == 14 || gamew.scene == 22) gamew.fog_effect_off = 1;
+    if (gamew.scene == SCENE_SB14_TRAIN || gamew.scene == SCENE_SB22_TRAIN_MOVED) gamew.fog_effect_off = 1;
     if (!StageInfoIsLatterHalf()) {
-        if (gamew.scene == 21) {
+        if (gamew.scene == SCENE_SB21_TRAIN_OPEN) {
             if (EVENT_FLAG_CHECK(EVENT_SB15_BUTTON_PRESSED) && !EVENT_FLAG_CHECK(EVENT_CYNTHIA_BACK)) {
                 EVENT_FLAG_ON(EVENT_CYNTHIA_BACK);
                 return CynthiaFollowingInit(0);
             }
-        } else if (gamew.scene == 13) {
+        } else if (gamew.scene == SCENE_SB13_ESCALATOR) {
             GameSubwayScene13Init();
         }
         CynthiaCheckAndCall();
@@ -33,7 +33,7 @@ int GameSubwaySceneInit(void)
 // PC 0x004fa810
 void GameSubwaySceneExec(void)
 {
-    if (gamew.scene == 1) GameSpecialModeItemSelect();          /* the weapons that lie there only in the special game modes */
+    if (gamew.scene == SCENE_SB01_ARRIVAL) GameSpecialModeItemSelect();          /* the weapons that lie there only in the special game modes */
     if (gamew.scene == 19) miscMapDoorSetHistory(GAME_STAGE_SUBWAY, MAP_MARK_NO_DOOR, DOOR_HISTORY_PASSED);
 }
 
@@ -43,10 +43,10 @@ void GameSubwaySceneExec(void)
 void GameSubwaySceneEnd(void)
 {
     if (CynthiaExistence() == 1) {
-        if (gamew.scene == 4 && gamew.next_scene == 2) CynthiaSetAlone();
+        if (gamew.scene == SCENE_SB04_TURNSTILES && gamew.next_scene == 2) CynthiaSetAlone();
         else if (gamew.next_scene == 5) CynthiaSetAlone();
-        else if (gamew.next_scene == 15) CynthiaSetAlone();
-        else if (gamew.next_scene == 4 && gamew.scene != 7) CynthiaSetAlone();
+        else if (gamew.next_scene == SCENE_SB15_TRAIN_BUTTON) CynthiaSetAlone();
+        else if (gamew.next_scene == SCENE_SB04_TURNSTILES && gamew.scene != SCENE_SB07_ESCALATOR_TOP) CynthiaSetAlone();
         else CynthiaSetWithHenry();
     }
 }

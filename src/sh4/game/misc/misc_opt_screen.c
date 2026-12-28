@@ -61,6 +61,15 @@ enum { GRAD_RED, GRAD_GREEN, GRAD_BLUE, GRAD_WHITE };                           
 #define EXIT_X 416
 #define EXIT_Y 400
 
+/* the steps of OptBrightness and OptScreenPos */
+#define SCREEN_STEP_BEGIN 0
+#define SCREEN_STEP_MAIN  1
+#define SCREEN_STEP_END   2
+/* the steps of OptBrightnessMain and OptScreenPosMain */
+#define MAIN_STEP_FADE_IN  0
+#define MAIN_STEP_HANDLE   1                    /* the player changes the values */
+#define MAIN_STEP_FADE_OUT 2
+
 #define GRAD_STEPS 32
 #define COL_RGBA(r, g, b, a) ((a) << 24 | (b) << 16 | (g) << 8 | (r))
 
@@ -322,8 +331,9 @@ static int OptBrightnessInit(MiscOption *opt)
 }
 
 /* One frame of the player's keys and mouse, for both screens; the second half is the first once more, for the gamma. Returns 1 when he leaves. BUG
-   (original): "Default" sets the contrast to 4, but the game starts with 5 (def_option in misc_option.c), so the picture has a little less contrast
-   than at the very first start. The GOG build was changed by hand and sets 5 (docs/hand-edits.md); below is Konami's version. */
+   (original): "Default" sets the contrast to 4, but the game starts with 5 (def_option in misc_option.c). Probably nothing to see: in this kind of
+   pixel shader (1.1) a constant ends at 1, and both give at least that. Not tried. The GOG build was changed by hand and sets 5 (docs/hand-edits.md);
+   below is Konami's version. */
 // PC-EDITED 0x00521f90
 static int OptBrightnessHandle(void)
 {
@@ -630,13 +640,13 @@ static int OptBrightnessMain(MiscOption *opt)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case MAIN_STEP_FADE_IN:
         if (fade_in()) miscStepUp();
         break;
-    case 1:
+    case MAIN_STEP_HANDLE:
         if (OptBrightnessHandle()) miscStepUp();
         break;
-    case 2:
+    case MAIN_STEP_FADE_OUT:
         if (fade_out()) {
             if (scr_info.is_canceled) OptBrightnessCanceled(opt);
             rtv = 1;
@@ -672,14 +682,14 @@ int OptBrightness(MiscOption *opt)
     scr_info.is_exit_sel = 0;
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case SCREEN_STEP_BEGIN:
         OptBrightnessInit(opt);
         miscStepUp();
         break;
-    case 1:
+    case SCREEN_STEP_MAIN:
         if (OptBrightnessMain(opt)) miscStepUp();
         break;
-    case 2:
+    case SCREEN_STEP_END:
         if (OptBrightnessEnd(opt)) rtv = 1;
         break;
     }
@@ -879,13 +889,13 @@ static int OptScreenPosMain(MiscOption *opt)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case MAIN_STEP_FADE_IN:
         if (fade_in()) miscStepUp();
         break;
-    case 1:
+    case MAIN_STEP_HANDLE:
         if (OptScreenHandle()) miscStepUp();
         break;
-    case 2:
+    case MAIN_STEP_FADE_OUT:
         if (fade_out()) {
             if (scr_info.is_canceled) OptScreenCanceled(opt);
             rtv = 1;
@@ -915,13 +925,13 @@ int OptScreenPos(MiscOption *opt)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case SCREEN_STEP_BEGIN:
         if (OptScreenPosInit(opt)) miscStepUp();
         break;
-    case 1:
+    case SCREEN_STEP_MAIN:
         if (OptScreenPosMain(opt)) miscStepUp();
         break;
-    case 2:
+    case SCREEN_STEP_END:
         if (OptScreenPosEnd(opt)) rtv = 1;
         break;
     }

@@ -56,7 +56,10 @@ int ktOBBIntersect(float mat_a[4][4], float *half_w_a, float mat_b[4][4], float 
 void sgOBBFromAABB(sgOBB *obb, sgAABB *aabb);
 float sgPointToLineDistance(float *p, sgLine *line);
 float sgPointToLineNearestPoint(float *p, sgLine *line, float *near_p);                 /* returns the distance */
-float sgPointToLineNearestPointAndType(float *p, sgLine *line, float *near_p, int *type); /* type: 0 the start is nearest, 1 the end, 2 between them */
+#define SG_LINE_NEAR_START   0                  /* the type of the next one: what of the line is nearest */
+#define SG_LINE_NEAR_END     1
+#define SG_LINE_NEAR_BETWEEN 2
+float sgPointToLineNearestPointAndType(float *p, sgLine *line, float *near_p, int *type);
 float sgPointToInfiniteLineNearestPoint(float *p, sgLine *line, float *near_p);
 int sgLineIntersectTriangle(sgLine *line, sgTriangle *tri, float *point);               /* point may be 0 */
 int sgLineCollideSphere(sgLine *line, sgSphere *sphere);
@@ -130,7 +133,10 @@ int sgPolygonsCollideSphere(sgPolygon *poly, int n_polygons, sgSphere *ball);
 int sgPolygonCollideSphere(sgPolygon *poly, sgSphere *ball);
 int sgPolygonsCollideLine(sgPolygon *poly, int n_polygons, sgLine *line);
 float sgPolygonNearestPoint(sgPolygon *poly, float *p, float *near_p);
-float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int *type);  /* type: 0 a corner, 1 an edge, 2 the face */
+#define SG_POLYGON_NEAR_CORNER 0                             /* the type of the next one: what of the polygon is nearest */
+#define SG_POLYGON_NEAR_EDGE   1
+#define SG_POLYGON_NEAR_FACE   2
+float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int *type);
 
 void sgABTTestSphere(sgABTCell *node, sgSphere *ball);       /* read the answer with sgPolyPoolTestResult... */
 void sgABTTestLine(sgABTCell *node, sgLine *line);

@@ -1,6 +1,13 @@
 /* sh4/game/room/phenom_frige.c: the haunted refrigerator: a lump of flesh lies in it and writhes. As it gets weaker it shrinks and fades. */
 #include "game_room.h"
 
+#define SE_MEAT                 0xc6df
+#define MEAT_ANIME_USUAL        PHENOM_FILE(43)
+/* the steps of PhenomMeatMain */
+#define MEAT_STEP_USUAL         PHENOM_STEP_BEGIN /* the usual animation, until chance ends it */
+#define MEAT_STEP_CHOOSE        1               /* one of two others */
+#define MEAT_STEP_PLAY          2               /* until that ends */
+
 // PC 0x00548f20
 static void PhenomMeatMain(sfObj *obj)
 {
@@ -25,24 +32,24 @@ static void PhenomMeatMain(sfObj *obj)
         break;
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:
+        case MEAT_STEP_USUAL:
             if ((sgMathRandI() & 0xff) == 0) obj->step++;
             break;
-        case 1:
+        case MEAT_STEP_CHOOSE:
             switch (sgMathRandI() % 2) {
             case 0: PhenomAnimeSet(chara, PHENOM_FILE(44)); break;
             case 1:
                 PhenomAnimeSet(chara, PHENOM_FILE(45));
-                PhenomCallNormalSound(0xc6df, ppptr->pos0);
+                PhenomCallNormalSound(SE_MEAT, ppptr->pos0);
                 break;
             }
             obj->step++;
             break;
-        case 2:
+        case MEAT_STEP_PLAY:
             f = sgAnimeCurrentFloatFrame(anm);
             if (f >= sgAnimeEndFrame(anm)) {
-                PhenomAnimeSet(chara, PHENOM_FILE(43));
-                obj->step = 0;
+                PhenomAnimeSet(chara, MEAT_ANIME_USUAL);
+                obj->step = MEAT_STEP_USUAL;
             }
             break;
         }
@@ -61,7 +68,7 @@ static void PhenomMeatMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = MEAT_STEP_USUAL;
         last_pos[1] += 10000.0f;
         break;
     }
@@ -94,7 +101,7 @@ static void PhenomFrigeMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         last_pos[1] += 10000.0f;
         break;
     }
@@ -134,5 +141,5 @@ void PhenomFrigeInit(int n)
     PhenomMdlTexSet(optr, chara, PHENOM_FILE(24), PHENOM_FILE(6), ppptr->pos0);
     PhenomGTexSet(chara);
     GameObjEntryCharacter(optr, chara);
-    PhenomAnimeSet(chara, PHENOM_FILE(43));
+    PhenomAnimeSet(chara, MEAT_ANIME_USUAL);
 }

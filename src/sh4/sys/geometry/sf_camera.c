@@ -13,8 +13,9 @@ static struct {                                              /* unnamed in the p
     sgCamera camera;                                         /* 000 */
     sgScreen scr;                                            /* 290 */
     sgCamera *current;                                       /* 330 */
-    int flag;                                                /* 334 1: something was set since the last update. Nobody asks */
+    int flag;                                                /* 334 CAMERA_CHANGED. Nobody asks for it */
 } camera_work;
+#define CAMERA_CHANGED 1                                     /* something was set since the last update */
 
 // PC-EDITED 0x0055bd10
 void sfCameraInit(void)
@@ -47,14 +48,14 @@ void sfCameraUpdate(void)
     sgEMRenderStateSetCamera(camera_work.current);
     sgSVRenderStateSetScreen(&camera_work.scr);
     sgSVRenderStateSetCamera(camera_work.current);
-    camera_work.flag &= ~1;
+    camera_work.flag &= ~CAMERA_CHANGED;
 }
 
 // PC 0x0055be50
 void sfCameraSetViewAngle(float view_angle)
 {
     sgCameraSetViewAngle(camera_work.current, view_angle);
-    camera_work.flag |= 1;
+    camera_work.flag |= CAMERA_CHANGED;
 }
 
 // PC 0x0055be80
@@ -64,7 +65,7 @@ float sfCameraViewAngle(void) { return sgCameraViewAngle(camera_work.current); }
 void sfCameraSetViewWorldMatrix(float view_world[4][4])
 {
     sgCameraSetViewWorldMatrix(camera_work.current, view_world);
-    camera_work.flag |= 1;
+    camera_work.flag |= CAMERA_CHANGED;
 }
 
 // PC 0x0055bec0

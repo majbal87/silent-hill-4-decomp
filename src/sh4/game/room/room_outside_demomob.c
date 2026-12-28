@@ -36,6 +36,24 @@
 #define MOB_EVENT_MAN_207   2                   /* 116, after the building: the man in Richard's room (twdm_ki00.bin), who points at room 303 */
 #define MOB_EVENT_AMBULANCE 3                   /* 146, at the beginning of the second half: an ambulance: "Eileen......" */
 #define MOB_EVENT_MAX       4
+/* those events' numbers, for event_flag_check.c */
+#define EVNUM_CYNTHIA           71
+#define EVNUM_POLICE            87
+#define EVNUM_MAN_207           116
+#define EVNUM_AMBULANCE         146
+/* the texts, of MES_PACK_3LDK */
+#define MES_POLICE_1            406
+#define MES_POLICE_2            407
+#define MES_AMBULANCE           408             /* "Eileen......" */
+#define MES_MAN_207_1           409
+#define MES_MAN_207_2           410
+
+/* the steps of a tenant and of the three objects that make people */
+#define MOB_STEP_MAKE           0
+#define MOB_STEP_RUN            1
+/* and of the one that shows a scene, after MOB_STEP_MAKE (RoomOutSideDemoMobEventControl) */
+#define SCENE_STEP_WATCH        1               /* until the player ends it */
+#define SCENE_STEP_END          2               /* in the dark: the scene ends */
 
 /* what the tenants can be doing, one bit each; named after the tables */
 enum {
@@ -52,8 +70,19 @@ enum {
 #define GROUP_206CH1 (GROUP_206CH1_0 | GROUP_206CH1_1 | GROUP_206CH1_2)
 #define GROUP_207RI (GROUP_207RI_0 | GROUP_207RI_1 | GROUP_207RI_2)
 
+/* who they are (RoomChara.id, RoomGroup.chara_no) */
+#define CHARA_106RE             0
+#define CHARA_106MA             1
+#define CHARA_107MA             2
+#define CHARA_206MA             3
+#define CHARA_206FE             4
+#define CHARA_206CH0            5
+#define CHARA_206CH1            6
+#define CHARA_207RI             7
+#define CHARA_207KI             8
+
 /* The structures are unnamed in the prototype */
-typedef struct { char id; unsigned int mdl; unsigned int tex; } RoomChara;
+typedef struct { char id; unsigned int mdl; unsigned int tex; } RoomChara;      /* id: CHARA_... */
 typedef struct {
     unsigned int anm_id;                        /* 0 */
     unsigned char next_anm_no[4];               /* 4 what may follow: places in the same table */
@@ -86,9 +115,16 @@ typedef struct {
 } MobEventParam;                                /* 0x18 bytes */
 
 static RoomChara room_chara_data[10] = {
-    { 0, F_106RE(0), F_106RE(1) }, { 1, F_106MA(0), F_106MA(1) }, { 2, F_107MA(0), F_107MA(1) }, { 3, F_206MA(0), F_206MA(1) },
-    { 4, F_206FE(0), F_206FE(1) }, { 5, F_206CH0(0), F_206CH0(1) }, { 6, F_206CH1(0), F_206CH1(1) }, { 7, F_207RI(0), F_207RI(1) },
-    { 8, F_207KI(0), F_207KI(1) }, { 0, 0, 0 },
+    { CHARA_106RE, F_106RE(0), F_106RE(1) },
+    { CHARA_106MA, F_106MA(0), F_106MA(1) },
+    { CHARA_107MA, F_107MA(0), F_107MA(1) },
+    { CHARA_206MA, F_206MA(0), F_206MA(1) },
+    { CHARA_206FE, F_206FE(0), F_206FE(1) },
+    { CHARA_206CH0, F_206CH0(0), F_206CH0(1) },
+    { CHARA_206CH1, F_206CH1(0), F_206CH1(1) },
+    { CHARA_207RI, F_207RI(0), F_207RI(1) },
+    { CHARA_207KI, F_207KI(0), F_207KI(1) },
+    { 0, 0, 0 },
 };
 /* What each group does: a table of animations, each with what may follow it. In the beginning it is chosen as if the first one had just ended. */
 static RoomAction room_action_106re_0[23] = {
@@ -195,13 +231,17 @@ static RoomAction room_action_207ki_0[1] = {
     { F_207KI(2), { 0 }, { 100 } },
 };
 static RoomGroup group_room_action[21] = {
-    { GROUP_106RE_0, 0, room_action_106re_0 }, { GROUP_106RE_1, 0, room_action_106re_1 }, { GROUP_106MA_0, 1, room_action_106ma_0 },
-    { GROUP_107MA_0, 2, room_action_107ma_0 }, { GROUP_107MA_1, 2, room_action_107ma_1 }, { GROUP_107MA_2, 2, room_action_107ma_2 },
-    { GROUP_107MA_3, 2, room_action_107ma_3 }, { GROUP_206MA_0, 3, room_action_206ma_0 }, { GROUP_206FE_0, 4, room_action_206fe_0 },
-    { GROUP_206CH0_0, 5, room_action_206ch0_0 }, { GROUP_206CH0_1, 5, room_action_206ch0_1 }, { GROUP_206CH0_2, 5, room_action_206ch0_2 },
-    { GROUP_206CH0_3, 5, room_action_206ch0_3 }, { GROUP_206CH1_0, 6, room_action_206ch1_0 }, { GROUP_206CH1_1, 6, room_action_206ch1_1 },
-    { GROUP_206CH1_2, 6, room_action_206ch1_2 }, { GROUP_207RI_0, 7, room_action_207ri_0 }, { GROUP_207RI_1, 7, room_action_207ri_1 },
-    { GROUP_207RI_2, 7, room_action_207ri_2 }, { GROUP_207KI_0, 8, room_action_207ki_0 }, { 0, 0, 0 },
+    { GROUP_106RE_0, CHARA_106RE, room_action_106re_0 }, { GROUP_106RE_1, CHARA_106RE, room_action_106re_1 },
+    { GROUP_106MA_0, CHARA_106MA, room_action_106ma_0 }, { GROUP_107MA_0, CHARA_107MA, room_action_107ma_0 },
+    { GROUP_107MA_1, CHARA_107MA, room_action_107ma_1 }, { GROUP_107MA_2, CHARA_107MA, room_action_107ma_2 },
+    { GROUP_107MA_3, CHARA_107MA, room_action_107ma_3 }, { GROUP_206MA_0, CHARA_206MA, room_action_206ma_0 },
+    { GROUP_206FE_0, CHARA_206FE, room_action_206fe_0 }, { GROUP_206CH0_0, CHARA_206CH0, room_action_206ch0_0 },
+    { GROUP_206CH0_1, CHARA_206CH0, room_action_206ch0_1 }, { GROUP_206CH0_2, CHARA_206CH0, room_action_206ch0_2 },
+    { GROUP_206CH0_3, CHARA_206CH0, room_action_206ch0_3 }, { GROUP_206CH1_0, CHARA_206CH1, room_action_206ch1_0 },
+    { GROUP_206CH1_1, CHARA_206CH1, room_action_206ch1_1 }, { GROUP_206CH1_2, CHARA_206CH1, room_action_206ch1_2 },
+    { GROUP_207RI_0, CHARA_207RI, room_action_207ri_0 }, { GROUP_207RI_1, CHARA_207RI, room_action_207ri_1 },
+    { GROUP_207RI_2, CHARA_207RI, room_action_207ri_2 }, { GROUP_207KI_0, CHARA_207KI, room_action_207ki_0 },
+    { 0, 0, 0 },
 };
 static short couple_anm;                        /* what the first of a couple does; the second does the same (RoomOutSideDemoMob) */
 
@@ -234,7 +274,7 @@ static void RoomOutSideDemoMob(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step) {
-    case 0:                                     /* makes the character and begins with a first animation */
+    case MOB_STEP_MAKE:                         /* makes the character and begins with a first animation */
         for (i = 0; group_room_action[i].group_id != 0; i++) {
             if (group_room_action[i].group_id == wk->group_id) {
                 int percent = sgMathRandI() % 99 + 1;
@@ -258,7 +298,7 @@ static void RoomOutSideDemoMob(sfObj *obj)
         }
         obj->step++;
         break;
-    case 1:                                     /* at the end of an animation: the next one */
+    case MOB_STEP_RUN:                          /* at the end of an animation: the next one */
         anm = sfCharacterAnime(&wk->chara);
         sgAnimeProcess(anm);
         if (sgAnimeIsPlayEnd(anm)) {
@@ -374,10 +414,10 @@ static void SetMobObj(sfObj *obj)
 // PC 0x0054eaf0
 static int GetMobEventID(void)
 {
-    if (EventFlagCheckMayBegin(71)) return MOB_EVENT_CYNTHIA;
-    if (EventFlagCheckMayBegin(87)) return MOB_EVENT_POLICE;
-    if (EventFlagCheckMayBegin(116)) return MOB_EVENT_MAN_207;
-    return EventFlagCheckMayBegin(146) ? MOB_EVENT_AMBULANCE : MOB_EVENT_NONE;
+    if (EventFlagCheckMayBegin(EVNUM_CYNTHIA)) return MOB_EVENT_CYNTHIA;
+    if (EventFlagCheckMayBegin(EVNUM_POLICE)) return MOB_EVENT_POLICE;
+    if (EventFlagCheckMayBegin(EVNUM_MAN_207)) return MOB_EVENT_MAN_207;
+    return EventFlagCheckMayBegin(EVNUM_AMBULANCE) ? MOB_EVENT_AMBULANCE : MOB_EVENT_NONE;
 }
 
 /* Where the scene is to be seen from window pos (OutSideWork.stand_position). */
@@ -584,10 +624,10 @@ void RoomOutSideEventMovingFlagSet(int flag) { room_outside_mob_event_moving = f
 void RoomOutSideEventFlagSet(void)
 {
     switch (GetMobEventID()) {
-    case MOB_EVENT_CYNTHIA: EventFlagSetFinish(71); break;
-    case MOB_EVENT_POLICE: EventFlagSetFinish(87); break;
-    case MOB_EVENT_MAN_207: EventFlagSetFinish(116); break;
-    case MOB_EVENT_AMBULANCE: EventFlagSetFinish(146); break;
+    case MOB_EVENT_CYNTHIA: EventFlagSetFinish(EVNUM_CYNTHIA); break;
+    case MOB_EVENT_POLICE: EventFlagSetFinish(EVNUM_POLICE); break;
+    case MOB_EVENT_MAN_207: EventFlagSetFinish(EVNUM_MAN_207); break;
+    case MOB_EVENT_AMBULANCE: EventFlagSetFinish(EVNUM_AMBULANCE); break;
     }
 }
 
@@ -613,7 +653,7 @@ void RoomOutSideDemoMobEventControl(sfObj *obj)
     MobEventControl *wk = (MobEventControl *)obj->work_pt0;
 
     switch (obj->step) {
-    case 0:
+    case MOB_STEP_MAKE:
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(MobEventControl));
         SetMobEventObj(obj);
         sfObjSetDestructor(obj, RoomOutSideDemoMobEventControlDestruct);
@@ -622,21 +662,21 @@ void RoomOutSideDemoMobEventControl(sfObj *obj)
         mob_timer = 0;
         obj->step++;
         break;
-    case 1:
+    case SCENE_STEP_WATCH:
         mob_timer++;
 
         /* two texts, after one second and after five, away after nine; the ambulance has only one, away after five */
         if (GetMobEventID() == MOB_EVENT_POLICE) {              /* an ambulance and a police car near the subway entrance; is it Cynthia? */
-            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(4, 406);
-            if (mob_timer == sfSysEnvFPS() * 5) MessageDemoSubtitlesPut(4, 407);
+            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(MES_PACK_3LDK, MES_POLICE_1);
+            if (mob_timer == sfSysEnvFPS() * 5) MessageDemoSubtitlesPut(MES_PACK_3LDK, MES_POLICE_2);
             if (mob_timer == sfSysEnvFPS() * 9) MessageClear();
         }
         if (GetMobEventID() == MOB_EVENT_MAN_207) {             /* a man in 207 points his finger, at room 303, Eileen's */
-            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(4, 409);
-            if (mob_timer == sfSysEnvFPS() * 5) MessageDemoSubtitlesPut(4, 410);
+            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(MES_PACK_3LDK, MES_MAN_207_1);
+            if (mob_timer == sfSysEnvFPS() * 5) MessageDemoSubtitlesPut(MES_PACK_3LDK, MES_MAN_207_2);
             if (mob_timer == sfSysEnvFPS() * 9) MessageClear();
         } else if (GetMobEventID() == MOB_EVENT_AMBULANCE) {    /* "Eileen......" */
-            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(4, 408);
+            if (mob_timer == sfSysEnvFPS()) MessageDemoSubtitlesPut(MES_PACK_3LDK, MES_AMBULANCE);
             if (mob_timer == sfSysEnvFPS() * 5) MessageClear();
         }
 
@@ -654,7 +694,7 @@ void RoomOutSideDemoMobEventControl(sfObj *obj)
             if (wk->se_no) sfSdStop(wk->se_no, SD_FADE_0_5_SEC);
         }
         break;
-    case 2:                                     /* in the dark: the scene ends */
+    case SCENE_STEP_END:
         if (sfFilterAutoFadeCheckEnd()) {
             if (wk->se_no) {
                 wk->se_no = SD_STREET;
@@ -675,7 +715,7 @@ void RoomOutSideDemoMobEventControl(sfObj *obj)
 void RoomOutSideDemoMobEventAgainControl(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case MOB_STEP_MAKE:
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(MobEventControl));
         SetMobEventObjAgain(obj);
         sfObjSetDestructor(obj, RoomOutSideDemoMobEventControlDestruct);
@@ -689,13 +729,13 @@ void RoomOutSideDemoMobEventAgainControl(sfObj *obj)
 void RoomOutSideDemoMobControl(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case MOB_STEP_MAKE:
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(RoomMobControl));
         SetMobObj(obj);
         sfObjSetDestructor(obj, RoomOutSideDemoMobControlDestruct);
         obj->step++;
         break;
-    case 1:
+    case MOB_STEP_RUN:
         break;
     }
 }

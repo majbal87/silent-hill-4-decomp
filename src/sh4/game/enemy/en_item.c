@@ -2,6 +2,7 @@
    later. Also the weapons enemies hold in their hands. Up to 32 robbed items and 64 lost ones are remembered (EnemyManageData.item_data). */
 #include "enemy.h"
 #include "player.h"
+#include "gamemain.h"                       /* ACTION_LEVEL_... */
 #include "sg_utility.h"
 #include "game_misc_item.h"
 
@@ -143,9 +144,9 @@ static float rob_success_rate(int kind)
         break;
     }
     switch (EnemyActionLevelNow()) {
-    case 0: r *= 0.5f; break;
-    case 1: r *= 0.8f; break;
-    case 3: r *= 2.0f; break;
+    case ACTION_LEVEL_BEGINNER: r *= 0.5f; break;
+    case ACTION_LEVEL_EASY: r *= 0.8f; break;
+    case ACTION_LEVEL_HARD: r *= 2.0f; break;
     }
     return r;
 }
@@ -169,7 +170,7 @@ int EnemyRobItem(sfObj *obj)
         kind = GameItemPossessionKind(i);
         if (EnemyCanRobItem(kind) && kind != now_equip) {
             t = GameItemPossessionNumber(i);
-            if (t == 0) t = 1;
+            if (t == 0) t = 1;              /* never: only a gun can have 0, if it is empty, and guns are not robbed */
             for (j = 0; j < t; j++) prio[pn++] = i;
         }
     }
@@ -240,7 +241,7 @@ int EnemyLeftItemSet(int kind, float *pos, float *rot)
     if (!EnemyCheckInMovableRange(tpos)) return 0;
     if (!EnemyMeasureFloor(&mres, tpos)) return 0;
     if (pos[1] + 400.0f < mres.pos[1]) return 0;
-    if (EnemyClCheckTargetSpace(mres.pos, mres.normal, 60.0f, 1.0f) != 2) return 0;
+    if (EnemyClCheckTargetSpace(mres.pos, mres.normal, 60.0f, 1.0f) != EN_CL_SPACE_CAN_CATCH) return 0;
     model_id = EnemyItemModelDataID(kind);
     tex_id = EnemyItemTextureDataID(kind);
     ehit = GameGetItemEnforceSet(pos, EnemyQuatToAngle(rot), model_id, tex_id, kind);

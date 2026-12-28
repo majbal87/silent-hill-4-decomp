@@ -512,14 +512,14 @@ void GameObjDontMove(sfObj *obj) {}
 // PC 0x0052b880
 void GameObjDontMoveRender(sfObj *obj)
 {
-    GameObjFigureData *ow = GameObjGetWorkFigure(obj);           /* not used, here and in the next function */
+    GameObjFigureData *ow = GameObjGetWorkFigure(obj);           /* never read */
     sfCharacterDraw(&((GameObjDontMoveWork *)obj->work_pt0)->chr);
 }
 
 // PC 0x0052b8a0
 void GameObjDontMoveDestruct(sfObj *obj)
 {
-    GameObjFigureData *ow = GameObjGetWorkFigure(obj);
+    GameObjFigureData *ow = GameObjGetWorkFigure(obj);           /* never read */
     GameObjDontMoveWork *w = (GameObjDontMoveWork *)obj->work_pt0;
     sfCldRemoveObject(&w->cld_obj);
     sfCldObjectDestruct(&w->cld_obj);

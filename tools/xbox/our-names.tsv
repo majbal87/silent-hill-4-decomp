@@ -1,0 +1,554 @@
+# The names that only the Xbox tree has and that are ours: neither the PC tree (src, include) has them nor the PS2 prototype, from which the developers' names
+# come. For a name that both trees have, docs/our-names.tsv holds here too. Any other name of the Xbox tree is the developers' or, in the headers xbox_*.h for the
+# console's library, Microsoft's (tools/xbox/libnames.txt says how each is known).
+# Made by tools/xbox/our_names_xbox.py; its head says how. How whole it is: whole for functions, macros, constants, types, variables of
+# files, static variables of functions, and fields, as far as the prototype's symbols and debug data show it. NOT in it: parameters and other local variables, a #define without
+# a value, the names unused_... (they say themselves what they are), the names of the source files. The prototype has no macros: one that the developers had too
+# would stand here as ours. And the comparison goes by the name: that a name of both trees stands for another thing on the Xbox it cannot see. A name of ours is never proof of what a thing is; the column "rests on" says from what it was chosen.
+# columns: name; kind; file; rests on; said in the source: there (a note at the place), by name (elsewhere in the file), head (the file's head says it for all), no;
+# sure: `ours`, or `unsure` for a field whose structure the prototype may have without a name, so that the field's name could be the developers'
+name	kind	file	rests on	said in the source	sure
+EilGetHenryFace	function	xbox/include/eileen.h	what the function at 0x444f0 gives: the place of Henry's face	there	ours
+gameInAnotherWorld	function	xbox/include/gamemain.h	what the function at 0x29310 answers; the PC tree has such functions of the prototype's names for other questions	there	ours
+LANGUAGE_KOREAN	constant	xbox/include/gamemain.h	the language that value 6 switches to (change_language, 0x1262f0)	there	ours
+XB_PIXEL_SHADER_0	constant	xbox/include/pc_d3d.h	the number that shaderSetPixel (0x14270) takes	there	ours
+XB_PIXEL_SHADER_EILEEN	constant	xbox/include/pc_d3d.h	what the code does at each place that sets or tests the value	there	ours
+XB_PIXEL_SHADER_NONE	constant	xbox/include/pc_d3d.h	the number that shaderSetPixel (0x14270) takes	there	ours
+PLACE_MARK_NONE	constant	xbox/include/pc_misc.h	what the code does at each place that sets or tests the value	no	ours
+XmvPackets	type	xbox/include/pc_movie.h	what it holds: the packets of a film	head	ours
+XmvPackets.buffer_size	field	xbox/include/pc_movie.h	what the code does with the field	head	unsure
+XmvPackets.previous	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPackets.ready	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPackets.loading	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPackets.file	field	xbox/include/pc_movie.h	what the code does with the field	by name	unsure
+XmvPackets.overlapped	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer	type	xbox/include/pc_movie.h	the library's own abbreviation, XMV, and what the class does	head	ours
+XmvPlayer.decoder	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.video	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.audio	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.stream	field	xbox/include/pc_movie.h	what the code does with the field	head	unsure
+XmvPlayer.textures	field	xbox/include/pc_movie.h	what the code does with the field	by name	unsure
+XmvPlayer.decode_index	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.shown	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.decoding	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.frame_no	field	xbox/include/pc_movie.h	what the code does with the field	head	unsure
+XmvPlayer.playing	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.overlay	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.packets	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer.packet_memory	field	xbox/include/pc_movie.h	what the code does with the field	head	ours
+XmvPlayer::getPacket	function	xbox/include/pc_movie.h	what the function at 0x1f380 does	head	ours
+XmvPlayer::releasePacket	function	xbox/include/pc_movie.h	what the function at 0x1f420 does	head	ours
+XmvPlayer::close	function	xbox/include/pc_movie.h	what the function at 0x1f4c0 does	head	ours
+XmvPlayer::start	function	xbox/include/pc_movie.h	what the function at 0x1f5b0 does	head	ours
+XmvPlayer::open	function	xbox/include/pc_movie.h	what the function at 0x1f6f0 does	head	ours
+XmvPlayer::frame	function	xbox/include/pc_movie.h	what the function at 0x1f860 does	head	ours
+XmvPlayer::setVolume	function	xbox/include/pc_movie.h	what the function at 0x1f900 does	head	ours
+OUTPUT_SURROUND	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+PACK_PLAIN_VOICES	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+PACK_SEQ_VOICES	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+VOICE_OVER	constant	xbox/include/pc_sound.h	what DirectSound's answer means in the code	head	ours
+VOICE_LOOPS	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+VOICE_PLAYS	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+VOICE_PAUSED	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+PackSound.format	field	xbox/include/pc_sound.h	what the code does with the field	by name	unsure
+PackSound.size	field	xbox/include/pc_sound.h	what the code does with the field	head	unsure
+PackSound.loop_size	field	xbox/include/pc_sound.h	what the code does with the field	head	ours
+WAVE_FORMAT_XBOX_ADPCM	constant	xbox/include/pc_sound.h	Microsoft's public name for the number 0x69	there	ours
+PackFormat	type	xbox/include/pc_sound.h	what the code does with it	there	ours
+PackFormat.wfx	field	xbox/include/pc_sound.h	what the code does with the field	there	ours
+PackFormat.samples_per_block	field	xbox/include/pc_sound.h	what the code does with the field	there	ours
+SoundVoice.set_bins	field	xbox/include/pc_sound.h	what the code does with the field	there	ours
+SoundPack.unknown_2cdc	field	xbox/include/pc_sound.h	nothing: what it is is not known; the number is its place	head	ours
+SoundPack::findFreeVoice3D	function	xbox/include/pc_sound.h	what the function at 0x16290 does	head	ours
+SoundPack::getFormat	function	xbox/include/pc_sound.h	what the function at 0x16320 does	head	ours
+SoundPack::makeVoices	function	xbox/include/pc_sound.h	what the function at 0x163d0 does	head	ours
+SoundPack::state	function	xbox/include/pc_sound.h	what the function at 0x167c0 does	head	ours
+SPREAD_ALL	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPREAD_DEMO	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPREAD_MUSIC	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPREAD_VOICE	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPREAD_FRONT	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPREAD_RL55	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SoundStream.packet_status	field	xbox/include/pc_sound.h	what the code does with the field	head	ours
+SoundStreams::spreadOf	function	xbox/include/pc_sound.h	what the function at 0x18440 does	head	ours
+PART_STOPPED	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
+SPEAKERS_MUSIC	constant	xbox/include/pc_sound.h	what the code does at each place that sets or tests the value	head	ours
+SoundEngine.unknown_7dc574	field	xbox/include/pc_sound.h	nothing: what it is is not known; the number is its place	head	ours
+SoundEngine::is3D	function	xbox/include/pc_sound.h	what it does; it has no place of its own in the program	head	ours
+SoundEngine::createDevice	function	xbox/include/pc_sound.h	what the function at 0x1b220 does	head	ours
+SoundEngine::end	function	xbox/include/pc_sound.h	what the function at 0x1b300 does	by name	ours
+SoundEngine::reloadSeq	function	xbox/include/pc_sound.h	what the function at 0x1b1a0 does	head	ours
+sysError	constant	xbox/include/ps2_sys.h	the PC tree's name for the same call; here only another word for discErrorScreen	there	ours
+sgPolygonSetNVertices	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgPolygonId	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	no	ours
+sgPolygonSetId	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	no	ours
+sgPlaneDistanceInline	function	xbox/include/sg_intersect.h	sgPlaneDistance, with the product calculated in place	no	ours
+sgPointPlaneDistance	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgPolyPoolNPolygons	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgPolyPoolSetNPolygons	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgPolyPoolSetPolygons	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	no	ours
+sgABTCellBMin	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgABTCellBMax	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgBSPNodePlane	function	xbox/include/sg_intersect.h	what it gives or sets; formed like the developers' names of this library	there	ours
+sgMathAbsFInline	function	xbox/include/sg_math.h	sgMathAbsF, put into its caller	there	ours
+itof	function	xbox/include/sg_math.h	what the instruction does (integer to float), after the developers' ftoi	there	ours
+ftoi4	function	xbox/include/sg_math.h	the PS2 instruction of that name, which does the same	there	ours
+sgVector4Sub	constant	xbox/include/sg_math.h	the PC tree's name for the form of sgVectorSub that is called	no	ours
+sgVector3Dot	constant	xbox/include/sg_math.h	the PC tree has the name as a function (docs/our-names.tsv); here it stands for the function that the program calls in its place	no	ours
+sgVector3Neg	constant	xbox/include/sg_math.h	as sgVector3Dot	no	ours
+sgVectorDot	constant	xbox/include/sg_math.h	as sgVector3Dot	no	ours
+sgVectorCopyInline	function	xbox/include/sg_math.h	sgVectorCopy, calculated in place	there	ours
+sgVector3DotInline	function	xbox/include/sg_math.h	sgVector3Dot, calculated in place	there	ours
+sgVector3DotZYX	function	xbox/include/sg_math.h	the order of its products	there	ours
+sgVector3AddXYZInline	function	xbox/include/sg_math.h	sgVector3Add, calculated in place	there	ours
+sgQuatLerp	constant	xbox/include/sg_math.h	the PC tree has it as a function; here it stands for sgVectorLerp, the program's one function for both	no	ours
+MODEL3_DRAW_VU0_PARTS	constant	xbox/include/sg_terender.h	what Model3Draw does with the number	there	ours
+MODEL3_DRAW_VU1_PARTS	constant	xbox/include/sg_terender.h	what Model3Draw does with the number	there	ours
+MODEL3_DRAW_ALL_PARTS	constant	xbox/include/sg_terender.h	what Model3Draw does with the number	no	ours
+ALPHA_FIX	macro	xbox/include/sg_texture.h	the part FIX of the PS2's ALPHA register	there	ours
+ALPHA_ONLY_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_COPY_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_COPY_80	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_DARKEN_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_SUB_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_DIFF_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+ALPHA_INVERT_FIX	constant	xbox/include/sg_texture.h	the blend formula that the number stands for on the PS2	there	ours
+TEST_ALL_NO_ATE	constant	xbox/include/sg_texture.h	the bits of the PS2's TEST register: depth test ALWAYS, alpha test off	there	ours
+PC_FLOATS_HERE	constant	xbox/include/sh4.h	nothing of the game: a word of this tree for the place where three numbers stand (sh4.h)	no	ours
+sv_lost_tables.n	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	unsure
+sv_lost_tables.sign	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+sv_lost_tables.bits	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+sv_lost_tables.row	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	unsure
+sv_lost_tables.zero_3c	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+sv_lost_tables.vec	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	unsure
+sv_lost_tables.zero_a0	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+sv_lost_tables.word_a8	field	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+sv_lost_tables	variable	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
+SF_PAD_BACK	constant	xbox/include/sys_apps.h	the BACK button, which has this bit (pc/input.cpp)	head	ours
+SCR_PIXEL_ASPECT	constant	xbox/include/sys_env.h	what the calculation gives, after sfSysEnvPixelAspect	there	ours
+SAVE_LIST_DAMAGED	constant	xbox/include/sys_storage_mc.h	how the save screen lists such a game: "Damaged game data."	there	ours
+N_SAVE_SLOTS	constant	xbox/include/xbox_save.h	what the number limits	head	ours
+SAVE_FILE_NAME_SIZE	constant	xbox/include/xbox_save.h	what the number limits	head	ours
+SAVE_NAME_SIZE	constant	xbox/include/xbox_save.h	what the number limits	head	ours
+XboxSave	type	xbox/include/xbox_save.h	what the class does	head	ours
+XboxSave.name	field	xbox/include/xbox_save.h	what the code does with the field	head	unsure
+XboxSave.folder	field	xbox/include/xbox_save.h	what the code does with the field	by name	ours
+XboxSave.file_name	field	xbox/include/xbox_save.h	what the code does with the field	head	ours
+XboxSave.handle	field	xbox/include/xbox_save.h	what the code does with the field	head	unsure
+XboxSave.signature	field	xbox/include/xbox_save.h	what the code does with the field	by name	ours
+XboxSave.file_signature	field	xbox/include/xbox_save.h	what the code does with the field	head	ours
+XboxSave::reset	function	xbox/include/xbox_save.h	what the function at 0x15360 does	head	ours
+XboxSave::openToWrite	function	xbox/include/xbox_save.h	what the function at 0x154d0 does	head	ours
+XboxSave::write	function	xbox/include/xbox_save.h	what the function at 0x15610 does	head	ours
+XboxSave::writeSignature	function	xbox/include/xbox_save.h	what the function at 0x15660 does	head	ours
+XboxSave::openToRead	function	xbox/include/xbox_save.h	what the function at 0x156d0 does	head	ours
+XboxSave::read	function	xbox/include/xbox_save.h	what the function at 0x15770 does	by name	ours
+XboxSave::readSignature	function	xbox/include/xbox_save.h	what the function at 0x15830 does	head	ours
+XboxSave::signatureFits	function	xbox/include/xbox_save.h	what the function at 0x15880 does	head	ours
+XboxSave::nameFits	function	xbox/include/xbox_save.h	what the function at 0x158b0 does	head	ours
+XboxSave::findSavedGames	function	xbox/include/xbox_save.h	what the function at 0x15aa0 does	head	ours
+XboxSave::sign	function	xbox/include/xbox_save.h	what the function at 0x15c20 does	head	ours
+XboxSave::get	function	xbox/include/xbox_save.h	what the function at 0x15a70 does	head	ours
+XboxSave::close	function	xbox/include/xbox_save.h	what the function at 0x156b0 does	head	ours
+XboxSave::leaveToFreeBlocks	function	xbox/include/xbox_save.h	what the function at 0x153b0 does	head	ours
+XboxSave::getBlocks	function	xbox/include/xbox_save.h	what the function at 0x15410 does	head	ours
+XboxSave::openImage	function	xbox/include/xbox_save.h	what the function at 0x15570 does	head	ours
+XboxSave::writeImage	function	xbox/include/xbox_save.h	what the function at 0x15bd0 does	head	ours
+XboxSave::deleteFile	function	xbox/include/xbox_save.h	what the function at 0x157c0 does	head	ours
+XboxSave::setFileName	function	xbox/include/xbox_save.h	what the function at 0x15910 does	head	ours
+XboxSave::createSavedGame	function	xbox/include/xbox_save.h	what the function at 0x15b70 does	head	ours
+XboxSave::openSavedGame	function	xbox/include/xbox_save.h	what the function at 0x15c80 does	head	ours
+XboxSave::readFile	function	xbox/include/xbox_save.h	what the function at 0x15cf0 does	head	ours
+XboxSave::writeFile	function	xbox/include/xbox_save.h	what the function at 0x15d90 does	head	ours
+XboxSave::savedGameExists	function	xbox/include/xbox_save.h	what the function at 0x15e00 does	head	ours
+XboxSave::slotExists	function	xbox/include/xbox_save.h	what the function at 0x15e80 does	head	ours
+XboxSave::anySlotExists	function	xbox/include/xbox_save.h	what the function at 0x15f10 does	head	ours
+XboxSave::systemDataExists	function	xbox/include/xbox_save.h	what the function at 0x15fb0 does	head	ours
+save_image	variable	xbox/include/xbox_save_image.h	the file saveimage.xbx, which it becomes	no	ours
+sys_fps_float	variable	xbox/src/pc/d3d_device.c	its value: sys_fps as a float	no	ours
+tv_60hz	variable	xbox/src/pc/d3d_device.c	what depends on it: 30 frames a second or another count	no	ours
+d3d_param	variable	xbox/src/pc/d3d_device.c	the type, Direct3D's D3DPRESENT_PARAMETERS	no	ours
+ps_def0	variable	xbox/src/pc/d3d_pshader.c	the type, Direct3D's pixel shader definition, and the shader's number	no	ours
+ps_def1	variable	xbox/src/pc/d3d_pshader.c	as ps_def0	no	ours
+XVSD_STREAM	macro	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSD_STREAM, which it is built like	there	ours
+XVSD_REG	macro	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSD_REG, which it is built like	there	ours
+XVSD_END	constant	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSD_END	head	ours
+XVSDT_FLOAT2	constant	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSDT_..., with the Xbox's numbers	head	ours
+XVSDT_FLOAT3	constant	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSDT_..., with the Xbox's numbers	head	ours
+XVSDT_FLOAT4	constant	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSDT_..., with the Xbox's numbers	head	ours
+XVSDT_COLOR	constant	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSDT_..., with the Xbox's numbers	head	ours
+vertex_shader_now	variable	xbox/src/pc/d3d_vshader.c	what is kept in it: the number of the shader chosen last	head	ours
+shaderSetScreen640	function	xbox/src/pc/d3d_vshader.c	what the function at 0x14380 does: shaderSetScreen for 640 x 480	there	ours
+disc_error_bmp_0	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_1	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_2	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_3	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_4	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_5	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+disc_error_bmp_6	variable	xbox/src/pc/disc_error.c	the picture's kind (.bmp) and its number in the table	head	ours
+PICTURE_ENGLISH	constant	xbox/src/pc/disc_error.c	what the code does at each place that sets or tests the value	head	ours
+PICTURE_KOREAN	constant	xbox/src/pc/disc_error.c	what the code does at each place that sets or tests the value	head	ours
+disc_error_pictures	variable	xbox/src/pc/disc_error.c	what it lists; the pictures were looked at	head	ours
+discErrorScreen	function	xbox/src/pc/disc_error.c	what the function at 0x12260 does: it shows the pictures below and never returns	by name	ours
+BLEND_FIX	macro	xbox/src/pc/gs_state.c	the PS2's blend formula with FIX	no	ours
+STICK_MIN	constant	xbox/src/pc/input.cpp	what a stick is compared with	by name	ours
+ANALOG_MIN	constant	xbox/src/pc/input.cpp	what the code does at each place that sets or tests the value	by name	ours
+RUMBLE_OFF	constant	xbox/src/pc/input.cpp	what the code does at each place that sets or tests the value	head	ours
+RUMBLE_STOP	constant	xbox/src/pc/input.cpp	what the code does at each place that sets or tests the value	head	ours
+RUMBLE_ON	constant	xbox/src/pc/input.cpp	what the code does at each place that sets or tests the value	head	ours
+Pad	type	xbox/src/pc/input.cpp	what the class does	by name	ours
+Pad.handle	field	xbox/src/pc/input.cpp	what the code does with the field	head	unsure
+Pad.connected	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.inserted	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.removed	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.changed	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.keep_analog	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.analog	field	xbox/src/pc/input.cpp	what the code does with the field	by name	ours
+Pad.now	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.before	field	xbox/src/pc/input.cpp	what the code does with the field	by name	ours
+Pad.trigger	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.stick	field	xbox/src/pc/input.cpp	what the code does with the field	by name	unsure
+Pad.repeat	field	xbox/src/pc/input.cpp	what the code does with the field	head	unsure
+Pad.rapid	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.feedback	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.motor_left	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.motor_right	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.rumble_state	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.active	field	xbox/src/pc/input.cpp	what the code does with the field	by name	unsure
+Pad.caps	field	xbox/src/pc/input.cpp	what the code does with the field	head	ours
+Pad.used	field	xbox/src/pc/input.cpp	what the code does with the field	by name	unsure
+Pad::get	function	xbox/src/pc/input.cpp	what the function at 0x14c80 does	head	ours
+Pad::clearPort	function	xbox/src/pc/input.cpp	what the function at 0x14710 does	head	ours
+Pad::open	function	xbox/src/pc/input.cpp	what the function at 0x147c0 does	head	ours
+Pad::updateRumble	function	xbox/src/pc/input.cpp	what the function at 0x14850 does	head	ours
+Pad::setRumble	function	xbox/src/pc/input.cpp	what the function at 0x14900 does	by name	ours
+Pad::isMissing	function	xbox/src/pc/input.cpp	what the function at 0x14a00 does	head	ours
+Pad::forgetMissing	function	xbox/src/pc/input.cpp	what the function at 0x14a70 does	by name	ours
+Pad::updateRepeat	function	xbox/src/pc/input.cpp	what the function at 0x14ab0 does	head	ours
+Pad::read	function	xbox/src/pc/input.cpp	what the function at 0x14cb0 does	head	ours
+Pad::readAll	function	xbox/src/pc/input.cpp	what the function at 0x15050 does	head	ours
+Pad::update	function	xbox/src/pc/input.cpp	what the function at 0x150a0 does	head	ours
+pad_instance	variable	xbox/src/pc/input.cpp	the class it is the one object of	head	ours
+stickValue	function	xbox/src/pc/input.cpp	what it gives	there	ours
+pcPadRumble	function	xbox/src/pc/input.cpp	what the function at 0x14f70 does	there	ours
+pcPadForgetMissing	function	xbox/src/pc/input.cpp	what the function at 0x15000 does	there	ours
+soft_reset_count	variable	xbox/src/pc/main.c	what is counted in it: frames with START and BACK held	no	ours
+FADE_FRAMES	constant	xbox/src/pc/movie.cpp	what the number does: 36 frames of fading	no	ours
+movies.frames	field	xbox/src/pc/movie.cpp	what moviePlay does with it: the length of the film in frames	no	unsure
+player	variable	xbox/src/pc/movie.cpp	the class it is an object of	no	ours
+FILM_HEAD_SIZE	constant	xbox/src/pc/movie_graph.cpp	how much the player reads first	head	ours
+XmvFileHead	type	xbox/src/pc/movie_graph.cpp	what stands at the head of a .xmv file	there	ours
+XmvFileHead.first_packet_size	field	xbox/src/pc/movie_graph.cpp	what open() does with it: so many bytes are read first	head	ours
+XmvFileHead.max_packet_size	field	xbox/src/pc/movie_graph.cpp	what open() does with it: so much memory is taken for a packet	head	ours
+place_mark_saved	variable	xbox/src/pc/place_mark.c	what the two functions beside it do	head	ours
+placeMarkSave	function	xbox/src/pc/place_mark.c	what the function at 0x12370 does	there	ours
+placeMarkRestore	function	xbox/src/pc/place_mark.c	what the function at 0x12380 does	there	ours
+save_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+save_pattern	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+instance	variable	xbox/src/pc/save_file.cpp	the one object of the class	head	ours
+game_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+file_name_end	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+system_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+image_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+xbSaveLeaveToFreeBlocks	function	xbox/src/pc/save_file.cpp	what it does	head	ours
+xboxLanguageGet	function	xbox/src/pc/save_file.cpp	what the function at 0x16200 gives	head	ours
+multisample_type	variable	xbox/src/pc/screen_tex.c	what it is given to: Direct3D's parameter of that name	no	ours
+screen_offset_x	variable	xbox/src/pc/screen_tex.c	what the vertex shaders do with it: added to x on the screen	by name	ours
+screen_offset_y	variable	xbox/src/pc/screen_tex.c	the same for y	by name	ours
+screenSetScale	function	xbox/src/pc/screen_tex.c	the PC tree's name for the function that does this there; the two are written differently	there	ours
+XVS	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+CA	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_OUT	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+OD0	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+OT0	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+OT1	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_xyzw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_xxxx	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_yyyy	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_zzzz	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_wwww	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_xyyy	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SW_xyzz	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_x	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_y	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_z	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_w	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xy	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xz	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_yz	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_yw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_zw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xyz	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xyw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xzw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_yzw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MK_xyzw	constant	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+SN	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_KIND	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_REG	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_NEG	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_SWZ	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_CI	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_VI	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_A0	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_NONE	constant	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_INS	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DMASK	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DOUT	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DADDR	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DEST_NONE	constant	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DEST_MAC	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+XVS_DEST_ILU	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+MOV	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MUL	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+ADD	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MAD	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	by name	ours
+DP3	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+DP4	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MIN	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MAX	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+ARL	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+RCP	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+RSQ	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+MUL_RCC	macro	xbox/src/pc/shaders/xvs.h	the usual words of vertex shader assembly	head	ours
+LAST	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
+pcSoundEnd	function	xbox/src/pc/sound/sound.cpp	what the function at 0x19030 does	there	ours
+pcSoundFreeSeq	function	xbox/src/pc/sound/sound.cpp	what the function at 0x19430 does	there	ours
+pcSoundReloadSeq	function	xbox/src/pc/sound/sound.cpp	what the function at 0x19440 does	there	ours
+BANK_MARK	constant	xbox/src/pc/sound/sound_pack.cpp	its four letters, WBND, with which a bank begins	no	ours
+BankHead	type	xbox/src/pc/sound/sound_pack.cpp	what stands at the head of the file that XACT made	no	ours
+BankHead.mark	field	xbox/src/pc/sound/sound_pack.cpp	how the code reads the word at that place in the file	no	unsure
+BankHead.version	field	xbox/src/pc/sound/sound_pack.cpp	how the code reads the word at that place in the file	no	unsure
+BankHead.unknown_08	field	xbox/src/pc/sound/sound_pack.cpp	nothing: what it is is not known; the number is its place	no	ours
+BankHead.n_sounds	field	xbox/src/pc/sound/sound_pack.cpp	how the code reads the word at that place in the file	no	ours
+BankHead.name	field	xbox/src/pc/sound/sound_pack.cpp	how the code reads the word at that place in the file	by name	unsure
+seq_file	variable	xbox/src/pc/sound/sound_pack.cpp	what it lists: the files seq?.xwb	no	ours
+MES_PAD_MISSING	constant	xbox/src/pc/wait_screen.c	a guess from its place among the texts; the text was not read	no	ours
+MT_MIX	macro	xbox/src/sglib/math/sg_math_custom.c	the usual names in published texts of the Mersenne Twister	no	ours
+MT_TWIST	macro	xbox/src/sglib/math/sg_math_custom.c	the usual names in published texts of the Mersenne Twister	no	ours
+sgVectorSwap	function	xbox/src/sglib/math/sg_vector.c	what the function at 0x28490 does	no	ours
+sgVectorNeg	function	xbox/src/sglib/math/sg_vector.c	what the function at 0x284e0 does	no	ours
+sgVectorFromS4	function	xbox/src/sglib/math/sg_vector.c	what the function at 0x28ca0 does	no	ours
+sgVectorFromS12	function	xbox/src/sglib/math/sg_vector.c	what the function at 0x28d50 does	no	ours
+sgVectorFromS15	function	xbox/src/sglib/math/sg_vector.c	what the function at 0x28e00 does	no	ours
+ClipCorner	function	xbox/src/sglib/renderer/EMrender/sg_emrender_sub.c	what the function at 0x29cd0 does; its lines are part of sgEMRenderViewClipAABB on the PC	there	ours
+XBOX_FILE_BUFFER	macro	xbox/src/sglib/renderer/EMrender/sg_emrender_vu1.c	what the lines do for a buffer in a file	there	ours
+pcFileRoomPartIndex	function	xbox/src/sglib/renderer/EMrender/sg_emrender_vu1.c	the PC tree's small functions for the same three buffers	no	ours
+pcFileRoomPartVertex	function	xbox/src/sglib/renderer/EMrender/sg_emrender_vu1.c	the PC tree's small functions for the same three buffers	no	ours
+pcFileRoomPartVertex2	function	xbox/src/sglib/renderer/EMrender/sg_emrender_vu1.c	the PC tree's small functions for the same three buffers	no	ours
+sfCldObjectNParts	function	xbox/src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	the field it gives, n_parts	there	ours
+VSC_WSM	constant	xbox/src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	what is stored there for the vertex shader: the matrix world to screen	no	ours
+model3_draw_parts	variable	xbox/src/sglib/renderer/TErender/model3.c	what Model3Draw asks it for	there	ours
+VSC_LIGHT_COLORS	constant	xbox/src/sglib/renderer/TErender/model3_vu1.c	what is stored there for the vertex shader	no	ours
+XboxFileMesh	type	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	ours
+XboxFileMesh.vertex	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	unsure
+XboxFileMesh.n_vertices	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	unsure
+XboxFileMesh.index	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	unsure
+XboxFileMesh.n_indices	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	ours
+XboxFileMesh.unknown_20	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	nothing: what it is is not known; the number is its place	there	ours
+XboxFileMesh.n_bones	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	unsure
+XboxFileMesh.index_offset	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	ours
+XboxFileMesh.vertex_offset	field	xbox/src/sglib/renderer/TErender/model3_vu1.c	how the code reads the word at that place in the file	there	ours
+lit_nlm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	there	ours
+phong_ambient	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	there	ours
+phong_lcm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+phong_nlm_t	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+blinn_ambient	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+lit_diffuse	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+blinn_nlm_t	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+blinn_lcm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+blinn_nlm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+phong_diffuse	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+blinn_diffuse	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+lit_lcm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+phong_nlm	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+phong_specular	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+lit_ambient	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+lit_nlm_t	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	the function that uses it (DrawPartLit, Phong or Blinn) and the constant of the vertex shader it is stored in	no	ours
+phong_brightness	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	what the lit parts are multiplied by	there	ours
+model3_drawing_item	variable	xbox/src/sglib/renderer/TErender/model3_vu1.c	who sets it: GameObjRender, for an item	there	ours
+UpdateClusterVertices	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	what the function at 0x2f0f0 does	there	ours
+CopyBytes	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	what it does; the PC has a function of its own there	there	ours
+MESH_BUFFERS	macro	xbox/src/sglib/renderer/TErender/model3_vu1.c	what the lines do	no	ours
+DrawPartNoLight	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	the kind of light its vertex shader calculates; the PC has other functions there	there	ours
+DrawPartLit	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	the kind of light its vertex shader calculates; the PC has other functions there	by name	ours
+DrawPartPhong	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	the kind of light its vertex shader calculates; the PC has other functions there	by name	ours
+DrawPartBlinn	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	the kind of light its vertex shader calculates; the PC has other functions there	no	ours
+DrawPartsVu0	function	xbox/src/sglib/renderer/TErender/model3_vu1.c	what the function at 0x30670 does	there	ours
+LightHoldRelease	function	xbox/src/sglib/renderer/TErender/sg_terender_light.c	what the function at 0x31140 does	there	ours
+LightHoldAddTEID	function	xbox/src/sglib/renderer/TErender/sg_terender_light.c	what the function at 0x31170 does	no	ours
+xbFileTexture	type	xbox/src/sglib/texture/EHtexture/sg_texarc.c	what the data file has at that place: the head of a texture	there	ours
+xbFileTexture.head	field	xbox/src/sglib/texture/EHtexture/sg_texarc.c	the type: the three words of a Direct3D resource	there	unsure
+xbFileTexture.unknown_0c	field	xbox/src/sglib/texture/EHtexture/sg_texarc.c	nothing: what it is is not known; the number is its place	there	ours
+xbFileTexture.data_offset	field	xbox/src/sglib/texture/EHtexture/sg_texarc.c	how the code reads the word at that place in the file	there	ours
+xbFileTextureGet	function	xbox/src/sglib/texture/EHtexture/sg_texarc.c	what the lines do; the program has them only inside the callers	head	ours
+ClutAddFirst	function	xbox/src/sglib/texture/EHtexture/sg_texmanage.c	what the lines do; the program has them only inside the callers	no	ours
+TextureBecomeDummy	function	xbox/src/sglib/texture/EHtexture/sg_texmanage.c	what the function at 0x31c10 does	no	ours
+finish_target_entry	function	xbox/src/sh4/game/eileen/eil_battle.c	what the function at 0x45a80 does	there	ours
+curse_proceed	function	xbox/src/sh4/game/eileen/eil_battle.c	what the function at 0x46da0 does	there	ours
+EilPathSearchRequest	function	xbox/src/sh4/game/eileen/eil_path.c	what the function at 0x48cf0 does	there	ours
+EilCursePoint.to_x	field	xbox/src/sh4/game/eileen/eil_sub.c	what the code does with it: where a spot creeps	no	ours
+EilCursePoint.to_y	field	xbox/src/sh4/game/eileen/eil_sub.c	what the code does with it: where a spot creeps	no	ours
+PICTURE_X	constant	xbox/src/sh4/game/eileen/eil_sub.c	the corner that the prototype adds to every x (2048 - 32); here 0	there	ours
+PICTURE_Y	constant	xbox/src/sh4/game/eileen/eil_sub.c	the corner that the prototype adds to every y (2048 - 16); here 0	there	ours
+CURSE_DRAW	macro	xbox/src/sh4/game/eileen/eil_sub.c	what it does: draws a piece of the stains, twice side by side	no	ours
+CLOUD_PIECE	macro	xbox/src/sh4/game/eileen/eil_sub.c	what it does: draws one of the four pieces of the clouds	no	ours
+thin_edge_point_w	function	xbox/src/sh4/game/enemy/en_effect.c	its one user, EnemyEffectDrawBoardThinEdge2, and the w it adds	there	ours
+ev_building0_bd12_elv_set_door_speed	function	xbox/src/sh4/game/event/building0/ev_building0_etc.c	what the lines do: the speed of the lift's door	there	ours
+ev_building0_bd12_elv_speed_step	function	xbox/src/sh4/game/event/building0/ev_building0_etc.c	what the function at 0xde7a0 does	there	ours
+EV_DISTANCE	macro	xbox/src/sh4/game/event/event_wake.c	what it calculates	there	ours
+MSG_TEXT_GET_ITEM	macro	xbox/src/sh4/game/event/forest0/msg_ev_forest0.c	the order in which it brings text, question and item; after MSG_GET_ITEM	there	ours
+set_CamMvFuncInfoAry	function	xbox/src/sh4/game/gamemain/camera/game_camera_another.c	what the function at 0x103190 does	there	ours
+MES_PAUSE_TITLE	constant	xbox/src/sh4/game/gamemain/game_pause.c	the text of that number in the disc's message file	there	ours
+MES_PAUSE_LEFT	constant	xbox/src/sh4/game/gamemain/game_pause.c	the text of that number in the disc's message file	there	ours
+MES_PAUSE_RIGHT	constant	xbox/src/sh4/game/gamemain/game_pause.c	the text of that number in the disc's message file	there	ours
+PAD_PAUSE_OPTION	constant	xbox/src/sh4/game/gamemain/game_pause.c	what the button does in the pause	there	ours
+ALPHA_ONLY_80	constant	xbox/src/sh4/game/gamemain/game_peep.c	the blend formula that the number stands for	no	ours
+HOWTO_STEP_STAY	constant	xbox/src/sh4/game/misc/misc_itembox.c	what the code does at each place that sets or tests the value	no	ours
+HOWTO_STEP_FADE_OUT	constant	xbox/src/sh4/game/misc/misc_itembox.c	what the code does at each place that sets or tests the value	no	ours
+HOWTO_STEP_FADE_IN	constant	xbox/src/sh4/game/misc/misc_itembox.c	what the code does at each place that sets or tests the value	no	ours
+KEYCONF_TEX	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the pictures in that file	no	ours
+PRIM_BG	constant	xbox/src/sh4/game/misc/misc_keyconf.c	who uses it: kcnf_DrawBg	no	ours
+MENU_TYPE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the line, page or arrow of the menu that the number stands for	no	ours
+MENU_MOVE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the line, page or arrow of the menu that the number stands for	no	ours
+MENU_CAM	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the line, page or arrow of the menu that the number stands for	no	ours
+MENU_NUM	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the line, page or arrow of the menu that the number stands for	no	ours
+ARROW_CAM	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the line, page or arrow of the menu that the number stands for	no	ours
+MES_BTN_LEFT_RIGHT	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the picture of a button, by where it is drawn	no	ours
+MES_BTN_ACTION	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the picture of a button, by where it is drawn	no	ours
+MES_INVESTIGATE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_CANCEL_RUN	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_MAP_MEMO	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_PAUSE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_ITEM_INFO	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_ITEM_SELECT	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_USE_ITEM	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_REAR_CAMERA	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_POSE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_MOVE_EVADE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_TYPE_A	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_TYPE_B	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_TYPE_C	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_BASIC_CONTROLS	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_FPS_MOVE	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_FPS_CAM	constant	xbox/src/sh4/game/misc/misc_keyconf.c	the text of that number in the disc's message file	no	ours
+MES_GOTO_MEMO	constant	xbox/src/sh4/game/misc/misc_map.c	its text: "To Scrapbook"	no	ours
+MES_GOTO_MAP	constant	xbox/src/sh4/game/misc/misc_memo.c	its text: "To Map"	no	ours
+MES_BTN_DEFAULT	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	the picture of a button, by where it is drawn	no	ours
+MES_BTN_UP_DOWN	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	the picture of a button, by where it is drawn	no	ours
+MES_BTN_LEFT_RIGHT	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	the picture of a button, by where it is drawn	no	ours
+BTN_X	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	where the picture of a button is drawn	no	ours
+BTN_DEFAULT_X	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	where the picture of a button is drawn	no	ours
+PRESS_X	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	where "Press" is drawn	no	ours
+BTN_EXIT_X	constant	xbox/src/sh4/game/misc/misc_opt_screen.c	where the picture of a button is drawn	no	ours
+put_btn	function	xbox/src/sh4/game/misc/misc_opt_screen.c	what the lines do: the picture of a button	no	ours
+PAGE_1	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+PAGE_2	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+PAGE_TEST	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+PAGE_LAST	constant	xbox/src/sh4/game/misc/misc_option.c	the last page that can be reached	no	ours
+ITEM1_BRIGHTNESS	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_LANGUAGE	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_SUBTITLES	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_VIBRATION	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_BGM_VOL	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_SE_VOL	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_EXIT	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM1_NUM	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_KEYCONF	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_WALK_OR_RUN	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_NOISE	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_BLOOD	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_HEAD_MOTION	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_HIDE_GAUGE	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_HIDE_ICON	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_EXIT	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+ITEM2_NUM	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_EXT_000	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_EXT_001	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_EXT_002	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_EXT_003	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_EXIT	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+TEST_NUM	constant	xbox/src/sh4/game/misc/misc_option.c	the line, page or arrow of the menu that the number stands for	no	ours
+MES_PAGE_1	constant	xbox/src/sh4/game/misc/misc_option.c	the text of that number in the disc's message file	no	ours
+MES_PAGE_2	constant	xbox/src/sh4/game/misc/misc_option.c	the text of that number in the disc's message file	no	ours
+MES_BTN_L	constant	xbox/src/sh4/game/misc/misc_option.c	the picture of a button, by where it is drawn	no	ours
+MES_BTN_R	constant	xbox/src/sh4/game/misc/misc_option.c	the picture of a button, by where it is drawn	no	ours
+MES_TEST	macro	xbox/src/sh4/game/misc/misc_option.c	where it is used: the test options	no	ours
+ARROW_R	constant	xbox/src/sh4/game/misc/misc_option.c	where the right arrow is drawn	no	ours
+VOL_ARROW_R	constant	xbox/src/sh4/game/misc/misc_option.c	where the right arrow is drawn	no	ours
+BTN_X	constant	xbox/src/sh4/game/misc/misc_option.c	where the picture of a button is drawn	no	ours
+TITLE_X	constant	xbox/src/sh4/game/misc/misc_option.c	where the title is drawn	no	ours
+TITLE_Y	constant	xbox/src/sh4/game/misc/misc_option.c	where the title is drawn	no	ours
+TRI_Y	constant	xbox/src/sh4/game/misc/misc_option.c	where the figure is drawn; what TRI means in tri_index	no	ours
+MesStr	function	xbox/src/sh4/game/misc/misc_option.c	what it does, after Mes: it takes a text instead of a number	there	ours
+result_draw_bg	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x126c10 does	there	ours
+result_draw_time	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x126ec0 does	there	ours
+result_draw_save	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x126f90 does	no	ours
+result_draw_continue	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x126ff0 does	no	ours
+result_draw_killed_enemy	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x127050 does	no	ours
+result_draw_memo_item	function	xbox/src/sh4/game/misc/misc_result.c	what the function at 0x1270b0 does	no	ours
+IS_DECIDED	constant	xbox/src/sh4/game/misc/misc_title.c	what it asks: action or START pressed	no	ours
+rights_quad	variable	xbox/src/sh4/game/misc/misc_title.c	the PC's rights_img; this name is chosen for its place in memory	no	ours
+title_param_init	function	xbox/src/sh4/game/misc/misc_title.c	what the function at 0x127820 does	there	ours
+mist_time	function	xbox/src/sh4/game/misc/misc_title.c	what is done with it: the time of the mist's pieces	no	ours
+lp_set_scale	function	xbox/src/sh4/game/misc/misc_title.c	the field that it sets	there	ours
+SOBJ_TYPE_REND_FIRST	constant	xbox/src/sh4/game/objs/game_obj.c	what GameObjRender does with the bit	no	ours
+GameObjSetRenderFirst	function	xbox/src/sh4/game/objs/game_obj.c	what the function at 0x12ae20 does	there	ours
+PAD_RETARGET	constant	xbox/src/sh4/game/player/player_another_ui.c	what the button does	no	ours
+set_attack_vib	function	xbox/src/sh4/game/player/player_sound.c	what the function at 0x1344c0 does	there	ours
+NextCarTime	function	xbox/src/sh4/game/room/room_outside_car.c	what the function at 0x14abf0 does	there	ours
+dicGetNumber	function	xbox/src/sh4/sys/apps/font_dic.c	what the function at 0x153320 does	there	ours
+FONT_PALETTE_SIZE	constant	xbox/src/sh4/sys/apps/sf_message.c	what it is handed to: the size of a palette	there	ours
+sfMessageData1.tw	field	xbox/src/sh4/sys/apps/sf_message.c	what is done with it: the glyph's width in the texture	no	ours
+sfMessageData1.th	field	xbox/src/sh4/sys/apps/sf_message.c	what is done with it: the glyph's height in the texture	no	ours
+sfMessageWork.palette	field	xbox/src/sh4/sys/apps/sf_message.c	what it points at	there	ours
+hangul_data_size	variable	xbox/src/sh4/sys/apps/sf_message.c	the fonts it belongs to, those for Korean	there	ours
+font_pixels	variable	xbox/src/sh4/sys/apps/sf_message.c	what is kept in it	there	ours
+page_vertices	variable	xbox/src/sh4/sys/apps/sf_message.c	a guess: what its size would fit; the name is chosen for its place in memory	no	ours
+sfMessageLockTexture	function	xbox/src/sh4/sys/apps/sf_message.c	what the function at 0x156ef0 does	there	ours
+sfMessageSetPalette	function	xbox/src/sh4/sys/apps/sf_message.c	what the function at 0x156ff0 does	there	ours
+sfMessageFontRelease	function	xbox/src/sh4/sys/apps/sf_message.c	what the function at 0x157160 does	there	ours
+sfMessageCopyBytes	function	xbox/src/sh4/sys/apps/sf_message.c	what the function at 0x153d80 does	there	ours
+PAD_MAX	constant	xbox/src/sh4/sys/apps/sf_pad2.c	the number of sockets	no	ours
+STICK_MOVED	constant	xbox/src/sh4/sys/apps/sf_pad2.c	what it is compared with	no	ours
+RGBA	macro	xbox/src/sh4/sys/env/raster.c	Direct3D's usual word, here with the PS2's order of colors	no	ours
+vb_work.unknown_10	field	xbox/src/sh4/sys/env/raster.c	nothing: what it is is not known; the number is its place	no	ours
+HitWorkAddPart	macro	xbox/src/sh4/sys/geometry/collision/sf_cld.c	what the lines do; after the prototype's HitWork...	there	ours
+HitWorkAddObject	macro	xbox/src/sh4/sys/geometry/collision/sf_cld.c	what the lines do; after the prototype's HitWork...	head	ours
+SideOf	macro	xbox/src/sh4/sys/geometry/collision/sf_maphit_sp.c	sgSideOf of sg_intersect.h, with a wider limit	no	ours
+screen_corners	variable	xbox/src/sh4/sys/geometry/sf_shadow.c	what it holds	there	ours
+BLUR_RECT	macro	xbox/src/sh4/sys/geometry/sf_shadow.c	what it draws	no	ours
+N_BLUR_DRAWN	constant	xbox/src/sh4/sys/geometry/sf_shadow.c	how many of the N_BLUR rectangles are drawn	no	ours
+blur_corners	variable	xbox/src/sh4/sys/geometry/sf_shadow.c	what it holds	no	ours
+stencil_culling	variable	xbox/src/sh4/sys/raster/sf_2d.c	Direct3D's state D3DRS_STENCILCULLENABLE, which is kept in it; the name is also chosen for its place in memory	there	ours
+PC_PRIM_QUADS	constant	xbox/src/sh4/sys/raster/sf_2d.c	what pcPrimDraw draws for it	head	ours
+locked	variable	xbox/src/sh4/sys/raster/sf_filter_grayscale8.c	the type, Direct3D's D3DLOCKED_RECT	no	ours
+NOISE_RAND	macro	xbox/src/sh4/sys/raster/sf_filter_noise.c	where it is used	there	ours
+NoiseSprite	function	xbox/src/sh4/sys/raster/sf_filter_noise.c	what the function at 0x163750 does	there	ours
+NoiseDraw	function	xbox/src/sh4/sys/raster/sf_filter_noise.c	what the function at 0x1637e0 does	no	ours
+adx_stream_reads	variable	xbox/src/sh4/sys/sound/adx_file.c	what is counted in it	there	ours
+adxFileStreamReadEnd	function	xbox/src/sh4/sys/sound/adx_file.c	what the function at 0x165260 does	there	ours
+adxFileStreamReadWaitAll	function	xbox/src/sh4/sys/sound/adx_file.c	what the function at 0x165280 does	no	ours
+unknown_328b20	variable	xbox/src/sh4/sys/sound/sf_sound.c	nothing: what it is is not known; the number is its place	there	ours
+MC_OVERWRITE_STEP_DELETE	constant	xbox/src/sh4/sys/storage/mc_sys.c	what the code does at each place that sets or tests the value	no	ours
+WriteCommonSaveData	function	xbox/src/sh4/sys/storage/mc_sys.c	what the function at 0x16b150 does	there	ours
+SAVE_STEP_BEGIN	constant	xbox/src/sh4/sys/storage/save_main.c	what the code does at each place that sets or tests the value	there	ours
+CHECK_START_STEP_ROOM	constant	xbox/src/sh4/sys/storage/save_main.c	what the code does at each place that sets or tests the value	head	ours
+MES_NO_ROOM_TITLE	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_NO_ROOM_KEYS	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_HARD_DISK	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_MORE_BLOCKS	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_DELETE	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_DAMAGED	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+MES_DONT_TURN_OFF	constant	xbox/src/sh4/sys/storage/save_main.c	the text of that number in the disc's message file	head	ours
+BUTTON_TEX	constant	xbox/src/sh4/sys/storage/save_main.c	the pictures in that file	head	ours
+put_no_room	macro	xbox/src/sh4/sys/storage/save_main.c	what the lines do: the text that there is no room	head	ours
+McCheckAtBoot	function	xbox/src/sh4/sys/storage/save_main.c	what the function at 0x16e620 does	there	ours
+reading_answer	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	there	ours
+exist_state	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	there	ours
+block_lacking	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	there	ours
+space_needed	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	there	ours
+num_missing	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	head	ours
+space_required	variable	xbox/src/sh4/sys/storage/save_main.c	its use; the name is chosen for its place in memory	head	ours
+DISC_ROOT	constant	xbox/src/sh4/sys/storage/sf_fileread.c	its text, d:\	no	ours

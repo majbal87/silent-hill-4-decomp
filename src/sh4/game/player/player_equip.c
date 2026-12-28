@@ -8,22 +8,22 @@ void PlayerEquipHandModelAllReset(int player_type)
 {
     sgTEModel *model = &playerw[player_type].obj->model_work;
     int i;
-    for (i = 1; i < 8; i++) sgTEModelSetPartHide(model, i);
+    for (i = HAND_R_EMPTY; i < HAND_PART_END; i++) sgTEModelSetPartHide(model, i);
 }
 
 static __inline void PlayerEquipHandModelSetOne(int player_type, int num) { sgTEModelSetPartUnHide(&playerw[player_type].obj->model_work, num); }
 
-/* mode 1: the hands that fit his weapon, by whether it is raised; else empty hands. player_type only says whose battle_stat is asked: the hands are
-   always Henry's. */
+/* mode HAND_MODEL_WEAPON: the hands that fit his weapon, by whether it is raised; else empty hands. player_type only says whose battle_stat is
+   asked: the hands are always Henry's. */
 // PC 0x005309f0
 void PlayerEquipHandModelSet(int player_type, int mode)
 {
     _PLAYER_WORK *p = &playerw[player_type];
-    int equip[4];                               /* the pair for walking, the pair for fighting; parts 1 to 7 of the model */
+    int equip[4];                               /* the pair for walking, the pair for fighting: HAND_L_..., HAND_R_... */
 
     PlayerEquipHandModelAllReset(PLAYER_HENRY);
     switch (mode) {
-    case 1:
+    case HAND_MODEL_WEAPON:
         PlayerWeaponGetEquipNum(PLAYER_HENRY, equip);
         if (p->battle_stat > PB_STAT_START && p->battle_stat < PB_STAT_FIGHT_END) {
             PlayerEquipHandModelSetOne(PLAYER_HENRY, equip[2]);
@@ -34,8 +34,8 @@ void PlayerEquipHandModelSet(int player_type, int mode)
         }
         break;
     default:
-        PlayerEquipHandModelSetOne(PLAYER_HENRY, 1);
-        PlayerEquipHandModelSetOne(PLAYER_HENRY, 6);
+        PlayerEquipHandModelSetOne(PLAYER_HENRY, HAND_R_EMPTY);
+        PlayerEquipHandModelSetOne(PLAYER_HENRY, HAND_L_EMPTY);
         break;
     }
 }

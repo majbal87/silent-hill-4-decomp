@@ -1,0 +1,190 @@
+# The names of Microsoft's library and of the console's kernel that the Xbox sources use, as the compiler writes them; how each is known (tools/xbox/defined.py
+# says what the words mean); its address in the Xbox program, where matching code of ours shows it. Made by tools/xbox/defined.py --write.
+??2@YAPAXI@Z	pc list	0x178483
+@D3DDevice_SetRenderState_Simple@8	table	0x181b50
+@D3DDevice_SetVertexShaderConstant1@8	table	0x183fb0
+@D3DDevice_SetVertexShaderConstant4@8	table	0x184010
+@D3DDevice_SetVertexShaderConstantNotInline@12	table	0x1841a0
+_CloseHandle@4	table	0x1722d5
+_CreateFileA@28	pc list	0x1729db
+_D3DDevice_Clear@24	table	0x17fd70
+_D3DDevice_CopyRects@20	table	0x180940
+_D3DDevice_CreateIndexBuffer2@4	table	0x184e10
+_D3DDevice_CreatePalette2@4	table	0x184ef0
+_D3DDevice_CreatePixelShader@8	table	0x183720
+_D3DDevice_CreateTexture2@28	table	0x183230
+_D3DDevice_CreateVertexBuffer2@4	table	0x184e50
+_D3DDevice_CreateVertexShader@16	table	0x183e70
+_D3DDevice_DrawIndexedVertices@12	table	0x184ae0
+_D3DDevice_DrawIndexedVerticesUP@20	table	0x1849a0
+_D3DDevice_DrawVerticesUP@16	table	0x184830
+_D3DDevice_EnableOverlay@4	table	0x184730
+_D3DDevice_GetBackBuffer2@4	table	0x1808f0
+_D3DDevice_GetDepthStencilSurface2@0	table	0x180c90
+_D3DDevice_GetRenderTarget2@0	table	0x180c70
+_D3DDevice_KickPushBuffer@0	table	0x1802c0
+_D3DDevice_Reset@4	table	0x1805c0
+_D3DDevice_SetFlickerFilter@4	table	0x180300
+_D3DDevice_SetIndices@8	table	0x181120
+_D3DDevice_SetPalette@8	table	0x181090
+_D3DDevice_SetPixelShader@4	table	0x183770
+_D3DDevice_SetRenderState_BackFillMode@4	table	0x182290
+_D3DDevice_SetRenderState_CullMode@4	table	0x181f20
+_D3DDevice_SetRenderState_DoNotCullUncompressed@4	table	0x183090
+_D3DDevice_SetRenderState_Dxt1NoiseEnable@4	table	0x1820e0
+_D3DDevice_SetRenderState_EdgeAntiAlias@4	table	0x181e50
+_D3DDevice_SetRenderState_FillMode@4	table	0x182240
+_D3DDevice_SetRenderState_FogColor@4	table	0x181ed0
+_D3DDevice_SetRenderState_FrontFace@4	table	0x181f90
+_D3DDevice_SetRenderState_LineWidth@4	table	0x182070
+_D3DDevice_SetRenderState_LogicOp@4	table	0x1821e0
+_D3DDevice_SetRenderState_MultiSampleAntiAlias@4	table	0x183110
+_D3DDevice_SetRenderState_MultiSampleMask@4	table	0x183190
+_D3DDevice_SetRenderState_MultiSampleMode@4	table	0x1830b0
+_D3DDevice_SetRenderState_MultiSampleRenderTargetMode@4	table	0x1830e0
+_D3DDevice_SetRenderState_NormalizeNormals@4	table	0x181fd0
+_D3DDevice_SetRenderState_OcclusionCullEnable@4	table	0x182f70
+_D3DDevice_SetRenderState_PSTextureModes@4	table	0x181b20
+_D3DDevice_SetRenderState_RopZCmpAlwaysRead@4	table	0x183050
+_D3DDevice_SetRenderState_RopZRead@4	table	0x183070
+_D3DDevice_SetRenderState_SampleAlpha@4	table	0x1831e0
+_D3DDevice_SetRenderState_ShadowFunc@4	table	0x181e90
+_D3DDevice_SetRenderState_StencilCullEnable@4	table	0x182fe0
+_D3DDevice_SetRenderState_StencilEnable@4	table	0x182e30
+_D3DDevice_SetRenderState_StencilFail@4	table	0x182ed0
+_D3DDevice_SetRenderState_TextureFactor@4	table	0x182010
+_D3DDevice_SetRenderState_TwoSidedLighting@4	table	0x1822f0
+_D3DDevice_SetRenderState_VertexBlend@4	table	0x182370
+_D3DDevice_SetRenderState_YuvEnable@4	table	0x182f40
+_D3DDevice_SetRenderState_ZBias@4	table	0x182160
+_D3DDevice_SetRenderState_ZEnable@4	table	0x182da0
+_D3DDevice_SetRenderTarget@8	table	0x180670
+_D3DDevice_SetShaderConstantMode@4	table	0x184370
+_D3DDevice_SetSoftDisplayFilter@4	table	0x180350
+_D3DDevice_SetStreamSource@12	table	0x1841e0
+_D3DDevice_SetTexture@8	table	0x180ee0
+_D3DDevice_SetVertexShader@4	table	0x1845c0
+_D3DDevice_Swap@4	table	0x17fbc0
+_D3DPalette_Lock2@8	table	0x184f50
+_D3DResource_BlockUntilNotBusy@4	table	0x1836a0
+_D3DResource_IsBusy@4	table	0x183610
+_D3DResource_Release@4	table	0x183530
+_D3DTexture_GetLevelDesc@12	table	0x1832f0
+_D3DTexture_GetSurfaceLevel2@8	table	0x183300
+_D3DTexture_LockRect@20	table	0x183350
+_D3DVertexBuffer_Lock2@8	table	0x184ea0
+_D3DXCreateTextureFromFileInMemoryEx@60	table	0x193042
+_D3DXMatrixTranspose@8	table	0x1933de
+_D3D__DirtyFlags	place	0x18fd28
+_D3D__IndexData	place	0x18fd24
+_D3D__RenderState	place	0x18ff30
+_D3D__TextureState	place	0x18fd30
+_DeleteFileA@4	place	0x17300f
+_Direct3DCreate8@4	pc list	0x1818a0
+_Direct3D_CheckDeviceFormat@24	table	0x1819d0
+_Direct3D_CreateDevice@24	table	0x181a70
+_Direct3D_GetAdapterDisplayMode@8	table	0x181910
+_Direct3D_GetAdapterIdentifier@12	table	0x1818b0
+_Direct3D_GetDeviceCaps@12	table	0x1818e0
+_Direct3D_SetPushBufferSize@8	table	0x181a50
+_DirectSoundCreate@12	table	0x1b3b82
+_DirectSoundCreateBuffer@8	table	0x1b3bc9
+_DirectSoundCreateStream@8	table	0x1b3c20
+_DirectSoundDoWork@0	table	0x1b1e5e
+_DirectSoundUseFullHRTF@0	table	0x1b0ead
+_GetDiskFreeSpaceExA@16	place	0x17245d
+_GetFileSize@8	table	0x172fd4
+_GetLastError@0	table	0x173df5
+_GetOverlappedResult@16	table	0x173e62
+_IDirectSoundBuffer_GetStatus@8	table	0x1b1e1b
+_IDirectSoundBuffer_Pause@8	table	0x1b1ddf
+_IDirectSoundBuffer_PlayEx@16	table	0x1b1da3
+_IDirectSoundBuffer_Release@4	table	0x1b0e97
+_IDirectSoundBuffer_SetBufferData@12	table	0x1b2f30
+_IDirectSoundBuffer_SetDopplerFactor@12	table	0x1b28df
+_IDirectSoundBuffer_SetFormat@8	table	0x1b2f14
+_IDirectSoundBuffer_SetLoopRegion@12	table	0x1b1dfb
+_IDirectSoundBuffer_SetMaxDistance@12	table	0x1b282d
+_IDirectSoundBuffer_SetMinDistance@12	table	0x1b2851
+_IDirectSoundBuffer_SetMixBinVolumes@8	table	0x1b1d63
+_IDirectSoundBuffer_SetMixBins@8	table	0x1b2811
+_IDirectSoundBuffer_SetPlayRegion@12	table	0x1b2927
+_IDirectSoundBuffer_SetPosition@20	table	0x1b2875
+_IDirectSoundBuffer_SetRolloffFactor@12	table	0x1b2903
+_IDirectSoundBuffer_SetVelocity@20	table	0x1b28aa
+_IDirectSoundBuffer_SetVolume@8	table	0x1b1d47
+_IDirectSoundBuffer_Stop@4	table	0x1b1dc7
+_IDirectSoundStream_FlushEx@16	table	0x1b1e46
+_IDirectSoundStream_Pause@8	table	0x1b1e41
+_IDirectSoundStream_SetMixBinVolumes@8	table	0x1b1e3c
+_IDirectSoundStream_SetVolume@8	table	0x1b1e37
+_IDirectSound_CommitDeferredSettings@4	table	0x1b3427
+_IDirectSound_SetDopplerFactor@12	table	0x1b38c0
+_IDirectSound_SetI3DL2Listener@12	table	0x1b39bc
+_IDirectSound_SetOrientation@32	table	0x1b38e4
+_IDirectSound_SetPosition@20	table	0x1b392e
+_IDirectSound_SetRolloffFactor@12	table	0x1b3963
+_IDirectSound_SetVelocity@20	table	0x1b3987
+_IDirectSound_SynchPlayback@4	table	0x1b1d2f
+_QueryPerformanceCounter@4	table	0x1722b0
+_QueryPerformanceFrequency@4	table	0x1722c1
+_ReadFile@20	table	0x172b66
+_SetFilePointer@16	table	0x172dad
+_Sleep@4	table	0x173da5
+_WriteFile@20	table	0x172c53
+_XAudioCreatePcmFormat@16	table	0x1b0f16
+_XAudioDownloadEffectsImage@16	table	0x1b1e87
+_XCalculateSignatureBegin@4	table	0x173be0
+_XCalculateSignatureEnd@8	table	0x173c42
+_XCalculateSignatureUpdate@12	table	0x173bf4
+_XCreateSaveGame@24	table	0x1734eb
+_XDEVICE_TYPE_GAMEPAD_TABLE	table	0x1f63e8
+_XFindClose@4	table	0x17389f
+_XFindFirstSaveGame@8	table	0x17374e
+_XFindNextSaveGame@8	table	0x173858
+_XGSetIndexBufferHeader@24	table	0x1aed62
+_XGSetVertexBufferHeader@24	table	0x1aed4a
+_XGSwizzleRect@32	table	0x1afd58
+_XGUnswizzleRect@32	table	0x1b04a9
+_XGetAudioFlags@0	table	0x173db3
+_XGetDeviceChanges@12	table	0x1f752d
+_XGetDevices@4	table	0x1f750b
+_XGetDiskClusterSizeA@4	place	0x1728a1
+_XGetDiskSectorSizeA@4	place	0x172940
+_XGetLanguage@0	table	0x172251
+_XInitDevices@8	table	0x1f7506
+_XInputClose@4	table	0x1f71f8
+_XInputGetCapabilities@8	table	0x1f7204
+_XInputGetState@8	table	0x1f73dc
+_XInputOpen@16	table	0x1f71a2
+_XInputSetState@8	table	0x1f744f
+_XLaunchNewImageA@8	table	0x1722f3
+_XMVDecoder_CloseDecoder@4	table	0x1cec77
+_XMVDecoder_CreateDecoderForPackets@24	table	0x1ce960
+_XMVDecoder_EnableAudioStream@20	table	0x1cee0f
+_XMVDecoder_GetAudioDescriptor@12	table	0x1ced77
+_XMVDecoder_GetNextFrame@16	table	0x1cef8e
+_XMVDecoder_GetVideoDescriptor@8	table	0x1ced5b
+_XPhysicalAlloc@16	table	0x173c87
+_XPhysicalFree@4	table	0x173cf7
+__CIacos	pc list	0x178dd0
+__CIpow	pc list	0x1785c0
+__aligned_free	pc list	0x178d5e
+__aligned_malloc	pc list	0x178d73
+__allshl	pc list	0x178db0
+__aulldiv	place	0x1784f0
+__aullshr	pc list	0x1791e0
+__chkstk	pc list	0x178350
+__fltused	no place	-
+__ftol2	pc list	0x1782cc
+_atexit	pc list	0x1788b1
+_free	pc list	0x1788c3
+_malloc	pc list	0x17896e
+_memmove	pc list	0x178ea0
+_printf	pc list	0x178980
+_qsort	pc list	0x178a60
+_rand	pc list	0x178d86
+_sprintf	pc list	0x178491
+_wcscmp	place	0x17858a
+_wcscpy	place	0x17856e
+_wcslen	place	0x178558

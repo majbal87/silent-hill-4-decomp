@@ -34,6 +34,7 @@ void sgPacketDmaTagClose(void);
 #define GS_TEX1_1   0x14
 #define GS_TEXFLUSH 0x3f
 #define GS_ALPHA_1  0x42
+#define GS_COLCLAMP 0x46
 #define GS_TEST_1   0x47
 
 /* one register in "address + data" form: the value, then the register's number */

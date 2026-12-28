@@ -9,6 +9,9 @@
 #include "en_ghost.h"
 
 /* ---------------------------------------------------------------- en_scratch.c */
+/* EnemyObjParameterType: whose row in enemy_parameter.c */
+#define EN_SCR_PARAM_SCRATCH 0
+#define EN_SCR_PARAM_NURSE   1              /* EnemyParameterIndexGet takes it for ENEMY_KIND_NURSE too */
 typedef enum {                              /* one byte on the PS2 */
     EN_SCR_ANM_NT, EN_SCR_ANM_NT2, EN_SCR_ANM_NT3,                              /* 00 stands ("neutral") */
     EN_SCR_ANM_WLK, EN_SCR_ANM_WLKB, EN_SCR_ANM_WLKR, EN_SCR_ANM_WLKL, EN_SCR_ANM_WLKS,     /* 03 walks: forwards, back, right, left, to seize */
@@ -47,6 +50,9 @@ typedef enum {                              /* EnemyObjMode: what EnemyScratchAn
     EN_SCR_MODE_STOP,                       /* 3 */
     EN_SCR_MODE_FALL                        /* 4 tumbles down stairs */
 } EnemyScratchMode;
+/* EnemyScratchWork.falling_direction; added to an animation for the back (UPU, DNT1, ROTU, TDMU) it gives the one for the face */
+#define SCR_LIES_ON_BACK 0
+#define SCR_LIES_ON_FACE 1
 typedef struct {                            /* the invisible wall while the story plays: EnemyScratchMakeWall */
     float polywork[4][4];                   /* 00 */
     sgPolygon *poly;                        /* 40 */
@@ -57,7 +63,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     float timer;                            /* 10 seconds, for each step's own purpose */
     int down_count;                         /* 14 goes up by 1 when it gets up, then is halved if it had no health; the higher, the less health it gets back.
                                                0 when the sword is pulled out, or when a candle or the medallion strikes it down */
-    int falling_direction;                  /* 18 0: lies on its back, 1: on its face */
+    int falling_direction;                  /* 18 SCR_LIES_... */
     int on_attack;                          /* 1c its attack can hurt now */
     EnemyScratchMovePattern move_pattern;   /* 20 */
     int scratch_count;                      /* 24 these two for SCRATCH and SCRATCH2: how often it has jumped ... */

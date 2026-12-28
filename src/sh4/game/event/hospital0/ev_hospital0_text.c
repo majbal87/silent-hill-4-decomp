@@ -7,11 +7,11 @@ _EventDriver ev_hospital0_hs07_157 = EV_TEXT(157, MsgHospital0_157);
 _EventDriver ev_hospital0_hs09_158 = EV_TEXT(158, MsgHospital0_158);
 _EventDriver ev_hospital0_fr32_open_eileen_room = {
     0, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgHospital0_161e2, ITEM_KEY_OF_SICKROOM, 2126 }
+    { (int)MsgHospital0_161e2, ITEM_KEY_OF_SICKROOM, EVENT_HS_DOOR10_UNLOCKED }
 };
 _EventDriver ev_hospital0_hs04_170 = {
     170, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgHospital0_442_03, ITEM_SMALL_KEY, 1317 }
+    { (int)MsgHospital0_442_03, ITEM_SMALL_KEY, EVENT_HS_DOOR34_UNLOCKED }
 };
 _EventDriver ev_hospital0_hs34_1201 = EV_TEXT(0, MsgHospital0_1201);
 _EventDriver ev_hospital0_msg_1202_01 = {
@@ -59,6 +59,6 @@ _EventDriver ev_hospital0_msg_1207_23 = EV_TEXT(0, MsgHospital0_1207_23);
 // PC 0x004e4870
 static int ev_hospital0_msg_1202_01_end(sfObj *obj)
 {
-    miscMapDoorSetHistory(gamew.stage, 99, DOOR_HISTORY_LOCKED);
+    miscMapDoorSetHistory(gamew.stage, HS_MAP_DOOR_LIFT, DOOR_HISTORY_LOCKED);
     return 1;
 }

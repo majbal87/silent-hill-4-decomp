@@ -405,7 +405,7 @@ void EnemyParticleSparkMove(EnemyParticle *pp)
         pps->anime_count -= 1.0f / 15.0f;
         pps->anime++;
     }
-    if (pps->anime >= 7) {
+    if (pps->anime >= 7) {                  /* the last picture, which fades */
         pps->anime = 7;
         pps->transparency += 2.0f * dt;
         if (pps->transparency >= 1.0f) EnemyParticleSparkDestruct(pp);

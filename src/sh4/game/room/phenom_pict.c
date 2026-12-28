@@ -1,13 +1,15 @@
 /* sh4/game/room/phenom_pict.c: the haunted picture of the bedroom: it grows clearer and paler on the wall again and again, with a sound each time it
-   begins to grow clearer. While the phenomenon is strong the picture is never quite gone.
-
-   Its steps are spread over two functions: 0 and 1, the beginning, are in PhenomPictMain; 2 (clearer) and 3 (paler) in PhenomPictDraw. */
+   begins to grow clearer. While the phenomenon is strong the picture is never quite gone. */
 #include "game_room.h"
 #include "pc_d3d.h"
 #include "sg_terender.h"
 #include <d3d8.h>
 
 #define SE_PICT 0xc360
+/* the steps after PHENOM_STEP_BEGIN. PICT_STEP_START is in PhenomPictMain, as the beginning; the other two are in PhenomPictDraw */
+#define PICT_STEP_START         1
+#define PICT_STEP_CLEARER       2
+#define PICT_STEP_PALER         3
 
 // PC 0x00549910
 static void PhenomPictDraw(sfObj *obj)
@@ -21,11 +23,11 @@ static void PhenomPictDraw(sfObj *obj)
     if (pptr->stat == PHENOM_STAT_ON) {
         /* how solid it is, up to 128: by its strength, and up to 64 more in turn. The timer moves in one frame of four, at random */
         alpha = level * 128 / 10000 - 32;
-        if (obj->step == 2) {
+        if (obj->step == PICT_STEP_CLEARER) {
             if ((sgMathRandI() & 3) < 1) ppptr->timer++;
             alpha += ppptr->timer;
             if (ppptr->timer >= 64) obj->step++;
-        } else if (obj->step == 3) {
+        } else if (obj->step == PICT_STEP_PALER) {
             if ((sgMathRandI() & 3) < 1) ppptr->timer--;
             alpha += ppptr->timer;
             if (ppptr->timer <= 0) {
@@ -56,10 +58,10 @@ static void PhenomPictMain(sfObj *obj)
     switch (pptr->stat) {
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             if (ppptr->timer++ >= 4) obj->step++;
             break;
-        case 1:
+        case PICT_STEP_START:
             PhenomCallNormalSound(SE_PICT, ppptr->pos0);
             ppptr->timer = 0;
             obj->step++;
@@ -67,7 +69,7 @@ static void PhenomPictMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         break;
     }
 }

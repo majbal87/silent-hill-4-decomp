@@ -1,5 +1,5 @@
 /* sh4/game/event/water0/ev_water0_feel.c: a dark cell of the water prison, and someone who is not there: he walks on a circle round the middle of
-   the tower, a light there throws his shadow into the cell, he yawns, coughs... The first time (event flag 724 is off) he begins with his shadow.
+   the tower, a light there throws his shadow into the cell, he yawns, coughs... The first time (EVENT_MZ_FEEL_OVER is off) he begins with his shadow.
    ev_water0_okimono.c uses the two functions for the angle and the volume of a sound too.
    Not on the PC under its own name (one of many functions that return 1): ev_water0_deserted_feel_draw. */
 #include "ev_water0.h"
@@ -11,6 +11,15 @@
 #include "sys_sound.h"
 
 #define MZ_STEP_SE 50607                        /* a step */
+#define SD_YAWN 20117                           /* the sounds he makes, one for each function man_... below, whose names say what they are */
+#define SD_MOVE_CHAIR 20118
+#define SD_CLATTER 20119
+#define SD_DROP_CAN 20120
+#define SD_DROP_WEIGHT 20121
+#define SD_DROP_PEN 20122
+#define SD_COUGH_1 20123
+#define SD_COUGH_2 20124
+#define SD_SPIT 20125
 #define SHADOW_FILE(n) (0xf000f1ce + ((n) << 16))
 
 /* the angle of a place as the camera hears it: 0 in front */
@@ -109,7 +118,7 @@ static float CloseToTargetAngle(float base, float target, float limit)
 typedef struct {
     sgVec4 pos;                                 /* 00 */
     int step;                                   /* 10 what he does: place in man_func */
-    int step_s;                                 /* 14 */
+    int step_s;                                 /* 14 MAN_SUB_BEGIN, then MAN_..._... */
     int prev_step;                              /* 18 */
     int dir;                                    /* 1c 1, -1: which way he walks */
     int timer;                                  /* 20 frames */
@@ -127,6 +136,19 @@ typedef struct {                                /* behind sfObj.work_pt0 */
     FeelMan man;                                /* 140 */
 } FeelWork;                                     /* 0x180 bytes */
 #define N_MAN_FUNC 11
+#define MAN_STEP_IDLE 0                         /* FeelMan.step: a place in man_func. He begins with one of these two (man_init) */
+#define MAN_STEP_CHECKING 2
+/* FeelMan.step_s: the first step of each function, then its others */
+#define MAN_SUB_BEGIN 0
+#define MAN_IDLE_WAIT 1
+#define MAN_AROUND_WALK 1
+#define MAN_AROUND_TO_TARGET 2
+#define MAN_CHECKING_COME 1                     /* to the light ... */
+#define MAN_CHECKING_STAND 2                    /* ... stands there ... */
+#define MAN_CHECKING_LEAVE 3                    /* ... and goes off */
+#define MAN_SOUND_BEFORE 1                      /* man_general and man_cough: nothing yet */
+#define MAN_SOUND_CALL 2
+#define MAN_SOUND_AFTER 3                       /* nothing any more */
 static const float probability[N_MAN_FUNC] = { 0.1f, 0.2f, 0.3f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
 static const sgVec4 base_pos = { 0.0f, 0.0f, -1000.0f, 0.0f };
 
@@ -156,14 +178,14 @@ static void man_init(FeelMan *man, int pos_no)
     sgQuatFromAxisAngle(rot, sg_vector_unit_y, rad);
     sgQuatMulVector(pos, rot, (float *)base_pos);
     sgVectorCopy(man->pos, pos);
-    if (!EVENT_FLAG_CHECK(724)) {
-        man->step = 2;
-        man->step_s = 0;
-        man->prev_step = 2;
+    if (!EVENT_FLAG_CHECK(EVENT_MZ_FEEL_OVER)) {
+        man->step = MAN_STEP_CHECKING;
+        man->step_s = MAN_SUB_BEGIN;
+        man->prev_step = MAN_STEP_CHECKING;
     } else {
-        man->step = 0;
-        man->step_s = 0;
-        man->prev_step = 0;
+        man->step = MAN_STEP_IDLE;
+        man->step_s = MAN_SUB_BEGIN;
+        man->prev_step = MAN_STEP_IDLE;
     }
     man->dir = 1;
     man->timer = 0;
@@ -179,11 +201,11 @@ static int man_idle(FeelMan *man)
 
     man->is_shadow_ok = 0;
     switch (man->step_s) {
-    case 0:
+    case MAN_SUB_BEGIN:
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5) + sfSysEnvFPS() * 5;
         man->step_s++;
     /* fall through */
-    case 1:
+    case MAN_IDLE_WAIT:
         if (--man->timer <= 0) rtv = 1;
         break;
     }
@@ -200,13 +222,13 @@ static int man_around(FeelMan *man)
 
     man->is_shadow_ok = 0;
     switch (man->step_s) {
-    case 0:
+    case MAN_SUB_BEGIN:
         man->foot_timer = 0;
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5 * 2) + sfSysEnvFPS() * 5;
         man->dir = sgMathRandI() & 1 ? -1 : 1;
         man->step_s++;
     /* fall through */
-    case 1:
+    case MAN_AROUND_WALK:
         rad_add = PI2 / (sfSysEnvFPS() * 60.0f);
         man->rad += rad_add * man->dir;
         if (man->rad > PI2) man->rad -= PI2;
@@ -215,7 +237,7 @@ static int man_around(FeelMan *man)
         sgQuatMulVector(man->pos, rot, (float *)base_pos);
         if (--man->timer <= 0) rtv = 1;
         break;
-    case 2:                                     /* never reached */
+    case MAN_AROUND_TO_TARGET:                  /* never reached */
         man->rad = CloseToTargetAngle(man->rad, man->target_rad, RAD(1.875f));
         if (man->rad < 0.0f) man->rad += PI2;
         if (sgMathAbsF(man->rad - man->target_rad) < 1.0f / 65536.0f) rtv = 1;
@@ -242,7 +264,7 @@ static int man_checking(FeelMan *man)
     interval = sfSysEnvFPS();
     man->is_shadow_ok = 1;
     switch (man->step_s) {
-    case 0:
+    case MAN_SUB_BEGIN:
         scene = gamew.scene;
         floor = GameWaterPrisonSceneToFloor(scene);
         pos_no = GameWaterSceneToPos(floor, scene);
@@ -255,21 +277,21 @@ static int man_checking(FeelMan *man)
         man->dir = sgMathRandI() & 1 ? -1 : 1;
         man->step_s++;
     /* fall through */
-    case 1:
+    case MAN_CHECKING_COME:
         interval = sfSysEnvFPS() / 2;
         man->rad = CloseToTargetAngle(man->rad, man->target_rad, RAD(2.8125f));
         if (man->rad < 0.0f) man->rad += PI2;
         if (sgMathAbsF(man->rad - man->target_rad) < 1.0f / 65536.0f) man->step_s++;
         break;
-    case 2:
+    case MAN_CHECKING_STAND:
         if (--man->timer <= 0) {
             man->target_rad += man->dir * RAD(120.0f);
             if (man->target_rad > PI2) man->target_rad -= PI2;
             if (man->target_rad < 0.0f) man->target_rad += PI2;
-            man->step_s = 3;
+            man->step_s = MAN_CHECKING_LEAVE;
         }
         break;
-    case 3:
+    case MAN_CHECKING_LEAVE:
         man->rad = CloseToTargetAngle(man->rad, man->target_rad, RAD(1.875f));
         if (man->rad < 0.0f) man->rad += PI2;
         if (sgMathEqualF(man->rad, man->target_rad)) rtv = 1;
@@ -290,19 +312,19 @@ static int man_general(FeelMan *man, int se_no)
 
     man->is_shadow_ok = 0;
     switch (man->step_s) {
-    case 0:
+    case MAN_SUB_BEGIN:
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5);
         man->step_s++;
     /* fall through */
-    case 1:
+    case MAN_SOUND_BEFORE:
         if (--man->timer <= 0) man->step_s++;
         break;
-    case 2:
+    case MAN_SOUND_CALL:
         MzEvSoundCall(se_no, man->pos);
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5) + sfSysEnvFPS() * 5;
         man->step_s++;
     /* fall through */
-    case 3:
+    case MAN_SOUND_AFTER:
         if (--man->timer <= 0) rtv = 1;
         break;
     }
@@ -310,17 +332,17 @@ static int man_general(FeelMan *man, int se_no)
 }
 
 // PC 0x004ea270
-static int man_yawn(FeelMan *man) { return man_general(man, 20117); }
+static int man_yawn(FeelMan *man) { return man_general(man, SD_YAWN); }
 // PC 0x004ea290
-static int man_move_chair(FeelMan *man) { return man_general(man, 20118); }
+static int man_move_chair(FeelMan *man) { return man_general(man, SD_MOVE_CHAIR); }
 // PC 0x004ea2b0
-static int man_clatter(FeelMan *man) { return man_general(man, 20119); }
+static int man_clatter(FeelMan *man) { return man_general(man, SD_CLATTER); }
 // PC 0x004ea2d0
-static int man_drop_can(FeelMan *man) { return man_general(man, 20120); }
+static int man_drop_can(FeelMan *man) { return man_general(man, SD_DROP_CAN); }
 // PC 0x004ea2f0
-static int man_drop_weight(FeelMan *man) { return man_general(man, 20121); }
+static int man_drop_weight(FeelMan *man) { return man_general(man, SD_DROP_WEIGHT); }
 // PC 0x004ea310
-static int man_drop_pen(FeelMan *man) { return man_general(man, 20122); }
+static int man_drop_pen(FeelMan *man) { return man_general(man, SD_DROP_PEN); }
 
 /* one of two coughs */
 // PC 0x004ea330
@@ -330,20 +352,20 @@ static int man_cough(FeelMan *man)
 
     man->is_shadow_ok = 0;
     switch (man->step_s) {
-    case 0:
+    case MAN_SUB_BEGIN:
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5);
         man->step_s++;
     /* fall through */
-    case 1:
+    case MAN_SOUND_BEFORE:
         if (--man->timer <= 0) man->step_s++;
         break;
-    case 2:
-        if (sgMathRandI() & 1) MzEvSoundCall(20123, man->pos);
-        else MzEvSoundCall(20124, man->pos);
+    case MAN_SOUND_CALL:
+        if (sgMathRandI() & 1) MzEvSoundCall(SD_COUGH_1, man->pos);
+        else MzEvSoundCall(SD_COUGH_2, man->pos);
         man->timer = sgMathRandI() % (sfSysEnvFPS() * 5) + sfSysEnvFPS() * 5;
         man->step_s++;
     /* fall through */
-    case 3:
+    case MAN_SOUND_AFTER:
         if (--man->timer <= 0) rtv = 1;
         break;
     }
@@ -351,7 +373,7 @@ static int man_cough(FeelMan *man)
 }
 
 // PC 0x004ea410
-static int man_spit(FeelMan *man) { return man_general(man, 20125); }
+static int man_spit(FeelMan *man) { return man_general(man, SD_SPIT); }
 
 /* When one thing is over, the next is chosen at random. If it is the one before the last, the next in the list is taken instead.
    BUG (original), surely: the last one is not excluded, so the same thing can come twice running. */
@@ -375,7 +397,7 @@ static void man_exec(FeelMan *man)
                 if (step == man->prev_step) step = (step + 1) % N_MAN_FUNC;
                 man->prev_step = man->step;
                 man->step = step;
-                man->step_s = 0;
+                man->step_s = MAN_SUB_BEGIN;
                 break;
             }
             step = (step + 1) % N_MAN_FUNC;
@@ -399,6 +421,9 @@ static void shadow_model_trans(FeelWork *wk)
 }
 
 /* ---- the event */
+
+#define FEEL_STEP_BEGIN 0                       /* sfObj.step: makes the shadow */
+#define FEEL_STEP_RUN 1
 
 // PC 0x004ea550
 static int ev_water0_deserted_feel_trgchk() { return !GameWaterIsBright(gamew.scene); }
@@ -465,12 +490,12 @@ static int ev_water0_deserted_feel_exec(sfObj *obj)
     wk = (FeelWork *)obj->work_pt0;
     if (wk) {
         switch (obj->step) {
-        case 0:
+        case FEEL_STEP_BEGIN:
             shadow_model_init(wk);
             GameObjEntryCharacter(obj, &wk->chara);
             obj->step++;
             break;
-        case 1:
+        case FEEL_STEP_RUN:
             man_exec(&wk->man);
             if (is_shadow_range(&wk->man)) shadow_model_trans(wk);
             break;
@@ -490,7 +515,7 @@ static int ev_water0_deserted_feel_end(sfObj *obj)
         sfCharacterDestruct(&wk->chara);
         GameObjEntryCharacter(obj, 0);
     }
-    EVENT_FLAG_ON(724);
+    EVENT_FLAG_ON(EVENT_MZ_FEEL_OVER);
     return 1;
 }
 _EventDriver ev_water0_deserted_feel = {

@@ -29,6 +29,22 @@ enum { SE_CURSOR = 0x9c9b, SE_MEDALLION_BREAK = 0x9cca, SE_MEDALLION = 0xa881 };
 #define HIDDEN_FADING 1
 #define HIDDEN_GONE   3
 
+/* MiscItemMenu.sub_step, in ITEMMENU_ADD */
+#define ADD_STEP_ROOM     0                     /* the others make room */
+#define ADD_STEP_ROOM_END 1
+#define ADD_STEP_DOWN     2                     /* it comes down */
+/* in ITEMMENU_USE */
+#define USE_STEP_RISE  0                        /* the item rises and fades */
+#define USE_STEP_CLOSE 1                        /* the others close the gap */
+/* in ITEMMENU_ROB */
+#define ROB_STEP_RISE   0
+#define ROB_STEP_CURSOR 1                       /* the cursor stays on its item */
+#define ROB_STEP_CLOSE  2
+/* in ITEMMENU_BOX_DEL */
+#define BOX_DEL_STEP_INIT  0
+#define BOX_DEL_STEP_RISE  1
+#define BOX_DEL_STEP_CLOSE 2
+
 /* Times. frames(f): the number of frames that take as long as f frames at 30 a second; the PC always runs at 30, so it is f.
    slide...: cnt has reached the end of the first or the second half of a movement. hide...: hide_timer and the five seconds after which the menu
    fades; hideAfter is how long it has been fading. MATCH: small functions, not macros (docs/evidence.md) */
@@ -180,7 +196,7 @@ static void ReflectWeapons(MiscItemIcon *iwk, GameItem kind)
         { ITEM_PITCHING_WEDGE, ITEM_PITCHING_WEDGE_BROKEN }, { ITEM_SAND_WEDGE, ITEM_SAND_WEDGE_BROKEN },
         { ITEM_PUTTER, ITEM_PUTTER_BROKEN },
     };
-    GameItem weapon = player_ext_info[0].weapon_kind;
+    GameItem weapon = player_ext_info[PLAYER_HENRY].weapon_kind;
     int i;
 
     if (gamew.stage != GAME_STAGE_3LDK) {
@@ -509,9 +525,9 @@ void miscItemmenuHandle(void)
     item_menu.cur_id = sfMenuGetId(&item_menu.mng);
 }
 
-/* The items behind start_index move by one place. dir 0: to the left, the item at start_index has gone; 1: to the right, a new one is in the list at
-   start_index and gets room. The icon at start_index itself is not seen meanwhile. Returns 1 when they have arrived, 0 before, -1 if there is no such
-   place. */
+/* The items behind start_index move by one place. dir ITEMMENU_SLIDE_CLOSE: to the left, the item at start_index has gone; ITEMMENU_SLIDE_ROOM: to
+   the right, a new one is in the list at start_index and gets room. The icon at start_index itself is not seen meanwhile. Returns 1 when they have
+   arrived, 0 before, -1 if there is no such place. */
 // PC 0x00515500
 int miscItemmenuSlide(int start_index, int dir, int cur_cnt, int max_cnt)
 {
@@ -524,7 +540,7 @@ int miscItemmenuSlide(int start_index, int dir, int cur_cnt, int max_cnt)
     if (start_index < 0 || start_index >= ITEMMENU_NUM) return -1;
     iwk = &item_menu.items[start_index];
     for (i = start_index; i < ITEMMENU_NUM; i++) {
-        if (dir == 0) {
+        if (dir == ITEMMENU_SLIDE_CLOSE) {
             if (i == start_index) {
                 src_x = ICON_X(ITEMMENU_NUM);
                 dst_x = ICON_X(ITEMMENU_NUM - 1);
@@ -555,7 +571,7 @@ int miscItemmenuSlide(int start_index, int dir, int cur_cnt, int max_cnt)
     }
 
     if (cur_cnt >= max_cnt) {
-        if (dir == 0) {                         /* both branches are the same */
+        if (dir == ITEMMENU_SLIDE_CLOSE) {      /* both branches are the same */
             int x, y;
             iwk = &item_menu.items[start_index];
             x = ICON_X(start_index);
@@ -705,15 +721,15 @@ static int miscItemmenuUpdate_Add(MiscItemMenu *menu)
     unsigned int col;
 
     switch (menu->sub_step) {
-    case 0:                                     /* the others make room */
+    case ADD_STEP_ROOM:                         /* the others make room */
         iwk = &menu->items[add_index];
         iconFlagOff(iwk, ITEM_ICON_DISP);
-        if (miscItemmenuSlide(add_index, 1, menuTimer(menu), frames(SLIDE_TIME))) menu->sub_step++;
+        if (miscItemmenuSlide(add_index, ITEMMENU_SLIDE_ROOM, menuTimer(menu), frames(SLIDE_TIME))) menu->sub_step++;
         break;
-    case 1:
-        menu->sub_step = 2;
+    case ADD_STEP_ROOM_END:
+        menu->sub_step = ADD_STEP_DOWN;
     /* fall through */
-    case 2:                                     /* it comes down */
+    case ADD_STEP_DOWN:                         /* it comes down */
         ratio = get_ratio(framesAfter(menu->timer, SLIDE_TIME), frames(SLIDE_TIME));
         iwk = &menu->items[add_index];
         x = ICON_X(add_index);
@@ -747,7 +763,7 @@ static int miscItemmenuUpdate_Use(MiscItemMenu *menu)
     unsigned int col;
 
     switch (menu->sub_step) {
-    case 0:                                     /* it rises */
+    case USE_STEP_RISE:                         /* it rises */
         iwk = &menu->items[use_index];
         ratio = get_ratio(menu->timer, frames(SLIDE_TIME));
         iconSetNumber(iwk, -1);
@@ -765,9 +781,9 @@ static int miscItemmenuUpdate_Use(MiscItemMenu *menu)
             menu->sub_step++;
         }
         break;
-    case 1:                                     /* the gap closes */
+    case USE_STEP_CLOSE:                        /* the gap closes */
         cnt -= frames(SLIDE_TIME);
-        rtv = miscItemmenuSlide(use_index, 0, cnt, frames(SLIDE_TIME));
+        rtv = miscItemmenuSlide(use_index, ITEMMENU_SLIDE_CLOSE, cnt, frames(SLIDE_TIME));
         break;
     }
     if (rtv) {
@@ -791,7 +807,7 @@ static int miscItemmenuUpdate_Rob(MiscItemMenu *menu)
     unsigned int col;
 
     switch (menu->sub_step) {
-    case 0:                                     /* it rises */
+    case ROB_STEP_RISE:                         /* it rises */
         iwk = &menu->items[use_index];
         ratio = get_ratio(menu->timer, frames(SLIDE_TIME));
         iconSetNumber(iwk, -1);
@@ -807,15 +823,15 @@ static int miscItemmenuUpdate_Rob(MiscItemMenu *menu)
             menu->sub_step++;
         }
         break;
-    case 1: {
+    case ROB_STEP_CURSOR: {
         int cursor_id = sfMenuGetId(&menu->mng);
         if (cursor_id > menu->item_index) sfMenuSetCurSelId(&menu->mng, cursor_id - 1);
         menu->sub_step++;
         }
     /* fall through */
-    case 2:                                     /* the gap closes */
+    case ROB_STEP_CLOSE:                        /* the gap closes */
         cnt -= frames(SLIDE_TIME);
-        rtv = miscItemmenuSlide(use_index, 0, cnt, frames(SLIDE_TIME));
+        rtv = miscItemmenuSlide(use_index, ITEMMENU_SLIDE_CLOSE, cnt, frames(SLIDE_TIME));
         break;
     }
     if (rtv) {
@@ -869,7 +885,7 @@ static int miscItemmenuUpdate_BoxAdd(MiscItemMenu *menu)
 {
     int add_index = menu->item_index;
     if (miscItemBoxIsBoxToMenuEnd()) return 1;
-    if (miscItemmenuSlide_box(add_index, 1, menuTimer(menu), frames(SLIDE_TIME))) menu->item_index = -1;
+    if (miscItemmenuSlide_box(add_index, ITEMMENU_SLIDE_ROOM, menuTimer(menu), frames(SLIDE_TIME))) menu->item_index = -1;
     return 0;
 }
 
@@ -888,11 +904,11 @@ static int miscItemmenuUpdate_BoxDel(void)
     unsigned int col;
 
     switch (p_menu->sub_step) {
-    case 0:
+    case BOX_DEL_STEP_INIT:
         durability = p_menu->items[use_index].durability;
-        p_menu->sub_step = 1;
+        p_menu->sub_step = BOX_DEL_STEP_RISE;
     /* fall through */
-    case 1:                                     /* it rises */
+    case BOX_DEL_STEP_RISE:                     /* it rises */
         iwk = &p_menu->items[use_index];
         ratio = get_ratio(p_menu->timer, frames(SLIDE_TIME));
         iconSetKind(iwk, p_menu->used_item_kind);
@@ -912,8 +928,8 @@ static int miscItemmenuUpdate_BoxDel(void)
             p_menu->sub_step++;
         }
         break;
-    case 2:                                     /* the gap closes */
-        miscItemmenuSlide(use_index, 0, framesAfter(p_menu->timer, SLIDE_TIME), frames(SLIDE_TIME));
+    case BOX_DEL_STEP_CLOSE:                    /* the gap closes */
+        miscItemmenuSlide(use_index, ITEMMENU_SLIDE_CLOSE, framesAfter(p_menu->timer, SLIDE_TIME), frames(SLIDE_TIME));
         break;
     }
     if (slideOver(p_menu->timer)) {
@@ -935,17 +951,17 @@ static void miscItemmenuDrawUpdate(MiscItemMenu *menu)
     switch (menu->flag) {
     case ITEMMENU_ADD:
         menu->step = ITEMMENU_ADD;
-        menu->sub_step = 0;
+        menu->sub_step = ADD_STEP_ROOM;
         break;
     case ITEMMENU_USE:
         miscItemmenuSetIcons_at_ItemErase(menu->item_index, menu->used_item_kind);
         menu->step = ITEMMENU_USE;
-        menu->sub_step = 0;
+        menu->sub_step = USE_STEP_RISE;
         break;
     case ITEMMENU_ROB:
         miscItemmenuSetIcons_at_ItemErase(menu->item_index, menu->used_item_kind);
         menu->step = ITEMMENU_ROB;
-        menu->sub_step = 0;
+        menu->sub_step = ROB_STEP_RISE;
         break;
     case ITEMMENU_BOX_ADD:
         menu->step = ITEMMENU_BOX_ADD;
@@ -953,7 +969,7 @@ static void miscItemmenuDrawUpdate(MiscItemMenu *menu)
         break;
     case ITEMMENU_BOX_DEL:
         menu->step = ITEMMENU_BOX_DEL;
-        menu->sub_step = 0;
+        menu->sub_step = BOX_DEL_STEP_INIT;
         break;
     }
     if (menu->flag) menu->flag = 0;
@@ -1093,7 +1109,7 @@ void miscItemmenuUpdate_Box(void)
     GameItem kind;
 
     miscItemmenuUpdate0();
-    if (miscItemBoxGetActive() == 1) kind = GameItemPossessionKind(item_menu.cur_id);
+    if (miscItemBoxGetActive() == ACTIVE_MENU) kind = GameItemPossessionKind(item_menu.cur_id);
     else kind = miscItemBoxGetKind();
     miscCursorSetColor(GetAttrCol(GameItemGetAttr(kind)));
     miscItemmenuDrawUpdate(&item_menu);
@@ -1195,7 +1211,7 @@ void miscItemmenuEquipSaintMedallion(int menu_id)
 }
 
 // PC 0x00516d10
-GameItem miscItemmenuGetEquipWeaponKind(void) { return player_ext_info[0].weapon_kind; }
+GameItem miscItemmenuGetEquipWeaponKind(void) { return player_ext_info[PLAYER_HENRY].weapon_kind; }
 
 /* Returns 0 if no explanation comes up for this item. */
 static int item_check_is_info_ok(GameItem kind)

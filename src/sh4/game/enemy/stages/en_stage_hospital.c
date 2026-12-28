@@ -1,6 +1,7 @@
 /* sh4/game/enemy/stages/en_stage_hospital.c: the hospital in answer to the questions of en_stage.c. What each question means stands there;
-   `scene` is the number in a scene's name. Scene 32 is the corridor with the 22 doors: the Wheelmen (en_wheel.c) open and close them. */
+   `scene` is the number in a scene's name. In the corridor with the 22 doors the Wheelmen (en_wheel.c) open and close them. */
 #include "enemy.h"
+#include "gamemain.h"           /* SCENE_... */
 #include "ev_hospital0.h"
 
 static EnemyAreaBox do_not_enter_hs04 = { -800.0f, -1000.0f, 2900.0f, 200.0f, 400.0f, 4000.0f };
@@ -14,7 +15,7 @@ int EnemyStageHospitalGetFloorNumber(int scene)
     int r = GHOST_FLOOR_NONE;
 
     switch (scene) {
-    case 1:
+    case SCENE_HS01_ARRIVAL:
     case 3:
     case 23:
     case 33:
@@ -50,7 +51,7 @@ EnemyAreaBox *EnemyStageHospitalDoNotEnterArea(int scene, int index)
     EnemyAreaBox *pa = 0;
 
     switch (scene) {
-    case 4:
+    case SCENE_HS04_LIFT:
         if (index == 0) pa = &do_not_enter_hs04;
         break;
     case 30:
@@ -75,7 +76,7 @@ int EnemyStageHospitalGetDoorNumber(int scene)
     int r = 0;
 
     switch (scene) {
-    case 32:
+    case SCENE_HS32_CORRIDOR:
         r = 22;
         break;
     }
@@ -86,7 +87,7 @@ int EnemyStageHospitalGetDoorNumber(int scene)
 void EnemyStageHospitalDoorOpen(int scene, int num)
 {
     switch (scene) {
-    case 32:
+    case SCENE_HS32_CORRIDOR:
         ev_hospital0_hs32_door_open(ev_hospital0_hs32_door_get_obj(num));
         break;
     }
@@ -96,7 +97,7 @@ void EnemyStageHospitalDoorOpen(int scene, int num)
 void EnemyStageHospitalDoorClose(int scene, int num)
 {
     switch (scene) {
-    case 32:
+    case SCENE_HS32_CORRIDOR:
         ev_hospital0_hs32_door_close(ev_hospital0_hs32_door_get_obj(num));
         break;
     }
@@ -108,7 +109,7 @@ int EnemyStageHospitalIsDoorOpen(int scene, int num)
     int r = 0;
 
     switch (scene) {
-    case 32:
+    case SCENE_HS32_CORRIDOR:
         r = ev_hospital0_hs32_is_door_open(ev_hospital0_hs32_door_get_obj(num));
         break;
     }
@@ -121,7 +122,7 @@ int EnemyStageHospitalIsDoorClose(int scene, int num)
     int r = 1;
 
     switch (scene) {
-    case 32:
+    case SCENE_HS32_CORRIDOR:
         r = ev_hospital0_hs32_is_door_close(ev_hospital0_hs32_door_get_obj(num));
         break;
     }

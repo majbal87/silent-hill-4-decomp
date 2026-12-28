@@ -16,6 +16,9 @@ typedef enum {
     EN_WHEEL_ANM_NT, EN_WHEEL_ANM_NT2, EN_WHEEL_ANM_NT3,            /* files: the figure in the chair moves */
     EN_WHEEL_ANM_RIGHTTURN, EN_WHEEL_ANM_LEFTTURN                   /* no files: turn_main turns the chair on the spot */
 } EnemyWheelAnime;
+#define WHEEL_TYPE_EMPTY 0                  /* EnemyObjType: an empty chair, without animations ... */
+#define WHEEL_TYPE_OCCUPIED 1               /* ... or one with somebody in it */
+#define WHEEL_NO_DOOR (-1)                  /* EnemyWheelWork.target_door */
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 target;                          /* 00 where it rolls to, or where it turns; a door's fourth number is its direction */
     sgVec4 wheel[4];                        /* 10 where the four wheels were in the last frame: the big ones left and right, then the small ones */
@@ -23,8 +26,8 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 shock;                           /* 90 the push of a hit; fades away */
     float target_dir;                       /* a0 the direction it rolls or turns to */
     int target_jc;                          /* a4 the junction it rolls to */
-    int target_door;                        /* a8 the door it goes to or comes from, or has turned back from; -1: none */
-    int anime_step;                         /* ac 1: turn_main has begun */
+    int target_door;                        /* a8 the door it goes to or comes from, or has turned back from, or WHEEL_NO_DOOR */
+    int anime_step;                         /* ac TURN_...: of turn_main */
     int jc_count;                           /* b0 junctions since it began to wander; from the 5th on it looks for a door at each */
     int on_attack;                          /* b4 so many frames it still hurts who touches it */
     float timer;                            /* b8 seconds */

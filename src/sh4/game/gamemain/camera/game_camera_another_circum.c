@@ -1,6 +1,6 @@
 /* sh4/game/gamemain/camera/game_camera_another_circum.c: a camera that goes along a circle, always the same way ahead of or behind the
    player, and looks at him. Scenes of the water prison and the spiral stairs have it. In CamMvCircumArg: Cam2PlayerArcDist: how far along
-   the circle; CamYMode 0: CamY is counted from the player, 1: from the world. */
+   the circle; CamYMode: CAM_Y_... */
 #include "game_camera.h"
 #include "camera_funcs.h"
 
@@ -12,6 +12,10 @@ typedef struct {
     int CalcOnlySubCounter;                     /* 28 frames to calculate at once after a jump */
 } CircumCamWork;                                /* 0x30 bytes */
 static CircumCamWork cirW;
+
+/* CamMvCircumArg.CamYMode: from where CamY is counted */
+#define CAM_Y_FROM_PLAYER 0
+#define CAM_Y_FROM_WORLD  1
 
 static void Circum_makeWatchTgtPos(float *WatchTgtPos, float WatchPlayerY, float *CircumCenterXZ, float WatchOfs2CenterDist, PlayerExtInfo *pPlayerIF);
 static void Circum_makeCamTgtPos(float *CamTgtPos, int Chg1FrameMode, float *CircumCenterXZ, float CircumRadius, float P2CArcDist, float CamYMode,
@@ -102,8 +106,8 @@ static void Circum_makeCamTgtPos(float *CamTgtPos, int Chg1FrameMode, float *Cir
     {
         int YMode;
         YMode = (int)CamYMode;
-        if (YMode == 0) CamTgtPos[1] = pPlayerIF->pos[1] + CamY;
-        else if (YMode == 1) CamTgtPos[1] = CamY;
+        if (YMode == CAM_Y_FROM_PLAYER) CamTgtPos[1] = pPlayerIF->pos[1] + CamY;
+        else if (YMode == CAM_Y_FROM_WORLD) CamTgtPos[1] = CamY;
     }
 }
 

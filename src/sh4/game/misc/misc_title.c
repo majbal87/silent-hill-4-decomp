@@ -25,7 +25,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define TITLE_TEX 0xf000f1e4                    /* 0 the background, 1 the letters and all other parts */
+#define TITLE_TEX 0xf000f1e4                    /* with these two pictures: */
+#define PICT_BG    0                            /* the background */
+#define PICT_PARTS 1                            /* the letters and all other parts */
 #define TITLE_BGM 0x274a
 #define PC_Y(y) ((y) * 480.0f / 448.0f)         /* a height of the PS2's picture in pixels of the PC's 480 */
 #define MENU_Y 226                              /* the menu's first line, and from line to line */
@@ -44,7 +46,33 @@ enum { SE_START = 0x9c47 };                     /* the game starts, or another l
 #define MIST_BEGIN 2                            /* the player has chosen: mist takes the place of the logo at once ... */
 #define MIST_BLOW  3                            /* ... which blows away */
 
-#define TITLE_STEP_FADE_OUT 100                 /* of TitleDrawMain */
+/* LogoParticle.step */
+#define CLOUD_WAIT 0                            /* part of the logo until its turn comes; the clouds that leak stay at 0 and are not asked */
+#define CLOUD_MOVE 1                            /* it flies off */
+
+/* the steps of TitleDrawMain */
+#define TITLE_STEP_LOAD      0
+#define TITLE_STEP_LOAD_WAIT 1
+#define TITLE_STEP_BLACK     2
+#define TITLE_STEP_SHOW      3
+#define TITLE_STEP_CHOSEN    4                  /* or the minute is over */
+#define TITLE_STEP_PROLOGUE  10                 /* never reached. A guess: it asks for is_prologue_end */
+#define TITLE_STEP_FADE_OUT  100
+#define TITLE_STEP_END       101
+
+/* the steps of misc_TitleHandle */
+#define MENU_STEP_INIT   0
+#define MENU_STEP_SELECT 1
+#define MENU_STEP_LEVEL  2                      /* the difficulties */
+
+/* lines of the menu: places in sel */
+#define LINE_NEW_GAME 0
+#define LINE_CONTINUE 1
+#define LINE_LOAD     2
+
+/* the steps in seq_tbl and in short_seq_tbl */
+#define SEQ_NUM       16
+#define SHORT_SEQ_NUM 8
 
 typedef struct { int mes_id, nextstep, is_debug_start, is_continue; } TitleSel;         /* nextstep: STEP_...; is_debug_start is not used */
 typedef struct { int level, mes_id; } LevelSel;
@@ -77,7 +105,7 @@ typedef struct {                                /* one cloud of mist */
     float scale;                                /* 34 */
     int timer;                                  /* 38 frames until it is gone; at first, for the whole logo, until it moves */
     float work;                                 /* 3c for the mist that leaks: the timer's first value. For the whole logo it is never read */
-    char step, s_step, is_alive;                /* 40 step 1: it moves (exec_mist); s_step is never read */
+    char step, s_step, is_alive;                /* 40 step: CLOUD_... (exec_mist); s_step is never read */
 } LogoParticle;                                 /* 0x44 bytes */
 
 static __inline int TIME(float frames) { return ftoi(frames * (sfSysEnvFPS() / 30.0f)); }
@@ -98,16 +126,18 @@ TitleSel sel[6] = {
     { 0x30, STEP_QUIT, 0, 0 },                  /* "Exit" */
     { 0 },
 };
-static const LevelSel level_menu[3] = { { 1, 0x4b }, { 2, 0x4c }, { 3, 0x4d } };        /* "Easy", "Normal", "Hard" */
+static const LevelSel level_menu[3] = {         /* "Easy", "Normal", "Hard" */
+    { GAME_LEVEL_EASY, 0x4b }, { GAME_LEVEL_NORMAL, 0x4c }, { GAME_LEVEL_HARD, 0x4d }
+};
 int menu_select = -1;                           /* the chosen line of the menu, or of the difficulties; -1: none */
 char pre_step = STEP_KONAMI_LOGO;               /* the step of the program that came before the title */
-int (*seq_tbl[16])() = {
+int (*seq_tbl[SEQ_NUM])() = {
     seq_draw_title_init, seq_draw_title_logo_fadein, seq_draw_title_logo_wait, seq_draw_title_logo_fadeout, seq_draw_title_black_wait,
     seq_draw_title_fadein, seq_draw_title_wait, seq_draw_title_title_logo_fadein, seq_draw_title_mes_fadein, seq_draw_title_mes_wait,
     seq_draw_title_image_comp, seq_draw_title_mes_focus_fadein, seq_draw_title_mes_comp, seq_draw_title_handling, seq_draw_title_logo_large,
     seq_draw_title_end,
 };
-int (*short_seq_tbl[8])() = {
+int (*short_seq_tbl[SHORT_SEQ_NUM])() = {
     short_seq_title_init, short_seq_title_fadein, seq_draw_title_image_comp, seq_draw_title_mes_focus_fadein, seq_draw_title_mes_comp,
     seq_draw_title_handling, seq_draw_title_logo_large, seq_draw_title_end,
 };
@@ -489,11 +519,11 @@ static void seq_force_set(void)
 {
     TitleParam *p = &param;
     int i;
-    int num = 16;
+    int num = SEQ_NUM;
 
     int (**f)() = seq_tbl;
     if (is_short_version) {
-        num = 8;
+        num = SHORT_SEQ_NUM;
         f = short_seq_tbl;
     }
     sfSysEnvSetBlurRatio(0.3f);
@@ -519,8 +549,8 @@ static void seq_force_end(void)
     TitleParam *p = &param;
 
     p->step_s = 0;
-    p->step = 7;
-    if (!is_short_version) p->step = 15;
+    p->step = SHORT_SEQ_NUM - 1;
+    if (!is_short_version) p->step = SEQ_NUM - 1;
     p->timer = 0;
     sfSysEnvSetBlurRatio(0.0f);
 }
@@ -601,7 +631,7 @@ static int misc_TitleHandle(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:                                     /* builds the menu */
+    case MENU_STEP_INIT:                        /* builds the menu */
         sfMenuConstruct(&menu_mng);
         for (i = 0; sel[i].mes_id; i++) {
             _sfMenuObjRect rect;
@@ -615,16 +645,16 @@ static int misc_TitleHandle(void)
            without a game in it (sfNMcGetOptionFlag); else the line of last time.
            This step also runs when the player comes back from the difficulties, so then the cursor can go from "New Game" to "Continue". */
         if (McIsContinueExist()) {
-            selected_id = 1;
+            selected_id = LINE_CONTINUE;
         } else if (sfNMcGetOptionFlag() == 1 && !load_first) {
-            selected_id = 2;
+            selected_id = LINE_LOAD;
             load_first = 1;
         }
         sfMenuSetCurSelId(&menu_mng, selected_id);
         menu_select = selected_id;
         sfStepUp();
         break;
-    case 1:                                     /* the menu */
+    case MENU_STEP_SELECT:                      /* the menu */
         if (is_seq_handle_ok()) {
             mouseShow();
             font_blink();
@@ -698,7 +728,7 @@ static int misc_TitleHandle(void)
             }
         }
         break;
-    case 2:                                     /* the difficulties */
+    case MENU_STEP_LEVEL:                       /* the difficulties */
         mouseShow();
         font_blink();
         level_sel = sfMenuGetId(&menu_mng);
@@ -712,10 +742,10 @@ static int misc_TitleHandle(void)
             }
         } else if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {        /* back to the menu */
             sfMenuDestruct(&menu_mng);
-            menu_select = 0;
+            menu_select = LINE_NEW_GAME;
             param.is_level_select = 0;
             sfSeSysCallEx(SE_CANCEL);
-            sfStepSet(0);
+            sfStepSet(MENU_STEP_INIT);
         } else if (mouseWheelUp() || mouseWheelDown() || (rep & (SF_PAD_UP | SF_PAD_DOWN))) {
             if (mouseWheelUp() || (rep & SF_PAD_UP)) {
                 cmd = SF_MENU_UP;
@@ -779,16 +809,16 @@ static void draw_black_bg(void)
 
 static __inline void draw_bg(void)
 {
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 0);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 0);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_BG);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_BG);
     miscMorphBgDraw(tex, cbp);
 }
 
 // PC 0x00529200
 static void draw_logo(void)
 {
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 1);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_PARTS);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_PARTS);
 
     sf2dSetTexData(&title_logo, SF_2D_QUAD, tex, 1, 0);
     sf2dSetClutData(&title_logo, SF_2D_QUAD, cbp, 0);
@@ -801,8 +831,8 @@ static void draw_logo(void)
 // PC 0x00529270
 static void draw_logo2_end(void)
 {
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 1);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_PARTS);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_PARTS);
     pcTexSet(tex, 0);
     pcTexSetClut(cbp, 0, 0);
     pcPrimDraw(ALPHA_MIX_80, PRIM_LOGO, TEST_ALL, 1, tex, -1.0f, -1.0f, 0, PC_Z_SHAPES, 1, PC_SPACE_640);
@@ -875,8 +905,8 @@ static void draw_large_logo(void)
     float scale;
     unsigned int col;
     sf2dQuad *img = &title_large_logo;
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 1);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_PARTS);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_PARTS);
     float s;
 
     sf2dSetTexData(img, SF_2D_QUAD, tex, 1, 0);
@@ -897,8 +927,8 @@ static void draw_large_logo(void)
 // PC 0x00529650
 static void draw_rights(void)
 {
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 1);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_PARTS);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_PARTS);
 
     pcTexSet(tex, 0);
     pcTexSetClut(cbp, 0, 0);
@@ -915,10 +945,10 @@ static void misc_TitleBaseDraw(void)
 {
     TitleParam *p = &param;
     int step = p->step;
-    int num = 16;
+    int num = SEQ_NUM;
     int ret;
 
-    if (is_short_version) num = 8;
+    if (is_short_version) num = SHORT_SEQ_NUM;
     if (step >= 0 && step < num) {
         if (is_short_version) ret = short_seq_tbl[step](p);
         else ret = seq_tbl[step](p);
@@ -996,19 +1026,19 @@ int TitleDrawMain(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:                                     /* loads the pictures */
+    case TITLE_STEP_LOAD:                       /* loads the pictures */
         draw_flag = 0;
         sfFileLoad(TITLE_TEX);
         sfStepUp();
     /* fall through */
-    case 1:
+    case TITLE_STEP_LOAD_WAIT:
         if (sfFileWait(1) == 1) {
             misc_TitleConstruct();
             fade_start(&fade_work, 128.0f, 2.0f, sfSysEnvFPS() * 60);
             sfStepUp();
         }
         break;
-    case 2:                                     /* About two seconds of black: nothing is drawn yet. A click or Enter ends them. */
+    case TITLE_STEP_BLACK:                      /* About two seconds of black: nothing is drawn yet. A click or Enter ends them. */
         if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER)) {
             fade_set_speed(&fade_work, 6.0f);
             fade_work.depth = 0.0f;
@@ -1020,7 +1050,7 @@ int TitleDrawMain(void)
             sfStepUp();
         }
         break;
-    case 3:                                     /* the title, until the player has chosen or the minute is over */
+    case TITLE_STEP_SHOW:                       /* the title, until the player has chosen or the minute is over */
         if (fade_work.wait) fade_work.wait--;
         if (mouseLeftPressed() || mouseRightPressed() || GamePadChkTrg(0, PC_KEY_ENTER) || GamePadChkTrg(0, KEY_CANCEL)) {
             if (!is_seq_handle_ok()) seq_force_set();
@@ -1045,13 +1075,13 @@ int TitleDrawMain(void)
             }
         }
         break;
-    case 4:                                     /* the music fades; both branches are the same */
+    case TITLE_STEP_CHOSEN:                     /* the music fades; both branches are the same */
         sfSdStop(TITLE_BGM, SD_FADE_0_5_SEC);
         param.is_bgm_ok = 0;
         if (next_step == STEP_GAME) sfStepSet(TITLE_STEP_FADE_OUT);
         else sfStepSet(TITLE_STEP_FADE_OUT);
         break;
-    case 10:                                    /* never reached */
+    case TITLE_STEP_PROLOGUE:                   /* never reached */
         if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER) || param.is_prologue_end) sfStepSet(TITLE_STEP_FADE_OUT);
         break;
     case TITLE_STEP_FADE_OUT:
@@ -1073,7 +1103,7 @@ int TitleDrawMain(void)
         }
         param.mes_alpha = 128.0f - fade_work.depth;             /* seen only before the film: after a choice the menu is gone already */
         break;
-    case TITLE_STEP_FADE_OUT + 1:               /* cleans up */
+    case TITLE_STEP_END:                        /* cleans up */
         lp_end();
         logo_particle_step = MIST_NONE;
         sfMenuDestruct(&menu_mng);
@@ -1265,7 +1295,7 @@ static void exec_mist(void)
     for (i = 0; i < 1024u; i++, p++) {
         if (*p && (*p)->is_alive) {
             int step = (*p)->step;
-            if (step == 0) {
+            if (step == CLOUD_WAIT) {
                 if ((*p)->timer <= 1) {
                     float rad = sgMathRandFs() * PI2;
                     float vx, vy, ax, ay;
@@ -1405,8 +1435,8 @@ void misc_TitleParticleDraw(void)
 {
     int i;
     LogoParticle **p = logo_particle;
-    sgTexData *tex = sf2dGetTex(TITLE_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(TITLE_TEX, 1);
+    sgTexData *tex = sf2dGetTex(TITLE_TEX, PICT_PARTS);
+    unsigned int cbp = sf2dGetCBP(TITLE_TEX, PICT_PARTS);
 
     pcTexSet(tex, 0);
     pcTexSetClut(cbp, 0, 0);

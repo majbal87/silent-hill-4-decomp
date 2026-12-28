@@ -21,6 +21,19 @@ static void GameStageEnd(void);
 #define STAGE_STEP_3LDK         1               /* the flat and the tunnel */
 #define STAGE_STEP_ANOTHERWORLD 2
 #define STAGE_STEP_END          3
+/* the steps of GameStageStart: how far the loading is */
+#define STAGE_START_INIT        0
+#define STAGE_START_PARTITION   1               /* until the music has faded out and the file with the stage's demos is named */
+#define STAGE_START_OVERLAY     2
+#define STAGE_START_FILES       3
+#define STAGE_START_FILES_WAIT  4
+#define STAGE_START_SOUND       5
+#define STAGE_START_SOUND_WAIT  6
+#define STAGE_START_DONE        7               /* all is there: the stage is set up */
+#define STAGE_START_NO_SAVE     0x20            /* never set */
+/* the steps of GameStageEnd */
+#define STAGE_END_FREE          0
+#define STAGE_END_GAME_OVER     1
 static void (*game_stage_func[5])(void) = { GameStageStart, Game3ldkMain, GameAnotherWorldMain, GameStageEnd, 0 };
 #include "stage_picture.h"                      /* ORDER: a table that nothing uses */
 static int stage_to_end;                        /* 1: the stage's function has finished */
@@ -36,8 +49,8 @@ static void GameStageInit(void)
     PlayerInitStage();
     CameraInit();
     GameObjSetInit(stage);                      /* the lists of the stage's objects */
-    if (!GameStageIsAnotherWorld(gamew.stage)) gamew.control = 0;
-    else gamew.control = 1;
+    if (!GameStageIsAnotherWorld(gamew.stage)) gamew.control = CONTROL_FLAT;
+    else gamew.control = CONTROL_ANOTHER_WORLD;
     miscMapMemoModeReset();
     EventStageInit();
     PlayerCandleEffectInit();
@@ -66,7 +79,7 @@ static void GameStageStart(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STAGE_START_INIT:
         if (gamew.load_stage_start) {           /* set in misc_title.c and save_main.c */
             RestoreSaveData();                  /* it sets gamew.next_stage too */
             if (gamew.load_stage_start == LOAD_START_CONTINUE) {
@@ -81,52 +94,52 @@ static void GameStageStart(void)
         GamePauseDisable();
         gamew.stage = gamew.next_stage;
         gamew.next_stage = GAME_STAGE_DUMMY;
-        sfFilterAutoFadeSetCurrent(0x80);       /* black */
+        sfFilterAutoFadeSetCurrent(FADE_MAX);
         NowLoadingByObj();
         adxFilePartitionChangeStart();
         sfStepUp();
         break;
-    case 0x20:                                  /* PC only: the same without a saved game. Never reached: nothing sets this step */
+    case STAGE_START_NO_SAVE:                   /* PC only: the same without a saved game. Never reached: nothing sets this step */
         GameWorkInitStage();
         GamePauseDisable();
         gamew.stage = gamew.next_stage;
         gamew.next_stage = GAME_STAGE_DUMMY;
-        sfFilterAutoFadeSetCurrent(0x80);
+        sfFilterAutoFadeSetCurrent(FADE_MAX);
         NowLoadingByObj();
         adxFilePartitionChangeStart();
-        sfStepSet(1);
+        sfStepSet(STAGE_START_PARTITION);
         break;
-    case 1:
+    case STAGE_START_PARTITION:
         if (!adxFilePartitionChange()) break;   /* the file with the stage's demos and their sound */
         SoftResetEnable();
         sfStepUp();
         /* fall through */
-    case 2:
+    case STAGE_START_OVERLAY:
         if (!GameOverlaySetStage(gamew.stage)) break;           /* the stage's part of the program; the PC loads none */
         sfStepUp();
         break;
-    case 3:
+    case STAGE_START_FILES:
         if (!GameOverlayWait()) break;
         GameFileLoadStage(gamew.stage);
         sfStepUp();
         break;
-    case 4:
+    case STAGE_START_FILES_WAIT:
         if (!sfFileWait(1)) break;
         sfStepUp();
         break;
-    case 5:
-        pcGameFilePreloadStage(gamew.stage);    /* and its sounds, up to step 7 */
+    case STAGE_START_SOUND:
+        pcGameFilePreloadStage(gamew.stage);    /* and its sounds, up to STAGE_START_DONE */
         sdSysStopSeq(1);
         SoftResetDisable();
         sfSoundDataStageSet();
         sfStepUp();
         break;
-    case 6:
+    case STAGE_START_SOUND_WAIT:
         if (!sfSoundDataSetEndCheck()) break;
         soundSystemToolDataUpdate();
         sfStepUp();
         break;
-    case 7:
+    case STAGE_START_DONE:
         if (!soundSystemToolDataUpdateWait()) break;
         SoftResetEnable();
         GameStageInit();
@@ -146,7 +159,7 @@ static void GameStageEnd(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STAGE_END_FREE:
         GameFileFreeStage();
         sfLightRemoveAll();
         if (!gamew.gameover) {
@@ -156,7 +169,7 @@ static void GameStageEnd(void)
         }
         sfStepUp();
         break;
-    case 1:
+    case STAGE_END_GAME_OVER:
         gamew.gameover_ok = 1;                  /* GamePlay (game.c) goes on with GameOver */
         break;
     }

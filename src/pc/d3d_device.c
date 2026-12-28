@@ -57,17 +57,17 @@ static UINT d3dListModes(IDirect3D8 *d3d)
     UINT best_w = 0, best_rate = 0;
 #ifdef GOG_EDITS                        /* pictures up to 3840 wide. The second line never counts: nobody asks for the card's memory any more (checkSpec) */
     UINT limit = 3840;
-    if (video_memory > 0x7b00000) limit = 3904;
+    if (video_memory > 123 * 1024 * 1024) limit = 3904;
 #else
-    UINT limit = 0x400;
+    UINT limit = 1024;
 
-    if (video_memory > 0x3b00000) limit = 0x500;
-    if (video_memory > 0x7b00000) limit = 0x640;
+    if (video_memory > 59 * 1024 * 1024) limit = 1280;
+    if (video_memory > 123 * 1024 * 1024) limit = 1600;
 #endif
     if (d3d) {
-        n = IDirect3D8_GetAdapterModeCount(d3d, 0);
+        n = IDirect3D8_GetAdapterModeCount(d3d, D3DADAPTER_DEFAULT);
         for (i = 0; i < n; i++) {
-            if (FAILED(IDirect3D8_EnumAdapterModes(d3d, 0, i, &mode))) continue;
+            if (FAILED(IDirect3D8_EnumAdapterModes(d3d, D3DADAPTER_DEFAULT, i, &mode))) continue;
             if (mode.Width / 4 != mode.Height / 3) continue;
             if (mode.Width > limit) continue;
             if (n_modes < 255) {
@@ -178,7 +178,7 @@ HRESULT d3dReset(int force)
     hr = IDirect3DDevice8_GetDirect3D(d3d_device, &d3d);
     if (FAILED(hr)) return hr;
     IDirect3D8_Release(d3d);                /* d3dStart's own reference keeps it alive */
-    hr = IDirect3D8_GetAdapterDisplayMode(d3d, 0, &mode);
+    hr = IDirect3D8_GetAdapterDisplayMode(d3d, D3DADAPTER_DEFAULT, &mode);
     if (FAILED(hr)) return hr;
     soundStopForDevice();                       /* single sounds end here; see SoundEngine::stopForDevice */
 
@@ -279,14 +279,14 @@ HRESULT d3dStart(void)
         if (hr != D3D_OK) return hr;
         ids[i] = id;
     }
-    IDirect3D8_GetDeviceCaps(d3d, 0, D3DDEVTYPE_HAL, &caps);
+    IDirect3D8_GetDeviceCaps(d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     if (!(caps.Caps2 & D3DCAPS2_CANRENDERWINDOWED)) d3d_fullscreen = 1;
-    IDirect3D8_CheckDeviceFormat(d3d, 0, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT1);
-    IDirect3D8_CheckDeviceFormat(d3d, 0, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT3);
-    IDirect3D8_CheckDeviceFormat(d3d, 0, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT5);
+    IDirect3D8_CheckDeviceFormat(d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT1);
+    IDirect3D8_CheckDeviceFormat(d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT3);
+    IDirect3D8_CheckDeviceFormat(d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, D3DFMT_A8R8G8B8, 0, D3DRTYPE_TEXTURE, D3DFMT_DXT5);
     if (caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) caps.MaxTextureAspectRatio = 1;
     else if (caps.MaxTextureAspectRatio == 0) caps.MaxTextureAspectRatio = max(1, max(caps.MaxTextureWidth, caps.MaxTextureHeight));
-    if (FAILED(IDirect3D8_GetAdapterDisplayMode(d3d, 0, &mode))) return E_FAIL;
+    if (FAILED(IDirect3D8_GetAdapterDisplayMode(d3d, D3DADAPTER_DEFAULT, &mode))) return E_FAIL;
     mode_width = d3dListModes(d3d);
     cpu_is_fast = 0 < cpu_class;
     rate_known = 0 < highest_rate;
@@ -314,7 +314,8 @@ HRESULT d3dStart(void)
     sys_fps = 30;
     param.MultiSampleType = D3DMULTISAMPLE_NONE;
     param.Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
-    if (FAILED(IDirect3D8_CreateDevice(d3d, 0, D3DDEVTYPE_HAL, main_window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &param, &d3d_device))) return E_FAIL;
+    if (FAILED(IDirect3D8_CreateDevice(d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, main_window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &param,
+        &d3d_device))) return E_FAIL;
 
     d3dInitStates(0);
     IDirect3DDevice8_Clear(d3d_device, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, 0, 0.0f, 0);

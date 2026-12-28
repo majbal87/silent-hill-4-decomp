@@ -16,11 +16,13 @@ enum {                                          /* MiscItemIcon.flag */
     ITEM_ICON_NUMBER = 4,                       /* its number is shown: bullets, or things in a pile */
     ITEM_ICON_BURU = 8                          /* it may shake ("buruburu") */
 };
+#define ICON_SIZE_SMALL 0                       /* MiscItemIcon.size: 48 pixels, in the menu */
+#define ICON_SIZE_LARGE 1                       /* 96 pixels, in the chest */
 typedef struct {
     sf2dQuad img;                               /* 00 */
     float pre_x, pre_y;                         /* 78 never read */
     GameItem kind;                              /* 80 */
-    int size;                                   /* 84 0: small, 1: large */
+    int size;                                   /* 84 ICON_SIZE_... */
     int poss_num, pre_poss_num;                 /* 88 how many there are; of a gun: the bullets in it. -1: no number. The second is always -1 */
     int num_chg_cnt;                            /* 90 without effect */
     int buru_timer;                             /* 94 frames for which it still shakes */
@@ -131,6 +133,8 @@ GameItem miscItemmenuGetItemKind(void);
 _sfMenuObjRect miscItemmenuGetRect(unsigned short menu_id);
 void miscItemmenuForceBuruburuGo(void);
 void miscItemmenuHandle(void);                  /* moves the cursor */
+#define ITEMMENU_SLIDE_CLOSE 0                  /* dir: to the left, the item at start_index has gone */
+#define ITEMMENU_SLIDE_ROOM  1                  /* to the right, a new one comes there */
 int miscItemmenuSlide(int start_index, int dir, int cur_cnt, int max_cnt);
 void miscItemmenuUpdate(void);                  /* every frame */
 void miscItemmenuUpdate_Box(void);              /* the same while the chest is open */
@@ -168,7 +172,9 @@ void miscItemExplClear(void);
 /* ---------------------------------------------------------------- misc_itembox.c: the chest ("item box"). ev_cmn_itembox.c opens it */
 
 int pcMouseRectNo(_sfMenuObjRect *rect, int num);               /* which of the areas the mouse is in; -1: none */
-int miscItemBoxGetActive(void);                 /* 1: the item menu is active, not the box */
+#define ACTIVE_BOX  0                           /* ItemBox.active: where the cursor is: in the chest ... */
+#define ACTIVE_MENU 1                           /* ... or in the item menu */
+int miscItemBoxGetActive(void);                 /* ACTIVE_... */
 int miscItemBoxIsBoxToMenuEnd(void);            /* 1: the item from the chest has arrived in the menu */
 int pcItemBoxMouseOk(void);                     /* 1: the menu's cursor may follow the mouse: only while the chest's screen handles the menu */
 GameItem miscItemBoxGetKind(void);              /* the chosen item of the chest */

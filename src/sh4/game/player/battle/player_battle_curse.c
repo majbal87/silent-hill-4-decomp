@@ -20,7 +20,7 @@ typedef struct {
     sgVec4 center;                              /* 00 */
     float range;                                /* 10 how far it reaches */
     float c_damage;                             /* 14 the damage it does in a second, at its center */
-    int mode;                                   /* 18 1: full damage up to red_dist, and less from there to range. 0: less from the center on */
+    int mode;                                   /* 18 CURSE_SPOT_... */
     float red_dist;                             /* 1c */
 } CurseSpotData;                                /* 0x20 bytes */
 typedef struct {
@@ -30,6 +30,9 @@ typedef struct {
     float mult;                                 /* 20 how strong it is: 1 or 2 */
 } HolyData;                                     /* 0x30 bytes */
 #define CURSE_SPOT_MAX 32
+/* CurseSpotData.mode */
+#define CURSE_SPOT_POINT 0                      /* full damage only at the center, and less from there to range */
+#define CURSE_SPOT_WIDE  1                      /* full damage up to red_dist, and less from there to range */
 #define CURSE_HOLY_MAX 32
 
 /* curse_step: which of the messages about the curse in room 302 have been shown */
@@ -40,19 +43,19 @@ typedef struct {
 #define CURSE_STEP_CANDLE    4                  /* ... or candleuse_event ... */
 #define CURSE_STEP_ALL       5                  /* ... or both */
 
-/* The messages come from pack 4, the texts of room 302. They are shown once each: when he comes near a haunted place (scenein), when he is nearer
+/* The messages are texts of room 302. They are shown once each: when he comes near a haunted place (scenein), when he is nearer
    still (damage), and when the medallion or a candle works against one. */
 static int room_battle_message_trgchk(sfObj *obj);
 static void set_event_medaluse(void);
 static void set_event_candleuse(void);
 /* "Maybe I've been holding something that somehow weakened this..." */
-static sfWork damage_msg[6] = { { MCD_FUNC_PACK }, { 4 }, { MCD_MSG_SUBTITLES }, { 0x117 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork damage_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_3LDK }, { MCD_MSG_SUBTITLES }, { 0x117 }, { MCD_GO_END }, { MCD_LIST_END } };
 /* "I'm getting a very bad feeling all over..." */
-static sfWork scenein_msg[6] = { { MCD_FUNC_PACK }, { 4 }, { MCD_MSG_SUBTITLES }, { 0x116 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork scenein_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_3LDK }, { MCD_MSG_SUBTITLES }, { 0x116 }, { MCD_GO_END }, { MCD_LIST_END } };
 /* "... It must be this medallion..." */
-static sfWork medaluse_msg[6] = { { MCD_FUNC_PACK }, { 4 }, { MCD_MSG_SUBTITLES }, { 0x118 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork medaluse_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_3LDK }, { MCD_MSG_SUBTITLES }, { 0x118 }, { MCD_GO_END }, { MCD_LIST_END } };
 /* "... It must be this candle..." */
-static sfWork candleuse_msg[6] = { { MCD_FUNC_PACK }, { 4 }, { MCD_MSG_SUBTITLES }, { 0x119 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork candleuse_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_3LDK }, { MCD_MSG_SUBTITLES }, { 0x119 }, { MCD_GO_END }, { MCD_LIST_END } };
 static _EventDriver damage_event = { 0, room_battle_message_trgchk, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)damage_msg } };
 static _EventDriver scenein_event = { 0, room_battle_message_trgchk, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)scenein_msg } };
 static _EventDriver medaluse_event = { 0, room_battle_message_trgchk, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)medaluse_msg } };
@@ -116,7 +119,7 @@ static __forceinline float damage_by_dist(float *a, float *b, float range, float
     return ret;
 }
 
-/* the same for one frame, and for a spot of mode 1: full damage up to red_dist */
+/* the same for one frame, and for a spot of the mode CURSE_SPOT_WIDE: full damage up to red_dist */
 static __forceinline float damage_by_dist_red(float *a, float *b, float range, float c_damage, float red_dist)
 {
     float ret = 0.0f;
@@ -156,7 +159,7 @@ void PlayerCurseSpotClear(void)
     spot_data_num_bak = 0;
     spot_total = 0.0f;
     red_pow = 0.0f;
-    red_mode = 0;
+    red_mode = CURSE_SPOT_POINT;
     nodist_total = 0.0f;
     medal_total = 0.0f;
 }
@@ -168,7 +171,7 @@ void PlayerCurseHolyClear(void) { holy_data_num = 0; }
 // PC 0x00539880
 void PlayerCurseSetReduceMode(float start_dist)
 {
-    red_mode = 1;
+    red_mode = CURSE_SPOT_WIDE;
     red_dist = start_dist;
 }
 
@@ -181,11 +184,11 @@ float PlayerCurseSetDamageSpot(float *center, float range, float c_damage)
     _PLAYER_WORK *p;
 
     if (spot_data_num >= CURSE_SPOT_MAX) {
-        red_mode = 0;
+        red_mode = CURSE_SPOT_POINT;
         return 0.0f;
     }
     if (PlayerBattleIsDisable()) {
-        red_mode = 0;
+        red_mode = CURSE_SPOT_POINT;
         return 0.0f;
     }
 
@@ -195,7 +198,7 @@ float PlayerCurseSetDamageSpot(float *center, float range, float c_damage)
         float holy_damage;
         int nn;
         p = &playerw[0];
-        if (red_mode == 1) holy_damage = damage_by_dist_red(p->pos, center, range, c_damage, red_dist);
+        if (red_mode == CURSE_SPOT_WIDE) holy_damage = damage_by_dist_red(p->pos, center, range, c_damage, red_dist);
         else holy_damage = damage_by_dist(p->pos, center, range, c_damage);
         medal_total += holy_damage;
         if (holy_damage > 0.0f) {
@@ -210,7 +213,7 @@ float PlayerCurseSetDamageSpot(float *center, float range, float c_damage)
             ds->range = range;
             ds->c_damage = 0.0f;                /* mode and red_dist stay as they were; without damage that does not matter */
             spot_data_num++;
-            red_mode = 0;
+            red_mode = CURSE_SPOT_POINT;
             if (holy_damage < 0.01f) holy_damage = 0.01f;
             if (gamew.stage == GAME_STAGE_3LDK) return 4.0f * holy_damage;
             else return 1.5f * holy_damage;
@@ -221,15 +224,15 @@ float PlayerCurseSetDamageSpot(float *center, float range, float c_damage)
     sgVectorCopy(ds->center, center);
     ds->range = range;
     ds->c_damage = c_damage;
-    if (red_mode == 1) {
-        ds->mode = 1;
+    if (red_mode == CURSE_SPOT_WIDE) {
+        ds->mode = CURSE_SPOT_WIDE;
         ds->red_dist = red_dist;
     } else {
-        ds->mode = 0;
+        ds->mode = CURSE_SPOT_POINT;
         ds->red_dist = 0.0f;
     }
     spot_data_num++;
-    red_mode = 0;
+    red_mode = CURSE_SPOT_POINT;
     return PlayerCurseGetHolyTotal(center, range, c_damage);
 }
 
@@ -268,7 +271,7 @@ float PlayerCurseDamageSpotProc(_PLAYER_WORK *p)
     nodist_total = 0.0f;
     if (spot_data_num == 0) {
         red_pow = 0.0f;
-        red_mode = 0;
+        red_mode = CURSE_SPOT_POINT;
         sgQzero(spot_bak, spot_data_num * sizeof(CurseSpotData));       /* clears nothing: the size is 0, here and below */
         spot_data_num_bak = 0;
         return total;
@@ -276,7 +279,7 @@ float PlayerCurseDamageSpotProc(_PLAYER_WORK *p)
     if (scene_cnt < 10) {
         scene_cnt++;
         red_pow = 0.0f;
-        red_mode = 0;
+        red_mode = CURSE_SPOT_POINT;
         spot_max = 0.0f;
         spot_data_num = 0;
         spot_data_num_bak = 0;
@@ -288,7 +291,7 @@ float PlayerCurseDamageSpotProc(_PLAYER_WORK *p)
     red_pow = 0.0f;
     sgVectorCopy(max_pos, sg_vector_zero);
     for (i = 0; i < spot_data_num; i++) {
-        if (spot_data[i].mode == 1) {
+        if (spot_data[i].mode == CURSE_SPOT_WIDE) {
             dam = damage_by_dist_red(spot_data[i].center, p->pos, spot_data[i].range, spot_data[i].c_damage, spot_data[i].red_dist);
         } else {
             dam = damage_by_dist(spot_data[i].center, p->pos, spot_data[i].range, spot_data[i].c_damage);
@@ -313,7 +316,7 @@ float PlayerCurseDamageSpotProc(_PLAYER_WORK *p)
     spot_data_num_bak = spot_data_num;
     spot_data_num = 0;
     spot_total = total;
-    red_mode = 0;
+    red_mode = CURSE_SPOT_POINT;
     return total;
 }
 
@@ -332,7 +335,7 @@ float PlayerCurseGetDamageByPos(float *pos)
 
     if (spot_data_num_bak == 0) return total;
     for (i = 0; i < spot_data_num_bak; i++) {
-        if (spot_bak[i].mode == 1) {
+        if (spot_bak[i].mode == CURSE_SPOT_WIDE) {
             dam = damage_by_dist_red(spot_bak[i].center, pos, spot_bak[i].range, spot_bak[i].c_damage, spot_bak[i].red_dist);
         } else {
             dam = damage_by_dist(spot_bak[i].center, pos, spot_bak[i].range, spot_bak[i].c_damage);
@@ -423,8 +426,8 @@ float PlayerCurseGetHolyTotal(float *center, float range, float c_damage)
     return total;
 }
 
-/* MATCH: a macro, not ftoi() of sh4.h, though it does the same (docs/evidence.md) */
-#define PL_FTOI(ret, x) { float f = (x); int r; __asm { fld f } __asm { fsub ftoi_ofs } __asm { fistp r } ret = r; }
+/* MATCH: a macro around ftoi() of sh4.h, not the call alone (docs/evidence.md) */
+#define PL_FTOI(ret, x) { float f = (x); ret = ftoi(f); }
 
 /* The grain over the picture while the curse hurts him, by the damage he takes in a second: from 3 on it is at its strongest. The flashes in it get
    weaker again when they would go beyond 0x60. */
@@ -515,7 +518,7 @@ int PlayerCurseStepGet(void) { return curse_step; }
 // PC 0x0053a490
 static int room_battle_message_trgchk(sfObj *obj)
 {
-    if (gamew.stage == GAME_STAGE_3LDK && gamew.scene == 2) {
+    if (gamew.stage == GAME_STAGE_3LDK && gamew.scene == SCENE_RL01_BEDROOM) {
         if (WakuupDemoCheckEnable() == 1) return 0;
     }
     return ev_cmn_trgchk_mcd(obj);

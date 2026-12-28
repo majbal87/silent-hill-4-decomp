@@ -15,6 +15,8 @@
 #include "game_effect.h"
 #include "game_misc_map.h"
 
+#define GATE_WATER_STEP_WAIT 0                  /* the step in GameWaterMain: the gate of scene 33 has not been seen open in this visit */
+
 typedef struct {                                /* a cell */
     unsigned char scene_no;                     /* 0 */
     unsigned char is_hole;                      /* 1 there is a hole in its floor */
@@ -493,23 +495,23 @@ int GameWaterGetNextSceneUnderHole(int scene)
     int pos_no;
 
     switch (scene) {
-    case 25:
-    case 28:
-    case 29:
+    case SCENE_MZ25_CELL_HOLE:
+    case SCENE_MZ28_CELL_HOLE:
+    case SCENE_MZ29_CELL_HOLE:
         floor = MZ_FLOOR_3F;
         under_floor = MZ_FLOOR_2F;
         break;
-    case 14:
-    case 15:
-    case 18:
-    case 19:
-    case 20:
+    case SCENE_MZ14_CELL_HOLE:
+    case SCENE_MZ15_CELL_HOLE:
+    case SCENE_MZ18_CELL_HOLE:
+    case SCENE_MZ19_CELL_HOLE:
+    case SCENE_MZ20_CELL_HOLE:
         floor = MZ_FLOOR_2F;
         under_floor = MZ_FLOOR_1F;
         break;
-    case 4: next_scene = 36; break;
-    case 6: next_scene = 38; break;
-    case 9: next_scene = 37; break;
+    case SCENE_MZ04_CELL_HOLE: next_scene = SCENE_MZ36_CELLAR; break;           /* the first floor does not turn */
+    case SCENE_MZ06_CELL_HOLE: next_scene = SCENE_MZ38_CELLAR_LOCK; break;
+    case SCENE_MZ09_CELL_HOLE: next_scene = SCENE_MZ37_CELLAR; break;
     }
     if (!next_scene) {
         pos_no = GameWaterSceneToPos(floor, scene);
@@ -528,9 +530,9 @@ int GameWaterIsFloorWet(int scene)
 
     if (WATER_IS_ON) {
         switch (scene) {
-        case 1:
-        case 11:
-        case 21:
+        case SCENE_MZ01_CORRIDOR_1F:
+        case SCENE_MZ11_CORRIDOR_2F:
+        case SCENE_MZ21_CORRIDOR_3F:
             floor = GameWaterPrisonSceneToFloor(scene);
             for (i = 0; i < 8; i++) rtv |= GameWaterIsWaterLeakage(floor, i);
             break;
@@ -677,38 +679,40 @@ void GameWaterSceneInit(void)
         if (data) GameCommonSetModelData(data);
     }
     switch (scene) {
-    case 1:
-    case 11:
-    case 21:
+    case SCENE_MZ01_CORRIDOR_1F:
+    case SCENE_MZ11_CORRIDOR_2F:
+    case SCENE_MZ21_CORRIDOR_3F:
         floor = GameWaterPrisonSceneToFloor(scene);
         GameWaterEffectFallWater(floor);
         GameWaterEffectDropLiquid(1);
         break;
-    case 31: WaterRipple_Btm_mz31(0); break;
-    case 32: GameWaterEffectFallWaterFromCeiling(); break;
-    case 33: WaterRipple_Top_mz33(0); break;
-    case 35:
-    case 37: GameWaterEffectDropLiquid(1); break;
-    case 36:
-    case 38: GameWaterEffectDropLiquid(0); break;
-    case 39:
+    case SCENE_MZ31_TOWER: WaterRipple_Btm_mz31(0); break;
+    case SCENE_MZ32_WATER_WHEEL: GameWaterEffectFallWaterFromCeiling(); break;
+    case SCENE_MZ33_TOWER_TOP: WaterRipple_Top_mz33(0); break;
+    case SCENE_MZ35_CELLAR_MIDDLE:
+    case SCENE_MZ37_CELLAR: GameWaterEffectDropLiquid(1); break;
+    case SCENE_MZ36_CELLAR:
+    case SCENE_MZ38_CELLAR_LOCK: GameWaterEffectDropLiquid(0); break;
+    case SCENE_MZ39_CELLAR_LAST:
         GameWaterEffectDropLiquid(0);
         WaterFloor_SceneInit_mz39(0);
         break;
     }
 
     gamew.fog_effect_off = 0;
-    if (scene == 32) gamew.fog_effect_off = 1;
-    if (StageInfoIsLatterHalf() && (scene == 1 || scene == 11 || scene == 21)) gamew.fog_effect_off = 1;
+    if (scene == SCENE_MZ32_WATER_WHEEL) gamew.fog_effect_off = 1;
+    if (StageInfoIsLatterHalf() && (scene == SCENE_MZ01_CORRIDOR_1F || scene == SCENE_MZ11_CORRIDOR_2F || scene == SCENE_MZ21_CORRIDOR_3F)) {
+        gamew.fog_effect_off = 1;
+    }
     GameWaterPeepingFlagOff();
-    if (gamew.scene == 43 && mz33_set_continue) {
+    if (gamew.scene == SCENE_MZ43_SECOND_START && mz33_set_continue) {
         GameSetContinue();
         mz33_set_continue = 0;
     }
 }
 
 /* scene 33: the gate is open, and the water shoots out of it */
-static int fallwater_effect_check(void) { return gamew.scene == 33 && EVENT_FLAG_CHECK(EVENT_MZ_GATE_OPEN); }
+static int fallwater_effect_check(void) { return gamew.scene == SCENE_MZ33_TOWER_TOP && EVENT_FLAG_CHECK(EVENT_MZ_GATE_OPEN); }
 
 static void fallwater_effect_set(void)
 {
@@ -727,7 +731,7 @@ void GameWaterMain(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:                                     /* once in each visit to scene 33, as soon as the gate is open */
+    case GATE_WATER_STEP_WAIT:                  /* once in each visit to scene 33, as soon as the gate is open */
         if (fallwater_effect_check()) {
             fallwater_effect_set();
             sfStepUp();
@@ -737,13 +741,13 @@ void GameWaterMain(void)
     sfStepPop();
 
     switch (scene) {
-    case 1:
-    case 11:
-    case 21:
+    case SCENE_MZ01_CORRIDOR_1F:
+    case SCENE_MZ11_CORRIDOR_2F:
+    case SCENE_MZ21_CORRIDOR_3F:
         floor = GameWaterPrisonSceneToFloor(scene);
         GameWaterFallWaterSeUpdate(floor);
         break;
-    case 32: GameWaterEffectFallWaterFromCeilingSeUpdate(); break;
+    case SCENE_MZ32_WATER_WHEEL: GameWaterEffectFallWaterFromCeilingSeUpdate(); break;
     }
 }
 

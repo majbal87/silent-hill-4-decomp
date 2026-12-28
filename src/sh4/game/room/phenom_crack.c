@@ -3,6 +3,8 @@
 #include "game_room.h"
 #include "game_effect.h"
 
+#define CRACK_STEP_THROB        1               /* the step of PhenomCrackMain after the first */
+
 /* one for each of the scenes 1 to 4: where it can be, and how far from there by chance. phenom_data.c lets it come in 1 and 2 only */
 static sgVec4 crack_pos_list[4] = {
     { 1279.0f, -350.0f, -160.0f, 1.0f }, { -163.0f, -330.0f, -700.0f, 1.0f }, { 280.0f, -300.0f, 200.0f, 1.0f }, { -250.0f, -260.0f, 410.0f, 1.0f }
@@ -36,7 +38,7 @@ static void PhenomCrackMain(sfObj *obj)
     switch (pptr->stat) {
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             crack_app_flag = 1;
             room_no = gamew.scene - 1;
             sgVectorCopy(pptr->pos0, crack_pos_list[room_no]);
@@ -49,7 +51,7 @@ static void PhenomCrackMain(sfObj *obj)
             pptr->spot[1] = -50.0f;
             obj->step++;
             break;
-        case 1:
+        case CRACK_STEP_THROB:
             ratio = level / PHENOM_LEVEL_MAX;
             AllRadiusRatio = 0.15f + 0.85f * sgMathSqrtF(sgMathSqrtF(ratio));
             CoreRadiusRatio = 0.35f + 0.65f * sgMathSqrtF(ratio);
@@ -63,7 +65,7 @@ static void PhenomCrackMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         if (crack_app_flag) {
             GroupErodeCrack3LDK_EffectInstanceVanish(20.0f);
             crack_app_flag = 0;

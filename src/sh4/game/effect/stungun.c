@@ -110,11 +110,11 @@ static int mk_line_packet(StungunObjData *pDt, float BrRate, float Wld2ScrMat[4]
         default:
             ;                                   /* never reached */
         /* fall through */
-        case 0:
+        case 0:                                 /* at the one pole */
             v[VtNo].u = 128.5f / 256.0f;
             v[VtNo].v = 223.5f / 256.0f;
             break;
-        case 1:
+        case 1:                                 /* at the other */
             v[VtNo].u = 159.5f / 256.0f;
             v[VtNo].v = 223.5f / 256.0f + 31.0f / 256.0f * (0.1f + 0.8f * RandVal);
             break;
@@ -175,19 +175,19 @@ static int mk_glow_packet(StungunObjData *pDt, float BrRate, float Wld2ViewMat[4
         default:
             ;                                   /* never reached */
         /* fall through */
-        case 0:
+        case 0:                                 /* the left upper corner of that picture */
             TexS = 128.5f / 256.0f;
             TexT = 192.5f / 256.0f;
             break;
-        case 1:
+        case 1:                                 /* right upper */
             TexS = 159.5f / 256.0f;
             TexT = 192.5f / 256.0f;
             break;
-        case 2:
+        case 2:                                 /* right lower */
             TexS = 159.5f / 256.0f;
             TexT = 223.5f / 256.0f;
             break;
-        case 3:
+        case 3:                                 /* left lower */
             TexS = 128.5f / 256.0f;
             TexT = 223.5f / 256.0f;
             break;

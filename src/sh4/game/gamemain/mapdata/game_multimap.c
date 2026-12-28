@@ -23,7 +23,7 @@ static void set_scene_table(int stage, int scene)
         default:
             if (EVENT_FLAG_CHECK(tbl->flag)) lf = 1;
             break;
-        case 1:
+        case MULTIMAP_FLAG_NOT_SET:
             if (!EVENT_FLAG_CHECK(tbl->flag)) lf = 1;
             break;
         }
@@ -77,7 +77,7 @@ void GameMultimapDraw(void)
         default:
             if (EVENT_FLAG_CHECK(tbl_scene[i].flag)) lf = 1;
             break;
-        case 1:
+        case MULTIMAP_FLAG_NOT_SET:
             if (!EVENT_FLAG_CHECK(tbl_scene[i].flag)) lf = 1;
             break;
         }

@@ -210,7 +210,7 @@ void sgAnimeSetPlayData(sgAnime *anime, void *play_data)
         play_data = 0;
     }
     anime->play_data[0] = play_data;
-    anime->play_status[0] &= ~1;
+    anime->play_status[0] &= ~SG_ANIME_CONNECTED;
     anime->current_time = 0;
     anime->time_add = anime_state.time_per_process;
     anime->flag &= ~1;
@@ -230,7 +230,7 @@ void sgAnimeSetSubPlayData(sgAnime *anime, void *play_data, int priority)
     }
     priority = priority < 1 ? 1 : priority > SG_ANIME_DATA_MAX - 1 ? SG_ANIME_DATA_MAX - 1 : priority;
     anime->play_data[priority] = play_data;
-    anime->play_status[priority] &= ~1;
+    anime->play_status[priority] &= ~SG_ANIME_CONNECTED;
 }
 
 void *sgAnimeSubPlayData(sgAnime *anime, int priority) { if (!anime) return 0; return anime->play_data[priority]; }
@@ -556,10 +556,10 @@ void sgAnimeUpdateAnimation(sgAnime *anm)
             sfPrintfEXT("illigal data (sgAnimeUpdate) \n");
             continue;
         }
-        if (!(anm->play_status[no] & 1)) {
+        if (!(anm->play_status[no] & SG_ANIME_CONNECTED)) {
             sgAnmBoneConnects *bc = sgAnmDataBoneConnects(anm_data);
             if (bc) sgAnimeBuildSkeleton(anm, bc);
-            anm->play_status[no] |= 1;
+            anm->play_status[no] |= SG_ANIME_CONNECTED;
         }
         time = sgAnimeCurrentTime(anm);
         total_time = sgAnmDataTotalTime(anm_data) * SG_ANIME_FRAME;

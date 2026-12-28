@@ -9,10 +9,11 @@
 #include "sf_2d.h"
 #include "sf_filter.h"
 
-#define FADE_MAX 0x80                           /* a screen that is all dark */
 #define OPTION_TEX 0xf000f1e8                   /* the pictures behind the options */
 #define MISC_PARTS_TEX 0xf004f1df               /* small pictures that several screens use: digits, arrows, the health gauge, marks */
-#define MAP_MEMO_TEX 0xf006f1df                 /* the scrapbook's page, the paper behind the map, and the map's marks for doors and holes */
+#define MAP_MEMO_TEX 0xf006f1df                 /* with these two pictures: */
+#define PICT_MAP_PAPER 0                        /* the paper behind the map, and the map's marks for doors and holes */
+#define PICT_MEMO_PAGE 1                        /* the scrapbook's page */
 
 /* ---------------------------------------------------------------- misc_frame.c: the frame around the explanation of an item, and the menus' cursor */
 
@@ -54,10 +55,13 @@ void pcCursorDispOff(void);
 
 /* ---------------------------------------------------------------- misc_option.c: the options, and their screen */
 
+#define HEAD_MOTION_OFF    0                    /* MiscOption.head_motion */
+#define HEAD_MOTION_SLIGHT 1
+#define HEAD_MOTION_ON     2
 /* What the player has chosen. It lies in the save file's system data (CommonSaveData.option). At the very first start: def_option in misc_option.c */
 typedef struct {
     int screen_pos[2];                          /* 00 no effect on the PC, and nothing there sets it */
-    char head_motion;                           /* 08 0 off, 1 slight, 2 on */
+    char head_motion;                           /* 08 HEAD_MOTION_... */
     char hide_gauge;                            /* 09 1: the health gauge fades away when nothing happens */
     char hide_icon;                             /* 0a 1: the item menu fades away after five seconds */
     char vibration;                             /* 0b */
@@ -98,7 +102,9 @@ void miscOptionWorkColdInit(void);
 void miscOptionWorkLoad(MiscOption *src);
 void miscOptionWorkSave(MiscOption *dst);
 void miscOptionStepInit(void);
-int miscOptionMain(int mode);                   /* 0: from the title, 1: from the pause; returns 1: closed */
+#define OPTION_FROM_TITLE 0                     /* mode */
+#define OPTION_FROM_PAUSE 1                     /* the game's picture comes back at the end */
+int miscOptionMain(int mode);                   /* returns 1: closed */
 extern int save_file_found;                     /* 0: there was none (or a bad one) and an empty one was made */
 
 /* ---------------------------------------------------------------- misc_keyconf.c, misc_opt_screen.c, misc_title.c, misc_result.c */
@@ -137,8 +143,13 @@ int miscMapMemoMorphDraw(void);
 
 /* ---------------------------------------------------------------- misc_map.c, misc_memo.c */
 
+/* what miscMapMain and miscMemoMain return to miscMapMemoMain */
+#define MAP_MEMO_OPEN    0                      /* the screen stays */
+#define MAP_MEMO_TO_MAP  1                      /* from the memos to the map; never on the PC, nor is the next */
+#define MAP_MEMO_TO_MEMO 2                      /* from the map to the memos */
+#define MAP_MEMO_CLOSED  3
 void miscMemoInit(void);
-int miscMemoMain(void);                         /* 0: open, 1: on to the map (never on the PC), 3: closed */
+int miscMemoMain(void);                         /* MAP_MEMO_... */
 int miscMapCanGo(void);                         /* is there a map to show? */
 int miscMemoHaveAMemo(GameItem kind);
 
@@ -156,12 +167,21 @@ void pcGaugeDispOff(void);
 
 /* ---------------------------------------------------------------- misc_movie.c: the films. Which file each number is: src/pc/movie.cpp */
 
-/* some of MoviePlay's numbers, 0 to 13 */
+/* MoviePlay's numbers */
+#define MOVIE_OPENING           0               /* before the title; M_OP on the PS2 (its list of films: misc_movie.c, whole in the Xbox version) */
+#define MOVIE_048               1               /* after it Henry wakes up in his bedroom (event 68); M_048 on the PS2 */
 #define MOVIE_ENDING_ESCAPE     2               /* the endings by their names in the game, as ENDING_... in sys_storage_mc.h */
 #define MOVIE_ENDING_MOTHER     3
 #define MOVIE_ENDING_EILEEN     4
 #define MOVIE_ENDING_SACRAMENTS 5
 #define MOVIE_STAFF_ROLL        6
+#define MOVIE_EN01              7               /* these seven are named as their files on the PS2. This one: subway, event 2700 */
+#define MOVIE_ENCYU             8               /* spiral stairs, event 2705 */
+#define MOVIE_ENFAST            9               /* subway on the second visit, event 2701 */
+#define MOVIE_ENFAT             10              /* water prison, event 2706: from then on the FAT is in more scenes */
+#define MOVIE_ENFLA             11              /* forest on the second visit, event 2702 */
+#define MOVIE_ENLAST            12              /* the past home, event 61 */
+#define MOVIE_ENSCR             13              /* building world on the second visit, event 2703 */
 
 void MovieSetVol(int movie_fade_flag, float movie_fade_pow);
 int IsMovieAbleToSkip(void);                    /* meant for the endings: only when they were seen before. On the PC always 1 */

@@ -291,7 +291,12 @@ void DemoModeExit(void);
 
 void EventEpilogueSet(void);                    /* chooses the ending by what the player has done */
 void EventEpilogueSetE(void);                   /* the fifth */
-int EventEpilogueID(void);                      /* 1 to 5 */
+#define EPILOGUE_ESCAPE     1                   /* named as ENDING_... in sys_storage_mc.h, whose bits are 1 << these */
+#define EPILOGUE_MOTHER     2
+#define EPILOGUE_EILEEN     3                   /* her death */
+#define EPILOGUE_SACRAMENTS 4
+#define EPILOGUE_UFO        5                   /* never reached */
+int EventEpilogueID(void);                      /* EPILOGUE_... */
 void EventEpilogueSetCostumeChange(void);       /* these two: unlock the other clothes, if the endings reached earn them */
 void EventEpilogueSetCynthiaCostumeChange(void);
 
@@ -368,7 +373,15 @@ int WakuupDemoCheckEnable(void);
 extern int pcUndergroundKeyEvent;               /* 1: that is asked for, but has not begun (common/step.c) */
 void WakedemoSetNextPlayerPositionRot(void);
 void St03GotoMz43SetPlayerPos(void);
-int ev_cmn_redpaper_is_disp_ok(int no);
+/* the six red papers in the crack of the door of room 302, and their pages in the flat (EVENT_PAPER_1_IN_DOOR ...) */
+#define RED_PAPER_1   0
+#define RED_PAPER_2   1
+#define RED_PAPER_3   2
+#define RED_PAPER_4   3
+#define RED_PAPER_5   4
+#define RED_PAPER_6   5
+#define RED_PAPER_NUM 6
+int ev_cmn_redpaper_is_disp_ok(int no);         /* no: RED_PAPER_... 1: it is there, and Henry has not taken its page yet */
 
 /* ---------------------------------------------------------------- ev_cmn_demo.c: for events that play a demo or a film (val[0]: which) */
 
@@ -408,7 +421,10 @@ typedef struct {
     unsigned char number_disp_ok;               /* 3e */
 } EvPanel;                                      /* 0x40 bytes */
 int ev_panel_init(EvPanel *pnl, EvPanelButton *button, int button_num, int max_figure);
-int ev_panel_exec(EvPanel *pnl);                /* 1: as many buttons as an answer has were pressed, -1: the player breaks off, 0: goes on */
+#define PANEL_GOES_ON  0
+#define PANEL_FULL     1                        /* as many buttons as an answer has were pressed */
+#define PANEL_QUIT     (-1)                     /* the player breaks off */
+int ev_panel_exec(EvPanel *pnl);                /* PANEL_GOES_ON, _FULL or _QUIT */
 void ev_panel_get_result(EvPanel *pnl, char *dst);
 int ev_panel_get_id(EvPanel *pnl);              /* the button under the cursor; -1: none */
 int ev_panel_check_answer(EvPanel *pnl, char *ans);
@@ -520,7 +536,14 @@ void HoleSetAnotherPlayerPositionRot(void);
 int HoleAnotherStage(void);                     /* where the hole last used is */
 int HoleAnotherScene(void);
 int HoleHalfLatterTunnelScene(void);
-int HoleBathroomHoleLevel(void);                /* how large the hole in the bathroom has grown, 0 to 6 */
+#define HOLE_LEVEL_NONE     0
+#define HOLE_LEVEL_SUBWAY   1                   /* these five: it leads to this new stage */
+#define HOLE_LEVEL_FOREST   2
+#define HOLE_LEVEL_WATER    3
+#define HOLE_LEVEL_BUILDING 4
+#define HOLE_LEVEL_HOME     5
+#define HOLE_LEVEL_CLOSED   6                   /* the second half of the game */
+int HoleBathroomHoleLevel(void);                /* HOLE_LEVEL_...: how large the hole in the bathroom has grown */
 void HoleAnotherToHole(void);                   /* from another stage into the tunnel */
 void HoleToAnother(int stage, int sn);          /* notes that the tunnel leads from the flat to that place; the caller sends him in */
 int HoleReturnTo3ldkStatus(void);

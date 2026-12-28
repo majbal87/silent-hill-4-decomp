@@ -45,7 +45,9 @@ void GamebuildingSceneMain(void)
     }
 
     /* on the second visit the map shows the way MAP_MARK_NO_DOOR as if he had gone through it */
-    if (gamew.scene == 3 && StageInfoIsLatterHalf()) miscMapDoorSetHistory(GAME_STAGE_BUILDING, MAP_MARK_NO_DOOR, DOOR_HISTORY_PASSED);
+    if (gamew.scene == SCENE_BD03_SCRATCH && StageInfoIsLatterHalf()) {
+        miscMapDoorSetHistory(GAME_STAGE_BUILDING, MAP_MARK_NO_DOOR, DOOR_HISTORY_PASSED);
+    }
 }
 
 /* A scene begins. MATCH: the fourth value of `pos` is left out, not written as 0.0f (docs/solved-functions.md). */
@@ -78,5 +80,5 @@ void GamebuildingSceneInit(void)
         }
         if (scene == 1 || scene == 21 || scene == 25) gamew.fog_effect_off = 1;
     }
-    if (scene == 17) sfLightSetCurrentShadowLength(len);
+    if (scene == SCENE_BD17_WHEELCHAIRS) sfLightSetCurrentShadowLength(len);
 }

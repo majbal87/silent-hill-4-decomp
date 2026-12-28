@@ -31,6 +31,13 @@ typedef struct {
     int fade_depth;                             /* 4 set to 0, never read */
     GameItem kind;                              /* 8 the paper */
 } RedPaperSetWork;                              /* 0xc bytes */
+#define PAPER_STEP_BEGIN  0
+#define PAPER_STEP_CROUCH 1
+#define PAPER_STEP_2      2
+#define PAPER_STEP_PUT    3
+#define PAPER_STEP_4      4
+#define PAPER_STEP_TEXT   5
+#define PAPER_STEP_GET_UP 6
 
 // PC 0x004e1930
 static int ev_home0_ie24_141_init(sfObj *obj)
@@ -54,34 +61,34 @@ static int ev_home0_ie24_141_exec_base(sfObj *obj, GameItem kind, unsigned short
     wk = (RedPaperSetWork *)obj->work_pt0;
     if (wk) {
         switch (obj->step) {
-        case 0:
+        case PAPER_STEP_BEGIN:
             PlayerUISetCrouchMotionStart();
             wk->kind = kind;
             obj->step++;
             break;
-        case 1:                                 /* until he is down */
+        case PAPER_STEP_CROUCH:                 /* until he is down */
             if (PlayerUIItemMotionGetStatus() == ITEM_MOTION_STAT_GETTING) obj->step++;
             break;
-        case 2:                                 /* this and step 4 only pass a frame */
+        case PAPER_STEP_2:                      /* this and PAPER_STEP_4 only pass a frame */
             obj->step++;
             break;
-        case 3:
+        case PAPER_STEP_PUT:
             if (++wk->timer > 0) {              /* at once */
                 EVENT_FLAG_ON(flag);
                 wk->timer = 0;
                 obj->step++;
             }
             break;
-        case 4:
+        case PAPER_STEP_4:
             obj->step++;
             break;
-        case 5:                                 /* the message */
+        case PAPER_STEP_TEXT:
             if (ev_cmn_exec_mcd(obj)) {
                 miscItemmenuEraseItemByKind(wk->kind);
                 obj->step++;
             }
             break;
-        case 6:
+        case PAPER_STEP_GET_UP:
             if (PlayerUISetItemMotionEnd() == 1) rtv = 1;
             break;
         }
@@ -90,33 +97,33 @@ static int ev_home0_ie24_141_exec_base(sfObj *obj, GameItem kind, unsigned short
 }
 
 // PC 0x004e1a60
-static int ev_home0_ie24_141_2_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_RED_PAPER_2, 1168); }
+static int ev_home0_ie24_141_2_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_RED_PAPER_2, EVENT_PAPER_2_IN_DOOR); }
 // PC 0x004e1a80
-static int ev_home0_ie24_141_3_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_RED_PAPER_3, 1169); }
+static int ev_home0_ie24_141_3_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_RED_PAPER_3, EVENT_PAPER_3_IN_DOOR); }
 // PC 0x004e1aa0
-static int ev_home0_ie24_141_4_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_1, 1170); }
+static int ev_home0_ie24_141_4_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_1, EVENT_PAPER_4_IN_DOOR); }
 // PC 0x004e1ac0
-static int ev_home0_ie24_141_5_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_2, 1171); }
+static int ev_home0_ie24_141_5_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_2, EVENT_PAPER_5_IN_DOOR); }
 // PC 0x004e1ae0
-static int ev_home0_ie24_141_6_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_MISS, 1172); }
+static int ev_home0_ie24_141_6_exec(sfObj *obj) { return ev_home0_ie24_141_exec_base(obj, ITEM_TORN_RED_PAPER_MISS, EVENT_PAPER_6_IN_DOOR); }
 static int ev_home0_ie24_141_end(sfObj *obj) { return 1; }
 
 /* The first number is the event flag, where the event's number (3065 to 3068, 3098) should stand. The flag tables do not know such events, so they
    may always begin, and the flag is set by the code above. */
 #define EV_RED_PAPER(no, exec, msg) { no, 0, ev_home0_ie24_141_init, exec, 0, ev_home0_ie24_141_end, 0, { (int)(msg) } }
-_EventDriver ev_home0_ie24_141_2 = EV_RED_PAPER(1168, ev_home0_ie24_141_2_exec, MsgHome0_141a);
-_EventDriver ev_home0_ie24_141_3 = EV_RED_PAPER(1169, ev_home0_ie24_141_3_exec, MsgHome0_141a);
-_EventDriver ev_home0_ie24_141_4 = EV_RED_PAPER(1170, ev_home0_ie24_141_4_exec, MsgHome0_141b);
-_EventDriver ev_home0_ie24_141_5 = EV_RED_PAPER(1171, ev_home0_ie24_141_5_exec, MsgHome0_141b);
-_EventDriver ev_home0_ie24_141_6 = EV_RED_PAPER(1172, ev_home0_ie24_141_6_exec, MsgHome0_141b);
+_EventDriver ev_home0_ie24_141_2 = EV_RED_PAPER(EVENT_PAPER_2_IN_DOOR, ev_home0_ie24_141_2_exec, MsgHome0_141a);
+_EventDriver ev_home0_ie24_141_3 = EV_RED_PAPER(EVENT_PAPER_3_IN_DOOR, ev_home0_ie24_141_3_exec, MsgHome0_141a);
+_EventDriver ev_home0_ie24_141_4 = EV_RED_PAPER(EVENT_PAPER_4_IN_DOOR, ev_home0_ie24_141_4_exec, MsgHome0_141b);
+_EventDriver ev_home0_ie24_141_5 = EV_RED_PAPER(EVENT_PAPER_5_IN_DOOR, ev_home0_ie24_141_5_exec, MsgHome0_141b);
+_EventDriver ev_home0_ie24_141_6 = EV_RED_PAPER(EVENT_PAPER_6_IN_DOOR, ev_home0_ie24_141_6_exec, MsgHome0_141b);
 
 /* the papers in the crack of the door, all six of them */
 typedef struct {
     sfCharacter chara;                          /* 00 */
-    int kind;                                   /* f0 which one, 0 to 5: ev_cmn_redpaper_is_disp_ok */
+    int kind;                                   /* f0 which one, RED_PAPER_...: ev_cmn_redpaper_is_disp_ok */
 } RedPaperObj;                                  /* 0x100 bytes */
 typedef struct { unsigned int model_id, tex_id; } RedPaperTbl;
-static const RedPaperTbl tbl[6] = {             /* three whole ones, three torn ones */
+static const RedPaperTbl tbl[RED_PAPER_NUM] = {             /* three whole ones, three torn ones */
     { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) }, { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) },
     { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) }, { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) },
     { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) }, { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) }
@@ -134,7 +141,7 @@ static int ev_home0_ie24_redpaper_base_init(sfObj *obj, int kind)
 
     dst = (RedPaperObj *)sfObjWorkAllocateAlign16(obj, sizeof(RedPaperObj));
     obj->work_pt0 = (sfWork *)dst;
-    if (kind >= 0 && kind <= sizeof(tbl) / sizeof(tbl[0]) && dst) {       /* lets 6 through, but nobody passes it */
+    if (kind >= 0 && kind <= sizeof(tbl) / sizeof(tbl[0]) && dst) {       /* lets RED_PAPER_NUM through, but nobody passes it */
         src = &tbl[kind];
         fig = GameObjGetWorkFigure(obj);
         sfCharacterConstruct(&dst->chara, sfFileArcGetAddress(src->model_id), sfFileArcGetAddress(src->tex_id));
@@ -151,47 +158,47 @@ static int ev_home0_ie24_redpaper_base_init(sfObj *obj, int kind)
     return 1;
 }
 
-/* From the first visit on the first page can be found in the flat (event 142 waits for 1167). */
+/* From the first visit on the first page can be found in the flat (event 142 waits for this flag). */
 // PC 0x004e1bd0
 int ev_home0_ie24_redpaper_init_0(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 0);
-    EVENT_FLAG_ON(1167);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_1);
+    EVENT_FLAG_ON(EVENT_PAPER_1_IN_DOOR);
     return 1;
 }
 
 // PC 0x004e1bf0
 int ev_home0_ie24_redpaper_init_1(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 1);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_2);
     return 1;
 }
 
 // PC 0x004e1c10
 int ev_home0_ie24_redpaper_init_2(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 2);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_3);
     return 1;
 }
 
 // PC 0x004e1c30
 int ev_home0_ie24_redpaper_init_3(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 3);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_4);
     return 1;
 }
 
 // PC 0x004e1c50
 int ev_home0_ie24_redpaper_init_4(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 4);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_5);
     return 1;
 }
 
 // PC 0x004e1c70
 int ev_home0_ie24_redpaper_init_5(sfObj *obj)
 {
-    ev_home0_ie24_redpaper_base_init(obj, 5);
+    ev_home0_ie24_redpaper_base_init(obj, RED_PAPER_6);
     return 1;
 }
 
@@ -226,7 +233,7 @@ static int ev_home0_ie24_118_se_exec(sfObj *obj)
     sgVec4 src, pos;
 
     switch (obj->step) {
-    case 0:
+    case 0:                                     /* the first frame */
         obj->step++;
         break;
     default:
@@ -278,7 +285,7 @@ static int ev_home0_ie24_144b_trgchk(sfObj *obj)
 {
     int rtv = 0;
 
-    if (!EVENT_FLAG_CHECK(1128) && EVENT_FLAG_CHECK(EVENT_DOLL_KEY_FOUND) && miscItemmenuHaveAnItem(ITEM_KEY_WITH_DOLL)) {
+    if (!EVENT_FLAG_CHECK(EVENT_DOOR20_KEY_SOUND) && EVENT_FLAG_CHECK(EVENT_DOLL_KEY_FOUND) && miscItemmenuHaveAnItem(ITEM_KEY_WITH_DOLL)) {
         EVENT_FLAG_ON(EVENT_NO_LOOK_AT_WALTER);
         rtv = 1;
     }
@@ -562,6 +569,9 @@ typedef struct {
     unsigned char draw_flag;                    /* 208 0: he is gone */
 } KillerWork;                                   /* 0x210 bytes */
 
+#define KILLER_STEP_STAND 0
+#define KILLER_STEP_FADE  1                     /* after it nothing more */
+
 /* these two are called just before and just after he is drawn */
 // PC 0x004e23c0
 static void set_transparency(sfObj *obj)
@@ -643,10 +653,10 @@ void ev_home0_killer_exec(sfObj *obj)
     if (kl) {
         anm = sfCharacterAnime(&kl->chara);
         switch (obj->step) {
-        case 0:                                 /* he stands there */
+        case KILLER_STEP_STAND:
             if (EVENT_FLAG_CHECK(EVENT_KILLER_GOES)) obj->step++;
             break;
-        case 1:                                 /* he fades */
+        case KILLER_STEP_FADE:
             kl->alpha = 1.0f - get_ratio(kl->timer, sfSysEnvFPS());
             kl->timer++;
             if (kl->timer > sfSysEnvFPS()) {
@@ -688,7 +698,7 @@ int ev_cam_ie17_man_trgchk(sfObj *obj) { return !EVENT_FLAG_CHECK(EVENT_DOOR20_S
 _EventDriver ev_home0_ie17_135 = { 135 };       /* only sets its flag, EVENT_KILLER_GOES */
 
 /* ---------------------------------------------------------------- the footmarks of scene 24: seen when Henry comes with the key with the doll. Event
-   144 (flag 1127) should keep them there without it, but it never happens: it has no driver */
+   144 (EVENT_IE24_FOOTMARKS) should keep them there without it, but it never happens: it has no driver */
 
 // PC 0x004e2710
 int ev_ie24_footmark_init(sfObj *obj)
@@ -699,7 +709,7 @@ int ev_ie24_footmark_init(sfObj *obj)
     mdl = (HomeModelWork *)sfObjWorkAllocateAlign16(obj, sizeof(HomeModelWork));
     obj->work_pt0 = (sfWork *)mdl;
     if (mdl) {
-        if (EVENT_FLAG_CHECK(1127) || (EVENT_FLAG_CHECK(EVENT_DOLL_KEY_FOUND) && miscItemmenuHaveAnItem(ITEM_KEY_WITH_DOLL))) {
+        if (EVENT_FLAG_CHECK(EVENT_IE24_FOOTMARKS) || (EVENT_FLAG_CHECK(EVENT_DOLL_KEY_FOUND) && miscItemmenuHaveAnItem(ITEM_KEY_WITH_DOLL))) {
             sgEMModelConstruct(&mdl->model);
             sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x187, 6)));
             sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x187, 2)));
@@ -730,6 +740,6 @@ int ev_ie24_footmark_end(sfObj *obj) { return 1; }
 // PC 0x004e27e0
 int ev_cam_126_127_trgchk(sfObj *obj)
 {
-    if (EVENT_FLAG_CHECK(1150) && EVENT_FLAG_CHECK(1112)) return 0;
+    if (EVENT_FLAG_CHECK(EVENT_IE_RED_PAPER_TAKEN) && EVENT_FLAG_CHECK(EVENT_IE_ALL_KEYS_TAKEN)) return 0;
     return 1;
 }

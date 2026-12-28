@@ -384,19 +384,19 @@ static int Make_TowerWave_Packet(WaterRipplePtcl *pPtcl, WaterRippleCmnData *pCm
         default:
             ;                                   /* never reached */
         /* fall through */
-        case 0:
+        case 0:                                 /* the front edge */
             ft = 0.25f * (0.18f - 0.17f * LifeRate);
             Pos[0] += PolySin * PolyHalfLen;
             Pos[2] += PolyCos * PolyHalfLen;
             VtAlphaRate = 0.0f;
             break;
-        case 1:
+        case 1:                                 /* the crest */
             ft = 0.25f * (0.9f - 0.6f * LifeRate);
             Pos[0] += (0.1f + 0.4f * (1.0f - LifeRate)) * PolySin * PolyHalfLen;
             Pos[2] += (0.1f + 0.4f * (1.0f - LifeRate)) * PolyCos * PolyHalfLen;
             VtAlphaRate = 1.0f;
             break;
-        case 2:
+        case 2:                                 /* the back edge */
             ft = 0.25f * (1.0f - 0.1f * LifeRate);
             Pos[0] -= PolySin * PolyHalfLen;
             Pos[2] -= PolyCos * PolyHalfLen;

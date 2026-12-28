@@ -188,7 +188,7 @@ static __inline int sfMaphitBSPTestLineBackHit(sgLine *line, sgPlane *plane)
 // PC 0x00561cd0
 int sfMaphitHybTestLineFrontHitPlane(sgLine *line, sgPlane *plane)
 {
-    int hit = 0;
+    int hit = 0;                            /* never read */
     sgPolygon *poly;
     int move_hit, stand_hit;
     __declspec(align(16)) sgPlane plane_tmp;
@@ -263,7 +263,7 @@ sgPolygon *sfMaphitHybTestLineFrontHit(sgLine *line)
 // PC 0x00561f90
 int sfMaphitHybTestLineBackHitPlane(sgLine *line, sgPlane *plane)
 {
-    int hit = 0;
+    int hit = 0;                            /* never read */
     sgPolygon *poly;
     int move_hit, stand_hit;
     __declspec(align(16)) sgPlane plane_tmp;

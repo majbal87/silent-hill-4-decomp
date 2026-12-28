@@ -2,16 +2,18 @@
 #define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
 #include "en_texture.h"
 
+#define CELL_TEX_FILE 0xf000f19e        /* enemy_cell.bin */
+
 // PC 0x004c1ee0
 void *EnemyTexCellTexData(void)
 {
-    return EnemyTexDataAddress(0xf000f19e, 0);
+    return EnemyTexDataAddress(CELL_TEX_FILE, 0);
 }
 
 // PC 0x004c1ef0
 void *EnemyTexCell2TexData(void)
 {
-    return EnemyTexDataAddress(0xf000f19e, 1);
+    return EnemyTexDataAddress(CELL_TEX_FILE, 1);
 }
 
 /* id: counts on: the pictures run forwards, then backwards */

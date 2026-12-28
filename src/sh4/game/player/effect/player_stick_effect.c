@@ -9,7 +9,9 @@
 
 #define EVENT_CLUB_OILED 1635                   /* event 2216 in room 302: "You soaked the end of the Torch in oil..." */
 
-static int fire_kind;                           /* 1: the large flame, with oil */
+#define FIRE_KIND_DRY   0
+#define FIRE_KIND_OILED 1                       /* a larger flame, which burns six times as long */
+static int fire_kind;                           /* FIRE_KIND_... */
 static struct {
     sgLight light;                              /* 00 */
     sgLight *l;                                 /* 50 = &light; 0: it is off */
@@ -47,7 +49,7 @@ static void set_fire(void)
     sgMat4 m;
 
     bone = sfCharacterBone(playerw[0].wp_chr, 0);
-    if (fire_kind) {
+    if (fire_kind != FIRE_KIND_DRY) {
         w = 25.0f;
         h = 60.0f;
     } else {
@@ -113,7 +115,7 @@ void PlayerStickRemoveFire(void)
     fire_time = 0.0f;
     fire_back = 0.0f;
     fire_obj = 0;
-    fire_kind = 0;
+    fire_kind = FIRE_KIND_DRY;
 }
 
 /* the same, but PlayerStickRestoreFire can bring it back: while he is busy with the sword (PlayerSwordStatMain) */
@@ -124,7 +126,7 @@ void PlayerStickSuspend(void)
     fire_back = fire_time;
     fire_time = 0.0f;
     fire_obj = 0;
-    fire_kind = 0;
+    fire_kind = FIRE_KIND_DRY;
 }
 
 /* When a scene begins. The flame is made again if he holds the club in the forest; if it does not burn, PlayerStickSetEffect takes it away in the
@@ -140,7 +142,7 @@ void PlayerStickSetScene(void)
     } else {
         fire_time = 0.0f;
         fire_obj = 0;
-        fire_kind = 0;
+        fire_kind = FIRE_KIND_DRY;
     }
 }
 
@@ -160,9 +162,9 @@ int PlayerStickSetFire(void)
     if (playerw[0].weapon_kind == ITEM_CLUB && StageInfoIsLatterHalf() && gamew.stage == GAME_STAGE_FOREST) {
         if (EVENT_FLAG_CHECK(EVENT_CLUB_OILED)) {
             fire_time = 180.0f;
-            fire_kind = 1;
+            fire_kind = FIRE_KIND_OILED;
         } else {
-            fire_kind = 0;
+            fire_kind = FIRE_KIND_DRY;
             fire_time = 30.0f;
         }
         ret = 1;
@@ -181,10 +183,10 @@ int PlayerStickRestoreFire(void)
     if (playerw[0].weapon_kind == ITEM_CLUB && StageInfoIsLatterHalf() && gamew.stage == GAME_STAGE_FOREST) {
         if (EVENT_FLAG_CHECK(EVENT_CLUB_OILED)) {
             fire_time = fire_back;
-            fire_kind = 1;
+            fire_kind = FIRE_KIND_OILED;
         } else {
             fire_time = fire_back;
-            fire_kind = 0;
+            fire_kind = FIRE_KIND_DRY;
         }
         ret = 1;
     }

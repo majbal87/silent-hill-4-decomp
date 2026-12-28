@@ -18,7 +18,7 @@
 static int ev_home0_ie24_040_end(sfObj *obj);
 static unsigned int ev_home0_ie24_040_file[] = { HOME_FILE(0x24d, 0), HOME_FILE(0x25e, 0), HOME_FILE(0x250, 0), HOME_FILE(0x27d, 0), EVENT_FILE_END };
 _EventDriver ev_home0_ie24_040 = {
-    40, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_home0_ie24_040_end, ev_home0_ie24_040_file, { 19 }
+    40, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_home0_ie24_040_end, ev_home0_ie24_040_file, { DEMO_IE24_ARRIVAL }
 };
 
 // PC 0x004e10e0
@@ -74,6 +74,8 @@ typedef struct {
 } Ie01Work;                                     /* 0x1f0 bytes */
 #define IE01_WALTER 318                         /* the characters' numbers in the demos */
 #define IE01_DOLL   513
+#define IE01_STEP_BEGIN 0
+#define IE01_STEP_RUN   1
 
 /* is he there? */
 // PC 0x004e1130
@@ -98,7 +100,7 @@ static int ev_home0_ie01_041_exec(sfObj *obj)
 
     wk = (Ie01Work *)obj->work_pt0;
     switch (obj->step) {
-    case 0:                                     /* he and the doll are made, and the first demo begins. Henry cannot walk through him */
+    case IE01_STEP_BEGIN:                       /* he and the doll are made, and the first demo begins. Henry cannot walk through him */
         DemoSet(WALTER_DEMO_WAIT);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], IE01_WALTER);
@@ -115,7 +117,7 @@ static int ev_home0_ie01_041_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:
+    case IE01_STEP_RUN:
         /* the button: he breaks off what he does, and speaks */
         if ((KILLER_EVENT_flag & KILLER_BUTTON) && !wk->speeching) {
             if (!EVENT_FLAG_CHECK(EVENT_WALTER_HAS_SPOKEN)) {
@@ -212,7 +214,7 @@ static int ev_home0_bell_trgchk(sfObj *obj)
     int rtv = 0;
 
     if (EVENT_FLAG_CHECK(EVENT_FLAT202_RINGS) && !EVENT_FLAG_CHECK(EVENT_FLAT202_ANSWERED)) {
-        EVENT_FLAG_ON(1153);
+        EVENT_FLAG_ON(EVENT_FLAT202_BELL);
         rtv = 1;
     }
     return rtv;
@@ -246,7 +248,7 @@ _EventDriver ev_home0_ie20_042 = {
 static int ev_home0_ie20_042_end(sfObj *obj)
 {
     ev_demo_end(obj);
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     EnemyManageStageEnemyDestroy(GAME_STAGE_HOME);
     return 1;
 }
@@ -269,6 +271,8 @@ typedef struct {                                /* work_pt0 of the child's objec
 } Ie24ChildWork;                                /* 0x100 bytes */
 
 #define IE24_DEMO 327
+#define IE24_STEP_BEGIN 0
+#define IE24_STEP_RUN   1                       /* until the child is gone; then nothing more */
 
 /* these two are called just before and just after the child is drawn */
 // PC 0x004e1560
@@ -322,7 +326,7 @@ static int ev_home0_ie24_2281_exec(sfObj *obj)
     sgVec4 childpos = { -291.0f, -100.0f, 3827.0f, 1.0f };
 
     switch (obj->step) {
-    case 0:
+    case IE24_STEP_BEGIN:
         DemoSet(IE24_DEMO);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(chara, DEMO_CHARA_CHILD);
@@ -335,7 +339,7 @@ static int ev_home0_ie24_2281_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1: {
+    case IE24_STEP_RUN: {
         sgVec4 base_pos, pos;
         float length, vol;
 

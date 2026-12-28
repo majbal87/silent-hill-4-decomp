@@ -1,7 +1,11 @@
-/* sh4/game/enemy/cell/en_cell.c: the cells. They wander about at random, and follow Henry or Walter when these come near. EnemyObjType 0 is
-   a small strip that bends like a leech (en_hil.c), 1 a small square, 2 like 0, but ten times as big and faint. The scenes have only type 0.
+/* sh4/game/enemy/cell/en_cell.c: the cells. They wander about at random, and follow Henry or Walter when these come near. EnemyObjType is
+   a CELL_TYPE_... (en_cell.h).
    All move to one rhythm: speed_now, which wanders between 0.1 and 3; the cell speed_master changes it. */
 #include "en_cell.h"
+
+/* sub steps of WANDER, after ENEMY_SUB_STEP_BEGIN */
+#define WANDER_CRAWL 1                                  /* until chance ends it */
+#define WANDER_REST  2                                  /* meant as a rest; but see the BUG there */
 
 static void EnemyCellSkeletonReset(sfObj *obj);
 static void EnemyCellControl(sfObj *obj);
@@ -33,7 +37,7 @@ static const __declspec(align(16)) sgAABB limit_mz25 = { { -1450.0f, -700.0f, -9
 static const __declspec(align(16)) sgAABB limit_mz30a = { { 500.0f, -700.0f, 500.0f, 0.0f }, { 950.0f, -50.0f, 950.0f, 0.0f } };
 static const __declspec(align(16)) sgAABB limit_mz30b = { { 0.0f, -700.0f, 700.0f, 0.0f }, { 0.0f, -50.0f, 1350.0f, 0.0f } };
 static const __declspec(align(16)) float cell_skeleton_dist[4] = { -12.324028f, 14.2632856f, 13.2110777f, 14.0f };  /* from one point to the next */
-static const __declspec(align(16)) float cell_skeleton_dist2[4] = { -123.24028f, 142.632858f, 132.110779f, 140.0f };     /* for type 2 */
+static const __declspec(align(16)) float cell_skeleton_dist2[4] = { -123.24028f, 142.632858f, 132.110779f, 140.0f };     /* for CELL_TYPE_BIG */
 static const __declspec(align(16)) float cell_skeleton_limit[4] = { RAD(60), RAD(60), RAD(60), RAD(60) };                /* how far it bends */
 
 /* the common rhythm; see the top */
@@ -59,7 +63,7 @@ void EnemyCellConstruct(sfObj *obj)
     EnemyClConstruct(obj, 0, 0, EN_CL_PRIO_FEATHER, EN_CL_TYPE_NORMAL_W, 24.0f);
     EnemyClPartSetSphereFollowBone(obj, 0, -1, sg_vector_zero, 0.0f, EN_CL_TTYPE_THROUGH);
     EnemyClIgnorePlayerMove(obj);
-    if (EnemyObjType(obj) == 2) {
+    if (EnemyObjType(obj) == CELL_TYPE_BIG) {
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_CHARA_W);
         EnemyClMovePartChangeSize(obj, 240.0f);
         EnemyObjSetCenterHeight(obj, 241.0f);
@@ -111,7 +115,7 @@ void EnemyCellHandle(sfObj *obj)
     EnemySystemPutAway();
 }
 
-/* Draws it as a picture just above the surface below it: a strip through ppos, or a square (type 1). Not if that surface faces away from the
+/* Draws it as a picture just above the surface below it: a strip through ppos, or a square (CELL_TYPE_SQUARE). Not if that surface faces away from the
    camera. */
 // PC 0x00475040
 void EnemyCellDraw(sfObj *obj)
@@ -146,28 +150,28 @@ void EnemyCellDraw(sfObj *obj)
 
     d = -4.0f;
     switch (EnemyObjType(obj)) {
-    case 0:
-    case 1:
+    case CELL_TYPE_STRIP:
+    case CELL_TYPE_SQUARE:
         switch (EnemyNowStage()) {
         case GAME_STAGE_SUBWAY:
             d = -10.0f;
             break;
         case GAME_STAGE_WATER:
             switch (EnemyNowScene()) {
-            case 9:
-            case 18:
-            case 20:
-            case 25:
+            case SCENE_MZ09_CELL_HOLE:
+            case SCENE_MZ18_CELL_HOLE:
+            case SCENE_MZ20_CELL_HOLE:
+            case SCENE_MZ25_CELL_HOLE:
                 d = -10.0f;
                 break;
-            case 3:
-            case 13:
-            case 23:
-                switch (EnemyManageAdditionalSceneNumber()) {       /* it belongs to another scene, seen from this one through a peephole */
-                case 9:
-                case 18:
-                case 20:
-                case 25:
+            case SCENE_MZ03_MIDDLE_1F:
+            case SCENE_MZ13_MIDDLE_2F:
+            case SCENE_MZ23_MIDDLE_3F:
+                switch (EnemyManageAdditionalSceneNumber()) {       /* it belongs to one of the prison's cells, seen through a peephole */
+                case SCENE_MZ09_CELL_HOLE:
+                case SCENE_MZ18_CELL_HOLE:
+                case SCENE_MZ20_CELL_HOLE:
+                case SCENE_MZ25_CELL_HOLE:
                     light[0] *= 0.5f;
                     light[1] *= 0.5f;
                     light[2] *= 0.5f;
@@ -186,7 +190,7 @@ void EnemyCellDraw(sfObj *obj)
     sgVector3Add(tpos, pos, vec);
     cres = EnemyClHitResultTmpNew();
     f = 0;
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {
         EnemyQuatToVectorY(nom, rot);
         sgVector3Neg(nom, nom);
         f = 1;
@@ -209,10 +213,10 @@ void EnemyCellDraw(sfObj *obj)
             }
             EnemyEffectDrawBoardParallelWithWall(ppos, 9, nom, def, 24.0f, -d, &tex, EnemyCalcColor(light, 0x80808080));
             break;
-        case 1:
+        case CELL_TYPE_SQUARE:
             EnemyEffectDrawBoard(tpos, rot, 24.0f, 24.0f, &tex, EnemyCalcColor(light, 0x80808080));
             break;
-        case 2:
+        case CELL_TYPE_BIG:
             EnemyQuatToVectorZ(def, rot);
             sgVector3Scale(vec, def, 300.0f);
             sgVector3Add(ppos[0], pos, vec);
@@ -276,7 +280,9 @@ static void EnemyCellControl(sfObj *obj)
         EnemyCellControlEscape(obj);
         break;
     }
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1 && EnemyCheckEventHappen(ENEMY_EVENT_PEEP_END)) EnemyObjCommitSuicide(obj);
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1 && EnemyCheckEventHappen(ENEMY_EVENT_PEEP_END)) {
+        EnemyObjCommitSuicide(obj);
+    }
 }
 
 static void EnemyCellControlInit(sfObj *obj)
@@ -305,17 +311,17 @@ static void EnemyCellControlWander(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case WANDER_CRAWL:
         if (sgMathRandF() < 0.002f) {
             ew->move_speed = sgMathRandF() * 2.0f + 1.0f;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case WANDER_REST:
         /* BUG (original): meant as a rest of one to three seconds. But it crawls on, for move_speed gets its speed again below; so this never
            becomes less than 0, and it stays in this sub step */
         ew->move_speed -= dt;
@@ -333,7 +339,7 @@ static void EnemyCellControlWander(sfObj *obj)
             if (ew->dir < 0.0f) ew->dir = -RAD(5);
             else ew->dir = RAD(5);
         }
-    } else if (EnemyObjType(obj) != 2) {
+    } else if (EnemyObjType(obj) != CELL_TYPE_BIG) {
         sgMathNoise1f(&ew->dir, &ew->dir_add, 0.0f, RAD(5), RAD(5), 0.1f, 0.9f);
     } else {
         sgMathNoise1f(&ew->dir, &ew->dir_add, 0.0f, RAD(1), RAD(0.1f), 0.05f, 0.95f);
@@ -390,7 +396,7 @@ static void EnemyCellControlApproach(sfObj *obj)
         ppos = EnemyObjTargetPos(eobj);
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyObjNextSubStep(obj);
         break;
@@ -436,7 +442,7 @@ static void EnemyCellSkeletonControl(sfObj *obj)
     float *psl;
     int i;
 
-    if (EnemyObjType(obj) == 1) return;
+    if (EnemyObjType(obj) == CELL_TYPE_SQUARE) return;
     ew = EnemyObjWork(obj);
     EnemyObjGetCharaPos(obj, ppos);
     EnemyObjGetCharaRot(obj, rot);
@@ -447,7 +453,7 @@ static void EnemyCellSkeletonControl(sfObj *obj)
     default:
         psd = (float *)cell_skeleton_dist;
         break;
-    case 2:
+    case CELL_TYPE_BIG:
         psd = (float *)cell_skeleton_dist2;
         break;
     }
@@ -491,13 +497,13 @@ static void EnemyCellCheckLimit(sfObj *obj)
     stage = EnemyNowStage();
     scene = EnemyNowScene();
     pos = EnemyObjCharaPos(obj);
-    if (EnemyObjType(obj) == 2) return;
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) scene = EnemyManageAdditionalSceneNumber();
+    if (EnemyObjType(obj) == CELL_TYPE_BIG) return;
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) scene = EnemyManageAdditionalSceneNumber();
     limit = 0;
-    switch (stage) {
+    switch (stage) {                                    /* the scenes of the prison here are all cells for prisoners */
     case GAME_STAGE_SUBWAY:
         switch (scene) {
-        case 1:
+        case SCENE_SB01_ARRIVAL:
             limit = &limit_sb01[EnemyObjType2(obj)];
             break;
         }
@@ -507,19 +513,19 @@ static void EnemyCellCheckLimit(sfObj *obj)
         case 5:
             limit = &limit_mz05;
             break;
-        case 9:
+        case SCENE_MZ09_CELL_HOLE:
             limit = &limit_mz09;
             break;
         case 16:
             limit = &limit_mz16;
             break;
-        case 18:
+        case SCENE_MZ18_CELL_HOLE:
             limit = &limit_mz18;
             break;
-        case 20:
+        case SCENE_MZ20_CELL_HOLE:
             limit = &limit_mz20;
             break;
-        case 25:
+        case SCENE_MZ25_CELL_HOLE:
             limit = &limit_mz25;
             break;
         case 30:

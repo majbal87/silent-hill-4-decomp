@@ -19,6 +19,9 @@
 enum { CAR_AMBULANCE = 12, CAR_POLICE = 13 };   /* places in cars_table */
 enum { CAR_WAY_DEMO = 2 };                      /* the row of cars that a scene moves */
 enum { CAR_STEP_INIT, CAR_STEP_RUN, CAR_STEP_BRAKE, CAR_STEP_DEMO };
+/* the steps of the object that lets the cars come (RoomOutSideCarsControl), and of the one that holds the lamps (OutSideLights) */
+#define CONTROL_STEP_INIT       0
+#define CONTROL_STEP_RUN        1
 
 typedef struct CarWork {
     sfCharacter character;                      /* 000 */
@@ -61,10 +64,11 @@ typedef struct {
     float y_rot;                                /* 60 */
 } DriveWay;                                     /* 0x70 bytes */
 typedef struct {                                /* a lamp */
-    short light_no;                             /* 0 place in light_positions; -1: the end */
+    short light_no;                             /* 0 place in light_positions, or LIGHT_END */
     short light_type;                           /* 2 always 0 */
     float light_scale;                          /* 4 */
 } OutLight;
+#define LIGHT_END               (-1)
 
 static CarType cars_table[14] = {
     { { CAR_FILE(5), CAR_FILE(19) }, { CAR_FILE(1), CAR_FILE(1) }, 160.0f, 2.0f, 7.0f, 128 },
@@ -145,7 +149,7 @@ static void SetCarObj(sfObj *optr, unsigned int way, float *pos)
         }
     }
     sfObjConstruct(optr, RoomOutSideCar);
-    sfObjSetThread(optr, 0x20);
+    sfObjSetThread(optr, GAME_THREAD_DEMO);
     optr->work_pt0 = sfObjWorkAllocate(optr, sizeof(CarWork));
     work = (CarWork *)optr->work_pt0;
     work->car_no = type;
@@ -173,7 +177,7 @@ static sfObj *CreateDemoCar(int type)
 
     if (!optr) return 0;
     sfObjConstruct(optr, RoomOutSideCar);
-    sfObjSetThread(optr, 0x20);
+    sfObjSetThread(optr, GAME_THREAD_DEMO);
     optr->work_pt0 = sfObjWorkAllocate(optr, sizeof(CarWork));
     work = (CarWork *)optr->work_pt0;
     work->car_no = type;
@@ -242,7 +246,7 @@ void RoomOutSideCarsControl(sfObj *obj)
 
 #define NEXT_CAR_TIME() (control_work.time == 0 ? rand() % 15 + 8 : rand() % 127 + 32)
     switch (obj->step) {
-    case 0:
+    case CONTROL_STEP_INIT:
         i = control_work.n_max_cars;
         sgQzero(&control_work, sizeof(control_work));
         control_work.n_max_cars = i;
@@ -273,7 +277,7 @@ void RoomOutSideCarsControl(sfObj *obj)
         obj->work[1].si = NEXT_CAR_TIME();
         obj->step++;
         break;
-    case 1:
+    case CONTROL_STEP_RUN:
         obj->work[0].si--;
         if (obj->work[0].si < 0) {
             DriveWay *way = &drive_way[0];
@@ -733,20 +737,20 @@ void OutSideLights(sfObj *obj)
     int i;
 
     switch (obj->step) {
-    case 0:
+    case CONTROL_STEP_INIT:
         light = (OutLight *)obj->work;
         for (i = 0; ; i++, light++) {
             light->light_no = i;
             light->light_type = 0;
             light->light_scale = sgMathRandF() * 0.5f + 1.0f;
             if (light_positions[i][0] == 0.0f) {
-                light->light_no = -1;
+                light->light_no = LIGHT_END;
                 break;
             }
         }
         obj->step++;
         break;
-    case 1:
+    case CONTROL_STEP_RUN:
         break;
     }
 }

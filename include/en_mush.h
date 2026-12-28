@@ -12,6 +12,12 @@ enum { EN_MUSH_MODE_CLOSED, EN_MUSH_MODE_OPENING, EN_MUSH_MODE_OPEN };      /* E
 typedef enum {                              /* EnemyObjStep: the place in mush_jump_table; named after the functions EnemyMushControl... */
     EN_MUSH_STEP_INIT, EN_MUSH_STEP_GROW, EN_MUSH_STEP_STAND, EN_MUSH_STEP_DEAD, EN_MUSH_STEP_WAIT, EN_MUSH_STEP_EVENT, EN_MUSH_STEP_EVENT_WAIT
 } EnemyMushStep;
+#define MUSH_TYPE_NORMAL 0                  /* EnemyObjType: it grows ... */
+#define MUSH_TYPE_SMALL  1                  /* ... or is small, and nearly full-grown from the start */
+/* EnemyMushWork.reset_flag */
+#define MUSH_GROWTH_AGAIN (-1)              /* begins again from nothing */
+#define MUSH_GROWTH_NEW   0                 /* has not grown yet: chance decides how far it is already */
+#define MUSH_GROWTH_SET   1                 /* has its growth */
 #define EN_MUSH_POINT_NUM 6
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 pos[EN_MUSH_POINT_NUM];          /* 00 points of the stem in the world, from the bottom up; the last is the top */
@@ -29,7 +35,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     float swing_r_add;                      /* 8c */
     float swing_rot;                        /* 90 the side to which it leans */
     float timer;                            /* 94 seconds */
-    int reset_flag;                         /* 98 0: has not grown yet, 1: has its growth, -1: grows again from nothing */
+    int reset_flag;                         /* 98 MUSH_GROWTH_... */
     int clip_part_num;                      /* 9c a wider part of it, for the test whether it stands before the camera */
     EnemySoundTypeControl *sound_control;   /* a0 */
 } EnemyMushWork;                            /* 0xb0 bytes */

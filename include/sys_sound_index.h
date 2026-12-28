@@ -1,7 +1,7 @@
 /* sh4/sys/sound: where each file lies in the packed files of the folder demo\, first byte and size. Only adx_file.c includes
-   this. PC only: the PS2 version reads such a table from the packed file itself. Surely written by a tool; the file's and tables' names are
-   ours. Checked against the shipped files: in all twelve, 16 bytes for each entry are left behind the last one, from the next full 2048 bytes on.
-   Perhaps they are the list that the PS2 version reads. */
+   this. The PS2 version reads such a table from the packed file itself, and the shipped files still begin with it (compared: the same in all
+   twelve). Behind the last file inside, from the next full 2048 bytes on, stand the names of the files, 16 bytes each: 10000.xmd, d_200.sdm, ...
+   This header was surely written by a tool; its name and those of the tables are ours. */
 typedef struct { int start; int size; } FileIndex;                                  /* bytes */
 typedef struct { char name[64]; FileIndex *index; } PackedFile;
 

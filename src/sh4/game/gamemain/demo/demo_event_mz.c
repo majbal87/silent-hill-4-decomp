@@ -65,7 +65,7 @@ static void DemoEventInitMZ015(sfObj *obj)
 {
     __declspec(align(16)) sgQuatTrans qt;
 
-    if (gamew.scene == 23) {
+    if (gamew.scene == SCENE_MZ23_MIDDLE_3F) {
         DemoSetOffsetFlag(1);
         memset(&qt, 0, sizeof qt);
         qt.t[1] = MZ_FLOOR_HEIGHT;

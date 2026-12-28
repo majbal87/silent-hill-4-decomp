@@ -331,7 +331,7 @@ static void LastPoolSurface_Draw(sfObj *pObj)
        BUG (original): the PS2 brings each pixel back into the quarter, here it is done for the points only. So in two of the 16 sectors,
        where the picture begins again, all of it is squeezed in backwards. */
     pcPrimClampOn();
-    pcPrimSetClamp(3, 0.0f, 127.0f / 256.0f, 0.0f, 127.0f / 256.0f);
+    pcPrimSetClamp(CLAMP_REGION_REPEAT, 0.0f, 127.0f / 256.0f, 0.0f, 127.0f / 256.0f);
     make_last_pool_surface_packet(0, 0, pW, Wld2ScrMat, ALPHA_MIX, pTex);
     pcPrimClampOff();
     make_last_pool_surface_packet(1, 1, pW, Wld2ScrMat, ALPHA_ADD, pTex);

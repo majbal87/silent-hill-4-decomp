@@ -3,7 +3,7 @@
    ARC(archive, part) is a file number (sys_storage.h). Her archives: 0x58 eil.bin (she in her own dress), 0x59 eol.bin (the other dress), 0x5a
    eil_arms.bin (her weapons, and in part 0 the pictures of the curse), 0x5b eil_anm.bin (the animations). 0 in a table: there is no such file.
 
-   Model, texture and shadow go by the same number, model_type: 0 and 1 are Eileen, 2 to 6 her weapons (eil_arms_model_no in eil_weapon.c). */
+   Model, texture and shadow go by the same number, model_type (EIL_MODEL_...): Eileen in two dresses, and her weapons. */
 #include "eileen.h"
 #include "sys_storage.h"
 
@@ -17,9 +17,9 @@ int eil_anime_tbl[79] = {                       /* by EIL_ANIME_...; ten to a li
     ARC(0x5b, 42), ARC(0x5b, 43), ARC(0x5b, 44), ARC(0x5b, 45), ARC(0x5b, 46), ARC(0x5b, 47), ARC(0x5b, 48), ARC(0x5b, 49), ARC(0x5b, 50), ARC(0x5b, 51),
     ARC(0x5b, 52), ARC(0x5b, 53), 0, 0, 0, 0, ARC(0x5b, 64), ARC(0x5b, 65), ARC(0x5b, 66)
 };
-int eil_misc_data_tbl[2] = { 0, ARC(0x5a, 0) };      /* 1: the pictures for EilMakeCursedTexture (eil_sub.c) */
+int eil_misc_data_tbl[2] = { 0, ARC(0x5a, 0) };      /* EIL_MISC_CURSE: the pictures for EilMakeCursedTexture (eil_sub.c) */
 
-/* by model_type: her own dress, the other dress, handbag, club, rod, chain, gun */
+/* by EIL_MODEL_...: her own dress, the other dress, handbag, club, rod, chain, gun */
 int eil_model_data_tbl[7] = { ARC(0x58, 1), ARC(0x59, 1), ARC(0x5a, 6), ARC(0x5a, 9), ARC(0x5a, 10), ARC(0x5a, 8), ARC(0x5a, 7) };
 int eil_texture_data_tbl[7] = { ARC(0x58, 0), ARC(0x59, 0), ARC(0x5a, 1), ARC(0x5a, 4), ARC(0x5a, 5), ARC(0x5a, 3), ARC(0x5a, 2) };
 /* BUG (original): the gun's entry is its texture again, not its shadow model, which nobody uses: part 12. sgSVRenderDraw does not draw what is

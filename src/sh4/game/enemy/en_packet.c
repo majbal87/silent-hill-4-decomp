@@ -7,6 +7,7 @@
 #include <string.h>
 #include "sg_utility.h"
 #include "sg_dma.h"
+#include "sg_packet.h"                      /* GS_...: the registers of the graphics chip */
 #include "sg_terender.h"                    /* kt_scene_global_work: the fog */
 #include "en_texture.h"
 #include "sys_env.h"
@@ -63,8 +64,8 @@ void EnemyPacketWorkAllDestruct(void)
 /* one register of the graphics chip and its value */
 #define SPK_ADD_AD(pkw, reg, val) { u64 *pos = (pkw)->pos; pos[0] = (val); pos[1] = (reg); (pkw)->pos = pos + 2; }
 
-/* Before the enemies are drawn. Makes a packet that empties the chip's texture cache (register 3fh, TEXFLUSH) and has colors above 255 stay at 255
-   (46h, COLCLAMP). */
+/* Before the enemies are drawn. Makes a packet that empties the chip's texture cache (GS_TEXFLUSH) and has colors above 255 stay at 255
+   (GS_COLCLAMP). */
 // PC 0x00468cd0
 void EnemyDrawPre(void)
 {
@@ -77,9 +78,9 @@ void EnemyDrawPre(void)
     p_ot_work = sfOtSotWork();
     EnemyTexReset();
     sfAllocateList2AllDestruct(&enemy_packet_work.texture_list);
-    pgiftag = sgSpkOpenDGiftag(p_pk_work, 0x1000000000008000, 0xe);
-    SPK_ADD_AD(p_pk_work, 0x3f, 0);
-    SPK_ADD_AD(p_pk_work, 0x46, 1);
+    pgiftag = sgSpkOpenDGiftag(p_pk_work, 0x1000000000008000, 0xe);         /* a tag for registers as value and number (0xe) */
+    SPK_ADD_AD(p_pk_work, GS_TEXFLUSH, 0);
+    SPK_ADD_AD(p_pk_work, GS_COLCLAMP, 1);
     sgSpkCloseGiftag(p_pk_work);
     sgSotSetGiftag(p_ot_work, pgiftag, 0x80ffffff, ((u16 *)pgiftag)[1]);
     EnemyPacketWorkFix();
@@ -87,8 +88,7 @@ void EnemyDrawPre(void)
 }
 
 /* After the enemies: was to send the pieces of packet that they have entered. On the PC nobody enters a texture or a piece, so both loops find
-   nothing, f stays 0 and no packet is made. Of the registers, 42h is ALPHA, how to mix with the picture, and 47h TEST; the values are 64 bits
-   wide on the PS2, but only 32 here, so the packet would be garbage. */
+   nothing, f stays 0 and no packet is made. The registers' values are 64 bits wide on the PS2, but only 32 here, so the packet would be garbage. */
 // PC 0x00468060
 void EnemyDrawPost(void)
 {
@@ -101,7 +101,7 @@ void EnemyDrawPost(void)
     int i;
     int f;
 
-    if (!EnemyManageInMainStep() || EnemyManageInPause() == 1) return;
+    if (!EnemyManageInMainStep() || EnemyManageInPause() == EN_PAUSE_NOW) return;
 
     pt = sfAllocateList2Top(&enemy_packet_work.texture_list);
     while (pt) {
@@ -121,17 +121,17 @@ void EnemyDrawPost(void)
             switch (i) {
             case ENEMY_PACKET_CHAIN_LINE_HALFTRANS:
             case ENEMY_PACKET_CHAIN_LINE_HALFTRANS2:
-                pcur[0] = 0x10000003;
+                pcur[0] = 0x10000003;       /* DMA tag: 3 words of 16 bytes follow */
                 pcur[1] = 0;
                 pcur[2] = 0;
-                pcur[3] = 0x50000003;
+                pcur[3] = 0x50000003;       /* VIF command DIRECT: these 3 go to the graphics chip */
                 pcur2 = pcur + 4;
-                pcur2[0] = 2;
+                pcur2[0] = 2;               /* GIF tag: two registers, each as value and number (0xe) */
                 pcur2[1] = 0xe;
                 pcur2[2] = ALPHA_MIX;
-                pcur2[3] = 0x42;
+                pcur2[3] = GS_ALPHA_1;
                 pcur2[4] = TEST_NEAR_RGB;
-                pcur2[5] = 0x47;
+                pcur2[5] = GS_TEST_1;
                 pcur += 16;
                 break;
             case ENEMY_PACKET_CHAIN_LINE_HALFTRANS_SUB:
@@ -143,14 +143,14 @@ void EnemyDrawPost(void)
                 pcur2[0] = 2;
                 pcur2[1] = 0xe;
                 pcur2[2] = ALPHA_SUB;
-                pcur2[3] = 0x42;
+                pcur2[3] = GS_ALPHA_1;
                 pcur2[4] = TEST_NEAR_RGB;
-                pcur2[5] = 0x47;
+                pcur2[5] = GS_TEST_1;
                 pcur += 16;
                 break;
             }
             do {
-                pcur[0] = 0x50000000;
+                pcur[0] = 0x50000000;       /* DMA tag: the piece at this address, then on here */
                 pcur[1] = (u32)pc->packet & 0xfffffff;
                 pcur[2] = 0;
                 pcur[3] = 0;
@@ -163,24 +163,24 @@ void EnemyDrawPost(void)
 
     /* the end, and the piece that has all this drawn */
     if (f) {
-        pcur[0] = 0x70000000;
+        pcur[0] = 0x70000000;               /* DMA tag: the end */
         pcur[1] = 0;
         pcur[2] = 0;
         pcur[3] = 0;
         pcur += 4;
-        pcur[0] = 0x20000004;
+        pcur[0] = 0x20000004;               /* DMA tag: 4 words follow, then on at tadr */
         pcur[1] = (u32)tadr & 0xfffffff;
-        pcur[2] = 0x11000000;
+        pcur[2] = 0x11000000;               /* VIF commands FLUSH: wait until all that was sent before is through, and DIRECT */
         pcur[3] = 0x50000004;
         pcur2 = pcur + 4;
         pcur2[0] = 3;
         pcur2[1] = 0xe;
         pcur2[2] = 0;
-        pcur2[3] = 0x3f;
+        pcur2[3] = GS_TEXFLUSH;
         pcur2[4] = 1;
-        pcur2[5] = 0x46;
+        pcur2[5] = GS_COLCLAMP;
         pcur2[6] = 0x60;
-        pcur2[7] = 0x14;
+        pcur2[7] = GS_TEX1_1;
         sfOtPacketBufferFix(((u32)pcur - (u32)adr + 80) & 0xfffffff);
         EnemyTexWait();
         sgDmaDrawPathWait();

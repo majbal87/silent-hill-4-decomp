@@ -15,35 +15,35 @@ typedef struct {
     short dmy;                                  /* a */
 } FilterNoise;
 
-/* by stage (GAME_STAGE_...) */
+/* by stage. The table has room for 13, but GAME_STAGE_TEST, the last, has no row: all 0 */
 static FilterNoise def_tbl[13] = {
-    { 0, 0, 0, 0, 0 },
-    { 32, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 }
+    { 0, 0, 0, 0, 0 },                          /* GAME_STAGE_DUMMY */
+    { 32, 0, 0, 0, 0 },                         /* GAME_STAGE_3LDK */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_SUBWAY */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_FOREST */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_WATER */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_BUILDING */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_HOME */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_HOSPITAL */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_PAST_HOME */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_LAST */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_TUNNEL */
+    { 48, 0, 0, 0, 0 }                          /* GAME_STAGE_SPIRAL */
 };
 /* the same for the second half of the game */
 static FilterNoise def_tbl_latter[13] = {
-    { 0, 0, 0, 0, 0 },
-    { 64, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 },
-    { 48, 0, 0, 0, 0 }
+    { 0, 0, 0, 0, 0 },                          /* GAME_STAGE_DUMMY */
+    { 64, 0, 0, 0, 0 },                         /* GAME_STAGE_3LDK */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_SUBWAY */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_FOREST */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_WATER */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_BUILDING */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_HOME */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_HOSPITAL */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_PAST_HOME */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_LAST */
+    { 48, 0, 0, 0, 0 },                         /* GAME_STAGE_TUNNEL */
+    { 48, 0, 0, 0, 0 }                          /* GAME_STAGE_SPIRAL */
 };
 static FilterNoise target;
 static FilterNoise current;

@@ -15,8 +15,6 @@
 #include "game_demo.h"
 #include "game_misc_map.h"
 
-#define ANDREW_FILE(n) (0xf000f20d + ((n) << 16))       /* file n of and.bin: Andrew */
-
 /* 31: demo 30, the arrival. From here the game can be continued (GameSetContinue). */
 static int ev_water0_mz01_031_end(sfObj *obj);
 static unsigned int ev_water0_mz01_031_file[] = { DEMO_FILE_HENRY, EVENT_FILE_END };
@@ -45,6 +43,8 @@ typedef struct {                                /* behind and_obj->work_pt0 */
 #define ANDREW_POS { -521.0f, -357.0f, 1250.0f, 0.0f }
 #define DEMO_ANDREW_CRIES 323                   /* he wants to be let out; 324: he says that Walter will kill him */
 #define DEMO_CHARA_ANDREW 306                   /* his number in the demos' files (demo_chara_list in game_demo.c) */
+#define ANDREW_STEP_BEGIN 0                     /* sfObj.step of and_obj */
+#define ANDREW_STEP_DEMOS 1
 sfObj *and_obj;
 
 /* Returns 1 until he has escaped. */
@@ -62,7 +62,7 @@ void ev_water0_andrew_init(void)
     and_obj->work_pt0 = sfObjWorkAllocateAlign16(and_obj, sizeof(AndrewWork));
 
     sfFilterAutoFadeSetCurrent(0x80);
-    if (gamew.scene != 3) PlayerUIMotionStop();
+    if (gamew.scene != SCENE_MZ03_MIDDLE_1F) PlayerUIMotionStop();
 }
 
 /* Plays one of his two demos, chosen at random, and when it is over again one of the two, for as long as this is called. */
@@ -73,7 +73,7 @@ void ev_water0_andrew_exec(void)
     sgVec4 pos = ANDREW_POS;
 
     switch (and_obj->step) {
-    case 0:
+    case ANDREW_STEP_BEGIN:
         DemoSet(sgMathRandI() % 2 + DEMO_ANDREW_CRIES);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara, DEMO_CHARA_ANDREW);
@@ -82,7 +82,7 @@ void ev_water0_andrew_exec(void)
         and_obj->step++;
         break;
 
-    case 1:
+    case ANDREW_STEP_DEMOS:
         if (DemoMain()) {                       /* it is over: the next */
             DemoSet(sgMathRandI() % 2 + DEMO_ANDREW_CRIES);
             DemoSetHalfDemo(1);
@@ -93,7 +93,7 @@ void ev_water0_andrew_exec(void)
         if (DemoPlayFlag()) {
             if (wk->half_demo_start) break;
             wk->half_demo_start = 1;
-            if (gamew.scene != 3) PlayerUIMotionStart();
+            if (gamew.scene != SCENE_MZ03_MIDDLE_1F) PlayerUIMotionStart();
             sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS() * 2);
         }
         if (!wk->half_demo_start) sfFilterAutoFadeSetCurrent(0x80);
@@ -203,7 +203,7 @@ static int ev_water0_mz_jump_exec(sfObj *obj)
     wk = (JumpWork *)obj->work_pt0;
     if (wk) {
         if (sfFilterAutoFadeCheckFadeMax() == 1 && !wk->is_eileen_stand_ok) {
-            if (EileenExistence() == 1) EileenEventMZHoleStand();
+            if (EileenExistence() == EILEEN_IS_HERE) EileenEventMZHoleStand();
             wk->is_eileen_stand_ok = 1;
         }
     }
@@ -219,10 +219,10 @@ static int ev_water0_mz_jump_end(sfObj *obj)
     };
     int scene;
     int next_scene;
-    int floor;
+    int floor;                                  /* never read */
     int door_index;
     int index;
-    _PLAYER_WORK *wk;
+    _PLAYER_WORK *wk;                           /* never read */
     sgVec4 player_pos;
 
     scene = gamew.scene;
@@ -232,18 +232,19 @@ static int ev_water0_mz_jump_end(sfObj *obj)
         wk = PlayerGetCurrentWork();
         EileenSetAlone();
 
-        if (next_scene == 36 || next_scene == 37 || next_scene == 38 || next_scene == 39) {
+        if (next_scene == SCENE_MZ36_CELLAR || next_scene == SCENE_MZ37_CELLAR || next_scene == SCENE_MZ38_CELLAR_LOCK
+            || next_scene == SCENE_MZ39_CELLAR_LAST) {
             switch (next_scene) {
-            case 36:
+            case SCENE_MZ36_CELLAR:
                 index = 0;
                 break;
-            case 37:
+            case SCENE_MZ37_CELLAR:
                 index = 1;
                 break;
-            case 38:
+            case SCENE_MZ38_CELLAR_LOCK:
                 index = 2;
                 break;
-            case 39:
+            case SCENE_MZ39_CELLAR_LAST:
                 index = 3;
                 break;
             }
@@ -271,16 +272,16 @@ static int ev_water_valve_demo_draw(sfObj *obj);
 static int ev_water_valve_demo_end(sfObj *obj);
 static int ev_water_valve_demo_at_3f_end(sfObj *obj);
 _EventDriver ev_water0_valve_demo_r = {
-    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_end, 0, { 15 }
+    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_end, 0, { DEMO_MZ_FLOOR_RIGHT }
 };
 _EventDriver ev_water0_valve_demo_l = {
-    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_end, 0, { 16 }
+    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_end, 0, { DEMO_MZ_FLOOR_LEFT }
 };
 _EventDriver ev_water0_valve_demo_at_3f_r = {
-    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_at_3f_end, 0, { 15 }
+    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_at_3f_end, 0, { DEMO_MZ_FLOOR_RIGHT }
 };
 _EventDriver ev_water0_valve_demo_at_3f_l = {
-    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_at_3f_end, 0, { 16 }
+    0, 0, ev_water_valve_demo_init, ev_water_valve_demo_exec, ev_water_valve_demo_draw, ev_water_valve_demo_at_3f_end, 0, { DEMO_MZ_FLOOR_LEFT }
 };
 
 /* While a demo plays the scene's own objects are not drawn. In scene 13 the ladder would be missing, so this event makes one of its own.
@@ -289,7 +290,7 @@ _EventDriver ev_water0_valve_demo_at_3f_l = {
 // PC 0x004e80d0
 static int ev_water_valve_demo_init(sfObj *obj)
 {
-    if (gamew.scene == 13) ev_mz13_ladder_init(obj);
+    if (gamew.scene == SCENE_MZ13_MIDDLE_2F) ev_mz13_ladder_init(obj);
     return ev_demo_init(obj);
 }
 
@@ -331,6 +332,8 @@ typedef struct {
     sgEMModel model;                            /* 00 scene 1 */
     int draw_flag;                              /* 14 1: the model is ready */
 } EscapeWork;                                   /* 0x18 bytes */
+#define ESCAPE_STEP_BEGIN 0                     /* sfObj.step */
+#define ESCAPE_STEP_DEMO 1
 static int ev_water0_escape_andrew_init(sfObj *obj);
 static int ev_water0_escape_andrew_exec(sfObj *obj);
 static int ev_water0_escape_andrew_draw(sfObj *obj);
@@ -371,7 +374,7 @@ static int ev_water0_escape_andrew_exec(sfObj *obj)
     d = (EscapeWork *)obj->work_pt0;
     if (d) {
         switch (obj->step) {
-        case 0:
+        case ESCAPE_STEP_BEGIN:
             GameGuiDispOff();
             GameCommonMapDrawOff();             /* scene 23 disappears */
             DemoModeEnter();
@@ -390,7 +393,7 @@ static int ev_water0_escape_andrew_exec(sfObj *obj)
             obj->step++;
             break;
 
-        case 1:
+        case ESCAPE_STEP_DEMO:
             d->draw_flag = 1;
             if (DemoMain()) rtv = 1;
             DemoAutoFade();
@@ -429,7 +432,6 @@ static int ev_water0_escape_andrew_end()
    Door 8, from here to scene 40, is unlocked and heard to open in it. Then the MUSH of this scene grow (EVENT_MUSH_GROW, the flag of this event). */
 
 #define MZ35_DOOR 8
-#define EVENT_MZ35_DOOR_UNLOCKED 2119           /* door 8; Henry can also unlock it himself (doorfunc_mz.c) */
 static int ev_water0_mz35_033_trgchk();
 static int ev_water0_mz35_033_exec(sfObj *obj);
 static int ev_water0_mz35_033_end(sfObj *obj);
@@ -453,10 +455,10 @@ static int ev_water0_mz35_033_exec(sfObj *obj)
     if (DemoEventJustTime(900)) {
         if (!EVENT_FLAG_CHECK(EVENT_MZ35_DOOR_UNLOCKED)) {
             miscMapDoorSetHistory(GAME_STAGE_WATER, MZ35_DOOR, DOOR_HISTORY_UNLOCKED);
-            DoorSeCallKeyUnLock(35, MZ35_DOOR);
+            DoorSeCallKeyUnLock(SCENE_MZ35_CELLAR_MIDDLE, MZ35_DOOR);
         }
     }
-    if (DemoEventJustTime(930)) DoorSeCallOpen(35, MZ35_DOOR);
+    if (DemoEventJustTime(930)) DoorSeCallOpen(SCENE_MZ35_CELLAR_MIDDLE, MZ35_DOOR);
     return ev_demo_exec(obj);
 }
 
@@ -475,7 +477,7 @@ static int ev_water0_mz35_033_end(sfObj *obj)
 static int ev_water0_mz33_224_demo_end(sfObj *obj);
 static unsigned int ev_water0_mz33_224_file[] = { DEMO_FILE_HENRY, EVENT_FILE_END };
 _EventDriver ev_water0_mz33_224_demo = {
-    0, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_water0_mz33_224_demo_end, ev_water0_mz33_224_file, { 67 }
+    0, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_water0_mz33_224_demo_end, ev_water0_mz33_224_file, { DEMO_MZ33_GATE }
 };
 
 // PC 0x004e8420
@@ -488,7 +490,7 @@ static int ev_water0_mz33_224_demo_end(sfObj *obj)
 // PC 0x004e8430
 static int ev_water0_gate_end()
 {
-    if (!MessageCtrlDtSelectedAtLast()) EventDriverWakeUpEvent(&ev_water0_mz33_224_demo, 0);
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EventDriverWakeUpEvent(&ev_water0_mz33_224_demo, 0);
     return 1;
 }
 _EventDriver ev_water0_mz33_224 = { 224, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, ev_water0_gate_end, 0, { (int)MsgWater0_224 } };
@@ -505,7 +507,7 @@ _EventDriver ev_water0_mz39_105 = {
 static int ev_water0_mz39_105_end(sfObj *obj)
 {
     ev_demo_end(obj);
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     EnemyManageStageEnemyDestroy(GAME_STAGE_WATER);
     return 1;
 }
@@ -537,5 +539,5 @@ static int ev_water0_mz40_2706_trgchk()
     return 0;
 }
 _EventDriver ev_water0_mz40_2706 = {
-    2706, ev_water0_mz40_2706_trgchk, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { 10 }
+    2706, ev_water0_mz40_2706_trgchk, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { MOVIE_ENFAT }
 };

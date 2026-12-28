@@ -70,7 +70,12 @@ void *sgTexManageTextureCreate(void *rawdata, int pixel_depth, int w, int h);
 void *sgTexManageTextureCreateVaryPSM(void *rawdata, int pixel_depth, int w, int h, int data_psm);
 sgTexture *sgTexManageTexture(void *texture_id);
 
-/* ---------------------------------------------------------------- sg_texture.c */
+/* ---------------------------------------------------------------- sg_texture.c
+   tcc, tfx: fields of the PS2's register TEX0, how a texture and the color of the points make the color that is drawn (gsSetTexFunc) */
+#define TCC_NO_ALPHA 0                          /* the texture's alpha is left out */
+#define TCC_ALPHA    1                          /* it counts */
+#define TFX_MODULATE 0                          /* texture times color: all the game uses */
+#define TFX_DECAL    1                          /* the texture alone */
 void sgTextureConstruct(sgTexture *tex, int base, int psm, int w, int h);
 u64 sgTextureTEX0(sgTexture *tex, int tcc, int tfx);
 u64 sgTextureTEX02(sgTexture *tex, int tcc, int tfx, int cbp, int cpsm, int cld);
@@ -110,11 +115,18 @@ void sgTextureLoadImageVif1Wait(void);
 #define TEST_NEAR_RGB     0x53001
 #define TEST_NEAR_Z_ONLY  0x52001               /* only the depth is written: nothing is seen */
 #define TEST_NEAR_ALPHA   0x5000d               /* the renderers' usual one */
-/* Not for characters. PASS: the alpha test is on but lets every pixel through, so they do the same as TEST_ALL and TEST_NEAR. The two of NEAR differ
-   only in what a pixel that fails would still write, and none fails. */
+/* Not for characters. PASS: the alpha test is on but lets every pixel through, so they do the same as TEST_NONE, TEST_ALL and TEST_NEAR.
+   The two of NEAR differ only in what a pixel that fails would still write, and none fails. */
 #define TEST_NONE         0x21000               /* whatever the depth, and the depth is not written */
+#define TEST_NONE_PASS    0x21003
 #define TEST_ALL_PASS     0x31003
 #define TEST_NEAR_PASS    0x51003
 #define TEST_NEAR_PASS2   0x53003
+
+/* CLAMP, what lies beside a texture, one mode across and one down: gsSetClamp, pcPrimSetClamp */
+#define CLAMP_REPEAT        0                   /* the texture again */
+#define CLAMP_EDGE          1                   /* its last column or row */
+#define CLAMP_REGION_EDGE   2                   /* the same two for a part of the texture */
+#define CLAMP_REGION_REPEAT 3
 
 #endif

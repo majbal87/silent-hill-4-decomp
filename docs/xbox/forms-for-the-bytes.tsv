@@ -1,0 +1,310 @@
+# Every place of the Xbox tree with a note that it is worded for the bytes, stands in for something unknown, only fills memory, or is assembly. What the kinds mean, and
+# what this list does not see: docs/xbox/forms-for-the-bytes.md. Sorted by what the notes MATCH:, STAND-IN and ORDER: in the source say; the reason stands there.
+# One line for each function, macro or group of variables, however many places it has the form at. tools/xbox/marks.py reads the list and counts who uses its helpers.
+# kind	sort	file (under xbox/)	name	what
+trick	brackets	src/sh4/game/effect/particle/fire.c	FirePtcl_Draw	a second pair round one term: it gives the compiler one expression more, which turns the factors of four products
+trick	brackets	src/sh4/game/effect/particle/spark_smoke.c	Generate_OnePtcl	round the whole right side
+trick	brackets	src/sh4/game/enemy/en_collision.c	EnemyClCheckJustWallOldType	round the whole right side, in one of two equal cases
+trick	brackets	src/sh4/game/enemy/en_particle.c	EnemyParticleFlameMove	round the whole right side
+trick	brackets	src/sh4/game/enemy/hyena/en_hyena.c	EnemyHyenaControlUpperLowerHalf	round a single term with its sign, twice in a line; and round a difference in two lines
+trick	brackets	src/sh4/game/event/building0/ev_building0_etc.c	ev_building0_bd12_elv_exec	round a call, at several places
+trick	brackets	src/sh4/game/event/last0/ev_last0_etc.c	ev_last0_ls02_toge_exec	a cast that changes nothing; and brackets round a product
+trick	brackets	src/sh4/game/gamemain/game_peep.c	DrawLens	round the whole right side
+trick	brackets	src/sh4/game/player/player_normal.c	PlayerAnotherWorldNormalObj	round the whole right side, in two lines
+trick	empty default	src/sh4/game/effect/erode_crack_3ldk.c	calc_light_vector_for_emboss	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/erode_crack_3ldk.c	mk_packet_of_one_meat_core	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/filter/game_light_fog.c	Lff_Draw	an empty `default: ;` in front of a case, at two places
+trick	empty default	src/sh4/game/effect/hit_blood_drop.c	HitBloodDrop_CalcAll	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/hit_blood_drop.c	draw_blood_drop_on_floor	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/particle/drop_liquid.c	Make_DropLiquid_Packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/particle/drop_liquid.c	Make_RippleLiquidOnFloor_Packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/particle/spark_smoke.c	Make_SmokeAfterSpark_Packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/particle/water_ripple.c	Make_TowerWave_Packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/stungun.c	mk_line_packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/effect/stungun.c	mk_glow_packet	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/enemy/effect/en_effect_bloodpool.c	make_packet_of_blood_pool	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/enemy/kabe/en_kabe_boss.c	EnemyKabeBossControlDamageNT	an empty `default: ;` in front of a case
+trick	empty default	src/sh4/game/enemy/killer/en_killer.c	EnemyKillerControlAttack	an empty `default: ;` to which nothing comes
+trick	forced or kept out	src/sglib/texture/EHtexture/sg_texmanage.c	TextureBecomeDummy	`noinline`: the program calls it, this compiler would put it into its one user
+trick	forced or kept out	src/sh4/game/effect/filter/game_light_fog.c	MakeLightFogRate	forced inline: the program has it in place twice
+trick	forced or kept out	src/sh4/game/misc/misc_itemmenu.c	framesAfter	forced inline
+trick	forced or kept out	src/sh4/game/misc/misc_itemmenu.c	slideOver	forced inline
+trick	forced or kept out	src/sh4/sys/raster/sf_2d.c	pcGsColor	`__inline` on a function that is never put in place: its callers then trust fewer registers
+trick	mixed	src/sh4/game/enemy/en_collision2.c	EnemyMaphitMovesSetExtendedPolygon	three corners through a small function and the fourth written plainly
+trick	second way	src/pc/sound/sound_engine.cpp	SoundEngine::startTrack	one store through a pointer: written like the lines around it, the compiler sees that the test behind it is never true, and leaves out a branch that the program has
+trick	small function	include/sg_math.h	sgVector3DotZYX	the dot product added up from z to x, for two functions; x, z, y does the same
+trick	small function	include/sys_env.h	sfFrame30	a call of itof whose result nobody takes; the program does the same
+trick	small function	src/sglib/renderer/EMrender/sg_emrender_vu1.c	XBOX_FILE_BUFFER	three ways out that all give the same address, one of which is never taken: so the compiler keeps it in a register, as the program does. For the three buffers of pcFileRoomPartGetBuffers
+trick	small function	src/sglib/renderer/TErender/model3_vu1.c	CopyBytes	only a memcpy inside: without it one instruction stands elsewhere
+trick	small function	src/sh4/game/misc/misc_itemmenu.c	menuTimer	only gives a field: without it other registers (marked STAND-IN)
+trick	small function	src/sh4/game/misc/misc_title.c	lp_set_scale	only sets a field: exec_leak_mist stores a value onto itself, as the program does, and written plainly the compiler drops it
+trick	unused local	src/pc/sound/sound_pack.cpp	SoundPack::setVolume	an array of five, of which three are used
+trick	unused local	src/sh4/game/event/water0/ev_water0_etc.c	ev_water0_peep_draw	a pointer; the program reads the field twice, and the prototype has a free line for the declaration
+trick	unused local	src/sh4/game/objs/game_obj.c	GameObjGetPos	a pointer; as above
+trick	unused local	src/sh4/sys/geometry/collision/sf_cld.c	sfCldObjectUpdate	a vector; the program's stack has the room (this file is built without optimisation, so every local keeps its place)
+trick	unused local	src/sh4/sys/geometry/collision/sf_cldpart.c	sfCldPartMakeSphere	a vector and a number, with names of ours that put them at their place; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit.c	sfMaphitTestLineFirstFrontHit	six numbers; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit.c	sfMaphitTestLineFirstBackHit	six numbers; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit.c	sfMaphitHybTestLineFrontHit	a vector; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit_sp.c	SolveByPlanesEdge	five locals; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit_sp.c	SolveByPlanesEdge2	two locals; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit_sp.c	sfMaphitSphereSlipOff3	a vector; the stack has the room
+trick	unused local	src/sh4/sys/geometry/collision/sf_maphit_sp.c	sfMaphitSphereStopFromLastPosition	a number; the stack has the room
+trick	useless value	src/sglib/camera/sg_camera.c	sgCameraMakeZoomProjectionMatrix	a starting value that is written over; with one for each of the eight locals the bytes are the same
+trick	useless value	src/sh4/game/misc/misc_itemicon.c	miscItemIconTexSet_SaintMedallion	two starting values; with all five the bytes are the same
+trick	useless value	src/sh4/game/misc/misc_itemicon.c	OneSaintMedallion0	starting values: any five of the six are needed
+trick	useless value	src/sh4/game/player/battle/player_battle_holy.c	set_candle_maphit	`ret = 0;` where it is 0 already
+ordinary	block	src/sglib/renderer/TErender/model3_vu1.c	MakeData	a vector in a block of its own
+ordinary	block	src/sh4/game/gamemain/camera/filter_camera_move.c	FilterCameraMove_CalcAreaNearestPos	two of four locals in a block; what stood there is not known
+ordinary	block	src/sh4/game/gamemain/camera/game_camera_3ldk.c	Camera3ldkAFCheckItemInSight	two locals in a block; what stood there is not known
+ordinary	calculated here or called	include/sg_intersect.h	sgPlaneDistanceInline	sgPlaneDistance with the product in place: for the callers where the program has no call
+ordinary	calculated here or called	include/sg_math.h	sgVectorCopyInline and three others	the same for sgVectorCopy, sgVector3Dot, sgVector3Add
+ordinary	calculated here or called	include/sg_math.h	sgVector3CopyXYZ and another	two ways to copy three numbers in place
+ordinary	calculated here or called	include/sg_math.h	sgMathAbsFInline	sgMathAbsF once more, but `static`: this compiler puts it into the caller, where it calls the other
+ordinary	calculated here or called	src/sglib/renderer/EMrender/sg_emrender_sub.c	ClipCorner	a copy written out, not through a small function
+ordinary	calculated here or called	src/sh4/game/enemy/en_collision.c	EnemyClCheckTargetSpace	a field read directly, not through a function
+ordinary	calculated here or called	src/sh4/game/enemy/en_effect.c	EnemyEffectDrawTexture	sgVector3Neg, not three lines; for three functions
+ordinary	calculated here or called	src/sh4/game/gamemain/game_gi_func.c	calc_inner_cos	the dot product written out
+ordinary	calculated here or called	src/sh4/game/misc/misc_itemmenu.c	slideHalf	a small function in one function, the same test written out in two others
+ordinary	function or macro	include/ev_3ldk0.h	PlayTimeSince	a function; as a macro 4 callers differ
+ordinary	function or macro	include/sg_intersect.h	sgPolygonCorner	a function; as a macro five functions differ
+ordinary	function or macro	include/sys_env.h	SCR_X, SCR_Y	a macro without brackets round the whole; with them four functions differ
+ordinary	function or macro	include/xbox_xmv.h	XMVDecoder	the decoder's functions as methods of an object
+ordinary	function or macro	src/pc/kt_vu0.c	KT_COPY	a macro, not a small function; for four functions
+ordinary	function or macro	src/pc/sound/sound_engine.cpp	PLACE_AT_PLAYER	the camera's direction as a vector, and one local on a line of 16 bytes; for three functions
+ordinary	function or macro	src/pc/sound/sound_engine.cpp	PLACE_BEHIND_CAMERA	y before x; for three functions
+ordinary	function or macro	src/sglib/renderer/EMrender/sg_emrender_sub.c	vclipw	forced inline; a macro with the same lines gives the same bytes, a plain small function does not
+ordinary	function or macro	src/sh4/game/eileen/eil_sub.c	CLOUD_PIECE	a macro that fills the function's variables, with places counted from a corner that is 0.0f: px = (0.0f + w1). The zero and the macro's brackets are both needed (992 bytes differ without either), and u and v are set before w and h (204 bytes). The PC's program needs the sum too. The prototype adds its corner to the spots; its clouds are one picture with fixed corners. The macro and its names are ours
+ordinary	function or macro	src/sh4/game/enemy/en_effect.c	thin_edge_point_w	a small function, not a macro
+ordinary	function or macro	src/sh4/game/enemy/multi/en_multi.c	square	a small function of ours; nine other forms were tried
+ordinary	function or macro	src/sh4/game/enemy/pickgirl/en_pickgirl.c	square	as above
+ordinary	function or macro	src/sh4/game/enemy/scratch/en_scratch.c	square	as above
+ordinary	function or macro	src/sh4/game/gamemain/game_forest.c	set_additional_map	forced inline; a macro with the same lines gives the same bytes, a plain small function does not
+ordinary	function or macro	src/sh4/game/gamemain/game_pause.c	pause_enter	forced inline; a macro with the same lines gives the same bytes, a plain small function does not
+ordinary	function or macro	src/sh4/game/misc/misc_itemmenu.c	frames	small functions, not macros; for six functions
+ordinary	function or macro	src/sh4/game/misc/misc_opt_screen.c	put_btn	a small function, which one of the lines does not use; for two functions
+ordinary	function or macro	src/sh4/game/misc/misc_option.c	MesStr	forced inline; a macro with the same lines gives the same bytes, a plain small function does not
+ordinary	function or macro	src/sh4/game/player/battle/player_battle_damage.c	anime_over_time	forced inline; a macro with the same lines gives the same bytes, a plain small function does not
+ordinary	function or macro	src/sh4/game/player/player_another_ui.c	RUN_FOLLOW	which of the two sgMathAbsF stands in it; for two functions
+ordinary	function or macro	src/sh4/sys/storage/save_main.c	put_no_room	a macro, not a small function; for two functions
+ordinary	grouping	src/sglib/renderer/TErender/model3_vu1.c	DrawPartLit	a product in front of a quotient, twice
+ordinary	grouping	src/sh4/game/effect/erode_crack_3ldk.c	make_graw_direction_vector	a quotient in front of a product
+ordinary	grouping	src/sh4/game/effect/particle/game_tex_fog.c	draw_one_ptcl	a product in front of a product; a number read through another pointer; and a factor whose last digit is not METER(1.3f)'s, which the program shows
+ordinary	grouping	src/sh4/game/effect/particle/smoke_rising.c	SmokeRisingPtcl_Calc	a quotient inside a difference (its two { } blocks are shown by the program)
+ordinary	grouping	src/sh4/game/enemy/en_pendulum.c	EnemyFeetMove	a product inside a sum
+ordinary	grouping	src/sh4/game/enemy/en_realwalk.c	add_sum	a quotient in front of a product, in fourteen lines
+ordinary	grouping	src/sh4/game/enemy/flames/en_flames.c	EnemyFlamesMoveControl	a square times a square
+ordinary	grouping	src/sh4/game/event/building0/ev_building0_etc.c	ev_building0_bd24_furi_exec	a product in front of a product
+ordinary	grouping	src/sh4/game/misc/misc_itembox.c	calc_alpha	a quotient in front of a product; for MakeAlphaTable
+ordinary	grouping	src/sh4/game/misc/misc_opt_screen.c	draw_grid	a product in front of a product
+ordinary	grouping	src/sh4/game/player/battle/player_battle_curse.c	damage_by_dist	a product in front of a product
+ordinary	kind or formula	src/sh4/game/misc/misc_itemmenu.c	miscItemmenuReload	a local set in a line of its own, not at its declaration
+ordinary	kind or formula	src/sh4/game/misc/misc_map_memo.c	get_ratio	a difference written out twice, not kept
+ordinary	kind or formula	src/sh4/game/misc/misc_title.c	get_ratio	as above
+ordinary	kind or formula	src/sh4/game/player/effect/player_candle_effect.c	PlayerCandleEffectDraw	a counter without a sign
+ordinary	kind or formula	src/sh4/sys/apps/sf_allocatelist.c	sfAllocateList2Allocate	an address worked out as a number
+ordinary	kind or formula	src/sh4/sys/apps/sf_message.c	sfMessageGetData	`static`
+ordinary	line in both branches	src/pc/movie_graph.cpp	XmvPlayer::open	two tests with a way out each, not one test with `or`
+ordinary	line in both branches	src/pc/screen_tex.c	screenInit	every case with lines of its own
+ordinary	line in both branches	src/pc/sound/sound_stream.cpp	SoundStreams::applyVolume	a call at the end of both parts
+ordinary	line in both branches	src/sh4/game/event/building0/ev_building0_etc.c	ev_building0_bd12_elv_set_door_speed	a store in both halves of a test
+ordinary	line in both branches	src/sh4/game/event/building0/ev_building0_etc.c	ev_building0_bd12_elv_set_floor	a second `return 0;`
+ordinary	line in both branches	src/sh4/game/event/forest0/ev_forest0_demo.c	ev_forest0_fr09_025_exec	a store in both branches
+ordinary	line in both branches	src/sh4/game/player/player.c	PlayerGetFloorHeight	two returns, where the prototype has one
+ordinary	line in both branches	src/sh4/game/room/room_outside_car.c	RoomOutSideCarDraw_Siren	a store in both branches
+ordinary	line in both branches	src/sh4/sys/raster/sf_2d.c	pcPrimSetShader	a case with the same lines as the default
+ordinary	local or none	src/pc/gs_state.c	BLEND_FIX	a number doubled in a local of its own; for gsSetAlpha
+ordinary	local or none	src/pc/sound/sound_engine.cpp	SoundEngine::setListener	a local declared where it gets its value
+ordinary	local or none	src/pc/sound/sound_engine.cpp	SoundEngine::exec	a sum written at both places, not kept in a local; and a number kept in a local of its type
+ordinary	local or none	src/pc/sound/sound_pack.cpp	SoundPack::setPosition	the time as a float in a local
+ordinary	local or none	src/sglib/renderer/TErender/model3_vu1.c	DrawPartNoLight	two reciprocals in locals that are set inside the loop although they do not change, as DrawPartLit has two differences
+ordinary	local or none	src/sglib/renderer/TErender/sg_terender_light.c	sgTERenderLightUpdateByPos	a number in a local
+ordinary	local or none	src/sh4/game/effect/filter/game_filter_noise.c	GameFilterNoiseDraw	a number in a local
+ordinary	local or none	src/sh4/game/eileen/eil_anime.c	EilAnimeSetGunAimTarget	a pointer in a local that the prototype does not list
+ordinary	local or none	src/sh4/game/eileen/eil_sub.c	CURSE_DRAW	a number in a local of the macro
+ordinary	local or none	src/sh4/game/eileen/eil_sub.c	EilMakeCursedTexture	nine variables more than the code needs to work (27 before the clouds; 27 to 29 fit). The bytes need their number, not these: seven that nobody reads do as well as our seven; without any 212 bytes differ. tex0 and cbp are the prototype's, the other seven our choice
+ordinary	local or none	src/sh4/game/eileen/eileen.c	UpdatePlayerInfo	as above
+ordinary	local or none	src/sh4/game/eileen/eileen_event.c	InsaneWakeUp	a number in a local that the prototype does not list
+ordinary	local or none	src/sh4/game/enemy/en_collision.c	collide_nearest_chara	a local used for two things, where the prototype has two
+ordinary	local or none	src/sh4/game/enemy/en_collision2.c	EnemyExtendedPolygonAddPrism	a number in a local
+ordinary	local or none	src/sh4/game/enemy/en_effect.c	draw_divide_texture	a local of its own
+ordinary	local or none	src/sh4/game/enemy/en_particle.c	EnemyParticleFlameDraw	an index in a local
+ordinary	local or none	src/sh4/game/enemy/hyena/en_hyena_tangue.c	EnemyHyenaTongueUpdate	an address in a local, for one call
+ordinary	local or none	src/sh4/game/enemy/scratch/en_scratch.c	EnemyScratchMakeWall	four addresses through one local
+ordinary	local or none	src/sh4/game/event/building0/ev_building0_etc.c	ev_building0_bd12_elv_posinit	a vector declared in the loop; two lines through another pointer than the rest
+ordinary	local or none	src/sh4/game/gamemain/access_data/doorfunc/doorfunc_mz.c	DoorCheckAtMz	a number in a local
+ordinary	local or none	src/sh4/game/gamemain/game_demo.c	DemoSoundFadeMain	no local, where the prototype has one
+ordinary	local or none	src/sh4/game/misc/misc_frame.c	MakeSoftFocusPlane	two numbers in locals
+ordinary	local or none	src/sh4/game/misc/misc_itembox.c	RingBufAlloc	a field read at each use, not kept in a local
+ordinary	local or none	src/sh4/game/misc/misc_title.c	exec_mist	a number in a local
+ordinary	local or none	src/sh4/game/room/room_outside_demomob.c	RoomOutSideDemoMob	a pointer in a local
+ordinary	local or none	src/sh4/sys/geometry/collision/sf_cldbuffer.c	sfCldBufferPartAllocate	a pointer in a local, inside a block
+ordinary	local or none	src/sh4/sys/raster/sf_2d.c	pc2dSetTex	a pointer tested under one name and used under another
+ordinary	local or none	src/sh4/sys/raster/sf_filter_grayscale8.c	sfFilterGrayscaleLow8	two pointers to the same pixels
+ordinary	order of lines	src/sglib/math/sg_vu0_micro.c	sgVu0QuatAdjustToNormal	the order of the statements and three gotos, as on the PS2; it reads like the machine code it was there
+ordinary	order of lines	src/sglib/renderer/EMrender/sg_emrender_sub.c	sgEMRenderViewClipAABB	the box goes through variables named after the PS2's registers, as on the PS2 (no note at the place)
+ordinary	order of lines	src/sh4/game/effect/erode_crack_3ldk.c	renewal_calc_ErodeCrack_MeatCore	two zeros in front of the third number
+ordinary	order of lines	src/sh4/game/enemy/en_collision.c	EnemyClAddMoveDirect	which of two summands comes first
+ordinary	order of lines	src/sh4/game/event/hospital0/ev_hospital0_etc.c	ev_hospital0_eil_eye_exec	which of two locals is declared first
+ordinary	order of lines	src/sh4/game/player/battle/player_battle_damage.c	set_angle_x	which of two vectors is declared first
+ordinary	order of lines	src/sh4/game/player/battle/player_battle_damage.c	set_angle_z	which of two points is called pos_r
+ordinary	test or loop	include/sf_collision.h	sfCldObjectPart and four others	an early return, not `? :`
+ordinary	test or loop	src/pc/kt_libpad.c	pad_read	a goto into the line that another branch begins with
+ordinary	test or loop	src/pc/movie.cpp	moviePlay	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sglib/animation/sg_anime.c	sgAnimeSetSubPlayData	`> X - 1`, not `>= X`; also for sgAnimeSetPlayData
+ordinary	test or loop	src/sglib/animation/sg_bone.c	sgBoneDestruct	`while`, not `for`
+ordinary	test or loop	src/sh4/game/event/3ldk0/ev_3ldk0_demo.c	rl_telephone_call_exec	`(a || b) != 0`, not `a || b`; `a | b` gives the same bytes
+ordinary	test or loop	src/sh4/game/event/3ldk0/ev_3ldk0_etc.c	ev_panel_is_number_disp	a check for a missing panel, which cannot fail
+ordinary	test or loop	src/sh4/game/event/building0/ev_building0_etc.c	ev_panel_is_number_disp	as above
+ordinary	test or loop	src/sh4/game/event/event_driver.c	EventDriverVal	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sh4/game/event/event_driver.c	EventDriverSetVal	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sh4/game/event/event_inst.c	EventInstVal	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sh4/game/event/event_inst.c	EventInstSetVal	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sh4/game/event/event_inst.c	EventInstSetValAddr	`> X - 1`, not `>= X`
+ordinary	test or loop	src/sh4/game/event/water0/ev_water0_etc.c	ev_panel_is_number_disp	as above
+ordinary	test or loop	src/sh4/game/gamemain/camera/game_camera_3ldk.c	cam3AFCheck	`(a && b) == 0`, not `!(a && b)`; a local or a small function for the two gives the same bytes
+ordinary	test or loop	src/sh4/game/gamemain/game_demo.c	GetDemoID	`0 == demo`: the other two ways to ask leave no code for the test
+ordinary	test or loop	src/sh4/game/misc/misc_itembox.c	ItemRingCountAddNth	the counter gets its 0 where it is declared, not in the head of the loop
+ordinary	test or loop	src/sh4/game/player/battle/player_battle_hit.c	PlayerBattleHitHoldSet	`>= 6`, not `> 5`
+ordinary	test or loop	src/sh4/game/player/player_3ldk.c	Player3ldkGetEyeRot	`0.0f != x` and `0.0f == x`: the number first, in two tests
+ordinary	test or loop	src/sh4/game/player/player_3ldk_ui.c	Player3ldkGetUIWork	`0.0f != x`: the number first
+ordinary	test or loop	src/sh4/sys/apps/sf_ot.c	InitWork	`<= X - 1`, not `< X`
+ordinary	test or loop	src/sh4/sys/geometry/sf_light.c	LightWorkIsActive	`a && b`, not `a ? b : 0`
+ordinary	test or loop	src/sh4/sys/sound/adx_file.c	PackedFileGetInfo	a flag that ends the search, and the answer behind the loop. sf_astar.c has the same habit; whether two of the lines stand in the loop or behind it is not known
+shown	block	src/sglib/animation/sg_ik2bsolver.c	SolveByPosition	where the locals lie on the stack shows the { } blocks
+shown	block	src/sglib/animation/sg_interp.c	sgInterpVectorHermite	a vector declared inside the loop: the stack has room for one, not two
+shown	block	src/sglib/animation/sg_interp.c	sgInterpVectorCardinal	as above
+shown	block	src/sglib/intersect/sg_polygon.c	sgPolygonCollideSphere	two bare blocks: nine vectors more than there is room for share places; and one variable for a product and its square, which the program stores at one place
+shown	block	src/sglib/intersect/sg_polygon.c	sgPolygonsCollideSphere	one variable for a product and its square
+shown	block	src/sh4/game/effect/erode_crack_3ldk.c	calc_light_vector_for_emboss	a vector in a block of its own: it shares its place
+shown	block	src/sh4/game/effect/last_pool_surface.c	LastPoolSurface_Calc	two vectors in a block
+shown	block	src/sh4/game/gamemain/camera/game_camera_another.c	SetAnalogPadForwordVector	three vectors in a block
+shown	block	src/sh4/game/gamemain/camera/game_camera_another_chase.c	Chase_makeCamTgtPos_BehindPlayer_WhenJump	two locals in a block
+shown	block	src/sh4/game/gamemain/camera/game_camera_another_engine.c	ObstPolygon_AddData	three blocks; and a vector that is worked out and never read, as in the program
+shown	conversion or number	include/xbox_d3d.h	D3DRS_DIRTY	an expression the compiler works out itself: the program joins the bits of two states
+shown	conversion or number	src/sglib/intersect/sg_quadtree.c	QT_NodeMake	itof for the program's stored number
+shown	conversion or number	src/sh4/game/enemy/hyena/en_hyena.c	(a table)	`0.0f * -140.0f`: the program has a minus zero there
+shown	conversion or number	src/sh4/game/event/building0/bd18_shadow.c	bd18ShadowControl	a product cut to a whole number before the call
+shown	conversion or number	src/sh4/game/gamemain/game_building.c	GamebuildingSceneInit	the fourth number of a vector left out: the program fills it with a whole 0
+shown	conversion or number	src/sh4/game/misc/misc_title.c	generate_mist	itof for numbers that never change: the program converts them when it runs
+shown	done twice or for nothing	src/pc/gs_state.c	gsSetAlpha	the register read as bytes: the program has one of them in two registers
+shown	done twice or for nothing	src/pc/main.c	SoftReset	the options are asked for twice
+shown	done twice or for nothing	src/pc/save_file.cpp	XboxSave::reset	memset for one name and a loop for the other: the program has both
+shown	done twice or for nothing	src/pc/save_file.cpp	XboxSave::deleteFile	a result set to 0 a second time
+shown	done twice or for nothing	src/sglib/renderer/EMrender/sg_emrender_vu1.c	UpdateLightVU	two vectors are copied into a local structure that nobody reads: the program does it, and its stack has room for the structure's first, which nothing writes
+shown	done twice or for nothing	src/sh4/game/effect/filter/game_light_fog.c	GameFilterLightFogInitScene	a height that is asked for and dropped
+shown	done twice or for nothing	src/sh4/game/effect/filter/game_light_fog.c	Lff_SetVertNormalVec	a height and a width that are asked for and dropped
+shown	done twice or for nothing	src/sh4/game/gamemain/game_scenelink.c	link_work	a variable that is stored twice and never read
+shown	done twice or for nothing	src/sh4/sys/apps/sf_pad2.c	sfPadRead	a store that the next line writes over
+shown	done twice or for nothing	src/sh4/sys/raster/sf_2d.c	pcPrimDraw	two calls, one for each case
+shown	done twice or for nothing	src/sh4/sys/storage/save_main.c	McCheckAtBoot	two lines in both branches
+shown	done twice or for nothing	src/sh4/sys/storage/save_main.c	print_load_stat_s	a goto: the branch joins the other behind its first call
+shown	other	src/sglib/renderer/TErender/kt_vu0.c	ktVu0ApplyMatrixXYZ1	a vector on a line of 16 bytes, which the function's beginning shows
+shown	other	src/sh4/game/event/3ldk0/ev_3ldk0_demo.c	ev_3ldk0_goto_passageway	a parameter that is not used: the callers push a 0 for it
+shown	other	src/sh4/game/event/forest0/ev_forest0_etc.c	jas_walk_init	a pointer: the program reads through the register that holds it
+shown	other	src/sh4/game/gamemain/camera/game_camera_another_lim_angle.c	LimAngle_makeCamTgtPos	a parameter that is not used: a caller hands it over
+shown	other	src/sh4/sys/geometry/collision/sf_cld.c	(six files)	the optimiser switched off for the six files of this folder
+standin	text not known	include/xbox_d3d.h	D3DDevice_SetRenderState	stands for Microsoft's header, which is not here. Knows all of the library's states: the command by a `switch`, the function by a chain of `else if`, the bits by naming each state, not by ranges. That Microsoft's knew them all is sure, its form is not known. DrawPartNoLight, DrawPartPhong and DrawPartBlinn rest on this form
+standin	text not known	include/xbox_d3d_sg.h	xd3dSetTextureDeferred, xd3dSetTextureCombiner	stand for the same header: macros, not small functions; xbox_d3d.h has a function for the same states. DrawPartBlinn rests on the macros (3 bytes); no other reason is known
+standin	text not known	src/pc/kt_libpad.c	Pad_Read, ktPadRead	not in the program; only their table is, and what stands in it
+standin	text not known	src/pc/kt_libpad.c	(a structure)	the library's own few numbers
+standin	text not known	src/pc/kt_scene.c	ktSetFogPower	a formula written out where the PC has a call; which it was is not known
+standin	text not known	src/pc/libvu0.c	sceVu0FTOI4Vector, sceVu0ITOF4Vector, sceVu0DropShadowMatrix	not in the program; only their three numbers are
+standin	text not known	src/pc/ps2_sys.c	(the file)	which of several empty functions a call meant
+standin	text not known	src/sglib/sort/OT/sg_sot.c	ot_link_sub	the way from step to step
+standin	text not known	src/sglib/utility/packet/sg_packet.c	sgPacketPush, sgPacketPop	not in the program; only their variables are
+standin	text not known	src/sh4/game/enemy/en_collision.c	polygon_faces_up	not in the program; only its number is
+standin	text not known	src/sh4/game/enemy/texture/en_tex_earthworm.c	EnemyTexEarthwormMove	memcpy, where the prototype calls a function
+standin	text not known	src/sh4/game/enemy/texture/en_tex_earthworm.c	make_static_packet	an empty function that is called
+standin	text not known	src/sh4/game/gamemain/demo/demo_event_rl.c	DemoEventInitRL060	an empty function; what was in it was switched off
+standin	text not known	src/sh4/game/gamemain/game_subway.c	GameSubwaySceneInit	one way out gives a result, the others none
+standin	text not known	src/sh4/game/misc/misc_title.c	miscTitleNotice	not in the program; only its variables are
+standin	text not known	src/sh4/sys/apps/sf_message.c	sfMessageBrightness	not in the program; only its three numbers are
+standin	text not known	src/sh4/sys/sound/sd/sd_trg.c	SD_TRG_DATA	two fields as whole numbers
+standin	text not known	src/sh4/sys/storage/sf_overlay.c	(the file)	three functions known from the prototype only
+memory	helper	src/sglib/intersect/sg_polygon.c	unused_vf	
+memory	helper	src/sglib/renderer/EMrender/sg_emrender_sub.c	unused_registers	
+memory	helper	src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	unused_xitop	
+memory	helper	src/sh4/game/eileen/eileen.c	unused_eileen	
+memory	helper	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	unused_okimono	
+memory	helper	src/sh4/game/event/event_main.c	unused_event_main	
+memory	helper	src/sh4/game/event/forest0/ev_forest0_demo.c	unused_jasper_choco_flag	
+memory	helper	src/sh4/game/gamemain/camera/game_camera_base.c	unused_camera_base	
+memory	helper	src/sh4/game/gamemain/game_demo.c	unused_demo_statics	
+memory	helper	src/sh4/game/misc/misc_option.c	unused_options	
+memory	helper	src/sh4/game/misc/misc_result.c	unused_result	
+memory	helper	src/sh4/game/player/player.c	unused_player	
+memory	helper	src/sh4/game/room/room_outside_demomob.c	unused_ambul_obj	
+memory	helper	src/sh4/sys/apps/sf_memory.c	unused_mem_head	
+memory	helper	src/sh4/sys/apps/sf_message.c	unused_page_vertices	
+memory	helper	src/sh4/sys/sound/adx_main.c	unused_adx_statics	
+memory	helper	src/sh4/sys/sound/sound.c	unused_sound	
+memory	helper	src/sh4/sys/storage/save_main.c	unused_save_main	
+memory	placeholder	include/stage_picture.h	stage_picture_adjust	336 bytes with values, in five files
+memory	placeholder	include/sv_lost_tables.h	sv_lost_tables	176 bytes with values, in two files
+memory	placeholder	src/pc/place_mark.c	unused_ps_def, unused_vs_decl, unused_vs_code, unused_26960c	336 bytes with values; settings and code for a shader, by their look
+memory	placeholder	src/pc/screen_tex.c	unused_3310d4	12 bytes
+memory	placeholder	src/sglib/intersect/sg_polygon.c	vf4, vf5, vf6, unused_ed7508	64 bytes
+memory	placeholder	src/sglib/renderer/EMrender/sg_emrender_sub.c	vf11, vf16, vf18	48 bytes
+memory	placeholder	src/sglib/renderer/EMrender/sg_emrender_vu1.c	light_mat, unused_f28f50	96 bytes
+memory	placeholder	src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	xitop	4 bytes
+memory	placeholder	src/sglib/renderer/TErender/light.c	unused_numbers, unused_color	32 bytes with values
+memory	placeholder	src/sglib/renderer/TErender/model3_vu1.c	unused_b774f8, unused_b7751c, unused_b775c0	48 bytes
+memory	placeholder	src/sh4/game/effect/particle/candlestick_fire.c	TestPos0, TestPos1	32 bytes with values
+memory	placeholder	src/sh4/game/eileen/eileen.c	unused_fce6a4_j, unused_fce6ac, unused_fce6b8	16 bytes
+memory	placeholder	src/sh4/game/enemy/mush/en_mush.c	bone_control_pos	16 bytes with values
+memory	placeholder	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	gofu_monsho_alpha, cross_obj	8 bytes
+memory	placeholder	src/sh4/game/event/event_main.c	unused_fd1980_d, unused_fd1988	8 bytes
+memory	placeholder	src/sh4/game/event/forest0/ev_forest0_demo.c	jasper_choco_flag	2 bytes
+memory	placeholder	src/sh4/game/gamemain/camera/game_camera_base.c	cambd_color, unused_1084a50	36 bytes
+memory	placeholder	src/sh4/game/gamemain/demo/demo_event_hs.c	unused_c99410	120 bytes
+memory	placeholder	src/sh4/game/gamemain/demo/demo_event_ie.c	unused_1084b78	4 bytes
+memory	placeholder	src/sh4/game/gamemain/game_3ldk_lost.c	unused_fd5c80	2,056 bytes
+memory	placeholder	src/sh4/game/gamemain/game_anotherworld.c	unused_fd6b28	80 bytes
+memory	placeholder	src/sh4/game/gamemain/game_demo.c	unused_1076c90, unused_1076cd0	16 bytes
+memory	placeholder	src/sh4/game/gamemain/game_item.c	unused_107a090	264 bytes
+memory	placeholder	src/sh4/game/gamemain/game_pad.c	unused_107be44	4 bytes
+memory	placeholder	src/sh4/game/gamemain/game_peep.c	unused_107c078	4 bytes
+memory	placeholder	src/sh4/game/gamemain/game_water.c	unused_107c138	20 bytes
+memory	placeholder	src/sh4/game/message/message_load_lost.c	unused_ca19a0	1,720 bytes
+memory	placeholder	src/sh4/game/misc/misc_frame.c	unused_no	4 bytes with a value
+memory	placeholder	src/sh4/game/misc/misc_itembox.c	unused_108eb50	8 bytes
+memory	placeholder	src/sh4/game/misc/misc_itemmenu.c	item_flag_tbl	256 bytes
+memory	placeholder	src/sh4/game/misc/misc_map.c	unused_hs_scene, memo_step_flag	36 bytes, 32 of them with values
+memory	placeholder	src/sh4/game/misc/misc_memo.c	unused_1090bdc	4 bytes
+memory	placeholder	src/sh4/game/misc/misc_movie.c	movie_fade_flag	4 bytes
+memory	placeholder	src/sh4/game/misc/misc_option.c	unused_option, unused_dt	40 bytes, 36 of them with values
+memory	placeholder	src/sh4/game/misc/misc_result.c	unused_1092318_e, unused_1092398_k	240 bytes
+memory	placeholder	src/sh4/game/player/battle/player_battle_general.c	unused_10a3340	16 bytes
+memory	placeholder	src/sh4/game/player/player.c	c_anim	4 bytes
+memory	placeholder	src/sh4/game/player/player_normal.c	c_anim	4 bytes
+memory	placeholder	src/sh4/game/room/room_outside_demomob.c	ambul_obj	4 bytes
+memory	placeholder	src/sh4/sys/apps/font_dic.c	old_message_colors, font_tex_packet, font_clut_packet	308 bytes with values
+memory	placeholder	src/sh4/sys/apps/sf_gauge.c	bit_reverse	256 bytes with values
+memory	placeholder	src/sh4/sys/apps/sf_memory.c	tmp_mem, mem_head	65,600 bytes
+memory	placeholder	src/sh4/sys/apps/sf_message.c	page_vertices	215,040 bytes
+memory	placeholder	src/sh4/sys/apps/sf_step.c	unused_1236d88	120 bytes
+memory	placeholder	src/sh4/sys/sound/adx_main.c	unused_13cce20, unused_13cd664	116 bytes
+memory	placeholder	src/sh4/sys/sound/sf_sound.c	unknown_328b20	4 bytes with a value
+memory	placeholder	src/sh4/sys/sound/sf_sound_data.c	unused_13cdc2c	16 bytes
+memory	placeholder	src/sh4/sys/sound/sound.c	unused_13cdd40_c	4 bytes
+memory	placeholder	src/sh4/sys/storage/save_main.c	unused_13d1a1c_ck and three others, unused_13d1ae8	24 bytes
+memory	placeholder	src/sh4/sys/storage/sf_fileread.c	unused_13d29f8	8,476 bytes
+asm	a function of its own	src/pc/sound/sound_stream.cpp	SoundStreams::decodeFrame	unpacks the songs; plain x86. On the PC it is assembly too
+asm	a function of its own	src/sglib/math/sg_math_custom.c	sgMathAngleRegulateF	SSE and MMX: an angle brought into one turn
+asm	a function of its own	src/sglib/math/sg_math_custom.c	sgMathAngleRegulateV	the same for four angles
+asm	a function of its own	src/sglib/utility/misc/sg_utility.c	sgQcopy	rep movsd
+asm	put into its callers	include/sg_math.h	sgMathSinF	the x87's sine
+asm	put into its callers	include/sg_math.h	sgMathCosF	the x87's cosine
+asm	put into its callers	include/sg_math.h	sgMathAtan2F	the x87's arc tangent
+asm	put into its callers	include/sg_math.h	sgMathTanF	the x87's tangent
+asm	put into its callers	include/sg_math.h	sgMathDivSqrtF	rsqrtss
+asm	put into its callers	include/sg_math.h	itof	cvtsi2ss
+asm	put into its callers	include/sg_math.h	ftoi4	cvtss2si
+asm	put into its callers	include/sg_math.h	sgMathClampF	maxss, minss
+asm	put into its callers	include/sg_math.h	sgMathMaxF	maxss
+asm	put into its callers	include/sg_math.h	sgMathMinF	minss
+asm	put into its callers	include/sh4.h	ftoi	the x87's rounding, less 0.49
+asm	put into its callers	include/sh4.h	sgSqrt	the x87's root; inside sgMathSqrtF
+asm	put into its callers	include/sh4.h	floatExp	nothing uses it
+asm	put into its callers	src/sh4/sys/geometry/sf_animecontrol.c	RoundF	cvtss2si

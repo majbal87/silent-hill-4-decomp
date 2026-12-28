@@ -36,6 +36,9 @@ void DemoAutoFade(void)
 
 int ev_demo_trgchk(sfObj *obj) { return 1; }
 
+#define EVDEMO_STEP_BEGIN 0                     /* sfObj.step of an event with a demo */
+#define EVDEMO_STEP_PLAY  1
+
 /* val[0]: the demo. The picture goes dark before it and comes back after it; the item menu stays locked until the event ends. */
 // PC 0x004cd170
 int ev_demo_init(sfObj *obj)
@@ -61,12 +64,12 @@ int ev_demo_exec(sfObj *obj)
     EventObjEventinst(obj);
     rtv = 0;
     switch (obj->step) {
-    case 0:
+    case EVDEMO_STEP_BEGIN:
         DemoModeEnter();
         sfObjSetThread(obj, GAME_THREAD_DEMO);
         obj->step++;
         break;
-    case 1:
+    case EVDEMO_STEP_PLAY:
         rtv = DemoMain();
         DemoAutoFade();
         break;
@@ -83,12 +86,12 @@ int ev_demo_exec_nfade(sfObj *obj, float in, float out)
     EventObjEventinst(obj);
     rtv = 0;
     switch (obj->step) {
-    case 0:
+    case EVDEMO_STEP_BEGIN:
         DemoModeEnter();
         sfObjSetThread(obj, GAME_THREAD_DEMO);
         obj->step++;
         break;
-    case 1:
+    case EVDEMO_STEP_PLAY:
         rtv = DemoMain();
         if (DemoIsAbleToFadeIn()) sfFilterAutoFadeSetTarget(0, (int)(128.0f / (float)sfSysEnvFPS() * (1.0f / in)));
         if (DemoIsAbleToFadeOut(out)) {
@@ -149,6 +152,10 @@ void ev_demo_set_hit(float *pos, float scale, float rot)
 // PC 0x004cd410
 void ev_demo_remove_hit(void) { sfMaphitMovesRemove(demo_chara_hit.id); }
 
+#define FILM_STEP_BEGIN 0                       /* sfObj.step of an event with a film */
+#define FILM_STEP_PLAY  1
+#define FILM_STEP_OVER  2
+
 /* The film itself is played by ev_movie_draw, which has nothing else to do. */
 // PC 0x004cd420
 int ev_movie_init(sfObj *obj)
@@ -165,7 +172,7 @@ int ev_movie_init(sfObj *obj)
 }
 
 // PC 0x004cd460
-int ev_movie_exec(sfObj *obj) { return obj->step == 2; }
+int ev_movie_exec(sfObj *obj) { return obj->step == FILM_STEP_OVER; }
 
 /* val[0]: the film. Waits until the music has stopped, then calls MoviePlay, which comes back only when the film is over. */
 // PC 0x004cd480
@@ -178,11 +185,11 @@ int ev_movie_draw(sfObj *obj)
     movie_id = EventInstVal(evinst, 0).si;
     sfFilterAutoFadeSetCurrent(0x80);
     switch (obj->step) {
-    case 0:
+    case FILM_STEP_BEGIN:
         sfSdPause(SD_PAUSE_MOVIE);
         obj->step++;
         break;
-    case 1:
+    case FILM_STEP_PLAY:
         if (adxSoundStopWait()) {
             MoviePlay(movie_id);
             obj->step++;

@@ -31,7 +31,7 @@ typedef struct {                                /* an order, 0x214 bytes */
     int use;                                    /* 000 */
     void *addr;                                 /* 004 where the data go; there must be room for whole sectors */
     int size;                                   /* 008 0: the whole file (not with the thread) */
-    int offset;                                 /* 00c where in the file; PC only */
+    int offset;                                 /* 00c where in the file, in bytes; the PS2 prototype has it in sectors (sect) */
     char name[512];                             /* 010 */
     void (*func)(void *, int);                  /* 210 called with addr and size when the data are there, or 0 */
 } ReadTask;
@@ -45,7 +45,10 @@ typedef struct {
 } ReadWork;
 static ReadWork read_work;
 
-/* files stay open: bgm.sh4, se.sh4 and the last other one */
+/* files stay open; places in open_file */
+#define OPEN_BGM   0                            /* bgm.sh4 */
+#define OPEN_SE    1                            /* se.sh4 */
+#define OPEN_OTHER 2                            /* the last other one */
 typedef struct { char name[220]; HANDLE file; } FileHandle;
 static FileHandle open_file[3];
 
@@ -106,15 +109,15 @@ void FileGet(const char *name, HANDLE *file)
     strcat(bgm, "bgm.sh4");
     strcpy(se, sfFilePathDemo());
     strcat(se, "se.sh4");
-    if (!strcmp(name, bgm)) i = 0;
-    else if (!strcmp(name, se)) i = 1;
-    else if (!strcmp(name, open_file[2].name)) i = 2;
+    if (!strcmp(name, bgm)) i = OPEN_BGM;
+    else if (!strcmp(name, se)) i = OPEN_SE;
+    else if (!strcmp(name, open_file[OPEN_OTHER].name)) i = OPEN_OTHER;
     else {
-        if (open_file[2].file) CloseHandle(open_file[2].file);
-        open_file[2].file = 0;
-        FileOpen(name, &open_file[2].file);
-        *file = open_file[2].file;
-        strcpy(open_file[2].name, name);
+        if (open_file[OPEN_OTHER].file) CloseHandle(open_file[OPEN_OTHER].file);
+        open_file[OPEN_OTHER].file = 0;
+        FileOpen(name, &open_file[OPEN_OTHER].file);
+        *file = open_file[OPEN_OTHER].file;
+        strcpy(open_file[OPEN_OTHER].name, name);
         return;
     }
     if (!open_file[i].file) FileOpen(name, &open_file[i].file);
@@ -179,8 +182,8 @@ void StreamReady(int adx_no, int track)
     vol = ftoi(sdGetStreamMaster() * 127.0f);
     vol = SD_LIMIT(vol, 0, 127);
     adxSetOutVol(tr, dbTable[vol]);
-    adxSetPan(tr, 0, -128);
-    adxSetPan(tr, 1, -128);
+    adxSetPan(tr, 0, SD_PAN_AS_RECORDED);
+    adxSetPan(tr, 1, SD_PAN_AS_RECORDED);
 
     streamMan.fActive = 1;
     streamMan.fPause = 1;
@@ -212,8 +215,8 @@ void StreamQueueingReady(void)
         vol = ftoi(sdGetStreamMaster() * 127.0f);
         vol = SD_LIMIT(vol, 0, 127);
         adxSetOutVol(streamMan.track, dbTable[vol]);
-        adxSetPan(streamMan.track, 0, -128);
-        adxSetPan(streamMan.track, 1, -128);
+        adxSetPan(streamMan.track, 0, SD_PAN_AS_RECORDED);
+        adxSetPan(streamMan.track, 1, SD_PAN_AS_RECORDED);
         adxPause(streamMan.track, 1);
         adxPlay(streamMan.track, SD_PART_STAGE, afs_id);
         streamMan.fQueueing = 0;
@@ -426,10 +429,10 @@ static void ReadTaskInit(void)
     memset(open_file, 0, sizeof(open_file));
     strcpy(name, sfFilePathDemo());
     strcat(name, "bgm.sh4");
-    strcpy(open_file[0].name, name);
+    strcpy(open_file[OPEN_BGM].name, name);
     strcpy(name, sfFilePathDemo());
     strcat(name, "se.sh4");
-    strcpy(open_file[1].name, name);
+    strcpy(open_file[OPEN_SE].name, name);
 }
 
 static __inline int TaskSearchFree(void)

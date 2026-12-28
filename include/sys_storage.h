@@ -11,9 +11,9 @@
 /* ---------------------------------------------------------------- sf_filepath.c: the folders */
 
 char *sfFilePathData(void);
-char *sfFilePathDemo(void);      /* PC only */
+char *sfFilePathDemo(void);      /* not in the PS2 prototype */
 char *sfFilePathSoundData(void);
-char *sfFilePathMovie(void);     /* PC only */
+char *sfFilePathMovie(void);     /* not in the PS2 prototype */
 
 /* ---------------------------------------------------------------- sf_file_systemload.c */
 

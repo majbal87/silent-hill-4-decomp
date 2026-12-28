@@ -1,7 +1,15 @@
 /* sh4/game/room/phenom_window.c: the haunted windows of the living room: they jump up and fall shut, with a sound as each jump begins.
-   PhenomWindowInit makes the objects of both; both go by the first's strength. power: how high; rot_y: how much it shakes; kind 0: a long jump, 1: a
-   short one */
+   PhenomWindowInit makes the objects of both; both go by the first's strength. power: how high; rot_y: how much it shakes; kind:
+   WINDOW_JUMP_... */
 #include "game_room.h"
+
+#define SE_WINDOW               0xc6d9
+/* PhenomObj.kind */
+#define WINDOW_JUMP_LONG        0
+#define WINDOW_JUMP_SHORT       1
+/* the steps of PhenomWindowMain */
+#define WINDOW_STEP_REST        1
+#define WINDOW_STEP_JUMP        2
 
 static float data_00l[8] = { -8.0f, -10.0f, -7.0f, -1.0f, -2.0f, -5.0f, -1.0f, 0.0f };          /* the height frame by frame; 0 ends it */
 static float data_00s[6] = { -4.0f, -5.0f, -1.0f, -2.0f, -3.5f, 0.0f };
@@ -26,36 +34,36 @@ static void PhenomWindowMain(sfObj *obj)
     switch (stat) {
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:                                 /* the stronger, the shorter it waits */
+        case PHENOM_STEP_BEGIN:                 /* the stronger, the shorter it waits */
             ppptr->timer = (sgMathRandI() & 0x7f) + 0x40;
             if (level >= 2000) ppptr->timer /= 2;
             if (level >= 5000) ppptr->timer /= 2;
             if (level >= 8000) ppptr->timer /= 2;
             obj->step++;
             break;
-        case 1:
+        case WINDOW_STEP_REST:
             ppptr->timer--;
             if (ppptr->timer <= 0) {
                 if (level >= 6000) {
-                    ppptr->kind = 0;
+                    ppptr->kind = WINDOW_JUMP_LONG;
                     ppptr->power = random_near_1() * (level / 10000.0f);
                 } else {
-                    ppptr->kind = 1;
+                    ppptr->kind = WINDOW_JUMP_SHORT;
                     ppptr->power = (0.4f + level / 10000.0f) * random_near_1();
                 }
                 ppptr->timer = 0;
-                PhenomCallNormalSound(0xc6d9, ppptr->pos0);
+                PhenomCallNormalSound(SE_WINDOW, ppptr->pos0);
                 obj->step++;
             }
             break;
-        case 2:
+        case WINDOW_STEP_JUMP:
             while (1) {
-                if (ppptr->kind == 0) f = data_00l[ppptr->timer];
+                if (ppptr->kind == WINDOW_JUMP_LONG) f = data_00l[ppptr->timer];
                 else f = data_00s[ppptr->timer];
                 if (f == 0.0f) {
-                    if (level >= 6000) ppptr->kind = 0;
-                    else ppptr->kind = 1;
-                    if (ppptr->kind == 0) {     /* once more? BUG (original): a division of whole numbers, always 0, so never */
+                    if (level >= 6000) ppptr->kind = WINDOW_JUMP_LONG;
+                    else ppptr->kind = WINDOW_JUMP_SHORT;
+                    if (ppptr->kind == WINDOW_JUMP_LONG) {     /* once more? BUG (original): a division of whole numbers, always 0, so never */
                         if ((level - 2000) / 10000 > sgMathRandF()) {
                             ppptr->timer = 0;
                             ppptr->power *= random_near_1();
@@ -69,7 +77,7 @@ static void PhenomWindowMain(sfObj *obj)
                         }
                     }
                     ppptr->rot_y = 0.0f;
-                    obj->step = 0;
+                    obj->step = PHENOM_STEP_BEGIN;
                     break;
                 }
                 last_pos[1] += f * ppptr->power;
@@ -83,7 +91,7 @@ static void PhenomWindowMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         break;
     }
     if (pptr->mdl_disp == 0) last_pos[1] += 10000.0f;

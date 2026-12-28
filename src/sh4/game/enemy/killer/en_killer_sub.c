@@ -33,6 +33,13 @@ static const EnemyRwMotion rw_xxg = { KIL_BONE_IK_FOOT_R, KIL_BONE_IK_FOOT_L, 1.
 static const EnemyFootStepsData fs_xxg = { 0, 4, { { 25, 1, KIL_BONE_FOOT_L }, { 65, 1, KIL_BONE_FOOT_R }, { 75, 1, KIL_BONE_FOOT_L },
     { 100, 1, KIL_BONE_FOOT_R } } };
 
+/* how EnemyKillerAnimeSet goes over to the new animation */
+#define INTER_USUAL               0         /* EnemyAnimeSet decides how long it takes */
+#define INTER_TENTH_SECOND        1
+#define INTER_AT_ONCE             2
+#define INTER_HALF_SECOND         3
+#define INTER_ONE_SECOND          4
+
 static const sgVec4 effect_pos = { 56.0f, 0.0f, 12.0f, 0.0f };        /* the muzzle, from the weapon's bone */
 
 // PC 0x004a97f0
@@ -55,8 +62,8 @@ static void anime_change_hook(sfObj *obj)
     sgIKHandle *ikh;
 
     ew = EnemyObjWork(obj);
-    EnemyItemObjSetParentBone(ew->hand[0].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
-    EnemyItemObjSetParentBone(ew->hand[1].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L));
+    EnemyItemObjSetParentBone(ew->hand[KIL_HAND_R].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
+    EnemyItemObjSetParentBone(ew->hand[KIL_HAND_L].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L));
     ikh = sgAnimeBoneIKHandle(EnemyObjCharaAnime(obj), KIL_BONE_IK_R);
     sgIKHandleSetReachConstraint(ikh, 0.95f);
     sgIKHandleSetCloseConstraint(ikh, 0.3f);
@@ -132,7 +139,7 @@ static void anime_update_hook(sfObj *obj)
         bone = EnemyObjGetCharaBone(obj, KIL_BONE_HEAD);
         head_rot(bone, ew->neck_rot, ew->head_rot);
     }
-    if (ew->hand[0].rot_mode) arm_rot(obj, KIL_BONE_SHOULDER_R, KIL_BONE_IK_R, ew->hand[0].arm_rot, ew->hand[0].arm_rot_v);
+    if (ew->hand[KIL_HAND_R].rot_mode) arm_rot(obj, KIL_BONE_SHOULDER_R, KIL_BONE_IK_R, ew->hand[KIL_HAND_R].arm_rot, ew->hand[KIL_HAND_R].arm_rot_v);
     bone = EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R);
     switch (EnemyObjType(obj)) {
     case KIL_TYPE_GUN:
@@ -144,7 +151,7 @@ static void anime_update_hook(sfObj *obj)
         sgBoneSetLocalRot(bone, (float *)chain_saw_rot);
         break;
     }
-    if (ew->hand[1].rot_mode) arm_rot(obj, KIL_BONE_SHOULDER_L, KIL_BONE_IK_L, ew->hand[1].arm_rot, ew->hand[1].arm_rot_v);
+    if (ew->hand[KIL_HAND_L].rot_mode) arm_rot(obj, KIL_BONE_SHOULDER_L, KIL_BONE_IK_L, ew->hand[KIL_HAND_L].arm_rot, ew->hand[KIL_HAND_L].arm_rot_v);
     bone = EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L);
     sgBoneSetLocalRot(bone, (float *)left_gun_rot);
 }
@@ -164,39 +171,39 @@ void EnemyKillerSubConstruct(sfObj *obj)
     case KIL_TYPE_PIPE:
     case KIL_TYPE_PIPE2:
         if (EnemyNowStage() == GAME_STAGE_SUBWAY) {     /* here he has the same pipe and pistol as Henry */
-            ew->hand[0].weapon_obj = EnemyItemObjConstruct(ITEM_IRON_PIPE);
-            ew->hand[1].weapon_obj = EnemyItemObjConstruct(ITEM_HANDGUN);
+            ew->hand[KIL_HAND_R].weapon_obj = EnemyItemObjConstruct(ITEM_IRON_PIPE);
+            ew->hand[KIL_HAND_L].weapon_obj = EnemyItemObjConstruct(ITEM_HANDGUN);
         } else {
-            ew->hand[0].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_PIPE);
-            ew->hand[1].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN1);
+            ew->hand[KIL_HAND_R].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_PIPE);
+            ew->hand[KIL_HAND_L].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN1);
         }
         break;
     case KIL_TYPE_GUN:
     case KIL_TYPE_GUN2:
     case KIL_TYPE_GUN3:
-        ew->hand[0].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN2);
-        ew->hand[1].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN2);
+        ew->hand[KIL_HAND_R].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN2);
+        ew->hand[KIL_HAND_L].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN2);
         break;
     case KIL_TYPE_CHAINSAW:
-        ew->hand[0].weapon_obj = EnemyItemObjConstruct(ITEM_CHAIN_SAW);
-        ew->hand[1].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN1);
+        ew->hand[KIL_HAND_R].weapon_obj = EnemyItemObjConstruct(ITEM_CHAIN_SAW);
+        ew->hand[KIL_HAND_L].weapon_obj = EnemyItemObjConstruct(ITEM_KILLER_GUN1);
         break;
     }
-    EnemyItemObjSetParentBone(ew->hand[0].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
-    EnemyItemObjSetParentBone(ew->hand[1].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L));
+    EnemyItemObjSetParentBone(ew->hand[KIL_HAND_R].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R));
+    EnemyItemObjSetParentBone(ew->hand[KIL_HAND_L].weapon_obj, EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L));
     switch (EnemyObjType(obj)) {            /* ten bullets in each gun */
     case KIL_TYPE_GUN:
     case KIL_TYPE_GUN2:
     case KIL_TYPE_GUN3:
-        ew->hand[0].bullet = 10;
+        ew->hand[KIL_HAND_R].bullet = 10;
         break;
     default:
-        ew->hand[0].bullet = 0;
+        ew->hand[KIL_HAND_R].bullet = 0;
         break;
     }
-    ew->hand[1].bullet = 10;
-    ew->hand[0].fire_count = -1;
-    ew->hand[1].fire_count = -1;
+    ew->hand[KIL_HAND_L].bullet = 10;
+    ew->hand[KIL_HAND_R].fire_count = -1;
+    ew->hand[KIL_HAND_L].fire_count = -1;
     bone = EnemyObjGetCharaBone(obj, KIL_BONE_HEAD);
     sgBoneGetAbsRot(bone, ew->head_rot);
     bone = sgBoneParent(bone);
@@ -209,31 +216,31 @@ void EnemyKillerSubConstruct(sfObj *obj)
 void EnemyKillerSubDestruct(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].weapon_obj) EnemyItemObjDestruct(ew->hand[0].weapon_obj);
-    if (ew->hand[1].weapon_obj) EnemyItemObjDestruct(ew->hand[1].weapon_obj);
+    if (ew->hand[KIL_HAND_R].weapon_obj) EnemyItemObjDestruct(ew->hand[KIL_HAND_R].weapon_obj);
+    if (ew->hand[KIL_HAND_L].weapon_obj) EnemyItemObjDestruct(ew->hand[KIL_HAND_L].weapon_obj);
 }
 
 // PC 0x004a9d30
 void EnemyKillerWeaponDraw(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].weapon_obj) EnemyItemObjDraw(ew->hand[0].weapon_obj);
-    if (ew->hand[1].weapon_obj) EnemyItemObjDraw(ew->hand[1].weapon_obj);
+    if (ew->hand[KIL_HAND_R].weapon_obj) EnemyItemObjDraw(ew->hand[KIL_HAND_R].weapon_obj);
+    if (ew->hand[KIL_HAND_L].weapon_obj) EnemyItemObjDraw(ew->hand[KIL_HAND_L].weapon_obj);
 }
 
 // PC 0x004a9d70
 void EnemyKillerWeaponHidden(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].weapon_obj) EnemyItemObjHidden(ew->hand[0].weapon_obj);
-    if (ew->hand[1].weapon_obj) EnemyItemObjHidden(ew->hand[1].weapon_obj);
+    if (ew->hand[KIL_HAND_R].weapon_obj) EnemyItemObjHidden(ew->hand[KIL_HAND_R].weapon_obj);
+    if (ew->hand[KIL_HAND_L].weapon_obj) EnemyItemObjHidden(ew->hand[KIL_HAND_L].weapon_obj);
 }
 
 /* where he can be hit: a box around him, standing ... */
 // PC 0x004a9db0
 void EnemyKillerSetHit(sfObj *obj)
 {
-    EnemyKillerSubWork *ew;
+    EnemyKillerSubWork *ew;                 /* never read */
     __declspec(align(16)) sgOBB obb;
     __declspec(align(16)) sgAABB aabb;
 
@@ -251,7 +258,7 @@ void EnemyKillerSetHit(sfObj *obj)
 // PC 0x004a9e30
 void EnemyKillerSetLieHit(sfObj *obj)
 {
-    EnemyKillerSubWork *ew;
+    EnemyKillerSubWork *ew;                 /* never read */
     __declspec(align(16)) sgOBB obb;
     __declspec(align(16)) sgAABB aabb;
 
@@ -273,8 +280,8 @@ void EnemyKillerSetLighting(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
     if (EnemySetLightingOffByFloor(obj)) EnemySetLightingOffBySphereHit(obj, METER(2.0f));
-    EnemySetLightingAndShadowByObj(ew->hand[0].weapon_obj, obj);
-    EnemySetLightingAndShadowByObj(ew->hand[1].weapon_obj, obj);
+    EnemySetLightingAndShadowByObj(ew->hand[KIL_HAND_R].weapon_obj, obj);
+    EnemySetLightingAndShadowByObj(ew->hand[KIL_HAND_L].weapon_obj, obj);
 }
 
 // PC 0x004a9f20
@@ -380,11 +387,11 @@ void EnemyKillerRightHandControlStart(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
 
-    if (!ew->hand[0].rot_mode) {
-        ew->hand[0].arm_rot = 0.0f;
-        ew->hand[0].arm_rot_v = 0.0f;
+    if (!ew->hand[KIL_HAND_R].rot_mode) {
+        ew->hand[KIL_HAND_R].arm_rot = 0.0f;
+        ew->hand[KIL_HAND_R].arm_rot_v = 0.0f;
     }
-    ew->hand[0].rot_mode = KIL_CONTROL_AIM;
+    ew->hand[KIL_HAND_R].rot_mode = KIL_CONTROL_AIM;
 }
 
 // PC 0x004aa200
@@ -392,43 +399,47 @@ void EnemyKillerLeftHandControlStart(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
 
-    if (!ew->hand[1].rot_mode) {
-        ew->hand[1].arm_rot = 0.0f;
-        ew->hand[1].arm_rot_v = 0.0f;
+    if (!ew->hand[KIL_HAND_L].rot_mode) {
+        ew->hand[KIL_HAND_L].arm_rot = 0.0f;
+        ew->hand[KIL_HAND_L].arm_rot_v = 0.0f;
     }
-    ew->hand[1].rot_mode = KIL_CONTROL_AIM;
+    ew->hand[KIL_HAND_L].rot_mode = KIL_CONTROL_AIM;
 }
 
 // PC 0x004aa230
 void EnemyKillerHandControlWait(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].rot_mode == KIL_CONTROL_AIM) ew->hand[0].rot_mode = KIL_CONTROL_WAIT;
-    if (ew->hand[1].rot_mode == KIL_CONTROL_AIM) ew->hand[1].rot_mode = KIL_CONTROL_WAIT;
+    if (ew->hand[KIL_HAND_R].rot_mode == KIL_CONTROL_AIM) ew->hand[KIL_HAND_R].rot_mode = KIL_CONTROL_WAIT;
+    if (ew->hand[KIL_HAND_L].rot_mode == KIL_CONTROL_AIM) ew->hand[KIL_HAND_L].rot_mode = KIL_CONTROL_WAIT;
 }
 
 // PC 0x004aa260
 void EnemyKillerHandControlRestart(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].rot_mode == KIL_CONTROL_WAIT) ew->hand[0].rot_mode = KIL_CONTROL_AIM;
-    if (ew->hand[1].rot_mode == KIL_CONTROL_WAIT) ew->hand[1].rot_mode = KIL_CONTROL_AIM;
+    if (ew->hand[KIL_HAND_R].rot_mode == KIL_CONTROL_WAIT) ew->hand[KIL_HAND_R].rot_mode = KIL_CONTROL_AIM;
+    if (ew->hand[KIL_HAND_L].rot_mode == KIL_CONTROL_WAIT) ew->hand[KIL_HAND_L].rot_mode = KIL_CONTROL_AIM;
 }
 
 // PC 0x004aa290
 void EnemyKillerHandControlEnd(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].rot_mode == KIL_CONTROL_AIM || ew->hand[0].rot_mode == KIL_CONTROL_WAIT) ew->hand[0].rot_mode = KIL_CONTROL_END;
-    if (ew->hand[1].rot_mode == KIL_CONTROL_AIM || ew->hand[1].rot_mode == KIL_CONTROL_WAIT) ew->hand[1].rot_mode = KIL_CONTROL_END;
+    if (ew->hand[KIL_HAND_R].rot_mode == KIL_CONTROL_AIM || ew->hand[KIL_HAND_R].rot_mode == KIL_CONTROL_WAIT) {
+        ew->hand[KIL_HAND_R].rot_mode = KIL_CONTROL_END;
+    }
+    if (ew->hand[KIL_HAND_L].rot_mode == KIL_CONTROL_AIM || ew->hand[KIL_HAND_L].rot_mode == KIL_CONTROL_WAIT) {
+        ew->hand[KIL_HAND_L].rot_mode = KIL_CONTROL_END;
+    }
 }
 
 // PC 0x004aa2d0
 void EnemyKillerHandControlEndForce(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    ew->hand[0].rot_mode = KIL_CONTROL_NONE;
-    ew->hand[1].rot_mode = KIL_CONTROL_NONE;
+    ew->hand[KIL_HAND_R].rot_mode = KIL_CONTROL_NONE;
+    ew->hand[KIL_HAND_L].rot_mode = KIL_CONTROL_NONE;
 }
 
 /* One frame of one arm; also counts the frames of its flash. */
@@ -509,8 +520,8 @@ static void hand_control(sfObj *obj, EnemyKillerHand *pkh)
 void EnemyKillerHandControl(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    hand_control(obj, &ew->hand[0]);
-    hand_control(obj, &ew->hand[1]);
+    hand_control(obj, &ew->hand[KIL_HAND_R]);
+    hand_control(obj, &ew->hand[KIL_HAND_L]);
 }
 
 /* ---------------------------------------------------------------- fighting */
@@ -531,10 +542,10 @@ int EnemyKillerCheckShootRange(sfObj *obj)
     ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
     sgVector3Sub(vec, ppos, pos);
     d = sgVector3NormalizeLen(vec, vec);
-    if (d > METER(15.0f)) return 0;
+    if (d > METER(15.0f)) return KIL_SHOOT_RANGE_OUT;
     vec[1] = 0.0f;
-    if (EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj)) < COS45) return 0;
-    if (EnemyGetPlayerDirDiff(ENEMY_PLAYER_TYPE_PLAYER, pos) < -COS45) return 2;
+    if (EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj)) < COS45) return KIL_SHOOT_RANGE_OUT;
+    if (EnemyGetPlayerDirDiff(ENEMY_PLAYER_TYPE_PLAYER, pos) < -COS45) return KIL_SHOOT_RANGE_BACK;
     return EnemyClCheckHitOnlyWall(0, pos, ppos) == EN_CL_RESULT_NOTHING;
 }
 
@@ -542,8 +553,8 @@ int EnemyKillerCheckShootRange(sfObj *obj)
 void EnemyKillerReload(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (EnemyKillerCheckGun(obj)) ew->hand[0].bullet = 10;
-    ew->hand[1].bullet = 10;
+    if (EnemyKillerCheckGun(obj)) ew->hand[KIL_HAND_R].bullet = 10;
+    ew->hand[KIL_HAND_L].bullet = 10;
 }
 
 // PC 0x004aa760
@@ -556,14 +567,14 @@ int EnemyKillerBulletRest(sfObj *obj, int lr)
 // PC 0x004aa780
 int EnemyKillerCanUseWeapon(sfObj *obj)
 {
-    if (!EnemyKillerCheckGun(obj) || EnemyKillerBulletRest(obj, 0) > 0 || EnemyKillerBulletRest(obj, 1) > 0) return 1;
+    if (!EnemyKillerCheckGun(obj) || EnemyKillerBulletRest(obj, KIL_HAND_R) > 0 || EnemyKillerBulletRest(obj, KIL_HAND_L) > 0) return 1;
     return 0;
 }
 
 // PC 0x004aa7d0
 int EnemyKillerCanUseGun(sfObj *obj)
 {
-    if (EnemyKillerBulletRest(obj, 0) > 0 || EnemyKillerBulletRest(obj, 1) > 0) return 1;
+    if (EnemyKillerBulletRest(obj, KIL_HAND_R) > 0 || EnemyKillerBulletRest(obj, KIL_HAND_L) > 0) return 1;
     return 0;
 }
 
@@ -582,8 +593,8 @@ void EnemyKillerShoot(sfObj *obj, int hand, BattleAttackKind kind)
     ew = EnemyObjWork(obj);
     ew->hand[hand].bullet--;
     ew->hand[hand].fire_count = 0;
-    EnemyBattleAttackStart(obj, 0, kind, -1.0f, -1.0f, SF_CLD_TYPE_LINE, 0);
-    bone = EnemyObjGetCharaBone(obj, hand == 0 ? KIL_BONE_WEAPON_R : KIL_BONE_WEAPON_L);
+    EnemyBattleAttackStart(obj, 0, kind, -1.0f, -1.0f, SF_CLD_TYPE_LINE, EN_ATTACK_DIR_MOVE);
+    bone = EnemyObjGetCharaBone(obj, hand == KIL_HAND_R ? KIL_BONE_WEAPON_R : KIL_BONE_WEAPON_L);
     wpos = sgBoneAbsTrans(bone);
     ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
     sgVector3Sub(vec, ppos, wpos);
@@ -632,20 +643,20 @@ void EnemyKillerAnimeSet(sfObj *obj, EnemyKillerAnime anime)
     EnemyKillerSubWork *ew;
     EnemyKillerAnime old_anime;
     int f;                                  /* 1: the arms do not aim during this animation */
-    int eh;                                 /* 1: over to it in 0.1 seconds, 2: at once, 3: in half a second, 4: in one, 0: see EnemyAnimeSet */
+    int eh;                                 /* INTER_... */
     EnemyRwMotion *prw;
     EnemyFmMotion *pfm;
     EnemyFootStepsData *pfs;
 
     ew = EnemyObjWork(obj);
     old_anime = EnemyObjAnimeNum(obj);
-    eh = 0;
+    eh = INTER_USUAL;
     f = 0;
     switch (anime) {
     case EN_KIL_ANM_ROTU:
     case EN_KIL_ANM_ROTD:
         if (old_anime == EN_KIL_ANM_DEADU || old_anime == EN_KIL_ANM_DEADD) {
-            eh = 3;
+            eh = INTER_HALF_SECOND;
             break;
         }
         /* fall through */
@@ -668,12 +679,12 @@ void EnemyKillerAnimeSet(sfObj *obj, EnemyKillerAnime anime)
     case EN_KIL_ANM_GUNR2:
     case EN_KIL_ANM_GUNL2:
     case EN_KIL_ANM_GUNB2:
-        eh = 1;
+        eh = INTER_TENTH_SECOND;
         break;
     case EN_KIL_ANM_DNTU:
     case EN_KIL_ANM_DNTD:
-        if (old_anime == EN_KIL_ANM_UPU || old_anime == EN_KIL_ANM_UPD) eh = 4;
-        else eh = 1;
+        if (old_anime == EN_KIL_ANM_UPU || old_anime == EN_KIL_ANM_UPD) eh = INTER_ONE_SECOND;
+        else eh = INTER_TENTH_SECOND;
         f = 1;
         break;
     case EN_KIL_ANM_GUNR3:
@@ -682,7 +693,7 @@ void EnemyKillerAnimeSet(sfObj *obj, EnemyKillerAnime anime)
     case EN_KIL_ANM_GUNR4:
     case EN_KIL_ANM_GUNL4:
     case EN_KIL_ANM_GUNB4:
-        eh = 2;
+        eh = INTER_AT_ONCE;
         break;
     case EN_KIL_ANM_XXU:
     case EN_KIL_ANM_XXD:
@@ -694,11 +705,11 @@ void EnemyKillerAnimeSet(sfObj *obj, EnemyKillerAnime anime)
     case EN_KIL_ANM_CHB1:
     case EN_KIL_ANM_CHA3:
     case EN_KIL_ANM_CHB3:
-        eh = 3;
+        eh = INTER_HALF_SECOND;
         break;
     case EN_KIL_ANM_PIPEA:
     case EN_KIL_ANM_PIPEB:
-        eh = 4;
+        eh = INTER_ONE_SECOND;
         /* fall through */
     case EN_KIL_ANM_NT:
     case EN_KIL_ANM_WALK:
@@ -709,23 +720,23 @@ void EnemyKillerAnimeSet(sfObj *obj, EnemyKillerAnime anime)
     case EN_KIL_ANM_BAS1:
         EnemyKillerHeadControlEndForce(obj);
         f = 1;
-        eh = 4;
+        eh = INTER_ONE_SECOND;
         break;
     }
     if (f) EnemyKillerHandControlEndForce(obj);
 
     switch (eh) {
-    case 4:
+    case INTER_ONE_SECOND:
         EnemyObjSetAnimeNum(obj, ANIME_RESTART);
         EnemyAnimeSetInterWithTime(obj, anime, 1.0f);
         break;
-    case 3:
+    case INTER_HALF_SECOND:
         EnemyAnimeSetInterWithTime(obj, anime, 0.5f);
         break;
-    case 2:
+    case INTER_AT_ONCE:
         EnemyAnimeSetForce(obj, anime);
         break;
-    case 1:
+    case INTER_TENTH_SECOND:
         EnemyObjSetAnimeNum(obj, ANIME_RESTART);
         EnemyAnimeSetInterWithTime(obj, anime, 0.1f);
         break;
@@ -892,8 +903,8 @@ static void set_gun_effect(sgBone *bone, int count)
 void EnemyKillerSubDraw(sfObj *obj)
 {
     EnemyKillerSubWork *ew = EnemyObjWork(obj);
-    if (ew->hand[0].fire_count >= 0) set_gun_effect(EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R), ew->hand[0].fire_count - 1);
-    if (ew->hand[1].fire_count >= 0) set_gun_effect(EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L), ew->hand[1].fire_count - 1);
+    if (ew->hand[KIL_HAND_R].fire_count >= 0) set_gun_effect(EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_R), ew->hand[KIL_HAND_R].fire_count - 1);
+    if (ew->hand[KIL_HAND_L].fire_count >= 0) set_gun_effect(EnemyObjGetCharaBone(obj, KIL_BONE_WEAPON_L), ew->hand[KIL_HAND_L].fire_count - 1);
 }
 
 /* ---------------------------------------------------------------- the sounds of hits: of one that stops him or strikes him on the ground, and of one
@@ -902,9 +913,9 @@ void EnemyKillerSubDraw(sfObj *obj)
 void EnemyKillerDamageSoundCall(sfObj *obj, EnemyBattleDamage *bd)
 {
     switch (EnemyBattleDamageSoundType(bd->kind)) {
-    case 0:
+    case EN_DAMAGE_SOUND_QUIET:
         break;
-    case 3:
+    case EN_DAMAGE_SOUND_FINISH:
         EnemySoundCallFinishFixT(obj, SE_KILLER_DAMAGE_HEAVY);
         break;
     default:
@@ -941,13 +952,13 @@ void EnemyKillerDamageSoundCall(sfObj *obj, EnemyBattleDamage *bd)
 void EnemyKillerReflectSoundCall(sfObj *obj, EnemyBattleDamage *bd)
 {
     switch (EnemyBattleAttackSoundType(bd->kind)) {
-    case 1:
+    case EN_FLESH_SOUND_STRIKE:
         EnemySoundCallFixTX(obj, SE_FLESH_PIPE);
         break;
-    case 2:
+    case EN_FLESH_SOUND_CUTTER:
         EnemySoundCallFixTX(obj, SE_FLESH_KNIFE);
         break;
-    case 3:
+    case EN_FLESH_SOUND_PICK:
         EnemySoundCallFixTX(obj, SE_FLESH_PICK);
         break;
     }

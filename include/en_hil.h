@@ -25,6 +25,12 @@ typedef enum {                              /* EnemyObjMode */
     EN_HIL_MODE_THROUGH                     /* 5 for one frame: goes through the floor it sits on, to its underside */
 } EnemyHilMode;
 
+/* EnemyObjType: its size. In the water prison EnemyHilConstruct adds HIL_TYPE_WATER: the same sizes with another model */
+#define HIL_TYPE_SMALL  0
+#define HIL_TYPE_MIDDLE 1
+#define HIL_TYPE_BIG    2
+#define HIL_TYPE_WATER  3
+
 typedef struct {                            /* its trail: work of its helper object */
     sgVec4 pos_m[13];                       /* 000 the points that are drawn */
     sgVec4 pos[36];                         /* 0d0 where its end was, every 20th of a second; [3]: how far from the one after it */
@@ -49,12 +55,12 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     float viscosity;                        /* a4 how much its bones stay behind, 0 to 1 */
     int limit_type;                         /* a8 which area of its scene it keeps to (limit_move); 0: none */
     int is_limit;                           /* ac 1: it has come to the area's edge */
-    int tex_type;                           /* b0 the stain's picture; -1: none */
+    int tex_type;                           /* b0 the stain's picture, 0 to 2, or CRUSH_TEX_NONE */
     float tex_rot;                          /* b4 */
-    int drip_tex_type;                      /* b8 what runs down the wall; 0: nothing */
+    int drip_tex_type;                      /* b8 what runs down the wall: CRUSH_TEX_DRIP or the one after it; 0: nothing */
     float drip_range;                       /* bc how far it has run */
     float attack_timer;                     /* c0 seconds until it may hurt again */
-    int on_attack;                          /* c4 1: as something trodden on, 2: from the wall */
+    int on_attack;                          /* c4 HIL_ATTACK_... */
     int fall_sound;                         /* c8 1: it has been heard */
     EnemySoundTypeControl *sound_control;   /* cc */
 } EnemyHilWork;                             /* 0xd0 bytes */

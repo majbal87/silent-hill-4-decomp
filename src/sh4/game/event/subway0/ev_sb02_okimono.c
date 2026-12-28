@@ -16,13 +16,15 @@ static sgVec4 positions[2] = { { -480.18152f, -422.8528f, -1913.738f, 1.0f }, { 
 static sgVec4 rotations[2] = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } };
 
 /* obj->kind: which of the two */
+#define TOILET_DOOR_STEP_BEGIN 0                /* sfObj.step: not made yet */
+
 // PC 0x004ed610
 void SB02ToiletDoor(sfObj *obj)
 {
     OkimonoWork *wk;
     int type;
 
-    if (obj->step == 0) {
+    if (obj->step == TOILET_DOOR_STEP_BEGIN) {
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(OkimonoWork));
         wk = (OkimonoWork *)obj->work_pt0;
         type = (short)obj->kind;
@@ -38,13 +40,13 @@ void SB02ToiletDoor(sfObj *obj)
 // PC 0x004ed6a0
 void SB02ToiletDoorDraw(sfObj *obj)
 {
-    if (obj->step) sfCharacterDraw(&((OkimonoWork *)obj->work_pt0)->character);
+    if (obj->step != TOILET_DOOR_STEP_BEGIN) sfCharacterDraw(&((OkimonoWork *)obj->work_pt0)->character);
 }
 
 // PC 0x004ed6c0
 void SB02ToiletDoorDestruct(sfObj *obj)
 {
-    if (obj->step) sfCharacterDestruct(&((OkimonoWork *)obj->work_pt0)->character);
+    if (obj->step != TOILET_DOOR_STEP_BEGIN) sfCharacterDestruct(&((OkimonoWork *)obj->work_pt0)->character);
 }
 
 // PC 0x004ed6e0

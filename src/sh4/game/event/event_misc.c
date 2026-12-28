@@ -53,15 +53,15 @@ int ReturnTo3ldkStatus(int stage, int scene, int latter)
         ret = HR3LDK_STAT_HOME;
         break;
     case GAME_STAGE_PAST_HOME:
-        if (scene == 21) ret = HR3LDK_STAT_OLD_3LDK;
+        if (scene == SCENE_CM21_OLD_ROOM_302) ret = HR3LDK_STAT_OLD_3LDK;
         else ret = HR3LDK_STAT_PAST_HOME;
         break;
     case GAME_STAGE_SPIRAL:
-        if (scene == 1) ret = HR3LDK_STAT_UNDER_HOSPITAL;
-        else if (scene == 2) ret = HR3LDK_STAT_UNDER_SUBWAY;
-        else if (scene == 3) ret = HR3LDK_STAT_UNDER_FOREST;
-        else if (scene == 4) ret = HR3LDK_STAT_UNDER_WATER;
-        else if (scene == 5) ret = HR3LDK_STAT_UNDER_BUILDING;
+        if (scene == SCENE_ST01_UNDER_HOSPITAL) ret = HR3LDK_STAT_UNDER_HOSPITAL;
+        else if (scene == SCENE_ST02_UNDER_SUBWAY) ret = HR3LDK_STAT_UNDER_SUBWAY;
+        else if (scene == SCENE_ST03_UNDER_FOREST) ret = HR3LDK_STAT_UNDER_FOREST;
+        else if (scene == SCENE_ST04_UNDER_WATER) ret = HR3LDK_STAT_UNDER_WATER;
+        else if (scene == SCENE_ST05_UNDER_BUILDING) ret = HR3LDK_STAT_UNDER_BUILDING;
         else ret = HR3LDK_STAT_NONE;
         break;
     }
@@ -96,7 +96,7 @@ int EventMiscGetMemoNum(void)
     int i;
     int cnt = 0;
 
-    for (i = 101; i < 153; i++) {
+    for (i = EVENT_MEMO_FIRST; i < EVENT_MEMO_LAST + 1; i++) {
         if (EVENT_FLAG_CHECK(i)) cnt++;
     }
     return cnt;

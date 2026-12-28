@@ -10,7 +10,7 @@
      hurt the ghost in turn: its exorcism_damage. The medallion also protects Henry; that is decided in three places, one of them for the stain
      (en_ghoststain.c).
    - Most of them can seize Henry by the heart (EnemyGhostCommonPlayerBattleHit...; player_battle_hit.c).
-   - They cannot be killed. A ghost without health lies on the floor for one or two minutes (PICKGIRL mostly only for seconds), and for ten to twenty
+   - They cannot be killed. A ghost without health lies on the floor for one to two minutes (PICKGIRL mostly only for seconds), and for ten to twenty
    if something holy has struck it down; then it gets up with half of its health (FAT with 40%). While it lies there (ENEMY_CONDITION_DYING) Henry can
    pin it down with a sword (player_sword.c). Only that makes it ENEMY_CONDITION_DEAD, until he pulls the sword out again.
    - If he leaves the scene they are remembered (en_manage.c), recover, and can come after him, as told next. A pinned one stays where it is, but its
@@ -72,6 +72,10 @@ void EnemyEffectStickyDraw(EnemyEffectStickyWork *esw);
 #define EN_SPOT_STEP_THERE       0
 #define EN_SPOT_STEP_DISAPPEAR   1
 #define EN_SPOT_STEP_GONE        2
+/* cylinder_mode of both: the shape of the wall under the stain */
+#define EN_STAIN_ON_PLANE        0
+#define EN_STAIN_ON_CYLINDER     1          /* a round wall: scenes 21, 31 and 33 of the water prison (EnemyGetCylinderCenterPos) */
+#define EN_STAIN_ON_DRUM         2          /* never: EnemyGetDrumCenterPos always gives 0 */
 typedef struct {
     float size_w;                           /* 00 half of the net's width ... */
     float size_h;                           /* 04 ... and of its height */
@@ -122,7 +126,7 @@ typedef struct {
     float alpha[4];                         /* 0f0 of the four pictures that lie over each other, up to about 128 */
     float alpha_add[4];                     /* 100 */
     float double_range;                     /* 110 not 0: a thin wall; the stain is drawn on both sides, so far from its middle */
-    int cylinder_mode;                      /* 114 0: a flat wall, 1: round, 2: like a drum (not on the PC: EnemyGetDrumCenterPos gives 0) */
+    int cylinder_mode;                      /* 114 an EN_STAIN_ON_... */
     int step;                               /* 118 EN_STAIN_STEP_... */
     float timer;                            /* 11c seconds since it began; while it disappears it starts below 0 */
     float attack_wait;                      /* 120 seconds until it may hurt again */
@@ -165,6 +169,14 @@ typedef struct {                            /* a ghost's own table about its fee
     EnemyFeetParameter fparam;              /* 1c */
 } EnemyGhostFeetParameter;                  /* 0x50 bytes */
 
+/* EnemyGhostCommonWork.sticky_mode: the threads between the ghost and the wall */
+#define GHOST_STICKY_NONE    0
+#define GHOST_STICKY_HOLD    1
+#define GHOST_STICKY_CUT     2              /* they are cut, and disappear; then NONE */
+/* EnemyGhostCommonWork.sound_type: where its sound is */
+#define GHOST_SOUND_NONE     0
+#define GHOST_SOUND_AT_GHOST 1
+#define GHOST_SOUND_AT_WALL  2              /* at enter_pos */
 typedef struct {                            /* EnemyObjCommonWork.ghost_common_work */
     sgVec4 target_pos;                      /* 00 where it goes; for the ghost's own steps (FLAMES has its own field) and for the ways inside walls */
     sgVec4 enter_pos;                       /* 10 where it goes into or comes out of a wall; [3]: that point's number (EnemySearchPointDataWrite) */
@@ -186,10 +198,10 @@ typedef struct {                            /* EnemyObjCommonWork.ghost_common_w
     float height_accel;                     /* 74 how much `height` changes in this frame, while it floats at random */
     EnemyGhostFloatMode float_mode;         /* 78 */
     char search_mode;                       /* 7c 1: on its way to a wall, to go through it */
-    char sticky_mode;                       /* 7d 1: threads, 2: they are cut */
-    char move_mode;                         /* 7e 1: slow, the player looks this way, 2: fast, he does not; 0: that does not count now */
+    char sticky_mode;                       /* 7d a GHOST_STICKY_... */
+    char move_mode;                         /* 7e a GHOST_MOVE_... */
     char landing;                           /* 7f 1: it has fallen to the floor */
-    char sound_type;                        /* 80 0: no sound, 1: at the ghost, 2: at the wall */
+    char sound_type;                        /* 80 a GHOST_SOUND_... */
     int sound_no;                           /* 84 */
     int sound_slot;                         /* 88 */
     float transparency;                     /* 8c 0: solid, 1: not drawn */
@@ -231,9 +243,19 @@ void EnemyGhostCommonDrawCharacter(sfObj *obj);
 int EnemyGhostCommonCheckNearGhostPoint(float *pos, float range);
 void EnemyGhostCommonResetPath(sfObj *obj);
 int EnemyGhostCommonCheckPath(sfObj *obj, float *target, float *pos);
+#define GHOST_PATH_NONE      (-1)           /* what EnemyGhostCommonSearchPath returns: there is no way */
+#define GHOST_PATH_GO        0              /* just go to dst */
+#define GHOST_PATH_WALL_NEAR 1              /* dst is a wall that it has to go through, and near ... */
+#define GHOST_PATH_WALL_FAR  2              /* ... or still far */
 int EnemyGhostCommonSearchPath(sfObj *obj, float *dst, float *target, float *pos, float hit_range, float broad_range);
 int EnemyGhostCommonSearchPathDirect(sfObj *obj, float *dst, float *target, float *pos, float hit_range, float broad_range);
+#define GHOST_POINT_NONE     0              /* what EnemyGhostCommonSearchAppearPoint returns: there is no free point */
+#define GHOST_POINT_IN_WALL  1
+#define GHOST_POINT_IN_ROOM  2              /* a "warp point"; never, no scene has any */
 int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, float *ignore_pos);
+#define GHOST_WALL_NONE      0              /* what the next three return: no wall there, or no free ghost point */
+#define GHOST_WALL_THICK     1
+#define GHOST_WALL_THIN      2              /* a room lies behind it: the ghost can go through */
 int EnemyGhostCommonSearchEnterPoint(sfObj *obj, float *dst, float *pos);
 int EnemyGhostCommonSetEnterPoint(sfObj *obj, float *pos);
 int EnemyGhostCommonSetEnterPointByNum(sfObj *obj, int num);
@@ -260,8 +282,15 @@ void EnemyGhostCommonAddDownTimer(sfObj *obj, float time);
 float EnemyGhostCommonDownTimer(sfObj *obj);
 void EnemyGhostCommonSetBlockHit(sfObj *obj, float front, float rear);
 void EnemyGhostCommonDeleteBlockHit(sfObj *obj);
+/* EnemyGhostCommonWork.move_mode: how fast the ghost is to be. SLOW and FAST change into each other (EnemyGhostCommonHandle) */
+#define GHOST_MOVE_ANY  0                   /* that does not count now */
+#define GHOST_MOVE_SLOW 1                   /* the player looks this way */
+#define GHOST_MOVE_FAST 2                   /* he does not */
 void EnemyGhostCommonResetMoveMode(sfObj *obj, int move_mode);
 int EnemyGhostCommonMoveMode(sfObj *obj);
+#define GHOST_ARRIVAL_NO     0              /* what EnemyGhostCommonCheckPlayerArrival returns. The callers only ask whether it is 0 */
+#define GHOST_ARRIVAL_FREE   1              /* no wall in between */
+#define GHOST_ARRIVAL_HEIGHT 2              /* there is one, but his height fits */
 int EnemyGhostCommonCheckPlayerArrival(sfObj *obj, float check_height);
 int EnemyGhostCommonPlayerBattleHitHoldSetHeart(float time, float damage);
 int EnemyGhostCommonPlayerBattleHitSetHeartPos(float *pos);
@@ -269,7 +298,7 @@ void EnemyGhostCommonPlayerBattleHitGetHeartPos(float *pos);
 void EnemyGhostCommonPlayerRelease(void);
 
 /* ---------------------------------------------------------------- en_ghost_common_control.c: the ways of ghosts through walls. Each of the three
-   goes on from frame to frame by the object's sub step (0 to begin with) and gives 0 as long as nothing special has happened */
+   goes on from frame to frame by the object's sub step (at first ENEMY_SUB_STEP_BEGIN) and gives 0 as long as nothing special has happened */
 typedef struct {                            /* a ghost's own table for going through a wall */
     int enter_anime;                        /* 00 */
     float move_speed;                       /* 04 per second */
@@ -288,27 +317,37 @@ typedef struct {                            /* ... for being in a wall */
     float stain_appear_range;               /* 14 it goes to a place this far behind the wall's surface ... */
     float appear_range;                     /* 18 ... and is there when it is this near to it */
 } EnemyGhostInWallParameter;                /* 0x1c bytes */
+/* EnemyGhostAppearFromWallParameter.anime_type */
+#define GHOST_ANIME_COMES_OUT 0             /* the animation itself comes out of the wall */
+#define GHOST_ANIME_IN_PLACE  1             /* it stays in place, and the ghost is moved */
 typedef struct {                            /* ... for coming out of a wall */
     int appear_anime;                       /* 00 */
-    int anime_type;                         /* 04 0: the animation itself comes out of the wall, others: it stays in place, and the ghost is moved */
+    int anime_type;                         /* 04 a GHOST_ANIME_... */
     int neutral_anime;                      /* 08 */
     int neutral_anime_valiation;            /* 0c how many of them there are */
     float move_speed;                       /* 10 per second, inside the wall */
-    float move_range;                       /* 14 anime_type 0: so far in front of the wall it is put; others: how fast it moves out, per second */
+    float move_range;                       /* 14 COMES_OUT: so far in front of the wall it is put; IN_PLACE: how fast it moves out, per second */
     float appear_range;                     /* 18 this near to the surface it becomes visible and appear_anime starts */
     float stain_appear_range;               /* 1c it starts this far behind the surface; then the stain appears */
     float stain_disappear_range;            /* 20 not used */
     float awake_rate;                       /* 24 when it is out: how likely it is in each frame to go on */
     float normal_height;                    /* 28 at which it floats afterwards */
-    int float_start_frame;                  /* 2c anime_type 0: the frame from which it floats freely */
+    int float_start_frame;                  /* 2c COMES_OUT: the frame from which it floats freely; IN_PLACE: not used */
     int appear_sound;                       /* 30 */
 } EnemyGhostAppearFromWallParameter;        /* 0x34 bytes */
-/* returns 1: on its way, 2: in the wall, 3: behind it, -1: no free ghost point, or no way to it */
+/* what the three return, besides 0 */
+#define GHOST_THROUGH_NO_WAY  (-1)          /* no free ghost point, or no way to it */
+#define GHOST_THROUGH_ON_WAY  1             /* to the wall. Once the stain is there it is 0, until one of the next two */
+#define GHOST_THROUGH_INSIDE  2             /* it is in the wall */
+#define GHOST_THROUGH_BEHIND  3             /* it has gone through a thin one */
+#define GHOST_IN_WALL_READY   1             /* it is behind the surface of a wall, ready to come out */
+#define GHOST_IN_WALL_THIN    2             /* 2 m to one side of a thin wall, to go through it */
+#define GHOST_IN_WALL_ROOM    3             /* at a place in the room; never, as no scene has such points */
+#define GHOST_APPEAR_COMING   1             /* from the stain on */
+#define GHOST_APPEAR_OUT      2             /* it floats freely; with COMES_OUT its animation may not be over yet */
+#define GHOST_APPEAR_FINISHED 3             /* it goes on to something else */
 int EnemyGhostCommonThroughWall(sfObj *obj, EnemyGhostWallThroughParameter *pwp);
-/* returns 1: behind a wall, ready to come out, 2: 2 m to one side of a thin wall, 3: the same at a place in the room; never 3, as no scene has
-   such points */
 int EnemyGhostCommonInWall(sfObj *obj, EnemyGhostInWallParameter *pip);
-/* returns 1: coming, 2: out, 3: finished */
 int EnemyGhostCommonAppearFromWall(sfObj *obj, EnemyGhostAppearFromWallParameter *paw);
 int EnemyGhostCommonCheckAppearFinish(sfObj *obj);              /* 1: it is out of the wall */
 /* a ghost that is in another scene than the player */

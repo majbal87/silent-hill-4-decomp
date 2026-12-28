@@ -12,7 +12,7 @@ enum {                                      /* bits of HyenaTonguePoint.stat */
     TONGUE_BEND = 8                         /* bent too far */
 };
 
-/* the circle in which the sphere cuts the plane, about the point cl; radius 2 if they do not meet */
+/* the circle in which the sphere cuts the plane, about the point cl; radius 0 if they do not meet, 2 if the plane is more than 5 m away */
 // PC 0x00492d70
 static void calc_hitcircle_sphere_plane(sgSphere *circle, sgSphere *sphere, sgPlane *plane, float *cl)
 {
@@ -47,7 +47,7 @@ static void calc_dir_vector_zx_bendlimit(float *dir, float *v0, float *v1, float
     sgVec4 w0;
     sgVec4 w1;
     float rad0;
-    float rad1;
+    float rad1;                                 /* set, but never read */
     float rad2;
     char lr;
     float cra;

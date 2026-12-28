@@ -61,7 +61,7 @@ static int getitem_func_get_item(sfObj *obj)
     _EventObjWorkGetItem *work = (_EventObjWorkGetItem *)obj->event_work;
     _EnforceItemWork *enforce;
 
-    if (!MessageCtrlDtSelectedAtLast()) {
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
         enforce = EventObjEnforceitem(obj);
         if (!enforce) {
             GameGetItemSetPutDisable(GameGetItemDiasableDataFlagPtr(), gamew.stage, gamew.scene, work->serial_no);

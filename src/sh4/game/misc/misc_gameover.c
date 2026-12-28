@@ -14,7 +14,14 @@
 #define SE_GAMEOVER 0x274b
 #define MAX_ALPHA 32.0f                         /* the copies stay fainter than this; the words themselves have 128 */
 
-/* Draws the words once, in the color col. PC only. ORDER: do not rename it (docs/evidence.md) */
+/* the steps of miscGameOver */
+#define GAMEOVER_STEP_INIT      0
+#define GAMEOVER_STEP_LOAD_WAIT 1
+#define GAMEOVER_STEP_SHOW      2
+#define GAMEOVER_STEP_FADE_OUT  3
+#define GAMEOVER_STEP_END       4
+
+/* Draws the words once, in the color col. Not in the PS2 prototype. ORDER: do not rename it (docs/evidence.md) */
 // PC 0x0050d7b0
 static void draw_game_over_str(int x, int y, int w, int h, unsigned int col)
 {
@@ -88,20 +95,20 @@ int miscGameOver(void)
 
     sfStepPush();                               /* a step inside GameOver's (game.c) */
     switch (sfStepGet()) {
-    case 0:
+    case GAMEOVER_STEP_INIT:
         wait_timer = 0;
         sfFileLoad(GAMEOVER_TEX);
         sfStepUp();
         draw_flag = 0;
     /* fall through */
-    case 1:
+    case GAMEOVER_STEP_LOAD_WAIT:
         if (sfFileWait(1) == 1) {               /* the picture is loaded */
             sfSdCallEx(SE_GAMEOVER, SD_TRACK_AUTO, 1.0f, 0.0f, SD_VOL_FIXED, SD_STOP_NEVER);
             draw_flag = 1;
             sfStepUp();
         }
         break;
-    case 2:                                     /* it fades in and stays */
+    case GAMEOVER_STEP_SHOW:                    /* it fades in and stays */
         sfFilterAutoFadeSetTarget(0, 0x10);
         if (is_game_clear) wait_limit = sfSysEnvFPS() * 10.0f;
         else wait_limit = sfSysEnvFPS() * 5.0f;
@@ -111,10 +118,10 @@ int miscGameOver(void)
             sfStepUp();
         }
         break;
-    case 3:                                     /* it fades out */
+    case GAMEOVER_STEP_FADE_OUT:                /* it fades out */
         if (sfFilterAutoFadeCheckEnd()) sfStepUp();
         break;
-    case 4:
+    case GAMEOVER_STEP_END:
         rtv = 1;
         break;
     }

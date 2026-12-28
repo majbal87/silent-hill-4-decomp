@@ -30,18 +30,41 @@ enum { TWN_BONE_CHEST = 9, TWN_BONE_HAND = 0x10, TWN_BONE_HAND2 = 0x15 };
 #define ATTACK_RADIUS 120.0f                            /* 60 cm around its hand or its middle; METER(0.6f) has another last digit. */
 #define COS165 (-0.9659258f)
 
-/* sub steps of DAMAGE and DOWN, because other functions ask for them too */
-#define DAMAGE_STAGGER  1
-#define DAMAGE_FALL     2
-#define DAMAGE_CHAINSAW 3
-#define DAMAGE_SPRAY    4
-#define DAMAGE_STAIRS   5                               /* falls on a staircase */
-#define DOWN_LIE        1
-#define DOWN_STRUGGLE   2
-#define DOWN_GET_UP     3
-#define DOWN_DIE        4
-#define DOWN_SLIDE      5                               /* down a staircase */
-#define DOWN_LOST       6
+/* sub steps (EnemyObjSubStep), named after their step. EnemyObjNextSubStep and ...PrevSubStep go to the number after and before */
+#define WANDER_PICK_PLACE 1
+#define WANDER_WALK       2
+#define POSE_POINT        1
+#define POSE_THEN_RUN     2                             /* stops pointing, then DASH */
+#define POSE_LOOK         3
+#define POSE_TURN         4
+#define POSE_THEN_FLEE    5                             /* stops pointing, then ESCAPE */
+#define POSE_FIRST        6                             /* a new one (first_pose): points until it notices somebody */
+#define DASH_RUN          1
+#define DASH_WAIT         2
+#define DASH_SPIN         3
+#define CAUTION_TURN      1
+#define CAUTION_WAIT      2
+#define INTERVAL_RUN      1
+#define INTERVAL_TURN     2
+#define INTERVAL_STAND    3
+#define APPROACH_WALK     1
+#define ATTACK_STRIKE     1                             /* of all three attacks: the animation plays */
+#define ESCAPE_PICK_PLACE 1
+#define ESCAPE_RUN        2
+#define ESCAPE_LOOK       3
+#define DEAD_LIE          1                             /* its collision has been taken away; nothing more happens */
+#define EVENT_STAND       1
+#define DAMAGE_STAGGER    1
+#define DAMAGE_FALL       2
+#define DAMAGE_CHAINSAW   3
+#define DAMAGE_SPRAY      4
+#define DAMAGE_STAIRS     5                             /* falls on a staircase */
+#define DOWN_LIE          1
+#define DOWN_STRUGGLE     2
+#define DOWN_GET_UP       3
+#define DOWN_DIE          4
+#define DOWN_SLIDE        5                             /* down a staircase */
+#define DOWN_LOST         6
 
 static __inline float square(float f) { return f * f; }
 
@@ -78,8 +101,8 @@ static void EnemyEDTwinsRevival(void *obj, int result);
 static float attack_wait[5] = { 4.0f, 3.0f, 2.5f, 0.0f, 0.0f };     /* seconds it waits after a strike or a jump, by difficulty level */
 
 /* the frames in which a hand touches the ground, walking and running */
-static const EnemyFootStepsData fs_wlk = { SE_TWN_FOOT, 2, { { 11, 1, 16 }, { 41, 1, 21 } } };
-static const EnemyFootStepsData fs_run = { SE_TWN_FOOT, 2, { { 6, 1, 16 }, { 16, 1, 21 } } };
+static const EnemyFootStepsData fs_wlk = { SE_TWN_FOOT, 2, { { 11, 1, TWN_BONE_HAND }, { 41, 1, TWN_BONE_HAND2 } } };
+static const EnemyFootStepsData fs_run = { SE_TWN_FOOT, 2, { { 6, 1, TWN_BONE_HAND }, { 16, 1, TWN_BONE_HAND2 } } };
 
 // PC 0x004c9610
 void EnemyTwinsConstruct(sfObj *obj)
@@ -97,7 +120,7 @@ void EnemyTwinsConstruct(sfObj *obj)
         EnemyObjCommitSuicideDirect(obj);
         return;
     }
-    type = EnemyObjType(obj) & 1;
+    type = EnemyObjType(obj) & EN_TWN_TYPE_STRONG;
     EnemyObjCharaConstruct(obj, type, type);
     EnemyObjSetParameterType(obj, type);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyTwinsWork));
@@ -115,7 +138,7 @@ void EnemyTwinsConstruct(sfObj *obj)
         EnemyObjCommitSuicide(obj);
         return;
     }
-    if (EnemyObjType(obj) >= 2) {
+    if (EnemyObjType(obj) >= EN_TWN_TYPE_SMALL) {
         EnemyObjSetCharaScale(obj, 0.75f);
         EnemyClMovePartChangeSize(obj, METER(0.5f));
     }
@@ -124,7 +147,7 @@ void EnemyTwinsConstruct(sfObj *obj)
         EnemyTwinsDataExtract(obj);
     } else {
         ew->first_pose = 1;
-        if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {
+        if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {
             pe = EnemyManageDataAddress(EnemyObjID(obj));
             if (pe && pe->condition == ENEMY_CONDITION_DEAD) {
                 EnemyManageDataExtractCommon(obj, pe);
@@ -171,7 +194,7 @@ void EnemyTwinsDestruct(sfObj *obj)
     EnemySearchDataDestruct(ew->search);
     EnemySenseDataWorkFree(ew->player_check);
     EnemyTwinsSoundStop(obj);
-    if ((EnemyObjFirstStatus(obj) & 0xf) != ENEMY_STATUS_EVENT_1) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) != ENEMY_STATUS_EVENT_1) {
         if (EnemyBattleHP(obj) <= 0.0f) {
             if (EnemyObjCondition(obj) != ENEMY_CONDITION_DEAD) {
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
@@ -297,7 +320,7 @@ static void EnemyTwinsControlInit(sfObj *obj)
 {
     EnemyTwinsWork *ew;
     ew = EnemyObjWork(obj);
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) EnemyObjSetStep(obj, EN_TWN_STEP_EVENT);
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) EnemyObjSetStep(obj, EN_TWN_STEP_EVENT);
     else if (ew->first_pose) EnemyObjSetStep(obj, EN_TWN_STEP_POSE);
     else EnemyObjSetStep(obj, EN_TWN_STEP_WANDER);
 }
@@ -363,18 +386,18 @@ static void EnemyTwinsControlWander(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_WLK);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* picks a new goal */
+    case WANDER_PICK_PLACE:
         set_target(obj);
         EnemySearchPathReset(ew->search);
         if (sgMathRandF() < 0.01f) EnemySoundCallT(obj, SE_TWN_VOICE);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 2:                                 /* walks there */
+    case WANDER_WALK:
         if (!search_path(obj, tpos)) {
             EnemyObjPrevSubStep(obj);
             break;
@@ -398,7 +421,7 @@ static void EnemyTwinsControlWander(sfObj *obj)
     }
 }
 
-/* Points at the player, then runs at him. A new one (first_pose) starts in sub step 6 and goes on pointing until it notices somebody. If the
+/* Points at the player, then runs at him. A new one (first_pose) starts in POSE_FIRST and goes on pointing until it notices somebody. If the
    player is behind it, it looks round and turns first; if he already aims a gun at it, it mostly flees instead. */
 // PC 0x004c6600
 static void EnemyTwinsControlPose(sfObj *obj)
@@ -416,12 +439,12 @@ static void EnemyTwinsControlPose(sfObj *obj)
     dt = EnemySecondPerFrame();
     pos = EnemyObjCharaCenterPos(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         ew->timer = sgMathRandF() + 1.0f;
         if (ew->first_pose) {
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_POINT);
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, POSE_FIRST);
             break;
         }
         sgVector3Sub(vec, EnemyGetPlayerPos(ew->target_player), pos);
@@ -429,32 +452,32 @@ static void EnemyTwinsControlPose(sfObj *obj)
         if (d < 0.0f || (sgMathRandF() < 0.5f && EnemyGetPlayerDirDiff(ew->target_player, pos) < 0.0f)) {
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_LOOK);
             EnemySoundCallT(obj, SE_TWN_POINT);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, POSE_LOOK);
         } else if (d > COS30 && EnemyTwinsCanAttack(obj) && EnemyPlayerDistanceXZ(obj, ew->target_player) < METER(5.0f) && sgMathRandF() < 0.2f) {
             EnemyObjSetStep(obj, EN_TWN_STEP_JUMP_ATTACK);
-        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 && EnemyIsPlayerWeaponGun(ew->target_player)) {
+        } else if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS && EnemyIsPlayerWeaponGun(ew->target_player)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_ESCAPE);
         } else {
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_POINT);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:                                 /* points until it can be seen on the screen, or for a second or two longer */
+    case POSE_POINT:                        /* points until it can be seen on the screen, or for a second or two longer */
         if (EnemyAnimeIsOverFrame(obj, 50)) EnemySoundCallT(obj, SE_TWN_POINT);
         if (EnemyAnimeIsEnd(obj)) {
-            if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 && EnemyIsPlayerWeaponGun(ew->target_player) && sgMathRandF() < 0.1f) {
+            if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS && EnemyIsPlayerWeaponGun(ew->target_player) && sgMathRandF() < 0.1f) {
                 EnemyTwinsAnimeSet(obj, EN_TWN_ANM_PEND);
-                EnemyObjSetSubStep(obj, 5);
+                EnemyObjSetSubStep(obj, POSE_THEN_FLEE);
             } else if (!EnemyCheckCharaClip(obj) || (ew->timer -= dt) <= 0.0f) {
                 EnemyTwinsAnimeSet(obj, EN_TWN_ANM_PEND);
                 EnemyObjNextSubStep(obj);
             }
         }
         break;
-    case 2:                                 /* stops pointing, then runs */
+    case POSE_THEN_RUN:                     /* stops pointing, then runs */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_TWN_STEP_DASH);
         break;
-    case 3:                                 /* looks round: is he behind it? */
+    case POSE_LOOK:                         /* looks round: is he behind it? */
         if (EnemyAnimeIsEnd(obj)) {
             sgVector3Sub(vec, EnemyGetPlayerPos(ew->target_player), pos);
             if (EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj)) < 0.0f) {
@@ -462,30 +485,30 @@ static void EnemyTwinsControlPose(sfObj *obj)
                 EnemyObjNextSubStep(obj);
             } else {
                 EnemyTwinsAnimeSet(obj, EN_TWN_ANM_POINT);
-                EnemyObjSetSubStep(obj, 1);
+                EnemyObjSetSubStep(obj, POSE_POINT);
             }
         }
         return;
-    case 4:                                 /* turns round */
+    case POSE_TURN:                         /* turns round */
         if (EnemyAnimeIsEnd(obj)) {
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_POINT);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, POSE_POINT);
         }
         EnemyObjGetCharaRot(obj, rot);
         sgQuatFromAxisAngle(trot, sg_vector_unit_y, dt * RAD(-90));
         sgQuatMul(rot, rot, trot);
         EnemyObjSetCharaRot(obj, rot);
         return;
-    case 5:                                 /* stops pointing, then flees */
+    case POSE_THEN_FLEE:                    /* stops pointing, then flees */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_TWN_STEP_ESCAPE);
         return;
-    case 6:                                 /* a new one. In the forest, and in scene 42 of the water prison, it notices him from twice as far */
+    case POSE_FIRST:                        /* a new one. In the forest, and in scene 42 of the water prison, it notices him from twice as far */
         d = EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER);
-        if (EnemyNowStage() == GAME_STAGE_FOREST || (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 42)) d *= 0.5f;
+        if (EnemyNowStage() == GAME_STAGE_FOREST || (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ42_DYNAMO)) d *= 0.5f;
         if (d < METER(7.0f) && (d < ATTACK_DIST || (!EnemyCheckCharaClip(obj) && (ew->timer -= dt) <= 0.0f))) {
             ew->first_pose = 0;
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_PEND);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, POSE_THEN_RUN);
         } else {                            /* another twin or a Buzz has been hurt, with no wall in between */
             id = EnemyCommunicationSearch(ENEMY_KIND_ALL, ENEMY_COM_DAMAGE, pos);
             if (id) {
@@ -493,7 +516,7 @@ static void EnemyTwinsControlPose(sfObj *obj)
                 if (!EnemyClCheckHitOnlyWall(0, pos, vec)) {
                     ew->first_pose = 0;
                     EnemyTwinsAnimeSet(obj, EN_TWN_ANM_PEND);
-                    EnemyObjSetSubStep(obj, 2);
+                    EnemyObjSetSubStep(obj, POSE_THEN_RUN);
                 }
             }
         }
@@ -529,13 +552,13 @@ static void EnemyTwinsControlDash(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerPos(ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_RUN);
         EnemySearchPathReset(ew->search);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* runs */
+    case DASH_RUN:
         sgVectorCopy(ew->target_pos, ppos);
         if (!search_path(obj, tpos)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_WANDER);
@@ -551,17 +574,17 @@ static void EnemyTwinsControlDash(sfObj *obj)
             sgVector3Sub(vec, ppos, pos);
             d = EnemyCalcDirDiff(vec, rot);
             r = sgSquareSum2(vec[0], vec[2]);
-            if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 && r < square(METER(5.0f))) {
+            if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS && r < square(METER(5.0f))) {
                 if (EnemyIsPlayerWeaponGun(ew->target_player)) {
                     EnemyObjSetStep(obj, EN_TWN_STEP_JUMP_ATTACK);
                 } else if (EnemyIsPlayerAttacking(ew->target_player, obj)) {
                     EnemyTwinsAnimeSet(obj, EN_TWN_ANM_NT);
-                    EnemyObjSetSubStep(obj, 2);
+                    EnemyObjSetSubStep(obj, DASH_WAIT);
                 } else {
                     EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
                     EnemyTwinsAnimeSet(obj, EN_TWN_ANM_ATT3);
                     ew->attack_kind = BAK_TWN_TURN;
-                    EnemyObjSetSubStep(obj, 3);
+                    EnemyObjSetSubStep(obj, DASH_SPIN);
                 }
             } else if (r < square(EnemyObjCharaScale(obj) * ATTACK_DIST) && EnemyTwinsCanAttack(obj)) {
                 EnemyObjSetStep(obj, EN_TWN_STEP_ATTACK);
@@ -576,22 +599,22 @@ static void EnemyTwinsControlDash(sfObj *obj)
         sgVector3Scale(vec, vec, dt * ew->move_speed * METER(5.0f));
         EnemyClAddMove(obj, vec);
         break;
-    case 2:                                 /* waits until his attack is over */
-        if (EnemyIsPlayerAttacking(ew->target_player, obj) != 1) EnemyObjSetStep(obj, EN_TWN_STEP_APPROACH);
+    case DASH_WAIT:                         /* waits until his attack is over */
+        if (EnemyIsPlayerAttacking(ew->target_player, obj) != EN_FIGHT_THIS) EnemyObjSetStep(obj, EN_TWN_STEP_APPROACH);
         break;
-    case 3:                                 /* hits him while spinning round; the hand can hurt from frame 12 to 28 */
+    case DASH_SPIN:                         /* hits him while spinning round; the hand can hurt from frame 12 to 28 */
         if (EnemyAnimeIsOverFrame(obj, 16)) EnemySoundCallT(obj, SE_TWN_ATTACK);
         frame = EnemyAnimeNowFrame(obj);
         if (ew->attack_kind && frame >= 12) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:                         /* the attack has just begun: a ball around the hand */
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:       /* the attack has just begun: a ball around the hand */
                 pcp = EnemyBattleAttackGetCld(obj, 0);
                 sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, TWN_BONE_HAND2));
                 psp = &sfCldPartLocalBody(pcp)->sphere;
                 sgVectorClear(psp->center);
                 psp->radius = EnemyObjCharaScale(obj) * ATTACK_RADIUS;
                 /* fall through */
-            case 2:
+            case EN_ATTACK_START_GOES_ON:
                 if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                     EnemyBattleAttackEnd(obj, 0);
                     ew->attack_kind = BAK_NOTHING;
@@ -646,9 +669,9 @@ static void EnemyTwinsControlCaution(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerPos(ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
-        if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 && EnemyIsPlayerWeaponGun(ew->target_player)) {
+        if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS && EnemyIsPlayerWeaponGun(ew->target_player)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_ESCAPE);
             break;
         }
@@ -665,7 +688,7 @@ static void EnemyTwinsControlCaution(sfObj *obj)
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_TURN);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* turns its back on him */
+    case CAUTION_TURN:                      /* turns its back on him */
         r = dt * (EnemyAnimeNowSpeed(obj) * RAD(90));
         if (EnemyAnimeFrameRatio(obj) < 0.5f) {
             r = -r;
@@ -682,15 +705,15 @@ static void EnemyTwinsControlCaution(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* waits for up to two seconds */
+    case CAUTION_WAIT:                      /* waits for up to two seconds */
         sgVector3Sub(vec, ppos, pos);
         d = EnemyCalcDirDiff(vec, rot);
-        if ((EnemyIsPlayerAttacking(ew->target_player, obj) == 1 || d > -COS45) && EnemyTwinsCanAttack(obj)) {
+        if ((EnemyIsPlayerAttacking(ew->target_player, obj) == EN_FIGHT_THIS || d > -COS45) && EnemyTwinsCanAttack(obj)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_BACK_ATTACK);
             break;
         }
         if ((ew->timer -= dt) <= 0.0f) {
-            if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 || sgMathRandF() < 0.5f) EnemyObjSetStep(obj, EN_TWN_STEP_BACK_ATTACK);
+            if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS || sgMathRandF() < 0.5f) EnemyObjSetStep(obj, EN_TWN_STEP_BACK_ATTACK);
             else EnemyObjSetStep(obj, EN_TWN_STEP_INTERVAL);
         }
         break;
@@ -720,13 +743,13 @@ static void EnemyTwinsControlInterval(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerEyePos(ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_RUN);
         ew->timer = 5.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* runs away and keeps clear of the walls */
+    case INTERVAL_RUN:                      /* runs away and keeps clear of the walls */
         sgVector3Sub(vec, pos, ppos);
         vec[1] = 0.0f;
         EnemyCalcRotFrontVector(trot, vec);
@@ -745,7 +768,7 @@ static void EnemyTwinsControlInterval(sfObj *obj)
         }
         f = EnemyAnimeFrameRatio(obj);
         if ((f > 0.4f && f < 0.5f) || f > 0.9f) {
-            if (EnemyIsPlayerFighting(ew->target_player, obj) == 1 && !EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
+            if (EnemyIsPlayerFighting(ew->target_player, obj) == EN_FIGHT_THIS && !EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
                 EnemyObjSetStep(obj, EN_TWN_STEP_ESCAPE);
             } else if (EnemyPlayerDistanceXZ(obj, ew->target_player) > METER(5.0f)) {
                 sgVector3Sub(vec, ppos, pos);
@@ -762,7 +785,7 @@ static void EnemyTwinsControlInterval(sfObj *obj)
             }
         }
         break;
-    case 2:                                 /* turns to face him */
+    case INTERVAL_TURN:                     /* turns to face him */
         r = dt * (EnemyAnimeNowSpeed(obj) * RAD(90));
         if (EnemyAnimeFrameRatio(obj) < 0.5f) {
             r = -r;
@@ -787,7 +810,7 @@ static void EnemyTwinsControlInterval(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* stands for up to a second */
+    case INTERVAL_STAND:                    /* stands for up to a second */
         if (EnemyPlayerDistanceXZ(obj, ew->target_player) < EnemyObjCharaScale(obj) * ATTACK_DIST && EnemyTwinsCanAttack(obj)) {
             sgVector3Sub(vec, ppos, pos);
             if (EnemyCalcDirDiff(vec, rot) < 0.0f) EnemyObjSetStep(obj, EN_TWN_STEP_BACK_ATTACK);
@@ -820,7 +843,7 @@ static void EnemyTwinsControlApproach(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         if (EnemyPlayerDistanceXZ(obj, ew->target_player) < EnemyObjCharaScale(obj) * ATTACK_DIST && EnemyTwinsCanAttack(obj)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_ATTACK);
@@ -830,7 +853,7 @@ static void EnemyTwinsControlApproach(sfObj *obj)
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_WLK);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case APPROACH_WALK:
         sgVectorCopy(ew->target_pos, EnemyGetPlayerPos(ew->target_player));
         if (!search_path(obj, tpos)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_WANDER);
@@ -874,7 +897,7 @@ static void EnemyTwinsControlAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
     pos = EnemyObjCharaCenterPos(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         sgVector3Sub(vec, EnemyGetPlayerPos(ew->target_player), pos);
         if (EnemyCalcDirDiff(vec, EnemyObjCharaRot(obj)) < 0.0f) {
@@ -890,13 +913,13 @@ static void EnemyTwinsControlAttack(sfObj *obj)
         ew->attack_kind = BAK_TWN_STRIKE;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ATTACK_STRIKE:
         if (EnemyAnimeIsOverFrame(obj, 34)) EnemySoundCallT(obj, SE_TWN_ATTACK);
         frame = EnemyAnimeNowFrame(obj);
         if (ew->attack_kind && frame >= 28) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 pcp = EnemyBattleAttackGetCld(obj, 0);
                 sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, TWN_BONE_HAND));
                 psp = &sfCldPartLocalBody(pcp)->sphere;
@@ -936,7 +959,7 @@ static void EnemyTwinsControlJumpAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
     pos = EnemyObjCharaCenterPos(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_ATT2);
         EnemyTwinsSetAttackWait(obj);
@@ -944,12 +967,12 @@ static void EnemyTwinsControlJumpAttack(sfObj *obj)
         ew->attack_kind = BAK_TWN_JUMP;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ATTACK_STRIKE:
         frame = EnemyAnimeNowFrame(obj);
         if (ew->attack_kind && frame >= 11) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 EnemyBattleAttackChangePos(obj, 0, pos, EnemyObjCharaScale(obj) * ATTACK_RADIUS);
                 if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                     EnemyBattleAttackEnd(obj, 0);
@@ -983,7 +1006,7 @@ static void EnemyTwinsControlJumpAttack(sfObj *obj)
 static void EnemyTwinsControlBackAttack(sfObj *obj)
 {
     EnemyTwinsWork *ew;
-    float *pos;
+    float *pos;                             /* never read */
     sgVec4 trot;
     sgVec4 rot;
     float dt;
@@ -998,19 +1021,19 @@ static void EnemyTwinsControlBackAttack(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_ATT3);
         ew->attack_kind = BAK_TWN_TURN;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ATTACK_STRIKE:
         if (EnemyAnimeIsOverFrame(obj, 16)) EnemySoundCallT(obj, SE_TWN_ATTACK);
         frame = EnemyAnimeNowFrame(obj);
         if (ew->attack_kind && frame >= 12) {
-            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
-            case 2:
+            switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
+            case EN_ATTACK_START_GOES_ON:
                 pcp = EnemyBattleAttackGetCld(obj, 0);
                 sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, TWN_BONE_HAND2));
                 psp = &sfCldPartLocalBody(pcp)->sphere;
@@ -1098,18 +1121,18 @@ static void EnemyTwinsControlEscape(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerEyePos(ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_RUN);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* picks a place */
+    case ESCAPE_PICK_PLACE:
         set_escape_point(obj);
         EnemySearchPathReset(ew->search);
         ew->timer = 10.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 2:                                 /* runs there */
+    case ESCAPE_RUN:
         if (!search_path(obj, tpos)) {
             EnemyObjSetStep(obj, EN_TWN_STEP_WANDER);
             break;
@@ -1130,7 +1153,7 @@ static void EnemyTwinsControlEscape(sfObj *obj)
                 EnemyObjSetStep(obj, EN_TWN_STEP_ATTACK);
             } else if (r < square(EnemyObjCharaScale(obj) * METER(2.0f)) && d < 0.0f && EnemyTwinsCanAttack(obj)) {
                 EnemyObjSetStep(obj, EN_TWN_STEP_BACK_ATTACK);
-            } else if (EnemyMeasureTargetDistXZ(ew->target_pos, pos) < 120.0f) {                 /* it is there */
+            } else if (EnemyMeasureTargetDistXZ(ew->target_pos, pos) < 120.0f) {                 /* it is there: 60 cm */
                 if (r > square(METER(10.0f)) || EnemyClCheckHitOnlyWall(0, ppos, pos)) {
                     EnemyTwinsAnimeSet(obj, EN_TWN_ANM_LOOK);
                     EnemySoundCallT(obj, SE_TWN_POINT);
@@ -1148,7 +1171,7 @@ static void EnemyTwinsControlEscape(sfObj *obj)
         sgVector3Scale(vec, vec, dt * ew->move_speed * METER(5.0f));
         EnemyClAddMove(obj, vec);
         break;
-    case 3:                                 /* looks round, then wanders again */
+    case ESCAPE_LOOK:                       /* looks round, then wanders again */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_TWN_STEP_WANDER);
         break;
     }
@@ -1236,7 +1259,7 @@ static void EnemyTwinsControlDamage(sfObj *obj)
     dt = EnemySecondPerFrame();
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyTwinsSetDamageCommand(obj);
         ew->first_pose = 0;
@@ -1356,7 +1379,7 @@ static void EnemyTwinsControlDown(sfObj *obj)
         if (EnemyClStickFloor(obj)) {
             sgVectorCopy(tpos, pos);
             sgVector3Scale(vec, sg_vector_unit_y, dt * 1960.0f);          /* 9.8 m a second: gravity, taken as a speed */
-            EnemyClCheckRepelWall(tpos, METER(1.0f), vec, 0);
+            EnemyClCheckRepelWall(tpos, METER(1.0f), vec, EN_CL_POLY_ANY);
             sgVector3Sub(vec, tpos, pos);
             EnemyClAddMoveDirect(obj, vec);
         } else {                            /* BUG (original): tpos gets no value here, but it is used below */
@@ -1368,12 +1391,12 @@ static void EnemyTwinsControlDown(sfObj *obj)
         }
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetStep(obj, EN_TWN_STEP_INIT);
-        EnemyObjSetSubStep(obj, 0);
+        EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
         return;
     }
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         EnemyClMovePartChangeSize(obj, METER(0.5f));
         EnemyObjTargetPosIsMovePart(obj, METER(0.2f));
@@ -1403,7 +1426,7 @@ stairs:
             EnemyObjSetCharaRotByCenter(obj, rot);
             EnemyObjSetCenterHeight(obj, METER(0.6f));
             EnemyObjSetSubStep(obj, DOWN_SLIDE);
-        } else if ((ew->timer -= dt) <= 0.0f && EnemyIsPlayerAttacking(ew->target_player, obj) != 1) {
+        } else if ((ew->timer -= dt) <= 0.0f && EnemyIsPlayerAttacking(ew->target_player, obj) != EN_FIGHT_THIS) {
             EnemyTwinsSoundStop(obj);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyTwinsAnimeSet(obj, EN_TWN_ANM_UP);
@@ -1435,7 +1458,7 @@ stairs:
     case DOWN_SLIDE:                        /* loses 10 health every half second. vec: the slope, from EnemyClCheckStairs above */
         if ((ew->timer -= dt) <= 0.0f) {
             /* one place in the past world: it loses all its health. Never happens, as EnemyClCheckStairs always returns 0 in that scene */
-            if (EnemyNowStage() == GAME_STAGE_PAST_HOME && EnemyNowScene() == 12 && pos[1] > 0.0f && pos[2] < METER(22.5f)) {
+            if (EnemyNowStage() == GAME_STAGE_PAST_HOME && EnemyNowScene() == SCENE_CM12_CORRIDOR && pos[1] > 0.0f && pos[2] < METER(22.5f)) {
                 EnemyBattleReduceHP(obj, EnemyBattleHP(obj));
                 ew->timer = 0.5f;
                 EnemyObjNextSubStep(obj);
@@ -1466,9 +1489,9 @@ stairs:
 // PC 0x004c5b80
 static void EnemyTwinsControlDead(sfObj *obj)
 {
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyClDestruct(obj);
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, DEAD_LIE);
     }
 }
 
@@ -1478,13 +1501,13 @@ static void EnemyTwinsControlDead(sfObj *obj)
 static void EnemyTwinsControlEvent(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyTwinsAnimeSet(obj, EN_TWN_ANM_NT);
         EnemyClDestruct(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT_STAND:
         break;
     }
     if (EnemyCheckEventHappen(ENEMY_EVENT_PEEP_END)) EnemyObjCommitSuicide(obj);
@@ -1541,6 +1564,8 @@ static void EnemyTwinsHitCheck(sfObj *obj)
     if (EnemySetLightingOffByFloor(obj)) EnemySetLightingOffBySphereHit(obj, METER(1.5f));
 
     if (EnemyObjCollisionData(obj)) {       /* none if it is dead or behind the peephole */
+        /* The push. At 30 frames a second hitback moves the twin by half of its length in each frame, and then loses about a quarter: EnemyReverseDT
+           is 30/31, and rdt its eighth power. If nothing stops the twin, that makes about 2.2 times the push in all */
         rdt = EnemyReverseDT(); rdt *= rdt; rdt *= rdt; rdt *= rdt;
         sgVector3Scale(vec, ew->hitback, dt * 15.0f);
         EnemyClAddMove(obj, vec);

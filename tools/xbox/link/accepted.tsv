@@ -1,0 +1,23 @@
+# How many bytes of the Xbox program come from source, by the last accepted run: part, whose source, bytes. "memory of": memory without a value that a source declares, which is not in the file.
+# Written by tools/xbox/link/complete.py --accept only. A run in which one of these numbers is smaller ends with 1
+.data	game	799318
+.data	library	10386
+.rdata	game	71654
+.rdata	library	5694
+.text, Microsoft's	game	64
+.text, Microsoft's	library	52796
+.text, the game's	game	1390395
+D3D	library	63569
+D3DX	library	115228
+DOLBY	library	29036
+DSOUND	library	121609
+XGRPH	library	7808
+XMV	library	162343
+XPP	library	25258
+memory of .data	game	13100887
+memory of .data	library	2222
+memory of D3D	library	14516
+memory of D3DX	library	8
+memory of DOLBY	library	20
+memory of DSOUND	library	608
+memory of XMV	library	8

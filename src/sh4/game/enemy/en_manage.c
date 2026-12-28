@@ -7,11 +7,21 @@
 #include "sg_utility.h"
 #include "en_hit_effect.h"
 #include "en_mush.h"
+#include "en_flames.h"
+#include "en_multi.h"
+#include "en_pickgirl.h"
 #include "player_battle.h"
 
 #define MANAGE_VERSION 7                    /* EnemyManageData.version */
 #define MANAGE_SCENE_NOWHERE 99             /* a ghost that waits for the player in no scene */
 #define MANAGE_SPROUT_TIME 3000.0f          /* seconds after which something grows out of a dead enemy */
+/* EnemyManage.stage, besides a GAME_STAGE_... */
+#define MANAGE_STAGE_NONE   (-1)            /* a new game */
+#define MANAGE_STAGE_LOADED (-2)            /* from a saved game: no stage_init */
+/* EnemyManageReplaceInfo.latter */
+#define REPLACE_FIRST_HALF  0
+#define REPLACE_LATTER_HALF 1
+#define REPLACE_BOTH_HALVES 2
 enum { MANAGE_STEP_NONE, MANAGE_STEP_MAIN, MANAGE_STEP_END };                       /* EnemyManage.step */
 
 /* EnemyManageDataEntry: which enemy is forgotten first when all places are taken. MADE: made during the game, so it stands in no scene's table */
@@ -35,7 +45,7 @@ enum {
 
 typedef struct {                            /* enemies that later versions of the game place differently: forget them in an old saved game */
     char stage;                             /* 0 */
-    char latter;                            /* 1 0: first half of the game, 1: second, 2: both */
+    char latter;                            /* 1 REPLACE_...: the half of the game */
     char version;                           /* 2 the first version that has the new places */
 } EnemyManageReplaceInfo;
 
@@ -59,10 +69,13 @@ static EnemyManage enemy_manage;
 u32 enemy_manage_dead_id[EN_MANAGE_DATA_MAX];   /* PC only: enemies that lay dead when the scene began, up to the first 0 */
 
 static EnemyManageReplaceInfo replace_info[14] = {
-    { GAME_STAGE_SUBWAY, 1, 1 }, { GAME_STAGE_BUILDING, 1, 1 }, { GAME_STAGE_FOREST, 1, 2 }, { GAME_STAGE_WATER, 0, 3 },
-    { GAME_STAGE_WATER, 1, 3 }, { GAME_STAGE_PAST_HOME, 2, 4 }, { GAME_STAGE_FOREST, 0, 5 }, { GAME_STAGE_WATER, 0, 5 },
-    { GAME_STAGE_BUILDING, 0, 5 }, { GAME_STAGE_HOME, 2, 5 }, { GAME_STAGE_HOSPITAL, 2, 5 }, { GAME_STAGE_SUBWAY, 1, 5 },
-    { GAME_STAGE_BUILDING, 1, 6 }, { GAME_STAGE_WATER, 1, 7 }
+    { GAME_STAGE_SUBWAY, REPLACE_LATTER_HALF, 1 }, { GAME_STAGE_BUILDING, REPLACE_LATTER_HALF, 1 },
+    { GAME_STAGE_FOREST, REPLACE_LATTER_HALF, 2 }, { GAME_STAGE_WATER, REPLACE_FIRST_HALF, 3 },
+    { GAME_STAGE_WATER, REPLACE_LATTER_HALF, 3 }, { GAME_STAGE_PAST_HOME, REPLACE_BOTH_HALVES, 4 },
+    { GAME_STAGE_FOREST, REPLACE_FIRST_HALF, 5 }, { GAME_STAGE_WATER, REPLACE_FIRST_HALF, 5 },
+    { GAME_STAGE_BUILDING, REPLACE_FIRST_HALF, 5 }, { GAME_STAGE_HOME, REPLACE_BOTH_HALVES, 5 },
+    { GAME_STAGE_HOSPITAL, REPLACE_BOTH_HALVES, 5 }, { GAME_STAGE_SUBWAY, REPLACE_LATTER_HALF, 5 },
+    { GAME_STAGE_BUILDING, REPLACE_LATTER_HALF, 6 }, { GAME_STAGE_WATER, REPLACE_LATTER_HALF, 7 }
 };
 
 // PC 0x00463950
@@ -73,7 +86,7 @@ void EnemyManageDataInit(void)
     sgQzero(&enemy_manage, sizeof(enemy_manage));
     for (i = 0; i < EN_MANAGE_DATA_MAX; i++) enemy_manage.data.data[i].condition = ENEMY_CONDITION_NOENTRY;
     enemy_manage.stay_time = 0.0f;
-    enemy_manage.stage = -1;
+    enemy_manage.stage = MANAGE_STAGE_NONE;
     enemy_manage.step = MANAGE_STEP_NONE;
     enemy_manage.data.hil_size = 1.0f;
     enemy_manage.data.version = MANAGE_VERSION;
@@ -193,7 +206,7 @@ void EnemyManageSceneInit(void)
 
     memset(enemy_manage_dead_id, 0, sizeof(enemy_manage_dead_id));
     if (enemy_manage.stage != stage) {
-        if (enemy_manage.stage != -2) stage_init();
+        if (enemy_manage.stage != MANAGE_STAGE_LOADED) stage_init();
         enemy_manage.stage = stage;
         enemy_manage.latter = StageInfoIsLatterHalf();
     }
@@ -203,10 +216,10 @@ void EnemyManageSceneInit(void)
     /* enemies attack only when stay_time has reached 5 seconds (EnemyMayAttackPlayer): in these scenes sooner */
     if (stage == GAME_STAGE_HOSPITAL) {
         switch (EnemyNowScene()) {
-        case 32:
+        case SCENE_HS32_CORRIDOR:           /* with WHEELs and NURSEs */
             enemy_manage.stay_time = 3.0f;
             break;
-        case 3:
+        case 3:                             /* in each of these three a NURSE or two */
         case 23:
         case 33:
             enemy_manage.stay_time = 2.0f;
@@ -303,12 +316,11 @@ void EnemyManageSceneEnd(void) { enemy_manage.step = MANAGE_STEP_END; }
 // PC 0x00463f40
 int EnemyManageInMainStep(void) { return enemy_manage.step == MANAGE_STEP_MAIN; }
 
-/* 1: the game is paused, 2: it will be from the next frame on */
 // PC 0x00463f50
 int EnemyManageInPause(void)
 {
-    if (GamePauseIsPausing()) return 1;
-    return GamePauseShiftNextLoop() ? 2 : 0;
+    if (GamePauseIsPausing()) return EN_PAUSE_NOW;
+    return GamePauseShiftNextLoop() ? EN_PAUSE_NEXT : EN_PAUSE_NO;
 }
 
 // PC 0x00463f70
@@ -511,8 +523,9 @@ void EnemyManageDataEraseDirect(EnemyManageDataOne *pe)
 }
 
 /* The end of a stage's first half: its enemies and its blood are forgotten. A ghost stays where it is if the second half allows it there; if not, it
-   waits in no scene, and a pinned one's sword goes with it. GAME_STAGE_HOME has no second half: there all ghosts wait, but for MULTI of type 0, which
-   is forgotten too. (latter is 1 only for the rules in EnemyManageMayAppearGhost; EnemyGetFloorNumber still answers for the half the game is in.) */
+   waits in no scene, and a pinned one's sword goes with it. GAME_STAGE_HOME has no second half: there all ghosts wait, but for MULTI_TYPE_COMMON,
+   which is forgotten too. (latter is 1 only for the rules in EnemyManageMayAppearGhost; EnemyGetFloorNumber still answers for the half the game is
+   in.) */
 // PC 0x004651c0
 void EnemyManageStageEnemyDestroy(int stage)
 {
@@ -529,11 +542,11 @@ void EnemyManageStageEnemyDestroy(int stage)
             if (EnemyIsGhost(pe->kind)) {
                 scene = pe->scene;
                 if (stage == GAME_STAGE_HOME) {
-                    if (pe->condition == ENEMY_CONDITION_DEAD) PlayerSwordMoveScene(scene, MANAGE_SCENE_NOWHERE, 0, sg_vector_zero);
+                    if (pe->condition == ENEMY_CONDITION_DEAD) PlayerSwordMoveScene(scene, MANAGE_SCENE_NOWHERE, EN_MOVESCENE_ALL, sg_vector_zero);
                     pe->scene = MANAGE_SCENE_NOWHERE;
-                    if (pe->kind == ENEMY_KIND_MULTI && pe->type == 0) EnemyManageDataEraseDirect(pe);
+                    if (pe->kind == ENEMY_KIND_MULTI && pe->type == MULTI_TYPE_COMMON) EnemyManageDataEraseDirect(pe);
                 } else if (!EnemyManageMayAppearGhost(pe, scene)) {
-                    if (pe->condition == ENEMY_CONDITION_DEAD) PlayerSwordMoveScene(scene, MANAGE_SCENE_NOWHERE, 0, sg_vector_zero);
+                    if (pe->condition == ENEMY_CONDITION_DEAD) PlayerSwordMoveScene(scene, MANAGE_SCENE_NOWHERE, EN_MOVESCENE_ALL, sg_vector_zero);
                     pe->scene = MANAGE_SCENE_NOWHERE;
                 }
             } else {
@@ -561,7 +574,7 @@ void EnemyManageStageGhostDestroy(int stage)
     for (i = 0; i < EN_MANAGE_DATA_MAX; i++, pe++) {
         if (pe->condition != ENEMY_CONDITION_NOENTRY && pe->stage == stage) {
             if (EnemyIsGhost(pe->kind)) {
-                PlayerSwordMoveScene(pe->scene, MANAGE_SCENE_NOWHERE, 0, sg_vector_zero);
+                PlayerSwordMoveScene(pe->scene, MANAGE_SCENE_NOWHERE, EN_MOVESCENE_ALL, sg_vector_zero);
                 EnemyManageDataEraseDirect(pe);
             } else if (pe->kind == ENEMY_KIND_KILLER) {
                 EnemyManageDataEraseDirect(pe);
@@ -697,7 +710,7 @@ static void erase_stage_enemy(int stage)
     for (i = 0; i < EN_MANAGE_DATA_MAX; i++, pe++) {
         if (pe->condition != ENEMY_CONDITION_NOENTRY && pe->stage == stage) {
             if (pe->condition == ENEMY_CONDITION_DEAD && EnemyIsGhost(pe->kind)) {
-                PlayerSwordMoveScene(pe->scene, MANAGE_SCENE_NOWHERE, 0, sg_vector_zero);
+                PlayerSwordMoveScene(pe->scene, MANAGE_SCENE_NOWHERE, EN_MOVESCENE_ALL, sg_vector_zero);
             }
             sgQzero(pe, sizeof(EnemyManageDataOne));
         }
@@ -714,7 +727,7 @@ void EnemyManageDataLoad(EnemyManageData *adr)
     EnemyManageReplaceInfo *pri;
 
     sgQcopy(&enemy_manage.data, adr, sizeof(EnemyManageData));
-    enemy_manage.stage = -2;
+    enemy_manage.stage = MANAGE_STAGE_LOADED;
     ver = enemy_manage.data.version;
     if (ver != MANAGE_VERSION) {
         if (ver > MANAGE_VERSION) ver = 0;      /* no such version: take it for the oldest */
@@ -722,7 +735,7 @@ void EnemyManageDataLoad(EnemyManageData *adr)
         latter = StageInfoIsLatterHalf();
         pri = replace_info;
         for (i = 0; i < 14; i++, pri++) {
-            if (pri->version > ver && (pri->latter == latter || pri->latter == 2)) erase_stage_enemy(pri->stage);
+            if (pri->version > ver && (pri->latter == latter || pri->latter == REPLACE_BOTH_HALVES)) erase_stage_enemy(pri->stage);
         }
         enemy_manage.data.version = MANAGE_VERSION;
     }
@@ -786,53 +799,56 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
         if (!latter) {
             f2 = GHOST_FLOOR_NONE;
             switch (scene) {
-            case 7:
-                if (kind == ENEMY_KIND_MULTI && (type == 0 || type == 3)) {
+            case SCENE_SB07_ESCALATOR_TOP:
+                if (kind == ENEMY_KIND_MULTI && (type == MULTI_TYPE_COMMON || type == MULTI_TYPE_SUBWAY)) {
                     if (EVENT_FLAG_CHECK(EVENT_SB13_REACHED)) enemy_manage.flag_wait_check = 1;    /* event 86, in scene 13, is over */
                     else f2 = GHOST_FLOOR_ANY;
                 }
                 break;
             case 8:
             case 9:
-            case 21:
+            case SCENE_SB21_TRAIN_OPEN:
                 if (EVENT_FLAG_CHECK(EVENT_SB15_BUTTON_PRESSED)) f2 = GHOST_FLOOR_ANY;                    /* event 85, in scene 15, is over */
                 else enemy_manage.flag_wait_check = 1;
                 break;
-            case 11:
+            case SCENE_SB11_LADDER:
             case 16:
             case 18:
                 if (kind == ENEMY_KIND_PICKGIRL) f2 = GHOST_FLOOR_ANY;
                 break;
-            case 12:
-                if ((kind == ENEMY_KIND_MULTI && type == 3) || kind == ENEMY_KIND_PICKGIRL) f2 = GHOST_FLOOR_ANY;
+            case SCENE_SB12_UNDER_LADDERS:
+                if ((kind == ENEMY_KIND_MULTI && type == MULTI_TYPE_SUBWAY) || kind == ENEMY_KIND_PICKGIRL) f2 = GHOST_FLOOR_ANY;
                 break;
             }
         } else {
             switch (scene) {
-            case 3:
+            case SCENE_SB03_TOILETS:        /* no ghost while the player is in the part with the leeches */
                 if (EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[2] < 150.0f) f2 = GHOST_FLOOR_NONE;
                 break;
-            case 7:
+            case SCENE_SB07_ESCALATOR_TOP:
                 f2 = GHOST_FLOOR_NONE;
                 break;
             case 8:
             case 9:
-            case 11:
+            case SCENE_SB11_LADDER:
             case 16:
             case 17:
-            case 21:
-                if (!(kind == ENEMY_KIND_PICKGIRL && type == 0 && f2 == 1)) f2 = GHOST_FLOOR_NONE;
+            case SCENE_SB21_TRAIN_OPEN:
+                if (!(kind == ENEMY_KIND_PICKGIRL && type == PICKGIRL_TYPE_CYNTHIA && f2 == 1)) f2 = GHOST_FLOOR_NONE;
                 break;
-            case 14:
-            case 22:
-                if (kind == ENEMY_KIND_PICKGIRL && type == 0) {
+            case SCENE_SB14_TRAIN:
+            case SCENE_SB22_TRAIN_MOVED:
+                if (kind == ENEMY_KIND_PICKGIRL && type == PICKGIRL_TYPE_CYNTHIA) {
                     f2 = GHOST_FLOOR_ANY;
                     break;
                 }
             /* fall through */
-            case 12:
-                if ((kind == ENEMY_KIND_MULTI && type == 3) || (kind == ENEMY_KIND_PICKGIRL && type == 1)) f2 = GHOST_FLOOR_ANY;
-                else f2 = GHOST_FLOOR_NONE;
+            case SCENE_SB12_UNDER_LADDERS:
+                if ((kind == ENEMY_KIND_MULTI && type == MULTI_TYPE_SUBWAY) || (kind == ENEMY_KIND_PICKGIRL && type == PICKGIRL_TYPE_NO_HAIR)) {
+                    f2 = GHOST_FLOOR_ANY;
+                } else {
+                    f2 = GHOST_FLOOR_NONE;
+                }
                 break;
             }
         }
@@ -841,13 +857,13 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
         if (latter) {
             if (scene == 11 && !EVENT_FLAG_CHECK(EVENT_FR16_DEMO_OVER)) {
                 f2 = GHOST_FLOOR_NONE;
-            } else if (kind == ENEMY_KIND_FLAMES && type == 1) {
+            } else if (kind == ENEMY_KIND_FLAMES && type == EN_FLA_TYPE_OJI) {
                 if (scene == 3 || scene == 4 || scene == 11) f2 = GHOST_FLOOR_ANY;
                 else f2 = GHOST_FLOOR_NONE;
-            } else if (kind == ENEMY_KIND_MULTI && (type == 2 || type == 3)) {
+            } else if (kind == ENEMY_KIND_MULTI && (type == MULTI_TYPE_KEY || type == MULTI_TYPE_SUBWAY)) {
                 if (scene == 11) f2 = GHOST_FLOOR_ANY;
                 else f2 = GHOST_FLOOR_NONE;
-            } else if (kind == ENEMY_KIND_MULTI && type == 0) {
+            } else if (kind == ENEMY_KIND_MULTI && type == MULTI_TYPE_COMMON) {
                 if (scene == 3 || scene == 4) f2 = GHOST_FLOOR_ANY;
                 else f2 = GHOST_FLOOR_NONE;
             }
@@ -857,9 +873,9 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
         f2 = GHOST_FLOOR_NONE;
         if (!latter) {
             if (kind == ENEMY_KIND_MULTI) {
-                if (type == 2) {
-                    if (scene == 7 || scene == 10 || scene == 13 || scene == 16 || scene == 26) f2 = GHOST_FLOOR_ANY;
-                } else if (type == 1) {
+                if (type == MULTI_TYPE_KEY) {
+                    if (scene == SCENE_BD07_PINNED_GHOST || scene == 10 || scene == 13 || scene == 16 || scene == 26) f2 = GHOST_FLOOR_ANY;
+                } else if (type == MULTI_TYPE_BIG) {
                     if (scene == 13 || scene == 16 || scene == 20) f2 = GHOST_FLOOR_ANY;
                 }
             }
@@ -867,16 +883,16 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
             switch (kind) {
             case ENEMY_KIND_MULTI:
                 switch (type) {
-                case 1:
+                case MULTI_TYPE_BIG:
                     if (scene == 10 || scene == 21 || scene == 23 || scene == 28) f2 = GHOST_FLOOR_ANY;
                     break;
-                case 2:
-                    if (scene == 7 || scene == 10 || scene == 23 || scene == 28) f2 = GHOST_FLOOR_ANY;
+                case MULTI_TYPE_KEY:
+                    if (scene == SCENE_BD07_PINNED_GHOST || scene == 10 || scene == 23 || scene == 28) f2 = GHOST_FLOOR_ANY;
                     break;
                 }
                 break;
             case ENEMY_KIND_PICKGIRL:
-                if (type == 0) {
+                if (type == PICKGIRL_TYPE_CYNTHIA) {
                     if (scene == 21 || scene == 23 || scene == 28) {
                         f2 = GHOST_FLOOR_ANY;
                     } else if (scene == 4) {
@@ -886,7 +902,7 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
                 }
                 break;
             case ENEMY_KIND_FLAMES:
-                if (type == 0) {
+                if (type == EN_FLA_TYPE_FIRE) {
                     if (scene == 16 || scene == 21) f2 = GHOST_FLOOR_ANY;
                 } else if (scene == 4) {
                     if (EVENT_FLAG_CHECK(EVENT_BUILDING_GHOSTS)) f2 = GHOST_FLOOR_ANY;
@@ -894,7 +910,7 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
                 }
                 break;
             case ENEMY_KIND_SCRATCH:
-                if (scene == 3) {
+                if (scene == SCENE_BD03_SCRATCH) {
                     if (!EVENT_FLAG_CHECK(EVENT_SCR_LEFT) || EVENT_FLAG_CHECK(EVENT_SCR_MAY_STAY) || pe->condition == ENEMY_CONDITION_DEAD) {
                         f2 = GHOST_FLOOR_ANY;
                     } else {
@@ -910,15 +926,15 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
     case GAME_STAGE_HOME:
         switch (kind) {
         case ENEMY_KIND_MULTI:
-            if (type == 0 && (scene == 11 || scene == 13 || scene == 18)) f2 = GHOST_FLOOR_ANY;
+            if (type == MULTI_TYPE_COMMON && (scene == 11 || scene == 13 || scene == 18)) f2 = GHOST_FLOOR_ANY;
             else f2 = GHOST_FLOOR_NONE;
             break;
         case ENEMY_KIND_PICKGIRL:
-            if (type == 1 && (scene == 11 || scene == 15 || scene == 22)) f2 = GHOST_FLOOR_ANY;
+            if (type == PICKGIRL_TYPE_NO_HAIR && (scene == 11 || scene == 15 || scene == 22)) f2 = GHOST_FLOOR_ANY;
             else f2 = GHOST_FLOOR_NONE;
             break;
         case ENEMY_KIND_FLAMES:
-            if (type == 1 && f2 == 1) f2 = GHOST_FLOOR_ANY;
+            if (type == EN_FLA_TYPE_OJI && f2 == 1) f2 = GHOST_FLOOR_ANY;
             else f2 = GHOST_FLOOR_NONE;
             break;
         default:
@@ -930,10 +946,10 @@ int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene)
         if (!EVENT_FLAG_CHECK(EVENT_CM_CORD_TAKEN)) {          /* before the demo that ends their time (event 58) */
             switch (kind) {
             case ENEMY_KIND_MULTI:
-                if (type == 0 && scene == 5) f2 = GHOST_FLOOR_ANY;
+                if (type == MULTI_TYPE_COMMON && scene == 5) f2 = GHOST_FLOOR_ANY;
                 break;
             case ENEMY_KIND_PICKGIRL:
-                if (type == 0 && scene == 13) f2 = GHOST_FLOOR_ANY;
+                if (type == PICKGIRL_TYPE_CYNTHIA && scene == 13) f2 = GHOST_FLOOR_ANY;
                 break;
             case ENEMY_KIND_FAT:
                 if (scene == 8) f2 = GHOST_FLOOR_ANY;
@@ -973,25 +989,25 @@ int EnemyCheckAppearFat(void)
             return 0;
         }
     }
-    if (EnemyNowStage() == GAME_STAGE_WATER && scene == 40) return 1;       /* there it waits for him the first time */
+    if (EnemyNowStage() == GAME_STAGE_WATER && scene == SCENE_MZ40_FAT) return 1;       /* there it waits for him the first time */
     return 0;
 }
 
-/* Henry wants to pin this ghost to the ground with a sword. 1: it will be done (the ghost asks with CheckFinish), 2: too late, it is getting up,
-   0: no. The 2 is never given: PlayerSwordCheckGhostFinish picks only ghosts that are DYING. */
+/* Henry wants to pin this ghost to the ground with a sword. YES: it will be done (the ghost asks with CheckFinish), LATE: it is getting up already.
+   LATE is never given: PlayerSwordCheckGhostFinish picks only ghosts that are DYING. */
 // PC 0x00464e00
 int EnemyGhostFinish(sfObj *obj)
 {
-    if (!EnemyIsGhost(EnemyObjKind(obj))) return 0;
+    if (!EnemyIsGhost(EnemyObjKind(obj))) return EN_GHOST_FINISH_NO;
     switch (EnemyObjCondition(obj)) {
     case ENEMY_CONDITION_DYING:
         enemy_manage.finished_ghost = obj;
         if (enemy_manage.released_ghost == obj) enemy_manage.released_ghost = 0;
-        return 1;
+        return EN_GHOST_FINISH_YES;
     case ENEMY_CONDITION_RISE:
-        return 2;
+        return EN_GHOST_FINISH_LATE;
     }
-    return 0;
+    return EN_GHOST_FINISH_NO;
 }
 
 /* he has pulled the sword out again. There is room for one ghost only: a second call before the first one has asked overwrites it */

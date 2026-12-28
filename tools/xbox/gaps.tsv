@@ -1,0 +1,25 @@
+# Room in the program's data and memory that nothing of ours fills and that the alignment of the next variable does not explain: the known gaps, each with the reason.
+# tools/xbox/link/final.py reads the list. A gap that is not here is a BUT line (a variable of ours is too small, or one is missing), and so is a line here that no longer fits.
+# "No address in the program leads there": looked for in the whole file at every byte (Dec 25, 2026). The addresses are the program's; to is the first byte behind the gap.
+# part	from	to	bytes	why
+.rdata	0x1fc680	0x1fcaa8	1064	the kernel table (tools/xbox/kernel.py)
+.rdata	0x1fcae4	0x1fcae8	4	a number between the game's files that only Microsoft's D3D reads
+.rdata	0x1fce14	0x1fce18	4	a number between the game's files that only Microsoft's D3DX reads
+.rdata	0x20b221	0x20b228	7	a number (0x20b224) that only Microsoft's DSOUND reads, with the filler in front of it
+.rdata	0x20b256	0x20b25c	6	one byte 0x55 at 0x20b258 with its filler, in front of misc_option.c's numbers. No address in the program leads to it; it is not in the source
+.rdata	0x20b7f0	0x20b7fc	12	three numbers, the weights of red, green and blue, that only Microsoft's D3DX reads. They stand in sf_message.c's row (see sfMessageBrightness there)
+.rdata	0x20bf13	0x20bf14	1	one byte 0x55 in front of save_main.c's first number. No address in the program leads to it; it is not in the source
+.rdata	0x20e9c6	0x20fe9c	5334	Microsoft's constants, behind the game's last
+.data	0x20fea0	0x20feb4	20	the C library's lists of what to call at the start and the end: addresses of library functions
+.data	0x20febc	0x20ff00	68	the same lists, behind the two entries of the game
+.data	0x32e7f8	0x331074	10364	Microsoft's variables, behind the game's last block
+.bss	0x331074	0x331098	36	the beginning of the memory without values. No address in the program leads there; whose it is is not known
+.bss	0x3310b8	0x3310d0	24	no address in the program leads there; whose it is is not known. The next variable stands on a 16-byte line that ours does not ask for, which explains 8 of the 24
+.bss	0x3310fc	0x331100	4	no address in the program leads there. The next variable stands on a line of 16 bytes or more that ours does not ask for
+.bss	0x33113c	0x331150	20	no address in the program leads there; whose it is is not known. The next variable stands on a 16-byte line that ours does not ask for, which explains 4 of the 20
+.bss	0xba6510	0xba6520	16	no address in the program leads there but the end of light_hold. The next variable stands on a 32-byte line that ours does not ask for
+.bss	0xc8fe20	0xc8fe28	8	no address in the program leads there; whose it is is not known
+.bss	0xdc9134	0xdc9140	12	no address in the program leads there. The next variable stands on a line of 16 bytes or more that ours does not ask for
+.bss	0xf8f8a8	0xf99080	38872	Microsoft's variables, behind the game's last block: the library's code uses them
+.bss	0xfa022c	0xfa0240	20	no address in the program leads there; whose it is is not known. The next variable stands on a line of 16 bytes or more that ours does not ask for, which explains 4 of the 20
+.bss	0xfb9304	0xfb97dc	1240	Microsoft's variables, behind the game's last: only the library's code uses them

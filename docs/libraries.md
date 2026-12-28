@@ -1,8 +1,8 @@
 # The original libraries: which versions, how they are proven, how they are linked in
 
-About 327,000 bytes of the program are not Konami's: Microsoft's C runtime, D3DX, the DirectShow base classes, and the tables of imported functions. They need
-not be decompiled. A person who brings Microsoft's own files has them linked in as Konami did; whoever does not has these bytes taken from the
-game's program. **None of these files are in this repository.** They lie in the second one; they are Microsoft's, and nobody here can
+About 327,000 bytes of the program are not Konami's: Microsoft's C runtime, D3DX, the DirectShow base classes, and the tables of imported functions. For the
+checks they need not be source: a person who brings Microsoft's own files has them linked in as Konami did; whoever does not has these bytes taken from the
+game's program. (They are decompiled all the same, for a build of its own: README.md, "Build it with the library source".) **None of these files are in this repository.** They lie in the second one; they are Microsoft's, and nobody here can
 give you rights to them. One header of ours, `include/pc_dshow_base.h`, repeats declarations of theirs.
 
 ## The versions

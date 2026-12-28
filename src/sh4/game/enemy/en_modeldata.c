@@ -1,12 +1,30 @@
 /* sh4/game/enemy/en_modeldata.c: which files an enemy's model, its texture, its shadow and its animations are in; the same for the weapons
-   that enemies hold. A kind of enemy comes in several types, some with a model of their own. Types 98 and 99 are for the boss fights and only named
-   by their code: 99 the WALLMAN of en_kabe_boss.c, and of KILLER in the last stage (en_killer_last.c) 99 Walter and 98 the big body.
+   that enemies hold. A kind of enemy comes in several types, some with a model of their own. What `type` means: for model, texture and shadow mostly
+   EnemyObjType's number, a ..._TYPE_..., but a ..._MODEL_... where the model does not go by that; for the animations EnemyObjParameterType's number,
+   for some kinds a ..._PARAM_... These names are in the headers of the kinds.
    A file is given as the number of a part of an archive, ARC(archive, part): see sys_storage.h. */
 #include "enemy.h"
 #include "player.h"
 #include "sys_storage.h"                    /* sfFileArcGetAddress */
+#include "gamemain.h"                       /* GAME_STAGE_..., SCENE_... */
+/* the types and models of each kind */
+#include "en_buzz.h"
+#include "en_flames.h"
+#include "en_hil.h"
+#include "en_hyena.h"
+#include "en_jinmen.h"
+#include "en_kabe.h"
+#include "en_killer.h"
+#include "en_multi.h"
+#include "en_pickgirl.h"
+#include "en_twins.h"
+#include "en_wheel.h"
 
 #define ARC_WEAPONS 0x57                    /* the archive with the weapons */
+
+/* the MUSH's two models, which go by the scene: check_mush_type */
+#define MUSH_MODEL_USUAL 0
+#define MUSH_MODEL_OTHER 1
 
 /* the animations, by the numbers that the enemy's own code hands to EnemyAnimeSet */
 static const int mush_anm[2] = { ARC(0x66, 3), ARC(0x66, 4) };
@@ -118,7 +136,7 @@ static const int klsp_anm[10] = {
     ARC(0x193, 51), ARC(0x193, 52)
 };
 
-/* 1: the MUSH of the water prison's scenes from 35 on and of the building world's scene 11, which have files of their own */
+/* The MUSH has another model in the water prison's scenes from 35 on and in the building world's scene 11. */
 // PC 0x00466c30
 static int check_mush_type(void)
 {
@@ -126,14 +144,14 @@ static int check_mush_type(void)
     int scene = EnemyNowScene();
 
     if (stage == GAME_STAGE_WATER) {
-        if (scene >= 35) return 1;
+        if (scene >= SCENE_MZ35_CELLAR_MIDDLE) return MUSH_MODEL_OTHER;
     } else if (stage == GAME_STAGE_BUILDING) {
-        if (scene == 11) return 1;
+        if (scene == 11) return MUSH_MODEL_OTHER;
     }
-    return 0;
+    return MUSH_MODEL_USUAL;
 }
 
-/* these three: 0 if there is none */
+/* These three return 0 if there is none. */
 // PC 0x00466c60
 int EnemyModelDataID(EnemyKind kind, int type)
 {
@@ -146,25 +164,25 @@ int EnemyModelDataID(EnemyKind kind, int type)
     case ENEMY_KIND_MUSH:
         switch (check_mush_type()) {
         default: id = ARC(0x66, 1); break;
-        case 1: id = ARC(0x67, 1); break;
+        case MUSH_MODEL_OTHER: id = ARC(0x67, 1); break;
         }
         break;
     case ENEMY_KIND_BUZZ:
         switch (type) {
-        case 0: id = ARC(0xb9, 0); break;
-        case 1: id = ARC(0xb9, 3); break;
+        case EN_BUZZ_MODEL_SIT: id = ARC(0xb9, 0); break;
+        case EN_BUZZ_MODEL_FLY: id = ARC(0xb9, 3); break;
         }
         break;
     case ENEMY_KIND_MM: id = ARC(0x69, 0); break;
     case ENEMY_KIND_WALLMAN:
         switch (type) {
-        case 1: id = ARC(0x6f, 2); break;
-        case 2: id = ARC(0x6f, 3); break;
-        case 3: id = ARC(0xea, 0); break;
-        case 99: id = ARC(0x1dc, 0); break;
+        case KABE_TYPE_SLANT1: id = ARC(0x6f, 2); break;
+        case KABE_TYPE_SLANT2: id = ARC(0x6f, 3); break;
+        case KABE_TYPE_ABOVE: id = ARC(0xea, 0); break;
+        case KABE_MODEL_BOSS: id = ARC(0x1dc, 0); break;
         default:
             switch (EnemyNowStage()) {
-            case GAME_STAGE_WATER: id = EnemyNowScene() != 40 ? ARC(0x19f, 1) : ARC(0x1a0, 1); break;
+            case GAME_STAGE_WATER: id = EnemyNowScene() != SCENE_MZ40_FAT ? ARC(0x19f, 1) : ARC(0x1a0, 1); break;
             case GAME_STAGE_PAST_HOME: id = EnemyNowScene() != 23 ? ARC(0xed, 1) : ARC(0xee, 1); break;
             default: id = ARC(0xec, 1); break;
             }
@@ -173,52 +191,52 @@ int EnemyModelDataID(EnemyKind kind, int type)
         break;
     case ENEMY_KIND_WHEEL:
         switch (type) {
-        case 0: id = ARC(0x20b, 2); break;
-        case 1: id = ARC(0x20b, 3); break;
+        case WHEEL_TYPE_EMPTY: id = ARC(0x20b, 2); break;
+        case WHEEL_TYPE_OCCUPIED: id = ARC(0x20b, 3); break;
         }
         break;
     case ENEMY_KIND_JINMEN:
         switch (type) {
-        case 0: id = ARC(0x71, 2); break;
-        case 1: id = ARC(0x71, 3); break;
-        case 2: id = ARC(0x11f, 1); break;
+        case EN_JIN_TYPE_NORMAL: id = ARC(0x71, 2); break;
+        case EN_JIN_TYPE_THIEF: id = ARC(0x71, 3); break;
+        case EN_JIN_MODEL_JUMP: id = ARC(0x11f, 1); break;
         }
         break;
     case ENEMY_KIND_TWINS:
         switch (type) {
-        case 0: id = ARC(0xbd, 2); break;
-        case 1: id = ARC(0xbd, 3); break;
+        case EN_TWN_TYPE_NORMAL: id = ARC(0xbd, 2); break;
+        case EN_TWN_TYPE_STRONG: id = ARC(0xbd, 3); break;
         }
         break;
     case ENEMY_KIND_HIL:
-        if (type < 3) id = ARC(0x6e, 2);
+        if (type < HIL_TYPE_WATER) id = ARC(0x6e, 2);
         else id = ARC(0x6e, 3);
         break;
     case ENEMY_KIND_HYENA:
         switch (type) {
-        case 0: id = ARC(0x68, 1); break;
-        case 1: id = ARC(0x68, 4); break;
+        case HYENA_TYPE_NORMAL: id = ARC(0x68, 1); break;
+        case HYENA_TYPE_HOLD: id = ARC(0x68, 4); break;
         }
         break;
     case ENEMY_KIND_MULTI:
         switch (type) {
-        case 0: id = ARC(0x6a, 1); break;
-        case 1: id = ARC(0x123, 1); break;
-        case 2: id = ARC(0xbe, 1); break;
-        case 3: id = ARC(0x6b, 1); break;
+        case MULTI_TYPE_COMMON: id = ARC(0x6a, 1); break;
+        case MULTI_TYPE_BIG: id = ARC(0x123, 1); break;
+        case MULTI_TYPE_KEY: id = ARC(0xbe, 1); break;
+        case MULTI_TYPE_SUBWAY: id = ARC(0x6b, 1); break;
         }
         break;
     case ENEMY_KIND_PICKGIRL:
         switch (type) {
-        case 0: id = ARC(0x70, 2); break;
-        case 1: id = ARC(0x6d, 1); break;
-        case 2: id = ARC(0x70, 3); break;
+        case PICKGIRL_TYPE_CYNTHIA: id = ARC(0x70, 2); break;
+        case PICKGIRL_TYPE_NO_HAIR: id = ARC(0x6d, 1); break;
+        case PICKGIRL_MODEL_HAIR + PICKGIRL_TYPE_CYNTHIA: id = ARC(0x70, 3); break;
         }
         break;
     case ENEMY_KIND_FLAMES:
         switch (type) {
-        case 0: id = ARC(0xbc, 1); break;
-        case 1: id = ARC(0xba, 1); break;
+        case EN_FLA_TYPE_FIRE: id = ARC(0xbc, 1); break;
+        case EN_FLA_TYPE_OJI: id = ARC(0xba, 1); break;
         }
         break;
     case ENEMY_KIND_FAT: id = ARC(0xeb, 0); break;
@@ -226,8 +244,8 @@ int EnemyModelDataID(EnemyKind kind, int type)
     case ENEMY_KIND_NURSE: id = ARC(0xe8, 1); break;
     case ENEMY_KIND_KILLER:
         switch (type) {
-        case 99: id = ARC(0x193, 5); break;
-        case 98: id = ARC(0x193, 6); break;
+        case KLL_MODEL: id = ARC(0x193, 5); break;
+        case KLB_MODEL: id = ARC(0x193, 6); break;
         default: id = ARC(0x72, 4); break;
         }
         break;
@@ -250,25 +268,25 @@ int EnemyModelTextureID(EnemyKind kind, int type)
     case ENEMY_KIND_MUSH:
         switch (check_mush_type()) {
         default: id = ARC(0x66, 0); break;
-        case 1: id = ARC(0x67, 0); break;
+        case MUSH_MODEL_OTHER: id = ARC(0x67, 0); break;
         }
         break;
     case ENEMY_KIND_BUZZ:
         switch (type) {
-        case 0: id = ARC(0xb9, 1); break;
-        case 1: id = ARC(0xb9, 4); break;
+        case EN_BUZZ_MODEL_SIT: id = ARC(0xb9, 1); break;
+        case EN_BUZZ_MODEL_FLY: id = ARC(0xb9, 4); break;
         }
         break;
     case ENEMY_KIND_MM: id = ARC(0x69, 1); break;
     case ENEMY_KIND_WALLMAN:
         switch (type) {
-        case 1: id = ARC(0x6f, 0); break;
-        case 2: id = ARC(0x6f, 1); break;
-        case 3: id = ARC(0xea, 1); break;
-        case 99: id = ARC(0x1dc, 1); break;
+        case KABE_TYPE_SLANT1: id = ARC(0x6f, 0); break;
+        case KABE_TYPE_SLANT2: id = ARC(0x6f, 1); break;
+        case KABE_TYPE_ABOVE: id = ARC(0xea, 1); break;
+        case KABE_MODEL_BOSS: id = ARC(0x1dc, 1); break;
         default:
             switch (EnemyNowStage()) {
-            case GAME_STAGE_WATER: id = EnemyNowScene() != 40 ? ARC(0x19f, 0) : ARC(0x1a0, 0); break;
+            case GAME_STAGE_WATER: id = EnemyNowScene() != SCENE_MZ40_FAT ? ARC(0x19f, 0) : ARC(0x1a0, 0); break;
             case GAME_STAGE_PAST_HOME: id = EnemyNowScene() != 23 ? ARC(0xed, 0) : ARC(0xee, 0); break;
             default: id = ARC(0xec, 0); break;
             }
@@ -277,52 +295,52 @@ int EnemyModelTextureID(EnemyKind kind, int type)
         break;
     case ENEMY_KIND_WHEEL:
         switch (type) {
-        case 0: id = ARC(0x20b, 0); break;
-        case 1: id = ARC(0x20b, 1); break;
+        case WHEEL_TYPE_EMPTY: id = ARC(0x20b, 0); break;
+        case WHEEL_TYPE_OCCUPIED: id = ARC(0x20b, 1); break;
         }
         break;
     case ENEMY_KIND_JINMEN:
         switch (type) {
-        case 0: id = ARC(0x71, 0); break;
-        case 1: id = ARC(0x71, 1); break;
-        case 2: id = ARC(0x11f, 0); break;
+        case EN_JIN_TYPE_NORMAL: id = ARC(0x71, 0); break;
+        case EN_JIN_TYPE_THIEF: id = ARC(0x71, 1); break;
+        case EN_JIN_MODEL_JUMP: id = ARC(0x11f, 0); break;
         }
         break;
     case ENEMY_KIND_TWINS:
         switch (type) {
-        case 0: id = ARC(0xbd, 0); break;
-        case 1: id = ARC(0xbd, 1); break;
+        case EN_TWN_TYPE_NORMAL: id = ARC(0xbd, 0); break;
+        case EN_TWN_TYPE_STRONG: id = ARC(0xbd, 1); break;
         }
         break;
     case ENEMY_KIND_HIL:
-        if (type < 3) id = ARC(0x6e, 0);
+        if (type < HIL_TYPE_WATER) id = ARC(0x6e, 0);
         else id = ARC(0x6e, 1);
         break;
     case ENEMY_KIND_HYENA:
         switch (type) {
-        case 0: id = ARC(0x68, 0); break;
-        case 1: id = ARC(0x68, 3); break;
+        case HYENA_TYPE_NORMAL: id = ARC(0x68, 0); break;
+        case HYENA_TYPE_HOLD: id = ARC(0x68, 3); break;
         }
         break;
     case ENEMY_KIND_MULTI:
         switch (type) {
-        case 0: id = ARC(0x6a, 0); break;
-        case 1: id = ARC(0x123, 0); break;
-        case 2: id = ARC(0xbe, 0); break;
-        case 3: id = ARC(0x6b, 0); break;
+        case MULTI_TYPE_COMMON: id = ARC(0x6a, 0); break;
+        case MULTI_TYPE_BIG: id = ARC(0x123, 0); break;
+        case MULTI_TYPE_KEY: id = ARC(0xbe, 0); break;
+        case MULTI_TYPE_SUBWAY: id = ARC(0x6b, 0); break;
         }
         break;
     case ENEMY_KIND_PICKGIRL:
         switch (type) {
-        case 0: id = ARC(0x70, 0); break;
-        case 1: id = ARC(0x6d, 0); break;
-        case 2: id = ARC(0x70, 1); break;
+        case PICKGIRL_TYPE_CYNTHIA: id = ARC(0x70, 0); break;
+        case PICKGIRL_TYPE_NO_HAIR: id = ARC(0x6d, 0); break;
+        case PICKGIRL_MODEL_HAIR + PICKGIRL_TYPE_CYNTHIA: id = ARC(0x70, 1); break;
         }
         break;
     case ENEMY_KIND_FLAMES:
         switch (type) {
-        case 0: id = ARC(0xbc, 0); break;
-        case 1: id = ARC(0xba, 0); break;
+        case EN_FLA_TYPE_FIRE: id = ARC(0xbc, 0); break;
+        case EN_FLA_TYPE_OJI: id = ARC(0xba, 0); break;
         }
         break;
     case ENEMY_KIND_FAT: id = ARC(0xeb, 1); break;
@@ -330,8 +348,8 @@ int EnemyModelTextureID(EnemyKind kind, int type)
     case ENEMY_KIND_NURSE: id = ARC(0xe8, 0); break;
     case ENEMY_KIND_KILLER:
         switch (type) {
-        case 99: id = ARC(0x193, 0); break;
-        case 98: id = ARC(0x193, 1); break;
+        case KLL_MODEL: id = ARC(0x193, 0); break;
+        case KLB_MODEL: id = ARC(0x193, 1); break;
         default: id = ARC(0x72, 0); break;
         }
         break;
@@ -354,25 +372,25 @@ int EnemyModelShadowID(EnemyKind kind, int type)
     case ENEMY_KIND_MUSH:
         switch (check_mush_type()) {
         default: id = ARC(0x66, 2); break;
-        case 1: id = ARC(0x67, 2); break;
+        case MUSH_MODEL_OTHER: id = ARC(0x67, 2); break;
         }
         break;
     case ENEMY_KIND_BUZZ:
         switch (type) {
-        case 0: id = ARC(0xb9, 2); break;
-        case 1: id = ARC(0xb9, 5); break;
+        case EN_BUZZ_MODEL_SIT: id = ARC(0xb9, 2); break;
+        case EN_BUZZ_MODEL_FLY: id = ARC(0xb9, 5); break;
         }
         break;
     case ENEMY_KIND_MM: id = ARC(0x69, 2); break;
     case ENEMY_KIND_WALLMAN:
         switch (type) {
-        case 1: id = ARC(0x6f, 4); break;
-        case 2: id = ARC(0x6f, 5); break;
-        case 3: id = ARC(0xea, 2); break;
-        case 99: id = ARC(0x1dc, 2); break;
+        case KABE_TYPE_SLANT1: id = ARC(0x6f, 4); break;
+        case KABE_TYPE_SLANT2: id = ARC(0x6f, 5); break;
+        case KABE_TYPE_ABOVE: id = ARC(0xea, 2); break;
+        case KABE_MODEL_BOSS: id = ARC(0x1dc, 2); break;
         default:
             switch (EnemyNowStage()) {
-            case GAME_STAGE_WATER: id = EnemyNowScene() != 40 ? ARC(0x19f, 2) : ARC(0x1a0, 2); break;
+            case GAME_STAGE_WATER: id = EnemyNowScene() != SCENE_MZ40_FAT ? ARC(0x19f, 2) : ARC(0x1a0, 2); break;
             case GAME_STAGE_PAST_HOME: id = EnemyNowScene() != 23 ? ARC(0xed, 2) : ARC(0xee, 2); break;
             default: id = ARC(0xec, 2); break;
             }
@@ -381,53 +399,53 @@ int EnemyModelShadowID(EnemyKind kind, int type)
         break;
     case ENEMY_KIND_WHEEL:
         switch (type) {
-        case 0: id = ARC(0x20b, 4); break;
-        case 1: id = ARC(0x20b, 5); break;
+        case WHEEL_TYPE_EMPTY: id = ARC(0x20b, 4); break;
+        case WHEEL_TYPE_OCCUPIED: id = ARC(0x20b, 5); break;
         }
         break;
     case ENEMY_KIND_JINMEN:
         switch (type) {
-        case 0: id = ARC(0x71, 4); break;
-        case 1: id = ARC(0x71, 5); break;
-        case 2: id = ARC(0x11f, 2); break;
+        case EN_JIN_TYPE_NORMAL: id = ARC(0x71, 4); break;
+        case EN_JIN_TYPE_THIEF: id = ARC(0x71, 5); break;
+        case EN_JIN_MODEL_JUMP: id = ARC(0x11f, 2); break;
         }
         break;
     case ENEMY_KIND_TWINS:
         switch (type) {
-        case 0: id = ARC(0xbd, 4); break;
-        case 1: id = ARC(0xbd, 5); break;
+        case EN_TWN_TYPE_NORMAL: id = ARC(0xbd, 4); break;
+        case EN_TWN_TYPE_STRONG: id = ARC(0xbd, 5); break;
         }
         break;
     case ENEMY_KIND_HIL:
-        if (type < 3) id = ARC(0x6e, 4);
+        if (type < HIL_TYPE_WATER) id = ARC(0x6e, 4);
         else id = ARC(0x6e, 5);
         break;
     case ENEMY_KIND_HYENA:
         switch (type) {
-        case 0: id = ARC(0x68, 2); break;
-        case 1: id = ARC(0x68, 5); break;
+        case HYENA_TYPE_NORMAL: id = ARC(0x68, 2); break;
+        case HYENA_TYPE_HOLD: id = ARC(0x68, 5); break;
         }
         break;
     case ENEMY_KIND_MULTI:
         switch (type) {
-        case 0: id = ARC(0x6a, 2); break;
-        case 1: id = ARC(0x123, 2); break;
-        case 2: id = ARC(0xbe, 2); break;
-        case 3: id = ARC(0x6b, 2); break;
+        case MULTI_TYPE_COMMON: id = ARC(0x6a, 2); break;
+        case MULTI_TYPE_BIG: id = ARC(0x123, 2); break;
+        case MULTI_TYPE_KEY: id = ARC(0xbe, 2); break;
+        case MULTI_TYPE_SUBWAY: id = ARC(0x6b, 2); break;
         }
         break;
     case ENEMY_KIND_PICKGIRL:
         switch (type) {
-        case 0: id = ARC(0x70, 4); break;
-        case 1: id = ARC(0x6d, 2); break;
-        case 2: id = 0; break;
-        case 3: id = 0; break;
+        case PICKGIRL_TYPE_CYNTHIA: id = ARC(0x70, 4); break;
+        case PICKGIRL_TYPE_NO_HAIR: id = ARC(0x6d, 2); break;
+        case PICKGIRL_MODEL_HAIR + PICKGIRL_TYPE_CYNTHIA: id = 0; break;
+        case PICKGIRL_MODEL_HAIR + PICKGIRL_TYPE_NO_HAIR: id = 0; break;
         }
         break;
     case ENEMY_KIND_FLAMES:
         switch (type) {
-        case 0: id = 0; break;
-        case 1: id = ARC(0xba, 2); break;
+        case EN_FLA_TYPE_FIRE: id = 0; break;
+        case EN_FLA_TYPE_OJI: id = ARC(0xba, 2); break;
         }
         break;
     case ENEMY_KIND_FAT: id = ARC(0xeb, 2); break;
@@ -435,8 +453,8 @@ int EnemyModelShadowID(EnemyKind kind, int type)
     case ENEMY_KIND_NURSE: id = ARC(0xe8, 2); break;
     case ENEMY_KIND_KILLER:
         switch (type) {
-        case 99: id = ARC(0x193, 10); break;
-        case 98: id = 0; break;
+        case KLL_MODEL: id = ARC(0x193, 10); break;
+        case KLB_MODEL: id = 0; break;
         default: id = ARC(0x72, 8); break;
         }
         break;
@@ -461,17 +479,17 @@ int EnemyModelAnimeID(EnemyKind kind, int type, int anime)
     case ENEMY_KIND_MUSH:
         switch (check_mush_type()) {
         default: id = ANIME_ID(mush_anm); break;
-        case 1: id = ANIME_ID(mush2_anm); break;
+        case MUSH_MODEL_OTHER: id = ANIME_ID(mush2_anm); break;
         }
         break;
     case ENEMY_KIND_BUZZ: id = ANIME_ID(buzz_anm); break;
-    case ENEMY_KIND_MM:                     /* they only play scenes made for one place */
+    case ENEMY_KIND_MM:                     /* they only play scenes made for one place; type: which of the worms that lie there */
         switch (stage) {
         case GAME_STAGE_SUBWAY:
             switch (scene) {
             case 5: id = ANIME_ID(mmz_anm_sb05); break;
-            case 14:
-            case 22: id = ANIME_ID(mmz_anm_sb14); break;
+            case SCENE_SB14_TRAIN:
+            case SCENE_SB22_TRAIN_MOVED: id = ANIME_ID(mmz_anm_sb14); break;
             }
             break;
         case GAME_STAGE_FOREST:
@@ -486,7 +504,7 @@ int EnemyModelAnimeID(EnemyKind kind, int type, int anime)
             break;
         case GAME_STAGE_WATER:
             switch (scene) {
-            case 32:
+            case SCENE_MZ32_WATER_WHEEL:
                 switch (type) {
                 case 0: id = ANIME_ID(mmz_anm_mz32_1); break;
                 case 1: id = ANIME_ID(mmz_anm_mz32_2); break;
@@ -505,8 +523,8 @@ int EnemyModelAnimeID(EnemyKind kind, int type, int anime)
     case ENEMY_KIND_WALLMAN:
         switch (type) {
         default: id = ANIME_ID(wallman_anm); break;
-        case 1: id = ANIME_ID(wallman_dek_anm); break;
-        case 2: id = ANIME_ID(kabeboss_anm); break;
+        case KABE_PARAM_ABOVE: id = ANIME_ID(wallman_dek_anm); break;
+        case KABE_PARAM_BOSS: id = ANIME_ID(kabeboss_anm); break;
         }
         break;
     case ENEMY_KIND_WHEEL: id = ANIME_ID(wheel_anm); break;
@@ -522,8 +540,8 @@ int EnemyModelAnimeID(EnemyKind kind, int type, int anime)
     case ENEMY_KIND_NURSE: id = ANIME_ID(scratch_anm); break;
     case ENEMY_KIND_KILLER:
         switch (type) {
-        case 1: id = ANIME_ID(killl_anm); break;
-        case 2: id = ANIME_ID(klsp_anm); break;
+        case KIL_PARAM_LAST: id = ANIME_ID(killl_anm); break;
+        case KIL_PARAM_BODY: id = ANIME_ID(klsp_anm); break;
         default: id = ANIME_ID(killer_anm); break;
         }
         break;

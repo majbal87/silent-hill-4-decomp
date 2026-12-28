@@ -96,13 +96,13 @@ static u32 ClipFlags(float *pos)
     u32 fc = 0;
 
     w = sgMathAbsF(w);
-    if (w < pos[0]) fc = 1;
+    if (w < pos[0]) fc = CLIP_X_MAX;
     minus_w = -w;
-    if (pos[0] < minus_w) fc |= 2;
-    if (w < pos[1]) fc |= 4;
-    if (pos[1] < minus_w) fc |= 8;
-    if (w < pos[2]) fc |= 0x10;
-    if (pos[2] < minus_w) fc |= 0x20;
+    if (pos[0] < minus_w) fc |= CLIP_X_MIN;
+    if (w < pos[1]) fc |= CLIP_Y_MAX;
+    if (pos[1] < minus_w) fc |= CLIP_Y_MIN;
+    if (w < pos[2]) fc |= CLIP_Z_MAX;
+    if (pos[2] < minus_w) fc |= CLIP_Z_MIN;
     return fc;
 }
 
@@ -131,7 +131,7 @@ int Model3BoxClip(Model *model)
         fc = ClipFlags(spos);
         fc_and &= fc;
     }
-    view_clip_and = fc_and & 0x3f;
+    view_clip_and = fc_and & CLIP_SIDES;
     if (view_clip_and) return 1;
     return 0;
 }

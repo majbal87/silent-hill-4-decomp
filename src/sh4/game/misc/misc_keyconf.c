@@ -39,7 +39,21 @@ enum {
     CODE_DECIMAL = 0x52, CODE_F11 = 0x54, CODE_F12, CODE_DELETE = 0x80
 };
 
-typedef struct { unsigned int keys[21]; } GamePadType;          /* the button (a bit) for each KEY_...; there are 19 of those */
+/* kind of kcnf_DrawArrow */
+#define ARROW_MOVE 1
+/* the steps of KeyconfDrawMain */
+#define KEYCONF_STEP_LOAD 0
+#define KEYCONF_STEP_INIT 1
+#define KEYCONF_STEP_MAIN 2
+#define KEYCONF_STEP_END  3
+/* the steps of kcnf_Main */
+#define MAIN_STEP_INIT     0                    /* nothing to do */
+#define MAIN_STEP_FADE_IN  1
+#define MAIN_STEP_SELECT   2                    /* the player changes the settings */
+#define MAIN_STEP_FADE_OUT 3
+
+typedef struct { unsigned int keys[21]; } GamePadType;          /* the button (a bit) for each KEY_...; there are 19 of those. Some of the
+                                                                   buttons have names, SF_PAD_... in sys_apps.h */
 typedef struct { short x, y; } LinePoint;
 typedef struct { int mes_id; short x, y; } KeyMes;
 typedef struct { int keys[ACT_NUM], pads[ACT_NUM]; } PadConf;   /* places in key_codes and pad_codes, or CODE_NONE */
@@ -378,8 +392,8 @@ static void kcnf_DrawKeyKind(const KeyMes *mes, int fade)
     }
 }
 
-/* An arrow beside a stick; kind 1: the right one. Never called, so the PC program does not have it. ORDER: it stands here for its img, which the
-   program has (docs/evidence.md). */
+/* An arrow beside a stick of the pad; ARROW_MOVE: the left one, else the right one (the Xbox version draws both). Never called, so the PC program does
+   not have it. ORDER: it stands here for its img, which the program has (docs/evidence.md). */
 static void kcnf_DrawArrow(int kind, int x, int y)
 {
     sgTexData *tex = sf2dGetTex(0xf000f1eb, 0);
@@ -395,7 +409,7 @@ static void kcnf_DrawArrow(int kind, int x, int y)
         sf2dSetAlpha(&img, SF_2D_QUAD, ALPHA_MIX_80);
         flag++;
     }
-    if (kind == 1) sf2dQuadSetUV(&img, 64, 160, 128, 224);
+    if (kind == ARROW_MOVE) sf2dQuadSetUV(&img, 64, 160, 128, 224);
     else sf2dQuadSetUV(&img, 0, 160, 64, 224);
     sf2dQuadSetXYWH(&img, (float)x, (float)y, 64.0f, 64.0f);
     sf2dSetTexData(&img, SF_2D_QUAD, tex, 1, 0);
@@ -478,18 +492,18 @@ static int kcnf_Select(KeyConfMng *mng)
     count_down(&left_wait);
     count_down(&right_wait);
 
-    /* "Do you want to change the options?" 0: yes, 1: no. "Cancel" goes back to the pages */
+    /* "Do you want to change the options?" "Cancel" goes back to the pages */
     if (is_asking) {
         if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
             is_asking = 0;
             sfSeSysCallEx(SE_CANCEL);
         } else if (MessageStatusCheck() == MES_STATUS_SELECT_END) {
             int sel = MessageNowSelect();
-            if (sel == 1) {
+            if (sel == MES_ANSWER_NO) {
                 mng->is_canceled = 1;
                 is_asking = 0;
                 rtv = 1;
-            } else if (sel == 0) {
+            } else if (sel == MES_ANSWER_YES) {
                 is_asking = 0;
                 rtv = 1;
             }
@@ -732,16 +746,16 @@ static int kcnf_Main(KeyConfMng *mng, MiscOption *opt)
 
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:                                     /* nothing to do */
+    case MAIN_STEP_INIT:                        /* nothing to do */
         miscStepUp();
     /* fall through */
-    case 1:
+    case MAIN_STEP_FADE_IN:
         if (fade_in(mng)) miscStepUp();
         break;
-    case 2:
+    case MAIN_STEP_SELECT:
         if (kcnf_Select(mng)) miscStepUp();
         break;
-    case 3:
+    case MAIN_STEP_FADE_OUT:
         if (fade_out(mng)) {
             kcnf_ReflectToSystem(mng, opt);
             rtv = 1;
@@ -777,17 +791,17 @@ int KeyconfDrawMain(MiscOption *opt)
     unused_96c = 0;
     miscStepPush();
     switch (miscStepGet()) {
-    case 0:
+    case KEYCONF_STEP_LOAD:
         if (pcOptionTexLoad()) miscStepUp();
         break;
-    case 1:
+    case KEYCONF_STEP_INIT:
         kcnf_Init(&key_conf_mng, opt);
         miscStepUp();
         break;
-    case 2:
+    case KEYCONF_STEP_MAIN:
         if (kcnf_Main(&key_conf_mng, opt)) miscStepUp();
         break;
-    case 3:
+    case KEYCONF_STEP_END:
         if (kcnf_Destruct()) rtv = 1;
         break;
     }

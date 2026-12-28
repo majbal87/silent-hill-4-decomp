@@ -40,7 +40,7 @@ void EileenSaveDataInitAll(void)
     sgVectorCopy(data->rotation, sg_vector_unit_w);
     data->stay_stage = gamew.stage;
     data->stay_scene = gamew.scene;
-    global_target_status = 0;
+    global_target_status = EIL_GLOBAL_NONE;
 }
 
 /* she comes into the game: what she has suffered and said stays */
@@ -53,10 +53,10 @@ void EileenSaveDataInit(void)
     sgVectorCopy(data->rotation, sg_vector_unit_w);
     data->stay_stage = gamew.stage;
     data->stay_scene = gamew.scene;
-    data->status = 0;
-    data->cynthia_status = 0;
-    data->left_with_enemy_status = 0;
-    global_target_status = 0;
+    data->status = EILEEN_STATUS_NONE;
+    data->cynthia_status = 0;                   /* CYNTHIA_STATUS_NONE */
+    data->left_with_enemy_status = EIL_DANGER_NONE;
+    global_target_status = EIL_GLOBAL_NONE;
 }
 
 // PC 0x0044d840
@@ -156,5 +156,5 @@ void *EileenSaveDataFlags(void)
 // PC 0x0044db80
 int EileenSaveGlobalPathEnable(void)
 {
-    return global_target_status != 0;
+    return global_target_status != EIL_GLOBAL_NONE;
 }

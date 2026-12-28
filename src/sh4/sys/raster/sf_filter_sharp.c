@@ -6,9 +6,6 @@
 #include "gamemain.h"
 #include "ps2_sys.h"
 
-/* ---- from other folders: only what this file uses ---- */
-#define DEMO_WITHOUT_SHARP 47               /* this cutscene is shown without it */
-
 typedef struct { float x, y, z, rhw; D3DCOLOR col; float u, v; } SmallVertex;
 typedef struct { float x, y, z, rhw; D3DCOLOR col; float u0, v0, u1, v1; } SharpVertex; /* the same place in two textures */
 #define FVF_SMALL (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
@@ -29,7 +26,7 @@ void sfFilterSharpLow(u64 rgbaq)
     IDirect3DTexture8 *tex;
     u32 col;
 
-    if (DemoPlayFlag() && GetDemoID() == DEMO_WITHOUT_SHARP) return;
+    if (DemoPlayFlag() && GetDemoID() == DEMO_PROLOGUE_GHOST) return;        /* this one is shown without it */
     tex = pcScreenCapture(&tex_w, &tex_h);
     /* the picture made small */
     screenSetTargetWork256();

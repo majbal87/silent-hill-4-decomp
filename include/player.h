@@ -19,7 +19,7 @@
 /* ---------------------------------------------------------------- the player's state */
 
 /* _PLAYER_WORK.battle_stat: what Henry is doing with his weapon. The numbers are the developers', the names ours. Their order counts, also
-   where the number itself is asked for: PB_STAT_FIGHT_END below, player_moveneck.c 0x1e, game_camera_3ldk.c 100 */
+   where a number between two of them is asked for: PB_STAT_FIGHT_END and PB_STAT_STEPS_END below */
 enum {
     PB_STAT_NONE,                               /* the weapon is lowered */
     PB_STAT_START,                              /* raises it */
@@ -43,6 +43,7 @@ enum {
     PB_STAT_GAMEOVER
 };
 #define PB_STAT_FIGHT_END 0x32                  /* from START up to this he fights with the weapon raised: START to STEP */
+#define PB_STAT_STEPS_END 0x1e                  /* the same states; PlayerMoveNeck asks with this number */
 
 /* _PLAYER_WORK.damage: he has been hit */
 #define PLAYER_DAMAGE_NONE     0
@@ -255,8 +256,9 @@ typedef struct {
     int curse;                                  /* 38 the holy item he uses from the menu, or 0 */
     int finisher;                               /* 3c 1: he uses the sword from the menu, ghost or not */
     int select;                                 /* 40 not used */
-    int silent;                                 /* 44 1: he sneaks. Nothing sets it. Setting it would only give PLAYER_STAT_SILENT, for which MULTI,
-                                                   PICKGIRL, FAT and JINMEN notice him later; his speed and the sound of his steps do not ask for it */
+    int silent;                                 /* 44 1: he sneaks. Nothing sets it. Setting it would give PLAYER_STAT_SILENT, for which MULTI,
+                                                   PICKGIRL, FAT and JINMEN notice him later, and in room 302 shorter steps to the side and a lower
+                                                   `speed`; his other steps and their sound do not ask for it */
     int access;                                 /* 48 1: the action button was pressed. Only the camera of room 302 asks */
     float run;                                  /* 4c 0 walks, 1 runs: twice as fast, in room 302 1.3 times */
     int battle;                                 /* 50 1: the button that raises the weapon is held */
@@ -393,6 +395,8 @@ enum {
 };
 #define PLAYER_ANIME_BATTLE PLAYER_ANIME_WEAPON_UP              /* the motions that depend on the weapon */
 #define PLAYER_ANIME_BATTLE_END PLAYER_ANIME_CHANGE
+#define PLAYER_ANIME_MOVE_LAST 6                                /* from STAND to this one he stands, walks or runs, but for the heavy weapons */
+#define PLAYER_ANIME_HIT 0x41                                   /* the first of those in which he is hit */
 float PlayerAnimeGetSpeed(int process);
 void PlayerAnimeSetStart(_PLAYER_WORK *p, int process);
 void PlayerAnimeSetNext(_PLAYER_WORK *p, int process);
@@ -414,6 +418,10 @@ void PlayerFootSetLastWork(void);
 void PlayerFootAddWalkTime(void);
 int PlayerFootIsWalkTimeOver(void);
 int PlayerFootControlSlip(void);
+/* the foot that is to stay in place: mode of PlayerFootControlBattleSlip; PlayerFootControlSlip takes the one in front */
+#define SLIP_FOOT_NONE  0
+#define SLIP_FOOT_RIGHT 1
+#define SLIP_FOOT_LEFT  2
 int PlayerFootControlBattleSlip(int mode);
 void PlayerFootSetTarget(float *right, float *left);
 void PlayerFootSetPos(void);
@@ -422,6 +430,17 @@ void PlayerFootAboveFloor(void);
 /* ---------------------------------------------------------------- player_equip.c */
 
 void PlayerEquipHandModelAllReset(int player_type);
+/* mode of PlayerEquipHandModelSet */
+#define HAND_MODEL_EMPTY  0
+#define HAND_MODEL_WEAPON 1                     /* those that fit his weapon */
+/* The hands: parts of his model, 1 to 7. Named after the weapons that show them (wp_param in player_weapon.c); none shows 7 */
+#define HAND_R_EMPTY    1
+#define HAND_R_WEAPON   2                       /* every weapon but the handgun, the revolver and the chainsaw */
+#define HAND_R_CHAINSAW 3
+#define HAND_R_GUN      4
+#define HAND_L_WEAPON   5                       /* with scoop, pick and chainsaw always; with pipe, bat, golf clubs and ITEM_CLUB while raised */
+#define HAND_L_EMPTY    6
+#define HAND_PART_END   8                       /* one more than the last */
 void PlayerEquipHandModelSet(int player_type, int mode);
 
 /* ---------------------------------------------------------------- player_hand.c: moves his hands to a place */
@@ -480,6 +499,9 @@ void PlayerMaphitSetPos(float *pos_l, float *pos_n, float *pos_r);
 /* ---------------------------------------------------------------- player_moveneck.c: what he turns his head to */
 
 void PlayerNeckInit(void);
+/* prio of PlayerViewPointSetTarget: the higher, the more important. The view points of the scenes have 0 or 2 (PRIORITY in their lists) */
+#define VIEW_PRIO_NORMAL 0                      /* items, memos, his target in a fight, places that events give (PlayerMoveNeckSetTarget) */
+#define VIEW_PRIO_ENEMY  3                      /* a near enemy: only for this one the whole way is tested */
 void PlayerViewPointSetTarget(float *pos, float *v_point, int prio);
 void PlayerMoveNeckSetTarget(float *pos);
 void PlayerMoveNeck(_PLAYER_WORK *p);

@@ -127,7 +127,7 @@ if 'pointers' in args:
     for k in sorted(kinds): P = [x[:2] for x in kinds[k]]; print(f'  {k}: {places(P)}'); lines(P)
     t = {f for f, l, c, what, w in new if 'compile-time constant' in what}
     print(f'  Files that a 64-bit compiler refuses because of such tables: {len(t)}')
-    bad = {x for x in says['i686'] if x[4] == 'error' and x[0] in TEXT}; print('  What clang refuses for 32 bits too: ' + '; '.join(sorted({f"{f}:{l} {what[:44]}" for f, l, c, what, w in bad})))
+    bad = {x for x in says['i686'] if x[4] == 'error'}; print('  What clang refuses for 32 bits too: ' + '; '.join(sorted({f"{f}:{l} {what[:44]}" for f, l, c, what, w in bad})))
 
 if 'sizes' in args:
     a, b = size['i686'], size['x86_64']; text = '\n'.join(no_comments(t) for t in TEXT.values())

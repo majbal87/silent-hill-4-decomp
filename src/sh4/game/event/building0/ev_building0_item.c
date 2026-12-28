@@ -9,12 +9,12 @@ _EventDriver ev_building0_bd07_2231_1_A = { 2231, 0, 0, ev_building0_bd07_2231_1
 _EventDriver ev_building0_bd07_2231_1_B = EV_ITEM(3150, MsgBuilding0_2231_02);
 _EventDriver ev_building0_bd07_2231_2 = {
     3151, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgBuilding0_msg_475_03, ITEM_GHOSTS_KEY, 930 }
+    { (int)MsgBuilding0_msg_475_03, ITEM_GHOSTS_KEY, EVENT_BD_DOOR3_UNLOCKED }
 };
 _EventDriver ev_building0_bd24_2232 = EV_ITEM(2232, MsgBuilding0_2232);
 _EventDriver ev_building0_bd08_2233 = {
     2233, ev_cmn_trgchk_unlock_val2, ev_cmn_init_unlock_val0, ev_cmn_exec_unlock_val1_val2, 0, 0, 0,
-    { (int)MsgBuilding0_msg_456_05, ITEM_ALBERT_SPORTS_KEY, 932 }
+    { (int)MsgBuilding0_msg_456_05, ITEM_ALBERT_SPORTS_KEY, EVENT_BD_DOOR6_UNLOCKED }
 };
 _EventDriver ev_building0_bd14_2234 = EV_ITEM(2234, MsgBuilding0_2234);
 _EventDriver ev_building0_bd14_2247 = EV_ITEM(2247, MsgBuilding0_2247);
@@ -39,37 +39,44 @@ _EventDriver ev_3ldk0_rl02_get_scoop = {
 _EventDriver ev_hospital0_GetRustyHatchet = EV_ITEM(0, MsgHospital0_GetRustyHatchet);
 
 /* a ghost pinned down by a sword holds the key in his hand: take the key? The sword is the next event, ..._2231_1_B */
+#define GHOSTS_KEY_STEP_LOOK 0                  /* sfObj.step: the first text begins, ... */
+#define GHOSTS_KEY_STEP_LOOK_TEXT 1             /* ... and is read; the same for the two others */
+#define GHOSTS_KEY_STEP_FULL 2                  /* there is no room for the key */
+#define GHOSTS_KEY_STEP_FULL_TEXT 3
+#define GHOSTS_KEY_STEP_ASK 4                   /* take it? */
+#define GHOSTS_KEY_STEP_ASK_TEXT 5
+
 // PC 0x004ddac0
 static int ev_building0_bd07_2231_1_a_exec(sfObj *obj)
 {
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case GHOSTS_KEY_STEP_LOOK:
         MessageCtrlDtInit((McdData *)MsgBuilding0_2231_00);
-        obj->step = 1;
+        obj->step = GHOSTS_KEY_STEP_LOOK_TEXT;
     /* fall through */
-    case 1:
-        if (MessageCtrlDtMain()) obj->step = GameItemCheckPossessionFull() ? 2 : 4;
+    case GHOSTS_KEY_STEP_LOOK_TEXT:
+        if (MessageCtrlDtMain()) obj->step = GameItemCheckPossessionFull() ? GHOSTS_KEY_STEP_FULL : GHOSTS_KEY_STEP_ASK;
         break;
-    case 2:
+    case GHOSTS_KEY_STEP_FULL:
         MessageCtrlDtInit((McdData *)MsgCommon_ItemFull);
-        obj->step = 3;
+        obj->step = GHOSTS_KEY_STEP_FULL_TEXT;
     /* fall through */
-    case 3:
+    case GHOSTS_KEY_STEP_FULL_TEXT:
         ret = MessageCtrlDtMain();
         if (ret) {
             _EventInst *inst = EventObjEventinst(obj);
             EventInstSetDisableFlagSetFinish(inst, 1);
         }
         break;
-    case 4:
+    case GHOSTS_KEY_STEP_ASK:
         MessageCtrlDtInit((McdData *)MsgBuilding0_2231_01);
-        obj->step = 5;
+        obj->step = GHOSTS_KEY_STEP_ASK_TEXT;
     /* fall through */
-    case 5:
+    case GHOSTS_KEY_STEP_ASK_TEXT:
         ret = MessageCtrlDtMain();
-        if (ret && MessageCtrlDtSelectedAtLast()) {
+        if (ret && MessageCtrlDtSelectedAtLast() != MES_ANSWER_YES) {
             _EventInst *inst = EventObjEventinst(obj);
             EventInstSetDisableFlagSetFinish(inst, 1);
         }
@@ -81,14 +88,14 @@ static int ev_building0_bd07_2231_1_a_exec(sfObj *obj)
 // PC 0x004ddba0
 static int ev_building0_bd07_2231_1_a_end(sfObj *obj)
 {
-    if (obj->step == 5 && !MessageCtrlDtSelectedAtLast()) EnemyEventHappen(ENEMY_EVENT_GET_GHOSTS_KEY);
+    if (obj->step == GHOSTS_KEY_STEP_ASK_TEXT && MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EnemyEventHappen(ENEMY_EVENT_GET_GHOSTS_KEY);
     return 1;
 }
 
 // PC 0x004ddbd0
 int ev_building0_bd16_2253_checkfunc(void *obj)
 {
-    if (EVENT_FLAG_CHECK(936) && ev_cmn_objhit_checkfunc_item(obj)) return 1;
+    if (EVENT_FLAG_CHECK(EVENT_BD16_DOOR4_TOUCHED) && ev_cmn_objhit_checkfunc_item(obj)) return 1;
     return 0;
 }
 

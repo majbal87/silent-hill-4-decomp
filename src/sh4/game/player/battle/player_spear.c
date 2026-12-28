@@ -14,6 +14,10 @@ enum { SPEAR_NORMAL, SPEAR_PULLSTART, SPEAR_PULL, SPEAR_PULLEND, SPEAR_STABSTART
 /* where a spear is: SpearWork.stat */
 enum { SPEAR_IS_GONE, SPEAR_IS_STANDING, SPEAR_IS_PULLED, SPEAR_IS_ITEM, SPEAR_IS_STABBING, SPEAR_IS_IN_KILLER };
 #define SPEAR_MAX 8
+/* files of WEAPON_FILE */
+#define SPEAR_MODEL  0x4e
+#define SPEAR_SHADOW 0x4f
+#define SPEAR_TEX    0x6f
 
 typedef struct { float angle, x, z; } SpearPlace;       /* where Henry must stand, and which way he must look */
 typedef struct { sgVec4 trans, rot; } SpearStart;       /* where a spear stands at first; rot is a quaternion */
@@ -47,7 +51,7 @@ static SpearStart start_pos[SPEAR_MAX] = {
     { { -1768.72f, -348.59f, 2431.39f, 0.0f }, { 0.10999f, -0.86409f, -0.40885f, -0.27157f } },
 };
 static _EventDriver message_cant_get = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgCommon_ItemFull } };
-static sfWork cant_pull_msg[6] = { { MCD_FUNC_PACK }, { 12 }, { MCD_MSG_SUBTITLES }, { 17 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork cant_pull_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_LAST }, { MCD_MSG_SUBTITLES }, { 17 }, { MCD_GO_END }, { MCD_LIST_END } };
 static _EventDriver message_cant_pull = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)cant_pull_msg } };
 
 static struct {
@@ -64,7 +68,7 @@ int PlayerSpearFinishNum(void)
     int i;
     int ret;
 
-    if (gamew.stage != GAME_STAGE_LAST || gamew.scene != 2) return 0;
+    if (gamew.stage != GAME_STAGE_LAST || gamew.scene != SCENE_LS02_CHAMBER) return 0;
     ret = 0;
     for (i = 0; i < SPEAR_MAX; i++) {
         if (spears[i].stat == SPEAR_IS_IN_KILLER) ret++;
@@ -93,7 +97,7 @@ void PlayerSpearDraw(void)
     sgBone *par = 0;
     int i;
 
-    if (gamew.stage != GAME_STAGE_LAST || gamew.scene != 2) return;
+    if (gamew.stage != GAME_STAGE_LAST || gamew.scene != SCENE_LS02_CHAMBER) return;
     if (spears[0].stat == SPEAR_IS_IN_KILLER) {
         chr = DemoGetsfCharacter(DEMO_CHARA_KILLER_LAST);
         if (chr) par = sfCharacterBone(chr, 10);
@@ -137,13 +141,13 @@ static int make_obj(int id)
     sfObjConstruct(obj, PlayerSpearObjUpdate);
     obj->step = id;
     if (GameObjConstruct(obj, GAME_OBJ_TYPE_EFFECT)) {
-        sfCharacterConstruct(&dw->chr, sfFileArcGetAddress(WEAPON_FILE(0x4e)), sfFileArcGetAddress(WEAPON_FILE(0x6f)));
+        sfCharacterConstruct(&dw->chr, sfFileArcGetAddress(WEAPON_FILE(SPEAR_MODEL)), sfFileArcGetAddress(WEAPON_FILE(SPEAR_TEX)));
         sfCharacterSetTrans(&dw->chr, sw->trans);
         sfCharacterSetRot(&dw->chr, sw->rot);
         sgVectorCopy(dw->trans, sw->trans);
         sgQuatCopy(dw->rot, sw->rot);
         GameObjSetDestructor(obj, PlayerSpearObjDestruct);
-        sfCharacterSetShadowModel(&dw->chr, sfFileArcGetAddress(WEAPON_FILE(0x4f)));
+        sfCharacterSetShadowModel(&dw->chr, sfFileArcGetAddress(WEAPON_FILE(SPEAR_SHADOW)));
         GameObjEntryCharacter(obj, &dw->chr);
         dw->obj = obj;
         return 1;
@@ -198,7 +202,7 @@ int PlayerSpearStabCheck(void)
 {
     int ret = 0;
 
-    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == 2 && lwork.stat == SPEAR_NORMAL) {
+    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == SCENE_LS02_CHAMBER && lwork.stat == SPEAR_NORMAL) {
         float dist;
         float xx;
         float zz;
@@ -300,8 +304,8 @@ static void spear_pull(void)
 
     PlayerAnimeSetNext(&playerw[0], PLAYER_ANIME_SPEAR_PULL);
     ftime = sgAnimeCurrentFloatFrame(playerw[0].anim_frame) * sfSysEnvSPF();
-    if (ftime > 0.633f) PlayerFootControlBattleSlip(1);
-    else if (ftime > 0.266f) PlayerFootControlBattleSlip(2);
+    if (ftime > 0.633f) PlayerFootControlBattleSlip(SLIP_FOOT_RIGHT);
+    else if (ftime > 0.266f) PlayerFootControlBattleSlip(SLIP_FOOT_LEFT);
     bone = sfCharacterBone(playerw[0].obj, PLAYER_BONE_WEAPON);
     sgBoneGetAbsTrans(bone, spears[lwork.spear_num].trans);
     sgBoneGetAbsRot(bone, spears[lwork.spear_num].rot);
@@ -318,7 +322,7 @@ static void spear_pull(void)
 static void spear_pullend(void)
 {
     PlayerAnimeSetNext(&playerw[0], PLAYER_ANIME_SPEAR_PULL);
-    PlayerFootControlBattleSlip(1);
+    PlayerFootControlBattleSlip(SLIP_FOOT_RIGHT);
     if (PlayerAnimeGetEnd(&playerw[0])) {
         lwork.stat = SPEAR_NORMAL;
         PlayerStopGotmode();
@@ -432,7 +436,7 @@ int PlayerSpearMain(void)
         lwork.cantstab_time -= sfSysEnvSPF();
         if (lwork.cantstab_time < 0.0f) lwork.cantstab_time = 0.0f;
     }
-    if (playerw[0].battle_stat > PB_STAT_NONE || playerw[0].sword_stat > 0 || playerw[0].damage > 0) return 0;
+    if (playerw[0].battle_stat > PB_STAT_NONE || playerw[0].sword_stat > SWORD_STAT_NONE || playerw[0].damage > PLAYER_DAMAGE_NONE) return 0;
     switch (lwork.stat) {
     case SPEAR_NORMAL:
         spear_normal();
@@ -462,7 +466,7 @@ int PlayerSpearMain(void)
         lwork.stat = SPEAR_NORMAL;
         break;
     }
-    if (lwork.stat) return 1;
+    if (lwork.stat != SPEAR_NORMAL) return 1;
     return 0;
 }
 

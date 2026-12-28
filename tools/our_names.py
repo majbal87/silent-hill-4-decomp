@@ -46,6 +46,8 @@ LIBRARY = {   # file: the names in it (None: all but those after "but"), and who
     'src/pc/movie_graph.cpp': ({'CTextureRenderer', 'CLSID_TextureRenderer', 'GetPin', *('CTextureRenderer.' + x for x in 'm_lVidWidth m_lVidHeight m_lVidPitch'.split()),
                                 *('CTextureRenderer::' + x for x in 'CheckMediaType SetMediaType DoRenderSample'.split())}, (), "from Microsoft's sample Texture3D and DirectShow's documentation"),
     'src/pc/resource_cache.cpp': ({'_String_base::_Xlen', '_String_base::_Xran'}, (), "of Visual C++'s <string>"),
+    'include/sys_sound.h': ({'ADXT_STAT_' + x for x in 'STOP DECINFO PREP PLAYING DECEND PLAYEND ERROR'.split()}, (), "CRI's names for the states of an ADX player"),
+    'include/ps2_sys.h': ({'INTC_VBLANK_S'}, (), "Sony's name for the interrupt at the start of the vertical blank"),
 }
 
 # ---------------------------------------------------------------- the prototype

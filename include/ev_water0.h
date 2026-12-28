@@ -8,6 +8,7 @@
 
 #define MZ_GLOBAL_TEX 0xf000f1a2                /* the texture the prison's models share */
 #define MZ01_FILE(n) (0xf000f1a3 + ((n) << 16))         /* file n of mz01.bin: scene 1, the corridor in front of Andrew's cell */
+#define ANDREW_FILE(n) (0xf000f20d + ((n) << 16))       /* file n of and.bin: Andrew */
 
 /* ---------------------------------------------------------------- ev_water0_demo.c */
 

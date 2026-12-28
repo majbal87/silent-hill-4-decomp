@@ -1,9 +1,8 @@
 /* sh4/game/event/subway0/ev_subway0_text.c: what Henry says about the things he looks at in the subway world. EV_TEXT makes an event that
-   only shows a text; the functions here are for those whose text depends on something. The words are in message pack 5 (msg_ev_subway0.c). */
+   only shows a text; the functions here are for those whose text depends on something. The words are in MES_PACK_SUBWAY (msg_ev_subway0.c). */
 #include "ev_subway0.h"
 
-#define EVENT_SB20_COIN_USED      319           /* event 173 */
-#define EVENT_SB_TURNSTILE_SEEN   341
+#define EVENT_SB_TURNSTILE_SEEN 341             /* an event flag that only this file uses */
 
 /* The hole in the toilets of scene 3. Until he has gone into it once, "Where could this crazy hole lead to...?" comes before the question. */
 // PC 0x004ef220
@@ -25,7 +24,7 @@ static int ev_subway0_sb03_076_exec(sfObj *obj)
     _EventInst *evinst;
 
     if (ev_hole_allpurpose_exec(obj)) {
-        if (MessageCtrlDtSelectedAtLast() == 1) {
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_NO) {
             evinst = EventObjEventinst(obj);
             EventInstSetDisableFlagSetFinish(evinst, 1);
         }
@@ -45,7 +44,7 @@ _EventDriver ev_subway0_sb03_after_083 = { 3022, 0, ev_cmn_init_mcd_val0, ev_cmn
 // PC 0x004ef290
 static int ev_sb25_175_destruct(sfObj *obj)
 {
-    EVENT_FLAG_OFF(324);
+    EVENT_FLAG_OFF(EVENT_SB22_NO_EILEEN_TOLD);
     return 1;
 }
 _EventDriver ev_sb22_175 = { 175, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, ev_sb25_175_destruct, 0, { (int)MsgSubway0_175 } };
@@ -102,7 +101,7 @@ static int ev_sb20_173_no_coin_trgchk(sfObj *obj) { return !EVENT_FLAG_CHECK(EVE
 // PC 0x004ef370
 static int ev_sb20_173_no_coin_destruct(sfObj *obj)
 {
-    EVENT_FLAG_OFF(320);
+    EVENT_FLAG_OFF(EVENT_SB20_NO_COIN_TOLD);
     return 1;
 }
 _EventDriver ev_sb20_173_no_coin = {

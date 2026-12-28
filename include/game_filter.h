@@ -35,7 +35,7 @@ void GameFilterControlDraw(void);
 void GameFilterNoiseSetTarget(int whitenoise, int filmnoise, int flash, int slide, int sharp);
 void GameFilterNoiseInit(void);
 void GameFilterNoiseDraw(void);
-void GameFilterNoiseDrawAsIs(void);             /* PC only */
+void GameFilterNoiseDrawAsIs(void);             /* not in the PS2 prototype */
 void GameFilterNoiseDrawForce(int depth);
 
 /* ---------------------------------------------------------------- game_light_fog.c: the glow around the lights */

@@ -7,9 +7,16 @@
 #include "enemy.h"
 
 /* ---------------------------------------------------------------- en_mm.c */
-/* NT1 to NT3: it lies and moves. For the worm that comes and goes (EnemyObjType2 4): lies there, goes in, comes out */
+/* NT1 to NT3: it lies and moves. For the worm that comes and goes (MM_COMES_AND_GOES): lies there, goes in, comes out */
 enum { EN_MM_ANM_NT1, EN_MM_ANM_NT2, EN_MM_ANM_NT3, EN_MM_ANM_DAMAGE, EN_MM_ANM_DAMAGE_SHOT };
 enum { EN_MM_STEP_INIT, EN_MM_STEP_STAY, EN_MM_STEP_DAMAGE };       /* EnemyObjStep */
+#define MM_TYPE_SKIN 0                      /* EnemyObjType: the one worm of a scene that moves and draws the skin they all wear */
+/* EnemyObjType2: how it behaves */
+#define MM_USUAL          0
+#define MM_BLEEDS         1                 /* as MM_USUAL, but each time its health is gone it leaves a pool of blood, three at most */
+#define MM_CALM           2                 /* this and the next two: scene 32 of the water prison; a hit plays no animation of its own */
+#define MM_CALM_PAUSES    3                 /* plays its animations to the end, with pauses */
+#define MM_COMES_AND_GOES 4
 #define EN_MM_PART_NUM 3
 #define EN_MM_BONE_NUM 10
 typedef struct {                            /* EnemyObjCommonWork.work */

@@ -4,6 +4,6 @@
 // PC 0x005211b0
 void MovieDemoDrawMain(void)
 {
-    MoviePlay(0);
+    MoviePlay(MOVIE_OPENING);
     sfStepUp();
 }

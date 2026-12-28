@@ -6,6 +6,13 @@
 #include "game_effect.h"
 #include "game_event.h"
 
+#define SD_TUNNEL_FIRST 10028                   /* a stream, played only the first time that Henry is in the tunnel */
+
+/* the steps of GameTunnelExec */
+#define TUNNEL_STEP_PARTITION      0            /* a change of file that has no effect any more (adx_file_partition.c) */
+#define TUNNEL_STEP_PARTITION_WAIT 1            /* after it the events can begin */
+#define TUNNEL_STEP_LOAD           2            /* the files of the stage at the other end; after it nothing more is to do */
+
 // PC 0x004fa880
 void GameTunnelSceneInit(void)
 {
@@ -18,17 +25,19 @@ void GameTunnelExec(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case TUNNEL_STEP_PARTITION:
         adxFilePartitionGameChangeStart(HoleStageToGo());
         sfStepUp();
         /* fall through */
-    case 1:
+    case TUNNEL_STEP_PARTITION_WAIT:
         if (!adxFilePartitionChange()) break;
         EventSetEnable();
-        if (gamew.scene == 1 && !EVENT_FLAG_CHECK(EVENT_TUNNEL_PASSED)) sfSdCallEx(0x272c, SD_TRACK_AUTO, 1.0f, 0.0f, SD_VOL_FIXED, SD_STOP_NEVER);
+        if (gamew.scene == SCENE_GT01_TO_SUBWAY && !EVENT_FLAG_CHECK(EVENT_TUNNEL_PASSED)) {
+            sfSdCallEx(SD_TUNNEL_FIRST, SD_TRACK_AUTO, 1.0f, 0.0f, SD_VOL_FIXED, SD_STOP_NEVER);
+        }
         sfStepUp();
         break;
-    case 2:
+    case TUNNEL_STEP_LOAD:
         if (!sfFileWait(1)) break;
         GameFileLoadStage(HoleStageToGo());
         sfStepUp();

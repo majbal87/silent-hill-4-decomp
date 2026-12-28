@@ -13,6 +13,10 @@
 #include "camera_funcs.h"
 #include "ps2_sys.h"
 
+/* LffTypeNo: the two glows, drawn one after the other */
+#define LFF_TYPE_WIDE   0
+#define LFF_TYPE_NARROW 1
+#define LFF_TYPE_NUM    2
 #define LFF_COLUMN_NUM 17
 #define LFF_VERT_NUM 12
 #define LFF_SCREEN_W 512
@@ -409,16 +413,16 @@ static void Lff_Draw(void)
     /* STAND-IN: here the glow behind things was to be hidden. How the PC version switched it off is not known (docs/stand-ins.md). */
     if (0) make_framebuf_alpha_constant_back_of_a_pos(sg_vector_unit_w);
 
-    for (LffTypeNo = 0; LffTypeNo < 2; LffTypeNo++) {
+    for (LffTypeNo = 0; LffTypeNo < LFF_TYPE_NUM; LffTypeNo++) {
         switch (LffTypeNo) {
         default:
             ;
             /* fall through */
-        case 0:                                 /* the wide glow */
+        case LFF_TYPE_WIDE:
             GsReg_Alpha = ALPHA_MIX;
             alpha = 0x10;
             break;
-        case 1:                                 /* the narrow glow */
+        case LFF_TYPE_NARROW:
             GsReg_Alpha = ALPHA_ADD;
             alpha = 0x36;
             break;
@@ -449,11 +453,11 @@ static void Lff_Draw(void)
                 default:
                     ;
                     /* fall through */
-                case 0:
+                case LFF_TYPE_WIDE:
                     ColWUp = pVtWUp->BackwdCol;
                     ColWLow = pVtWLow->BackwdCol;
                     break;
-                case 1:
+                case LFF_TYPE_NARROW:
                     ColWUp = pVtWUp->ForwdCol;
                     ColWLow = pVtWLow->ForwdCol;
                     break;

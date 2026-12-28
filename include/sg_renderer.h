@@ -181,8 +181,9 @@ float ktClampFloat(float f, float min, float max);
 /* ---------------------------------------------------------------- light.c: the lights as the TE renderer keeps them
    The game does not use these: it hands an sgLight to sgTERenderLightAdd (sg_terender.h). */
 
-enum { LIGHT_NONE, LIGHT_PARALLEL, LIGHT_POINT, LIGHT_SPOT, LIGHT_REFLECTION };   /* Light.kind. The code also asks for 5 and 6, which
-                                                                                     throw a shadow, but nothing makes one */
+enum { LIGHT_NONE, LIGHT_PARALLEL, LIGHT_POINT, LIGHT_SPOT, LIGHT_REFLECTION };   /* Light.kind */
+#define LIGHT_SHADOW1 5                       /* these two throw a shadow, but nothing makes one. What tells them apart is not known */
+#define LIGHT_SHADOW2 6
 typedef struct Light {
     int kind;                                 /* 00 */
     float intensity;                          /* 04  the color's brightness, never negative */

@@ -23,6 +23,13 @@ typedef struct {
 } StSetData;                                    /* 0x40 bytes */
 #define ST_FILE(n) (0xf000f1da + ((n) << 16))   /* file n of the stairs' archive */
 
+/* sfObj.step of a body: with an animation it stays in the first */
+#define ST_SPI_STEP_BEGIN 0
+#define ST_SPI_STEP_PLACE 1                     /* the figures of scene 2: above, */
+#define ST_SPI_STEP_WAIT 2                      /* a while of nothing, */
+#define ST_SPI_STEP_MOVE 3                      /* down or up, then again a while of nothing */
+#define ST00_STEP_SET 0                         /* sfObj.step of ST00ControlSet: only once */
+
 void StSpiDraw(sfObj *obj);
 static void StSpiInit(int n);
 static StSetData st_set_data[] = {
@@ -55,11 +62,11 @@ static void StSpiMain(sfObj *obj)
     sswptr = (StSpiWork *)obj->work_pt0;
     n = sswptr->n;
     switch (obj->step) {
-    case 0:
+    case ST_SPI_STEP_BEGIN:
         if (st_set_data[n].anm) sgAnimeProcess(sfCharacterAnime(&sswptr->chara));
         else obj->step++;
         break;
-    case 1:
+    case ST_SPI_STEP_PLACE:
         sgVectorCopy(last_pos, sswptr->pos0);
         sfCharacterSetTrans(&sswptr->chara, last_pos);
         sswptr->timer = (sgMathRandI() & 0xff) + 32;
@@ -68,10 +75,10 @@ static void StSpiMain(sfObj *obj)
         sswptr->h = -1800.0f;
         obj->step++;
         break;
-    case 2:
+    case ST_SPI_STEP_WAIT:
         if (--sswptr->timer == 0) obj->step++;
         break;
-    case 3:
+    case ST_SPI_STEP_MOVE:
         sgVectorCopy(last_pos, sswptr->pos0);
         sswptr->v += sswptr->dv;
         if (sswptr->v < -250.0f) sswptr->v = -250.0f;
@@ -89,7 +96,7 @@ static void StSpiMain(sfObj *obj)
                 sswptr->dv = -2.0f;
                 sswptr->h = 7000.0f;
             }
-            obj->step = 2;
+            obj->step = ST_SPI_STEP_WAIT;
         }
         break;
     }
@@ -139,7 +146,7 @@ void ST00ControlSet(sfObj *obj)
 
     room_no = gamew.scene;
     switch (obj->step) {
-    case 0:
+    case ST00_STEP_SET:
         for (i = 0; st_set_data[i].room_no != -1; i++) {
             if (st_set_data[i].room_no == room_no) st_set_data[i].func(i);
         }

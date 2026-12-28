@@ -1,0 +1,11 @@
+# How many bytes of the PC program come from source, by the last accepted run: part, whose source, bytes. The libraries': libs/pc, libs/xbox, the runtime's source in the kit, the DirectX kit's source, the list of imports.
+# "memory of": variables without a value that a source declares; they are not in the file. Written by tools/link/complete.py --accept only. A run in which one of these numbers is smaller ends with 1
+code of the game	game	1527072
+code of the libraries	game	445
+code of the libraries	library	251680
+constants, import tables	game	73950
+constants, import tables	library	42529
+memory of .bss	game	13816061
+memory of .bss	library	4190
+variables with values	game	834572
+variables with values	library	17670

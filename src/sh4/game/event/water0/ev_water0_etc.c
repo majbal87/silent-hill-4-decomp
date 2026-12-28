@@ -21,7 +21,7 @@
 // PC 0x004e84c0
 static int ev_hole_end()
 {
-    if (!MessageCtrlDtSelectedAtLast()) {       /* yes */
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
         EventDriverWakeUpEvent(&ev_water0_mz_jump, 0);
         PlayerUIMotionStop();
     }
@@ -35,6 +35,10 @@ _EventDriver ev_water0_hole = { 0, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_c
    (ev_water0_valve_not_move in ev_water0_text.c). */
 
 typedef struct { int dir; } ValveWork;          /* -1: left, 1: right, 0: no */
+#define VALVE_STEP_ASK 0                        /* sfObj.step */
+#define VALVE_STEP_ANSWER 1
+#define VALVE_ANSWER_LEFT 0                     /* "Turn left", then "Forget it", then "Turn right" */
+#define VALVE_ANSWER_RIGHT 2
 
 // PC 0x004e84f0
 static int ev_valve_trgchk(sfObj *obj)
@@ -61,16 +65,15 @@ static int ev_valve_exec(sfObj *obj)
     rtv = 0;
     if (result) {
         switch (obj->step) {
-        case 0:
+        case VALVE_STEP_ASK:
             if (ev_cmn_exec_mcd(obj)) {
                 result->dir = 0;
                 obj->step++;
             }
             break;
-        case 1:
-            /* the answers are "Turn left", "Forget it", "Turn right" */
-            if (MessageCtrlDtSelectedAtLast() == 0) result->dir = -1;
-            else if (MessageCtrlDtSelectedAtLast() == 2) result->dir = 1;
+        case VALVE_STEP_ANSWER:
+            if (MessageCtrlDtSelectedAtLast() == VALVE_ANSWER_LEFT) result->dir = -1;
+            else if (MessageCtrlDtSelectedAtLast() == VALVE_ANSWER_RIGHT) result->dir = 1;
             rtv = 1;
             break;
         }
@@ -91,10 +94,10 @@ static int ev_valve_end(sfObj *obj)
         floor = GameWaterPrisonSceneToFloor(scene);
         GameWaterRotateFloor(floor, result->dir);
         if (result->dir == -1) {
-            if (scene == 23) EventDriverWakeUpEvent(&ev_water0_valve_demo_at_3f_l, 0);
+            if (scene == SCENE_MZ23_MIDDLE_3F) EventDriverWakeUpEvent(&ev_water0_valve_demo_at_3f_l, 0);
             else EventDriverWakeUpEvent(&ev_water0_valve_demo_l, 0);
         } else if (result->dir == 1) {
-            if (scene == 23) EventDriverWakeUpEvent(&ev_water0_valve_demo_at_3f_r, 0);
+            if (scene == SCENE_MZ23_MIDDLE_3F) EventDriverWakeUpEvent(&ev_water0_valve_demo_at_3f_r, 0);
             else EventDriverWakeUpEvent(&ev_water0_valve_demo_r, 0);
         }
     }
@@ -145,6 +148,11 @@ typedef struct {
 #define PEEP_MARGIN 96.0f                       /* the picture of the hole is larger than the screen */
 #define PEEP_LOOK_MAX RAD(25.0f)                /* how far the player can look to a side, up or down */
 #define ANDREW_SCENE 2                          /* Andrew's cell */
+#define PEEP_OBJ_STEP_INIT 0                    /* sfObj.step of peep_hole and peep_room: after it they have nothing more to do */
+#define PEEP_STEP_BEGIN 0                       /* that of the event */
+#define PEEP_STEP_LIGHT 1
+#define PEEP_STEP_LOOK 2
+#define PEEP_STEP_END 3
 
 static PeepCam param[8] = {
     { { 240.0f, -560.0f, -580.0f, 1.0f }, { 540.0f, -300.0f, -1320.0f, 1.0f } },
@@ -168,7 +176,7 @@ static PeepFile file_mz_3f[8] = {
     PEEP_FILES(0xf1bd), PEEP_FILES(0xf1be), PEEP_FILES(0xf1bf), PEEP_FILES(0xf1c0),
     PEEP_FILES(0xf1b8), PEEP_FILES(0xf1ba), PEEP_FILES(0xf1bb), PEEP_FILES(0xf1bc)
 };
-static unsigned int ev_water0_peep_file[] = { 0xf000f1a9, PEEP_HOLE_TEX, 0xf000f20d, EVENT_FILE_END };  /* the first is changed: see file_set */
+static unsigned int ev_water0_peep_file[] = { 0xf000f1a9, PEEP_HOLE_TEX, ANDREW_FILE(0), EVENT_FILE_END };  /* the first is changed: see file_set */
 /* what peep_room and peep_hole need to know, whose objects do not have the PeepWork */
 static int g_peep_floor = 0;
 static int g_peep_pos_no = 0;
@@ -345,7 +353,7 @@ static void peep_hole_init(sfObj *obj)
 static void peep_hole_exec(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case PEEP_OBJ_STEP_INIT:
         peep_hole_init(obj);
         obj->step++;
         break;
@@ -379,7 +387,7 @@ static void peep_room_init(sfObj *obj)
 static void peep_room_exec(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case PEEP_OBJ_STEP_INIT:
         peep_room_init(obj);
         obj->step++;
         break;
@@ -401,13 +409,13 @@ static int ev_water0_peep_init(sfObj *obj)
         pos_no = (short)obj->kind;
         evinst = EventObjEventinst(obj);
         switch (gamew.scene) {
-        case 3:
+        case SCENE_MZ03_MIDDLE_1F:
             floor = MZ_FLOOR_1F;
             break;
-        case 13:
+        case SCENE_MZ13_MIDDLE_2F:
             floor = MZ_FLOOR_2F;
             break;
-        case 23:
+        case SCENE_MZ23_MIDDLE_3F:
             floor = MZ_FLOOR_3F;
             break;
         }
@@ -449,7 +457,7 @@ static int ev_water0_peep_exec(sfObj *obj)
 {
     int rtv;
     PeepWork *wk;
-    _EventInst *inst;
+    _EventInst *inst;                           /* never read */
     sgVec4 player_pos;
 
     wk = (PeepWork *)obj->work_pt0;
@@ -457,12 +465,12 @@ static int ev_water0_peep_exec(sfObj *obj)
     if (wk) {
         inst = EventObjEventinst(obj);
         switch (obj->step) {
-        case 0:
+        case PEEP_STEP_BEGIN:
             GameCommonMapDrawOff();
-            PlayerGetPos(wk->pre_player_pos, 0);
+            PlayerGetPos(wk->pre_player_pos, PLAYER_HENRY);
             sgVectorCopy(player_pos, wk->pre_player_pos);
             player_pos[1] += METER(5.0f);
-            PlayerSetLocalPos(player_pos, 0);
+            PlayerSetLocalPos(player_pos, PLAYER_HENRY);
             GameWaterPeepingFlagOn();           /* the ladder's shadow goes too (ev_mz_ladder_shadow_exec) */
 
             wk->peep_room = sfObjAllocate();
@@ -478,13 +486,13 @@ static int ev_water0_peep_exec(sfObj *obj)
             obj->step++;
             break;
 
-        case 1:                                 /* the picture comes back in half a second */
+        case PEEP_STEP_LIGHT:                   /* the picture comes back in half a second */
             peep_cam_set(obj);
             sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS() * 2);
             obj->step++;
             break;
 
-        case 2:                                 /* Henry looks, until the player breaks off */
+        case PEEP_STEP_LOOK:                    /* Henry looks, until the player breaks off */
             peep_cam_handle(obj, 1);
             if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
                 sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS() * 2);
@@ -499,7 +507,7 @@ static int ev_water0_peep_exec(sfObj *obj)
             }
             break;
 
-        case 3:                                 /* until it is dark */
+        case PEEP_STEP_END:                     /* until it is dark */
             peep_cam_handle(obj, 0);
             if (sfFilterAutoFadeCheckEnd()) rtv = 1;
             break;
@@ -527,7 +535,7 @@ static int ev_water0_peep_end(sfObj *obj)
     if (wk) {
         sfFilterAutoFadeSetCurrent(0x80);
         GameCommonMapDrawOn();
-        PlayerSetLocalPos(wk->pre_player_pos, 0);
+        PlayerSetLocalPos(wk->pre_player_pos, PLAYER_HENRY);
         EnemyEventHappen(ENEMY_EVENT_PEEP_END); /* the enemies of the cell remove themselves */
         if (ev_water0_peep_andrew_trg(obj)) ev_water0_andrew_end();
         EileenEventMZPeepStandEnd();
@@ -552,9 +560,10 @@ _EventDriver ev_water0_ghost_appear = { 3097, 0, 0, ev_water0_ghost_appear_exec 
 
 /* ---------------------------------------------------------------- 225: the lock with numbers in scene 38
 
-   0302 opens it. The event starts only when the plate of surveillance, which hangs there, has been taken (event flag 735). Without light in the scene
-   there is only a message. With light the game stands still: the picture goes dark, then pausefunc_ev_panel_main runs in its place until it sets
-   is_panel_func_end. The building world has the same lock with other numbers (ev_building0_etc.c). What was pressed is kept by ev_panel.c. */
+   0302 opens it. The event starts only when the plate of surveillance, which hangs there, has been taken
+   (EVENT_PLATE_OF_SURVEILLANCE_TAKEN). Without light in the scene there is only a message. With light the game stands still: the picture goes dark,
+   then pausefunc_ev_panel_main runs in its place until it sets is_panel_func_end. The building world has the same lock with other numbers
+   (ev_building0_etc.c). What was pressed is kept by ev_panel.c. */
 
 #define PANEL_FILE 0xf007f1c8                   /* its picture */
 #define SE_PANEL_BUTTON 50603
@@ -575,6 +584,10 @@ typedef struct {
     unsigned char wait;                         /* 226 frames in PANEL_STEP_RESULT */
 } EvPanelWork;                                  /* 0x228 bytes */
 enum { PANEL_STEP_BEGIN, PANEL_STEP_FADE_IN, PANEL_STEP_MAIN, PANEL_STEP_RESULT, PANEL_STEP_END = 100 };
+#define PASSWORD_STEP_BEGIN 0                   /* sfObj.step of the event around the panel */
+#define PASSWORD_STEP_FADE_OUT 1
+#define PASSWORD_STEP_PANEL 2
+#define PASSWORD_STEP_FADE_IN 3
 
 static EvPanelButton button_atari[PANEL_KEY_MAX] = {            /* "atari": where a button can be hit */
     { 250.0f, 247.0f, 18.0f, 18.0f }, { 227.0f, 224.0f, 18.0f, 18.0f }, { 250.0f, 224.0f, 18.0f, 18.0f }, { 273.0f, 224.0f, 18.0f, 18.0f },
@@ -750,7 +763,7 @@ static void pausefunc_ev_panel_draw(void)
             if (buf[i] == -1) continue;
             val = buf[i];
             if (val >= 0 && val <= 9) mes_id = val + MES_DIGIT_0;
-            else if (val == 10) mes_id = MES_KEY_STAR;                    /* this and the next are never reached: there are ten buttons */
+            else if (val == 10) mes_id = MES_KEY_STAR;                    /* this and the next are never reached: these two cannot be pressed */
             else if (val == 11) mes_id = MES_KEY_SHARP;
             else mes_id = -1;
             if (mes_id != -1) MessagePut(MES_PACK_COMMON, mes_id, 192 + i * 20, 384);
@@ -804,8 +817,8 @@ static void pausefunc_ev_panel_main(void)
         }
 
         f_rtv = ev_panel_exec(&wk->panel);
-        if (f_rtv) {                            /* 1: four figures are there; -1: the player breaks off */
-            if (f_rtv == 1) {
+        if (f_rtv != PANEL_GOES_ON) {
+            if (f_rtv == PANEL_FULL) {          /* four figures; otherwise the player breaks off */
                 if (ev_panel_check_answer(&wk->panel, (char *)answer)) {
                     sfSeCallEx(SE_PANEL_RIGHT, 1.0f, 0.0f, 0, 1);
                     wk->is_panel_ok = 1;
@@ -855,7 +868,7 @@ static int ev_water0_password_init(sfObj *obj)
     _EventInst *inst;
 
     inst = EventObjEventinst(obj);
-    if (!GameWaterIsBright(38)) {
+    if (!GameWaterIsBright(SCENE_MZ38_CELLAR_LOCK)) {
         EventInstSetExecFunc(inst, ev_water0_password_dark_exec);
         EventInstSetDrawFunc(inst, ev_water0_password_dark_draw);
         EventInstSetEndFunc(inst, ev_water0_password_dark_end);
@@ -873,11 +886,11 @@ static int ev_water0_password_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case PASSWORD_STEP_BEGIN:
         sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
         obj->step++;
     /* fall through */
-    case 1:                                     /* when it is dark the game stops and the lock takes over */
+    case PASSWORD_STEP_FADE_OUT:                /* when it is dark the game stops and the lock takes over */
         if (sfFilterAutoFadeCheckEnd()) {
             obj->step++;
             EventPauseSet();
@@ -885,7 +898,7 @@ static int ev_water0_password_exec(sfObj *obj)
         }
         break;
 
-    case 2:                                     /* the lock is done: right, it stays dark for the next scene; wrong, the picture comes back */
+    case PASSWORD_STEP_PANEL:                   /* the lock is done: right, it stays dark for the next scene; wrong, the picture comes back */
         if (ev_panel_work.is_panel_func_end) {
             EventPauseReset();
             if (!ev_panel_work.is_panel_ok) {
@@ -897,7 +910,7 @@ static int ev_water0_password_exec(sfObj *obj)
         }
         break;
 
-    case 3:
+    case PASSWORD_STEP_FADE_IN:
         if (sfFilterAutoFadeCheckEnd()) rtv = 1;
         break;
     }
@@ -915,7 +928,7 @@ static int ev_water0_password_end()
 
     if (wk->is_panel_ok) {
         EVENT_FLAG_ON(EVENT_MZ_LOCK_SOLVED);
-        GameSetNextSceneDoor(39, 12);
+        GameSetNextSceneDoor(SCENE_MZ39_CELLAR_LAST, 12);
         DoorSeCallOpenInstantly(DOOR_MAT_STEEL);
         DoorSeCallCloseReserve(DOOR_MAT_STEEL);
     } else {

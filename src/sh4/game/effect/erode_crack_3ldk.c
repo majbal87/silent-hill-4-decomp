@@ -452,7 +452,7 @@ static void make_data_ErodeCrack_MeatCore(ErodeCrack_MeatCore *MeatCoreAry, Erod
         MeatCoreAry[MeatNo].TexRotNo = rand() % 4;
         MeatCoreAry[MeatNo].UseLineVtNoFloat = 1.9f + 0.7f * sgMathRandF();
 
-        /* both branches are the same */
+        /* both branches are the same: for the two upper corners and the two lower ones */
         for (VtNo = 0, pTexQ = MeatCoreAry[MeatNo].VtTexQAry; VtNo < 4; VtNo++, pTexQ++) {
             switch (VtNo) {
             case 0:
@@ -855,7 +855,7 @@ static void renewal_calc_ErodeCrack_MeatCore(ErodeCrack_MeatCore *MeatCoreAry, E
     }
 }
 
-/* Every pixel drawn from now on is marked in the stencil buffer: the second copy of the lines. PC only, like the next function. */
+/* Every pixel drawn from now on is marked in the stencil buffer: the second copy of the lines. Not in the PS2 prototype, like the next function. */
 // PC 0x0042e400
 static void StencilCount(void)
 {
@@ -1035,19 +1035,19 @@ int mk_packet_of_one_meat_core(ErodeCrack_MeatCore *pMeatCore, unsigned char *Vt
         default:
             ;
             /* fall through */
-        case 0:
+        case 0:                                 /* the left upper corner of the picture */
             fs = 1.0f / 62.0f;
             ft = 1.0f / 62.0f;
             break;
-        case 1:
+        case 1:                                 /* right upper */
             fs = 63.0f / 62.0f;
             ft = 1.0f / 62.0f;
             break;
-        case 2:
+        case 2:                                 /* left lower */
             fs = 1.0f / 62.0f;
             ft = 63.0f / 62.0f;
             break;
-        case 3:
+        case 3:                                 /* right lower */
             fs = 63.0f / 62.0f;
             ft = 63.0f / 62.0f;
             break;

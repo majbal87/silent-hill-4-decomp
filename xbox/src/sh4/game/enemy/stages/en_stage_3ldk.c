@@ -1,0 +1,9 @@
+/* sh4/game/enemy/stages/en_stage_3ldk.c: room 302, Henry's flat, in answer to the questions of en_stage.c (what each one means stands
+   there): an enemy may be anywhere, and none of the textures that only some scenes need is used. */
+#define NO_PC_FLOATS                    /* XBOX: no set of the three numbers of sh4.h is left for this file in the Xbox program, between the
+                                           variables of en_scratch.c and of en_stage_building.c: the files there that have them fill the sets
+                                           the program has */
+#include "enemy.h"
+
+int EnemyStage3ldkCheckInMovableRangeInScene(float *pos, int scene) { return 1; }
+int EnemyStage3ldkCheckUseTexInScene(int texid, int scene) { return 0; }

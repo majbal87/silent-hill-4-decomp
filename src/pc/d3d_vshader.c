@@ -93,7 +93,7 @@ void shaderSetScreen(float w, float h)
     IDirect3DDevice8_SetVertexShaderConstant(d3d_device, 3, offset, 1);
 }
 
-/* Chooses a vertex shader by its number, digits in hexadecimal:
+/* Chooses a vertex shader by its number, VS_... or SKIN_SHADER in pc_d3d.h. Its digits in hexadecimal:
    1000000n  flat drawing: vs_2d[n], n 0 to 3, the same as PC_SPACE_... in sf_2d.h
    20000abc  rooms: a lights with a direction (0 to 3), b point lights (0 to 4), c how light and color are mixed (0 to 5, see shaders/vs_room.h)
    20001000  rooms without light: the first of vs_room
@@ -109,28 +109,28 @@ int shaderSetVertex(DWORD id)
     DWORD b, n;
 
     switch (id >> 28) {
-    case 1:
-        if (id == 0x10000000) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[0].handle);
-        else if (id == 0x10000001) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[1].handle);
-        else if (id == 0x10000002) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[2].handle);
-        else if (id == 0x10000003) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[3].handle);
+    case VS_2D >> 28:
+        if (id == VS_2D) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[0].handle);
+        else if (id == VS_2D_RAW) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[1].handle);
+        else if (id == VS_2D_W) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[2].handle);
+        else if (id == VS_2D_CONST) IDirect3DDevice8_SetVertexShader(d3d_device, vs_2d[3].handle);
         break;
-    case 2:
+    case VS_ROOM >> 28:
         if (id & 0xf000) IDirect3DDevice8_SetVertexShader(d3d_device, vs_room[0].handle);
         else IDirect3DDevice8_SetVertexShader(d3d_device, vs_room[1 + (((id >> 8) & 0xf) * 5 + ((id >> 4) & 0xf)) * 6 + (id & 0xf)].handle);
         break;
-    case 3:
+    case VS_SKIN >> 28:
         b = (id >> 4) & 0xf;
         n = id & 0xf;
         switch ((id >> 8) & 0xf) {
-        case 0: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin0[b - 1].handle); break;
-        case 1: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin1[(b - 1) * 5 + n].handle); break;
-        case 2: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin2[(b - 1) * 5 + n].handle); break;
-        case 3: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin3[(b - 1) * 5 + n].handle); break;
-        case 4: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin4[(b - 1) * 5 + n].handle); break;
+        case SHADING_NONE: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin0[b - 1].handle); break;
+        case SHADING_LIT: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin1[(b - 1) * 5 + n].handle); break;
+        case SHADING_PHONG: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin2[(b - 1) * 5 + n].handle); break;
+        case SHADING_BLINN: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin3[(b - 1) * 5 + n].handle); break;
+        case SKIN_EILEEN_CURSE: IDirect3DDevice8_SetVertexShader(d3d_device, vs_skin4[(b - 1) * 5 + n].handle); break;
         }
         break;
-    case 4:
+    case VS_SHADOW >> 28:
         IDirect3DDevice8_SetVertexShader(d3d_device, vs_shadow.handle);
         break;
     }

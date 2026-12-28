@@ -27,7 +27,7 @@ static __inline float sgLightSpreadAngle(sgLight *light) { return light->spot_co
     light_hold[no].vacancy = 0; \
     light_hold[no].render_id[0] = -1; \
     light_hold[no].render_id[1] = -1; \
-    light_hold[no].type = 0
+    light_hold[no].type = SG_LIGHT_NONE
 
 // PC 0x0042a170
 static int LightHoldGet(void)

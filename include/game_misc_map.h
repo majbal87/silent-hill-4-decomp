@@ -21,6 +21,48 @@ typedef enum {
     MAP_ID_IE_1F, MAP_ID_IE_2F, MAP_ID_IE_3F, MAP_ID_HS_B1, MAP_ID_HS_1F, MAP_ID_HS_2F, MAP_ID_CM_1F, MAP_ID_CM_2F, MAP_ID_CM_3F,
     MAX_MAP_ID_NUM
 } MapId;
+/* the same floors as numbers inside their stage, from the lowest: the stage's first MapId plus this gives the map. The other four of the water
+   prison are MZ_FLOOR_B1 to MZ_FLOOR_3F in gamemain.h */
+#define MAP_FLOOR_NONE (-1)
+#define SB_FLOOR_B3 0
+#define SB_FLOOR_B2 1
+#define SB_FLOOR_B1 2
+#define SB_FLOOR_B0 3
+#define MZ_FLOOR_B2 0
+#define MZ_FLOOR_RF 5                           /* the roof */
+#define BD_FLOOR_B8  0
+#define BD_FLOOR_B7  1
+#define BD_FLOOR_B6  2
+#define BD_FLOOR_B5  3
+#define BD_FLOOR_B4  4
+#define BD_FLOOR_B3  5
+#define BD_FLOOR_B2  6
+#define BD_FLOOR_B1  7
+#define BD_FLOOR_1F  8
+#define BD_FLOOR_2F  9
+#define BD_FLOOR_3F  10
+#define BD_FLOOR_4F  11
+#define BD_FLOOR_5F  12
+#define BD_FLOOR_6F  13
+#define BD_FLOOR_7F  14
+#define BD_FLOOR_8F  15
+#define BD_FLOOR_9F  16
+#define BD_FLOOR_10F 17
+#define BD_FLOOR_11F 18
+#define BD_FLOOR_12F 19
+#define BD_FLOOR_13F 20
+#define BD_FLOOR_14F 21
+#define BD_FLOOR_15F 22
+#define IE_FLOOR_1F 0
+#define IE_FLOOR_2F 1
+#define IE_FLOOR_3F 2
+#define HS_FLOOR_B1 0
+#define HS_FLOOR_1F 1
+#define HS_FLOOR_2F 2
+#define CM_FLOOR_1F 0
+#define CM_FLOOR_2F 1
+#define CM_FLOOR_3F 2
+
 typedef struct { int file_id, arc_id, image_no, clut_no; } MapTexture;
 typedef struct { MapTexture arc; } MapData;
 typedef struct { const MapData *table; MapId start_id; int map_num; } MapInfo;
@@ -49,7 +91,7 @@ int miscMapDataGetFloorNo_bd(int scene, float *local_pos);
 int miscMapDataGetFloorNo_ie(int scene, float *pos);
 int miscMapDataGetFloorNo_hs(int scene, float *pos);
 int miscMapDataGetFloorNo_cm(int scene, float *pos);
-int miscMapDataSceneToFloor(int stage, int scene, float *pos);                  /* -1: none */
+int miscMapDataSceneToFloor(int stage, int scene, float *pos);                  /* MAP_FLOOR_NONE: none */
 MapId miscMapDataGetMapIDStageFloor(int stage, int floor);
 MapId miscMapDataGetMapIDStageScene(int stage, int scene, float *pos);
 MapId miscMapDataGetNextMapID(int stage, MapId cur_map);
@@ -65,6 +107,7 @@ void miscMapDataDrawFloorNo(int stage, int floor);
 /* ---------------------------------------------------------------- misc_map.c */
 
 /* `kind` of miscMapDoorSetHistory */
+#define DOOR_HISTORY_TOUCHED 0                  /* he has only tried it; nobody passes this */
 enum { DOOR_HISTORY_PASSED = 1, DOOR_HISTORY_LOCKED, DOOR_HISTORY_UNLOCKED, DOOR_HISTORY_BLOCKED };
 void miscMapRecordBdElevator(void);             /* after the first ride of the elevator in the building world */
 void miscMapDoorSetHistory(int stage, int door_no, int kind);   /* what happened to a door; from this follows its mark */
@@ -72,7 +115,7 @@ void miscMapFlagDataCopyToSave(void *adr);
 void miscMapFlagDataCopyFromLoad(void *adr);
 void miscMapWarmInit(void);
 void miscMapStepInit(void);
-int miscMapMain(void);                          /* one frame of the screen. 0: open, 2: on to the memos (never on the PC), 3: closed */
+int miscMapMain(void);                          /* one frame of the screen. MAP_MEMO_... in game_misc.h */
 void miscMapMzPeepRec(int scene);               /* Henry peeps into this cell from the middle room */
 void miscMapRecordPlayerPosForceInit(void);
 void miscMapForceRecordPlayerPos(void);

@@ -14,11 +14,12 @@
 #include "sg_terender.h"
 #include "sys_sound.h"
 
-int pcDrawBeltRequest = 0;                          /* PC only. 1: the letterbox bars are to be drawn in this frame although no demo asks for them */
+int pcDrawBeltRequest = 0;                          /* not in the PS2 prototype. 1: the letterbox bars are to be drawn in this frame
+                                                       although no demo asks for them */
 static MzStageRotInfo water_stage_rot_info = { 0 };     /* how the floors of the water prison are turned */
-int pcAfterShadowRender = 0;                        /* PC only. 1 while the things are drawn that come after the shadows */
-unsigned char pcNoEffects = 0;                      /* PC only. 1 would leave out candle flames, blood pools, blood on the floor, the curse on
-                                                       Eileen's skin, two refrigerators and a lift's door; nothing sets it */
+int pcAfterShadowRender = 0;                        /* not in the PS2 prototype. 1 while the things are drawn that come after the shadows */
+unsigned char pcNoEffects = 0;                      /* not in the PS2 prototype. 1 would leave out candle flames, blood pools, blood on the floor,
+                                                       the curse on Eileen's skin, two refrigerators and a lift's door; nothing sets it */
 _GAME_WORK gamew;
 
 static void GameExecPreObjExec(void);
@@ -50,7 +51,15 @@ static void GameOver(void);
    what one can see through. A demo has no stage steps, and runs only its own objects and those that always run. In a pause a still of the last frame
    is shown (sys/env/raster.c). */
 
+/* the steps of GameMain: places in game_func. The last one, the 0 behind them, goes back to StepGame (common/step.c) */
+#define GAME_FUNC_PLAY 1
+#define GAME_FUNC_OVER 2
 static void (*game_func[])(void) = { GameStart, GamePlay, GameOver, 0 };
+/* the steps of GameOver */
+#define GAME_OVER_STEP_INIT   0
+#define GAME_OVER_STEP_SHOW   1                 /* "game over"; then back to the title */
+#define GAME_OVER_STEP_RESULT 2
+#define GAME_OVER_STEP_SAVE   3                 /* then back to the title */
 static void (*game_play_flow[])(void) = {
     GameCameraExecute, GameStageExecute, GameCommonMapDraw, GameExecPreObjExec, GamePlayObjsExecute, GameExecPostObjExec, GamePadVibeDrive,
     GameExecPreObjRender, GamePlayObjsRender, GameExecPostObjRender, GameExecPreShadowRender, GameObjRenderCharactersShadow,
@@ -89,7 +98,7 @@ void GameWorkInitWarm(void)
     _GAME_WORK *w = &gamew;
     if (w->warm_memory_top) sfMemoryStackFree(w->warm_memory_top);
     sgQzero(w->init_at_warm, GAME_WORK_SIZE(init_at_warm, work_end));
-    w->level = 2;
+    w->level = ACTION_LEVEL_NORMAL;
     w->warm_memory_top = sfMemoryStackAlloc(0);
 }
 
@@ -325,7 +334,7 @@ static void GameDemoPost3DRender(void)
 static void GameStart(void)
 {
     GameInit();
-    sfStepSet(1);
+    sfStepSet(GAME_FUNC_PLAY);
     SoftResetEnable();
 }
 
@@ -370,7 +379,7 @@ static void GamePlay(void)
     }
 
     if (gamew.game_in_action) gamew.play_time++;        /* set by a scene and by a demo: loading and pauses do not count */
-    if (gamew.gameover_ok) sfStepSet(2);        /* GameOver: the stage has ended for good */
+    if (gamew.gameover_ok) sfStepSet(GAME_FUNC_OVER);           /* the stage has ended for good */
     Peep3ldkExec();
     if (gamew.game_mode == GAME_MODE_PLAY || gamew.game_mode == GAME_MODE_DEMO) Player3ldkRecoverLife();
 }
@@ -381,7 +390,7 @@ static void GameOver(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case GAME_OVER_STEP_INIT:
         sfSdStopAll();
         GameWorkInitScene();
         {
@@ -393,7 +402,7 @@ static void GameOver(void)
         sfStepUp();
         if (gamew.game_complete) sfStepUp();    /* past the "game over" */
         break;
-    case 1:                                     /* "game over"; then back to the title */
+    case GAME_OVER_STEP_SHOW:
         if (miscGameOver()) {
             GameQuit();
             sfStepPop();
@@ -401,10 +410,10 @@ static void GameOver(void)
             return;
         }
         break;
-    case 2:                                     /* the results */
+    case GAME_OVER_STEP_RESULT:
         if (miscResult()) sfStepUp();
         break;
-    case 3:                                     /* saving; then back to the title */
+    case GAME_OVER_STEP_SAVE:
         if (ev3ldkSaveExecEnding()) {
             GameQuit();
             sfStepPop();

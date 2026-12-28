@@ -107,7 +107,7 @@ static int ev_pasthome_cm24_to_3ldk_end(sfObj *obj)
 {
     sgVec4 pos = { 500.0f, -10.426f, 700.0f, 0.0f };
 
-    GameSetNextStage(GAME_STAGE_3LDK, 1);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL00_LIVING_ROOM);
     PlayerSetNextStartPos(pos, 3.14f);
     if (EVENT_FLAG_CHECK(EVENT_CM21_DEMO_OVER) && !EVENT_FLAG_CHECK(EVENT_FRONT_DOOR_OPEN)) EileenDelete();
     else EileenSetAlone();
@@ -187,12 +187,12 @@ enum {                                          /* sfObj.step */
 /* "Oh, shut the hell up! You can't blame it all on me!" "I told you we shouldn't have a baby, didn't I?!" "Anyway, let's get outta here... I can't
    stand it anymore..." "Stupid little crybaby..." "If that super hears him, we're in trouble. There's something about that guy..." "I just don't
    like the look of him..." "Hurry up -- get packed!" */
-static _SubtitleMessageData ev_204_mes[] = { { 11, 165, 4.0f }, { -2, -1 } };
-static _SubtitleMessageData ev_205_mes[] = { { 11, 166, 3.5f }, { -2, -1 } };
-static _SubtitleMessageData ev_206_mes[] = { { 11, 167, 4.0f }, { -2, -1 } };
-static _SubtitleMessageData ev_207_mes[] = { { 11, 168, 2.0f }, { -2, -1 } };
-static _SubtitleMessageData ev_208_mes[] = { { 11, 169, 5.0f }, { 11, 170, 2.5f }, { -2, -1 } };
-static _SubtitleMessageData ev_209_mes[] = { { 11, 171, 2.7f }, { -2, -1 } };
+static _SubtitleMessageData ev_204_mes[] = { { MES_PACK_PAST_HOME, 165, 4.0f }, { -2, -1 } };
+static _SubtitleMessageData ev_205_mes[] = { { MES_PACK_PAST_HOME, 166, 3.5f }, { -2, -1 } };
+static _SubtitleMessageData ev_206_mes[] = { { MES_PACK_PAST_HOME, 167, 4.0f }, { -2, -1 } };
+static _SubtitleMessageData ev_207_mes[] = { { MES_PACK_PAST_HOME, 168, 2.0f }, { -2, -1 } };
+static _SubtitleMessageData ev_208_mes[] = { { MES_PACK_PAST_HOME, 169, 5.0f }, { MES_PACK_PAST_HOME, 170, 2.5f }, { -2, -1 } };
+static _SubtitleMessageData ev_209_mes[] = { { MES_PACK_PAST_HOME, 171, 2.7f }, { -2, -1 } };
 /* by sfObj.kind. Kinds 0 and 3 hang in scene 2, 1 in scene 10, 2 in scene 4, 4 in scene 5, 5 in scene 6 */
 static FatherData father_data[FATHER_MAX] = {
     { PAST_FILE(0xf1, 5), PAST_FILE(0xf1, 6), { 220.0f, -180.0f, -202.07324f, 0.0f },
@@ -275,10 +275,10 @@ int ev_pasthome_cm_father_exec(sfObj *obj)
         wk->draw_flag = 1;
         wk->counter += sfSysEnvSPF();
         if (wk->counter > 10.0f) {
-            wk->slot = sfSePosCallEx(FATHER_SE, 1.1f, fd->pos, 0, 0, METER(20.0f), 1);
+            wk->slot = sfSePosCallEx(FATHER_SE, 1.1f, fd->pos, 0, 0, SE_RANGE, 1);
             wk->counter = 0.0f;
         }
-        if (wk->slot != -1) sfSePosChangeEx(FATHER_SE, 1.0f, fd->pos, 0, 0, METER(20.0f), wk->slot);
+        if (wk->slot != -1) sfSePosChangeEx(FATHER_SE, 1.0f, fd->pos, 0, 0, SE_RANGE, wk->slot);
         break;
     case FATHER_STEP_TOUCHED:                   /* set by ev_pasthome_cm_father_touch_end */
         if (fd->se_id) StreamReady(fd->se_id, SD_TRACK_AUTO);
@@ -743,7 +743,7 @@ int ev_pasthome_cm24_wm_end(sfObj *obj)
 #define EVENT_CM_CHILD_HEARD 1134               /* event 203 has run once */
 
 /* "Dad... Dad... Where's Dad...?" "Dad... I can't see your face..." */
-static _SubtitleMessageData ev_203_mes[] = { { 11, 161, 6.0f }, { 11, 162, 4.0f }, { -2, -1 } };
+static _SubtitleMessageData ev_203_mes[] = { { MES_PACK_PAST_HOME, 161, 6.0f }, { MES_PACK_PAST_HOME, 162, 4.0f }, { -2, -1 } };
 static int f_Childscry;                         /* 1: the voice with its words, 0: CHILDSCRY_BGM */
 #define CHILDSCRY_STREAM 0x7631
 #define CHILDSCRY_BGM 0x4e8f                    /* what it sounds like is not known */
@@ -799,6 +799,9 @@ static int ev_psthome0_203_end(sfObj *obj)
     return 1;
 }
 
+#define RINGING_STEP_BEGIN 0
+#define RINGING_STEP_RINGS 1
+
 /* A telephone rings somewhere, in nearly every scene of this world, from film 12 on. It never ends by itself. */
 // PC 0x004e63c0
 static int ev_psthome0_curse_ringing_exec(sfObj *obj)
@@ -806,14 +809,14 @@ static int ev_psthome0_curse_ringing_exec(sfObj *obj)
     static int slot_id;
 
     switch (obj->step) {
-    case 0:
+    case RINGING_STEP_BEGIN:                    /* until the film is over */
         slot_id = -1;
         if (EVENT_FLAG_CHECK(EVENT_CM_FILM_OVER)) {
             slot_id = sfSeCallEx(SE_PHONE_RINGS, 1.0f, 0.0f, 0, 1);
             obj->step++;
         }
         break;
-    case 1:
+    case RINGING_STEP_RINGS:
         sfSeChangeEx(SE_PHONE_RINGS, 1.0f, 0.0f, 0, slot_id);
         break;
     }

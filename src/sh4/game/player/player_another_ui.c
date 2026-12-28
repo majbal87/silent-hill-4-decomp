@@ -14,6 +14,8 @@
 #include "sys_sound.h"
 #include <string.h>
 
+#define SE_ITEM_USED 0xa476                     /* he takes something that heals */
+
 /* "It cannot be used here." */
 static _EventDriver message_cant_use_item = { 0, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgCommon_CantUse } };
 
@@ -336,7 +338,7 @@ PlayerUIWork *PlayerUISet(void)
 
     /* the floor of flesh in the hospital: he cannot run, and each step holds him back (hit_reduce, set to 20 by PlayerSESetFoot). While that is above
        4 he cannot turn either */
-    if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == 12) {
+    if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == SCENE_HS12_FLESH_FLOOR) {
         float thrs;
         ui_work.run = 0.0f;
         if (p->hit_reduce > 2.0f) thrs = 0.4f / (p->hit_reduce / 2.0f);
@@ -533,15 +535,15 @@ void PlayerUIItemORShoot(void)
                     } else if (item_id == ITEM_FIRST_AID_KIT) {
                         PlayerRecoverByAidKit(PLAYER_HENRY);
                     } else if (item_id == ITEM_HEALTH_DRINK) {
-                        if (GameGetGameLevel() <= 1) PlayerRecover(PLAYER_HENRY, 40.0f);
-                        else if (GameGetGameLevel() >= 3) PlayerRecover(PLAYER_HENRY, 22.0f);
+                        if (GameGetGameLevel() <= ACTION_LEVEL_EASY) PlayerRecover(PLAYER_HENRY, 40.0f);
+                        else if (GameGetGameLevel() >= ACTION_LEVEL_HARD) PlayerRecover(PLAYER_HENRY, 22.0f);
                         else PlayerRecover(PLAYER_HENRY, 28.0f);
                     } else {
                         PlayerRecover(PLAYER_HENRY, GameItemGetRecoveryValue(item_id));
                     }
                 }
                 miscItemmenuEraseItem(menu_id);
-                sfSeCallEx(0xa476, 1.0f, 0.0f, 0, 1);
+                sfSeCallEx(SE_ITEM_USED, 1.0f, 0.0f, 0, 1);
             }
             break;
 

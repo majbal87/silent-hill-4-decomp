@@ -8,7 +8,7 @@
 #include <d3d8.h>
 
 typedef struct {
-    int step;                                   /* 0 */
+    int step;                                   /* 0 EP071_STEP_... */
     sfObj *obj;                                 /* 4 the child */
     float alpha;                                /* 8 how much of him is still to be seen: 1 to 0 */
 } Ep071Work;
@@ -23,6 +23,13 @@ static void ep071_set_transparency(sfObj *obj);
 static void ep071_reset_transparency(sfObj *obj);
 static void DemoEventInitEp071(sfObj *obj);
 static void DemoEventExecEp071(sfObj *obj);
+
+/* the steps of DemoEventExecLS069 (sfObj.step), for 69 and 70 */
+#define LS069_STEP_INIT 0
+#define LS069_STEP_PLAY 1
+/* the steps of DemoEventExecEp071 */
+#define EP071_STEP_FIND_CHILD 0
+#define EP071_STEP_FADE       1                 /* after it he is gone, and nothing more is to do */
 
 sfObj *demo069_obj;                             /* the wheel of thorns, for 69 and 70 */
 static Ep071Work ep071wk;
@@ -39,12 +46,12 @@ static void DemoEventInitLS069(sfObj *obj) { DemoSetLightEffectPow(0); }
 static void DemoEventExecLS069(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case LS069_STEP_INIT:
         demo069_obj = ev_last0_ls02_toge_construct_for_demo();
         ev_last0_ls02_toge_init(demo069_obj);
         obj->step++;
         /* fall through */
-    case 1:
+    case LS069_STEP_PLAY:
         ev_last0_ls02_toge_exec(demo069_obj);
         if (DemoEventJustTime(530)) LastPoolSurface_Stop(1);
         if (DemoEventJustTime(1700)) LastPoolSurface_Start(1);
@@ -115,12 +122,12 @@ static void DemoEventExecEp071(sfObj *obj)
 
     wk = &ep071wk;
     switch (wk->step) {
-    case 0:
+    case EP071_STEP_FIND_CHILD:
         wk->obj = DemoGetsfObj(DEMO_CHARA_CHILD);
         if (!wk->obj) break;
         wk->step++;
         break;
-    case 1:
+    case EP071_STEP_FADE:
         demo_flame = (int)DemoGetCurrentTime();
         if (demo_flame >= 939) {
             GameObjEntryCharacter(wk->obj, 0);          /* gone */

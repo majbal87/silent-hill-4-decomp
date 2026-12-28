@@ -48,12 +48,18 @@ typedef enum {                              /* EnemyObjType: what it was placed 
     EN_BUZZ_TYPE_INCREASE,                  /* 2 hospital, scene 18: kept inside a box, does not land by itself; more of them appear (check_increase) */
     EN_BUZZ_TYPE_WAIT                       /* 3 forest, scene 19: waits on the floor, and takes off through whatever is above it */
 } EnemyBuzzType;
+/* its two models (en_modeldata.c), changed with the animation (EnemyBuzzAnimeSet); neither has to do with its type */
+#define EN_BUZZ_MODEL_SIT 0                 /* for the animations before EN_BUZZ_ANM_FLY */
+#define EN_BUZZ_MODEL_FLY 1
+/* EnemyBuzzWork.round_dir: how it falls. Added to the animations, of which there are two each */
+#define BUZZ_CANNOT_GET_UP 0                /* it lies there until it dies or the player leaves the scene */
+#define BUZZ_CAN_GET_UP    1                /* as long as it has health left */
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 target;                          /* 00 where it flies to; ToHold: the place on the wall. In the step DAMAGE: a rotation */
     sgVec4 wall_normal;                     /* 10 of the wall, floor or ceiling it sits on, or is about to sit down on */
     sgVec4 move_bk;                         /* 20 its speed, a second */
     float vertical_accel;                   /* 30 sgMathNoise1f's, for the height of `target` */
-    int round_dir;                          /* 34 how it falls: 0 or 1, added to the animations; with 1 it may get up again */
+    int round_dir;                          /* 34 BUZZ_CANNOT_GET_UP or BUZZ_CAN_GET_UP */
     float rotate;                           /* 38 how far it turns in a frame while it walks on a wall; sucking: to which side of the head it sits */
     float timer;                            /* 3c mostly seconds; each step uses these two for its own purpose */
     float timer2;                           /* 40 */

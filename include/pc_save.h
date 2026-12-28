@@ -10,7 +10,9 @@
 
 #define N_SAVES 30
 enum { SAVE_KIND_SYSTEM, SAVE_KIND_GAME };
-#define SAVE_FILE_VERSION 0x7ffff005                    /* the only one the game writes; ...3 and ...4 are read without looking at the sum */
+#define SAVE_FILE_VERSION      0x7ffff005               /* the only one the game writes */
+#define SAVE_FILE_VERSION_OLD  0x7ffff003               /* these two are read without looking at the sum */
+#define SAVE_FILE_VERSION_OLD2 0x7ffff004
 
 typedef struct {                                        /* the whole file */
     int version;                                        /* 00000 SAVE_FILE_VERSION */

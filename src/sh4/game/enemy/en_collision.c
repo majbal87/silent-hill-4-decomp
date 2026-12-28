@@ -20,6 +20,23 @@
 #define CHARA_PEOPLE       1
 #define CHARA_ENEMY_TARGET 2                /* the parts of enemies that can be damaged */
 
+/* What get_near_poly_data (a line) and ..._s (a ball) return. The first gives no EDGE */
+#define NEAR_POLY_NONE 0
+#define NEAR_POLY_FACE 1                    /* the line hits it; of a ball: it lies straight before the ball's middle */
+#define NEAR_POLY_EDGE 2                    /* it lies beside the middle: the ball only touches its edge */
+
+/* calc_repel_aabb and ..._obb: `f` has a bit for each axis on which the ball's middle lies outside the box ... */
+#define OUTSIDE_X 1
+#define OUTSIDE_Y 2
+#define OUTSIDE_Z 4
+/* ... but in the switch 3 and 4 change places, so that afterwards all below OUT_EDGE_XY are faces, and the others edges and corners */
+#define OUT_FACE_Z  3
+#define OUT_EDGE_XY 4
+
+/* EnemyClBackupBoneNumber: instead of the number of a bone */
+#define PART_BONE_ROOT (-1)                 /* the part hangs on the character's root, which EnemyObjGetCharaBone gives for any number below 0 */
+#define PART_BONE_NONE (-2)                 /* it hangs on no bone of this character: its parent is not changed */
+
 static void EnemyClPartTransferBonesParents(void *work);
 
 /* ---------------------------------------------------------------- what only this file knows */
@@ -77,7 +94,7 @@ typedef struct {
     sfAllocateList player_cld_part_list;    /* 628 */
     int player_only;                        /* 634 CHARA_... */
     int player_ignore;                      /* 638 1: CHARA_ALL leaves Henry and Cynthia out (EnemyClIgnorePlayer) */
-    int polygon_check_type;                 /* 63c EN_CL_POLY_..., 0: every polygon counts */
+    int polygon_check_type;                 /* 63c EN_CL_POLY_... */
     sgPolygon *lasthit_poly;                /* 640 see EnemyClGetLastHitPolygon */
     __declspec(align(16)) sgPlane lasthit_plane;    /* 650 */
 } EnemyCollisionWork;                       /* 0x660 bytes */
@@ -98,7 +115,7 @@ static __inline void vector_swap(float *a, float *b)
     t = a[0]; a[0] = b[0]; b[0] = t; t = a[1]; a[1] = b[1]; b[1] = t; t = a[2]; a[2] = b[2]; b[2] = t; t = a[3]; a[3] = b[3]; b[3] = t;
 }
 
-/* These two return 1 if a polygon counts in a test of this type (EN_CL_POLY_..., 0: all count). Of the materials only EXISTENCE is ever asked for, of
+/* These two return 1 if a polygon counts in a test of this type (EN_CL_POLY_...). Of the materials only EXISTENCE is ever asked for, of
    the slopes only FLOOR. MATCH: they must stand up here, before the functions with other numbers. */
 static __inline int check_polygon_material(int type, sgPolygon *pp)
 {
@@ -678,7 +695,7 @@ static void EnemyClPartTransferBonesParents(void *work)
     }
 }
 
-/* These two for a character that gets another body (EnemyObjCharaChange): the parts keep their bones by number. -1: the root, -2: none */
+/* These two for a character that gets another body (EnemyObjCharaChange): the parts keep their bones by number, or PART_BONE_... */
 // PC 0x004519a0
 void EnemyClBackupBoneNumber(sfObj *obj)
 {
@@ -703,12 +720,12 @@ void EnemyClBackupBoneNumber(sfObj *obj)
     *pn++ = nm;
     for (n = 0; n < nm; n++, pn++) {
         pp = sfCldObjectPart(&pec->cld, n);
-        *pn = -2;
+        *pn = PART_BONE_NONE;
         if (!pp) continue;
         parent = sfCldPartParent(pp);
         if (!parent) continue;
         if (parent == root) {
-            *pn = -1;
+            *pn = PART_BONE_ROOT;
             continue;
         }
         for (i = 0; i < m; i++) {
@@ -736,7 +753,7 @@ void EnemyClRestoreBoneNumber(sfObj *obj)
     nm = cl_min(pec->cld.n_parts, *pn);
     pn++;
     for (n = 0; n < nm; n++, pn++) {
-        if (*pn == -2) continue;
+        if (*pn == PART_BONE_NONE) continue;
         pcp = sfCldObjectPart(&pec->cld, n);
         if (!pcp) continue;
         sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, *pn));
@@ -1257,7 +1274,7 @@ static void collide_nearest_poly(EnClColis *pecc, int npolys, sgSphere *psp, flo
     if (pecc->htype == EN_CL_HTYPE_GRAZE) get_graze_push(pecc, psp);
 }
 
-/* Pushes a ball at pos out of one polygon and adds that to ppoly. Returns 0 if it touches none, 1 for a wall, 2 for a floor. */
+/* Pushes a ball at pos out of one polygon and adds that to ppoly. Returns EN_CL_REPEL_NOTHING, ..._WALL or ..._FLOOR. */
 // PC 0x00455df0
 static int hit_test_map(float *pos, float radius, float *move, sgPolygon **ppoly, int pcount)
 {
@@ -1266,7 +1283,7 @@ static int hit_test_map(float *pos, float radius, float *move, sgPolygon **ppoly
     int npolys, retv;
     EnClColis *ecc;
 
-    retv = 0;
+    retv = EN_CL_REPEL_NOTHING;
     ecc = en_cl_work.tmp_ecc;
     sphere = EnemyScratchAllocate(2);
     sgVectorCopy(sphere->center, pos);
@@ -1280,8 +1297,8 @@ static int hit_test_map(float *pos, float radius, float *move, sgPolygon **ppoly
             sgVector3Scale(vec, ecc->plane.abcd, ecc->push + 0.001f);
             sgVector3Add(pos, pos, vec);
             ppoly[pcount] = ecc->poly;
-            if (ecc->plane.abcd[1] < -COS45) retv = 2;
-            else retv = 1;
+            if (ecc->plane.abcd[1] < -COS45) retv = EN_CL_REPEL_FLOOR;
+            else retv = EN_CL_REPEL_WALL;
             break;
         }
     }
@@ -1289,7 +1306,7 @@ static int hit_test_map(float *pos, float radius, float *move, sgPolygon **ppoly
     return retv;
 }
 
-/* the same for an enemy; 0 for the types that go through walls */
+/* the same for an enemy; NOTHING for the types that go through walls */
 static int collide_map(EnemyCollision *pec, float *pos, float *move, sgPolygon **ppoly, int pcount)
 {
     sfCldPart *pp;
@@ -1297,7 +1314,7 @@ static int collide_map(EnemyCollision *pec, float *pos, float *move, sgPolygon *
     int r;
 
     pp = sfCldObjectPart(&pec->cld, pec->move_part_n);
-    if (!pp) return 1;
+    if (!pp) return EN_CL_REPEL_WALL;
     pcb = sfCldPartLocalBody(pp);
     switch (pec->type) {
     case EN_CL_TYPE_NORMAL:
@@ -1308,7 +1325,7 @@ static int collide_map(EnemyCollision *pec, float *pos, float *move, sgPolygon *
         r = hit_test_map(pos, pcb->sphere.radius, move, ppoly, pcount);
         break;
     default:
-        r = 0;
+        r = EN_CL_REPEL_NOTHING;
         break;
     }
     return r;
@@ -1338,10 +1355,10 @@ static void calc_repel(EnClColisChara *pecc, sgSphere *psp, sgSphere *pobj, floa
     sgVector3Scale(pecc->repel, tvec, (psp->radius + pobj->radius - len) * d * 0.5f);
 }
 
-/* A ball against a box. vec: how far its middle lies outside, for each axis (below 0: inside); t: the axis on which that is greatest. `f` has a bit
-   for each axis on which it lies outside: one bit is a face, two an edge, three a corner; with none the middle is in the box. horizontal: for the
-   types that are pushed only sideways. BUG (original): `f &= 2` keeps the bit of the height; probably it was to take it away. So an enemy whose
-   middle is above or below the box is pushed only up or down, hit_test_chara leaves that out, and it is not stopped at all. */
+/* A ball against a box. vec: how far its middle lies outside, for each axis (below 0: inside); t: the axis on which that is greatest. `f`:
+   OUTSIDE_...; one bit is a face, two an edge, three a corner; with none the middle is in the box. horizontal: for the types that are pushed only
+   sideways. BUG (original): `f &= OUTSIDE_Y` keeps the bit of the height; probably it was to take it away. So an enemy whose middle is above or
+   below the box is pushed only up or down, hit_test_chara leaves that out, and it is not stopped at all. */
 // PC 0x004529c0
 static void calc_repel_aabb(EnClColisChara *pecc, sgSphere *psp, sgAABB *paabb, int horizontal)
 {
@@ -1370,47 +1387,47 @@ static void calc_repel_aabb(EnClColisChara *pecc, sgSphere *psp, sgAABB *paabb, 
             t = i;
         }
     }
-    if (horizontal) f &= 2;
+    if (horizontal) f &= OUTSIDE_Y;
     r = psp->radius + 0.1f;
     switch (f) {
     case 0:                                 /* inside (or beside it, if horizontal): out through the nearest face */
         break;
-    case 1:
+    case OUTSIDE_X:
         t = 0;
         break;
-    case 2:
+    case OUTSIDE_Y:
         t = 1;
         break;
-    case 4:                                 /* 4 and 3 change places: afterwards f < 4 is a face, and all others are edges and corners */
+    case OUTSIDE_Z:
         t = 2;
-        f = 3;
+        f = OUT_FACE_Z;
         break;
-    case 3:
-        f = 4;
+    case OUTSIDE_X | OUTSIDE_Y:
+        f = OUT_EDGE_XY;
         d = sgMathSqrtF(sgSquareSum2(vec[0], vec[1]));
         d = (r - d) / d;
         vec[2] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 5:
+    case OUTSIDE_X | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum2(vec[0], vec[2]));
         d = (r - d) / d;
         vec[1] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 6:
+    case OUTSIDE_Y | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum2(vec[1], vec[2]));
         d = (r - d) / d;
         vec[0] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 7:
+    case OUTSIDE_X | OUTSIDE_Y | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum3(vec[0], vec[1], vec[2]));
         d = (r - d) / d;
         sgVector3Scale(vec, vec, d);
         break;
     }
-    if (f < 4) {
+    if (f < OUT_EDGE_XY) {
         pecc->htype = EN_CL_HTYPE_NORMAL;
         d = r - d;                          /* vec becomes the push; for edges and corners it is that already */
         sgVectorSet(vec, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -1468,42 +1485,42 @@ static void calc_repel_obb(EnClColisChara *pecc, sgSphere *psp, sgOBB *pobb, flo
     switch (f) {
     case 0:                                 /* inside: along the axis of the nearest face; for top and bottom see t == 1 below */
         break;
-    case 1:
+    case OUTSIDE_X:
         t = 0;
         break;
-    case 2:
+    case OUTSIDE_Y:
         t = 1;
         break;
-    case 4:                                 /* 4 and 3 change places: afterwards f < 4 is a face, and all others are edges and corners */
+    case OUTSIDE_Z:
         t = 2;
-        f = 3;
+        f = OUT_FACE_Z;
         break;
-    case 3:
-        f = 4;
+    case OUTSIDE_X | OUTSIDE_Y:
+        f = OUT_EDGE_XY;
         d = sgMathSqrtF(sgSquareSum2(vec[0], vec[1]));
         d = (r - d) / d;
         vec[2] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 5:
+    case OUTSIDE_X | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum2(vec[0], vec[2]));
         d = (r - d) / d;
         vec[1] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 6:
+    case OUTSIDE_Y | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum2(vec[1], vec[2]));
         d = (r - d) / d;
         vec[0] = 0.0f;
         sgVector3Scale(vec, vec, d);
         break;
-    case 7:
+    case OUTSIDE_X | OUTSIDE_Y | OUTSIDE_Z:
         d = sgMathSqrtF(sgSquareSum3(vec[0], vec[1], vec[2]));
         d = (r - d) / d;
         sgVector3Scale(vec, vec, d);
         break;
     }
-    if (f < 4) {
+    if (f < OUT_EDGE_XY) {
         pecc->htype = EN_CL_HTYPE_NORMAL;
         if (t == 1) {
             d = sgMathSqrtF(sgSquareSum2(vec[0], vec[2]));
@@ -1918,9 +1935,9 @@ static int collide_one_main(EnemyCollision *pec, float *pos, float *move)
     move_dist = sgMathSqrtF(tmove[0] * tmove[0] + (tmove[1] * tmove[1] + tmove[2] * tmove[2])) + pec->expand;
     ppoly = (sgPolygon **)(tpos + 8);
     count = 0;
-    while ((retv = collide_map(pec, tpos, tmove, ppoly, count)) != 0) {
+    while ((retv = collide_map(pec, tpos, tmove, ppoly, count)) != EN_CL_REPEL_NOTHING) {
         pec->result |= CLD_MAP;
-        if (retv == 2) pec->result |= CLD_FLOOR;
+        if (retv == EN_CL_REPEL_FLOOR) pec->result |= CLD_FLOOR;
         count++;
         if (count > 4) goto end;
         sgVector3Sub(tmove, tpos, pos);
@@ -2337,7 +2354,7 @@ static int get_near_poly_data(EnemyClHitResult *res, int npolys, sgLine *line, f
 
     if (!npolys) {
         en_cl_work.lasthit_poly = 0;
-        return 0;
+        return NEAR_POLY_NONE;
     }
     theta_mini -= EPSILON;
     theta_max += EPSILON;
@@ -2366,13 +2383,12 @@ static int get_near_poly_data(EnemyClHitResult *res, int npolys, sgLine *line, f
             }
         }
     }
-    if (res->type != EN_CL_RESULT_WALL) return 0;
+    if (res->type != EN_CL_RESULT_WALL) return NEAR_POLY_NONE;
     en_cl_work.lasthit_poly = res->u.poly;
-    return 1;
+    return NEAR_POLY_FACE;
 }
 
-/* The same for a ball and its middle. Returns 1 if the polygon lies straight before the middle, 2 if the ball only touches an edge of it. The second
-   counts only if there is none of the first. */
+/* The same for a ball and its middle. An edge counts only if no polygon lies straight before the middle. */
 // PC 0x00457110
 static int get_near_poly_data_s(EnemyClHitResult *res, int npolys, sgSphere *sphere, float *normal, float theta_mini, float theta_max)
 {
@@ -2385,7 +2401,7 @@ static int get_near_poly_data_s(EnemyClHitResult *res, int npolys, sgSphere *sph
 
     if (!npolys) {
         en_cl_work.lasthit_poly = 0;
-        return 0;
+        return NEAR_POLY_NONE;
     }
     theta_mini -= EPSILON;
     theta_max += EPSILON;
@@ -2428,10 +2444,10 @@ static int get_near_poly_data_s(EnemyClHitResult *res, int npolys, sgSphere *sph
             }
         }
     }
-    if (res->type != EN_CL_RESULT_WALL) return 0;
+    if (res->type != EN_CL_RESULT_WALL) return NEAR_POLY_NONE;
     en_cl_work.lasthit_poly = res->u.poly;
-    if (dist2 > 0.0f) return 2;
-    return 1;
+    if (dist2 > 0.0f) return NEAR_POLY_EDGE;
+    return NEAR_POLY_FACE;
 }
 
 /* what is under somebody who stands at pos turned by rot: along his own y axis, from `limit` above pos to `limit` below it */
@@ -3048,17 +3064,17 @@ static sgPolygon *EnemyClCheckJustWallOldType(float *pos, float range)
     }
     for (i = 0; i < 4; i++) {
         switch (i) {
-        case 0:
+        case 0:                             /* along z */
             line.start[2] = pos[2] - range;
             line.end[2] = pos[2] + range;
             break;
-        case 2:
+        case 2:                             /* along x */
             line.start[0] = pos[0] - range;
             line.end[0] = pos[0] + range;
             line.start[2] = pos[2];
             line.end[2] = pos[2];
             break;
-        default:
+        default:                            /* the line before, the other way round */
             vector_swap(line.start, line.end);
             break;
         }
@@ -3170,7 +3186,7 @@ static int exist_stairs(void)
         r = 0;
         break;
     case GAME_STAGE_PAST_HOME:
-        if (EnemyNowScene() == 12) r = 0;
+        if (EnemyNowScene() == SCENE_CM12_CORRIDOR) r = 0;
         break;
     }
     return r;
@@ -3288,7 +3304,7 @@ int EnemyClCheckStairs(float *pos, float *normal)
             }
         }
     }
-    en_cl_work.polygon_check_type = 0;
+    en_cl_work.polygon_check_type = EN_CL_POLY_ANY;
     EnemyClHitResultTmpDelete(cres);
     return r;
 }
@@ -3498,7 +3514,7 @@ void EnemyClFreeFall(sfObj *obj)
     tres->type = EN_CL_RESULT_NOTHING;
     en_cl_work.polygon_check_type = EN_CL_POLY_EXISTENCE;
     r = get_near_poly_data(tres, npolys, &line, sg_vector_unit_y, -1.0f, -0.08715574f);
-    en_cl_work.polygon_check_type = 0;
+    en_cl_work.polygon_check_type = EN_CL_POLY_ANY;
     if (r) sgVector3Sub(vec, tres->cp, pos);
     EnemyClHitResultTmpDelete(tres);
     EnemyClAddMoveDirect(obj, vec);
@@ -3559,9 +3575,9 @@ int EnemyClLanding(sfObj *obj, float size)
         npolys = sfMaphitTestLine(&line);
         r = get_near_poly_data(tres, npolys, &line, sg_vector_unit_y, -1.0f, -COS45);
     }
-    en_cl_work.polygon_check_type = 0;
+    en_cl_work.polygon_check_type = EN_CL_POLY_ANY;
     switch (r) {
-    case 1:                                 /* not 2, where the ball only touches the edge of a floor */
+    case NEAR_POLY_FACE:                    /* not EDGE, where the ball only touches the edge of a floor */
         sgVector3Sub(vec, pos, tres->cp);
         d = sgVector3Dot(vec, tres->normal);
         sgVector3Scale(vec, tres->normal, h - d);
@@ -3749,8 +3765,7 @@ float EnemyClGetTargetSpace(float *pos, float *normal, float width, float range)
     return dist;
 }
 
-/* Is the wall (or the floor) flat around that point, `width` in four directions? Returns -1 if there is no wall, 0 if it is not flat, 1 if it is flat
-   but nothing that one can hold on to (EnemyMapPolygonCanCatch), 2 if it is flat and one can. */
+/* Is the wall (or the floor) flat around that point, `width` in four directions? Returns an EN_CL_SPACE_... */
 // PC 0x00458f00
 int EnemyClCheckTargetSpace(float *pos, float *normal, float width, float range)
 {
@@ -3760,7 +3775,7 @@ int EnemyClCheckTargetSpace(float *pos, float *normal, float width, float range)
     sgVec4 rot;
     int c, r;
 
-    r = 0;
+    r = EN_CL_SPACE_NOT_FLAT;
     cres = EnemyClHitResultTmpNew();
     sgVector3Scale(vec, normal, range);
     sgVector3Add(pos2, pos, vec);
@@ -3772,7 +3787,7 @@ int EnemyClCheckTargetSpace(float *pos, float *normal, float width, float range)
     for (c = 0; c < 5; c++) {
         sgVector3Add(cpos, tpos, cvec);     /* first at the point itself, then around it */
         if (!EnemyClCheckHitOnlyWall(cres, tpos, cpos)) {
-            if (!c) r = -1;
+            if (!c) r = EN_CL_SPACE_NO_WALL;
             goto end;
         }
         if (!c) {
@@ -3785,15 +3800,15 @@ int EnemyClCheckTargetSpace(float *pos, float *normal, float width, float range)
         sgVector3Add(tpos, pos2, vv);
         sgQuatMulVector(vv, rot, vv);
     }
-    if (EnemyMapPolygonCanCatch(poly)) r = 2;
-    else r = 1;
+    if (EnemyMapPolygonCanCatch(poly)) r = EN_CL_SPACE_CAN_CATCH;
+    else r = EN_CL_SPACE_FLAT;
 end:
     EnemyClHitResultTmpDelete(cres);
     return r;
 }
 
 /* the way of a ball that the caller gives, not of the move part: pos goes by move, along walls (as collide_one_main). mode: EN_CL_POLY_...
-   0: no wall, 1: a wall, 2: a floor, 3: stuck */
+   Returns an EN_CL_REPEL_..., the highest number if it met more than one thing. */
 // PC 0x00459130
 int EnemyClCheckRepelWall(float *pos, float radius, float *move, int mode)
 {
@@ -3810,14 +3825,14 @@ int EnemyClCheckRepelWall(float *pos, float radius, float *move, int mode)
     sgVector3Add(tpos, pos, tmove);
     en_cl_work.polygon_check_type = mode;
     check_collide_line_with_type(tpos, pos);
-    retv = 0;
+    retv = EN_CL_REPEL_NOTHING;
     mcount = 0;
     do {
         count = 0;
-        while ((retvr = hit_test_map(tpos, radius, tmove, ppoly, count)) != 0) {
+        while ((retvr = hit_test_map(tpos, radius, tmove, ppoly, count)) != EN_CL_REPEL_NOTHING) {
             count++;
             if (count > 4) {
-                retv = 3;
+                retv = EN_CL_REPEL_STUCK;
                 goto end;
             }
             if (retvr > retv) retv = retvr;
@@ -3828,7 +3843,7 @@ int EnemyClCheckRepelWall(float *pos, float radius, float *move, int mode)
     } while (mcount < 2);
     sgVectorCopy(pos, tpos);
 end:
-    en_cl_work.polygon_check_type = 0;
+    en_cl_work.polygon_check_type = EN_CL_POLY_ANY;
     sgFree(0, en_cl_work.tmp_ecc2);
     sgFree(0, en_cl_work.tmp_ecc);
     EnemyScratchFree(3);
@@ -3843,7 +3858,7 @@ int EnemyClCheckRepelWallLine(float *pos, float *old_pos, int mode)
 
     en_cl_work.polygon_check_type = mode;
     retv = check_collide_line_with_type(pos, old_pos);
-    en_cl_work.polygon_check_type = 0;
+    en_cl_work.polygon_check_type = EN_CL_POLY_ANY;
     return retv;
 }
 

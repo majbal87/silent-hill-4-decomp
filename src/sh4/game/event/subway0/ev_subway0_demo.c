@@ -18,13 +18,16 @@ _EventDriver ev_subway0_sb01_008 = {
 };
 static unsigned int ev_subway0_sb01_009_file[] = { DEMO_FILE_HENRY, ARC(0x24e, 0), EVENT_FILE_END };
 _EventDriver ev_subway0_sb01_009 = {
-    9, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_subway0_sb01_009_file, { 2 }
+    9, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_subway0_sb01_009_file, { DEMO_SB01_CYNTHIA }
 };
 
 /* ---- 010, in scene 2, by the doors of the toilets: demo 3, then demo 4, in which a pool of blood appears */
 
 static unsigned int ev_subway0_sb02_010_file[] = { DEMO_FILE_HENRY, ARC(0x24e, 0), EVENT_FILE_END };
 static char blood_set;
+#define TWO_DEMOS_STEP_BEGIN 0                  /* sfObj.step */
+#define TWO_DEMOS_STEP_FIRST 1
+#define TWO_DEMOS_STEP_SECOND 2
 
 // PC 0x004edfc0
 static void ev_subway0_sb02_010_demo_bloodset(void)
@@ -39,13 +42,13 @@ static int ev_subway0_sb02_010_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case TWO_DEMOS_STEP_BEGIN:
         blood_set = 0;
         DemoModeEnter();
         sfObjSetThread(obj, GAME_THREAD_DEMO);
         obj->step++;
         break;
-    case 1:
+    case TWO_DEMOS_STEP_FIRST:
         if (DemoMain()) {
             DemoSet(4);
             sfFilterAutoFadeSetCurrent(0x80);
@@ -53,7 +56,7 @@ static int ev_subway0_sb02_010_exec(sfObj *obj)
         }
         DemoAutoFade();
         break;
-    case 2:
+    case TWO_DEMOS_STEP_SECOND:
         rtv = DemoMain();
         if (DemoIsAbleToFadeIn()) sfFilterAutoFadeSetTarget(0, (int)(128.0f / (float)sfSysEnvFPS() * 0.25f));
         if (DemoIsAbleToFadeOut(1.0f)) sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
@@ -73,8 +76,8 @@ static int ev_subway0_sb02_010_end(sfObj *obj)
 {
     sgVec4 ppos = { 410.0f, 0.0f, -1825.0f, 0.0f };
     ev_demo_end(obj);
-    PlayerSetLocalPos(ppos, 0);
-    PlayerSetAngleY(-1.57f, 0);
+    PlayerSetLocalPos(ppos, PLAYER_HENRY);
+    PlayerSetAngleY(-1.57f, PLAYER_HENRY);
     return 1;
 }
 _EventDriver ev_subway0_sb02_010 = {
@@ -90,6 +93,10 @@ typedef struct {
     int demo_id;                                /* f4 */
 } TrappedCynthiaWork;                           /* 0x100 bytes */
 #define CHARA_CYNTHIA 316                       /* her model of the game, as the demos number it; the other demos have 301 and 314 */
+#define TRAPPED_DEMO_FIRST 300                  /* her three demos */
+#define TRAPPED_DEMO_LAST 302
+#define TRAPPED_STEP_BEGIN 0                    /* sfObj.step */
+#define TRAPPED_STEP_DEMOS 1
 
 // PC 0x004ee170
 static int ev_subway0_sb09_015_init(sfObj *obj)
@@ -105,8 +112,8 @@ static int ev_subway0_sb09_015_exec(sfObj *obj)
     sgVec4 pos = { 597.0f, 0.0f, -2993.0f, 1.0f };
 
     switch (obj->step) {
-    case 0:
-        wk->demo_id = 300 + sgMathRandI() % 3;
+    case TRAPPED_STEP_BEGIN:
+        wk->demo_id = TRAPPED_DEMO_FIRST + sgMathRandI() % 3;
         DemoSet(wk->demo_id);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara, CHARA_CYNTHIA);
@@ -121,10 +128,10 @@ static int ev_subway0_sb09_015_exec(sfObj *obj)
         }
         obj->step++;
         break;
-    case 1:
+    case TRAPPED_STEP_DEMOS:
         if (DemoMain()) {
             wk->demo_id += 1 + sgMathRandI() % 2;
-            if (wk->demo_id > 302) wk->demo_id -= 3;
+            if (wk->demo_id > TRAPPED_DEMO_LAST) wk->demo_id -= 3;
             DemoSet(wk->demo_id);
             DemoSetHalfDemo(1);
             DemoCharacterAddHalfDemo(&wk->chara, CHARA_CYNTHIA);
@@ -164,7 +171,7 @@ static int ev_subway0_sb09_015_end(sfObj *obj)
     return 1;
 }
 _EventDriver ev_subway0_sb09_015 = {
-    15, ev_demo_trgchk, ev_subway0_sb09_015_init, ev_subway0_sb09_015_exec, ev_subway0_sb09_015_draw, ev_subway0_sb09_015_end, 0, { 300 }
+    15, ev_demo_trgchk, ev_subway0_sb09_015_init, ev_subway0_sb09_015_exec, ev_subway0_sb09_015_draw, ev_subway0_sb09_015_end, 0, { TRAPPED_DEMO_FIRST }
 };
 
 // PC 0x004ee3f0
@@ -178,7 +185,7 @@ _EventDriver ev_subway0_sb10_2226 = {
 // PC 0x004ee400
 static int ev_subway0_sb24_017_end(sfObj *obj)
 {
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     EnemyManageStageEnemyDestroy(GAME_STAGE_SUBWAY);
     return ev_demo_end(obj);
 }
@@ -207,7 +214,7 @@ static int ev_subway0_sb20_172_exec(sfObj *obj)
     if (wk) {
         if (sfFilterAutoFadeCheckFadeMax() == 1) {
             if (!wk->is_eileen_stand_ok) {
-                if (EileenExistence() == 1) EileenEventSBStandStart();
+                if (EileenExistence() == EILEEN_IS_HERE) EileenEventSBStandStart();
                 wk->is_eileen_stand_ok = 1;
             }
         }
@@ -219,8 +226,8 @@ static int ev_subway0_sb20_172_exec(sfObj *obj)
 static int ev_subway0_sb20_172_end(sfObj *obj)
 {
     sgVec4 pos0 = { 472.0f, 0.0f, 513.0f, 0.0f };
-    PlayerSetLocalPos(pos0, 0);
-    PlayerSetAngleY(-0.8f, 0);
+    PlayerSetLocalPos(pos0, PLAYER_HENRY);
+    PlayerSetAngleY(-0.8f, PLAYER_HENRY);
     EileenEventSBStandEnd();
     return ev_demo_end(obj);
 }
@@ -238,7 +245,7 @@ static int ev_sb10_046_destruct(sfObj *obj)
 {
     ev_demo_end(obj);
     EileenSetAlone();
-    GameSetNextSceneDoor(12, 31);
+    GameSetNextSceneDoor(SCENE_SB12_UNDER_LADDERS, 31);
     return 1;
 }
 _EventDriver ev_subway0_sb10_046 = {
@@ -250,7 +257,7 @@ static int ev_sb11_046_destruct(sfObj *obj)
 {
     ev_demo_end(obj);
     EileenSetAlone();
-    GameSetNextSceneDoor(12, 33);
+    GameSetNextSceneDoor(SCENE_SB12_UNDER_LADDERS, 33);
     return 1;
 }
 _EventDriver ev_subway0_sb11_046 = {
@@ -259,7 +266,7 @@ _EventDriver ev_subway0_sb11_046 = {
 
 /* ---- the films */
 
-_EventDriver ev_subway0_sb07_2700 = { 2700, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { 7 } };
+_EventDriver ev_subway0_sb07_2700 = { 2700, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { MOVIE_EN01 } };
 
 // PC 0x004ee550
 static int ev_subway0_sb23_2701_end(sfObj *obj)
@@ -269,10 +276,10 @@ static int ev_subway0_sb23_2701_end(sfObj *obj)
     sgVec4 rot;
     sgVec4 euler;
 
-    PlayerSetLocalPos(pos0, 0);
+    PlayerSetLocalPos(pos0, PLAYER_HENRY);
     sgVectorSet(euler, 0.0f, 3.14f, 0.0f, 0.0f);
     sgQuatFromEulerZYX(rot, euler);
-    EileenWarp(GAME_STAGE_SUBWAY, 23, pos1, rot);
+    EileenWarp(GAME_STAGE_SUBWAY, SCENE_SB23_WALTER, pos1, rot);
     return ev_movie_end(obj);
 }
-_EventDriver ev_subway0_sb23_2701 = { 2701, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_subway0_sb23_2701_end, 0, { 9 } };
+_EventDriver ev_subway0_sb23_2701 = { 2701, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_subway0_sb23_2701_end, 0, { MOVIE_ENFAST } };

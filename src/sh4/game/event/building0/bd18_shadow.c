@@ -3,6 +3,10 @@
 #include "ev_building0.h"
 #include "sg_light.h"
 
+#define SHADOW_STEP_BEGIN 0                     /* sfObj.step; there are no others */
+#define SHADOW_STEP_RUN 1
+#define SHADOW_DENSITY_USUAL 48                 /* without a light, or if the light has no place */
+
 // PC 0x004db250
 static void bd18ShadowControlDestruct(sfObj *obj)
 {
@@ -38,27 +42,27 @@ void bd18ShadowControl(sfObj *obj)
     float intensity;
 
     switch (obj->step) {
-    case 0:
+    case SHADOW_STEP_BEGIN:
         sfObjSetDestructor(obj, bd18ShadowControlDestruct);
         obj->step++;
     /* fall through */
-    case 1:
+    case SHADOW_STEP_RUN:
         break;
     default:
         return;
     }
-    sgVectorCopy(pl_pos, player_ext_info[0].pos);
+    sgVectorCopy(pl_pos, player_ext_info[PLAYER_HENRY].pos);
     sfLightSetTargetPos(pl_pos);
     lt = sfLightCurrentShadowLight();
     if (!lt) {
-        GameShadowDensitySet(48);
+        GameShadowDensitySet(SHADOW_DENSITY_USUAL);
         return;
     }
     if (sgLightGetType(lt) == SG_LIGHT_DIRECTIONAL) {
-        GameShadowDensitySet(48);
+        GameShadowDensitySet(SHADOW_DENSITY_USUAL);
         return;
     }
-    intensity = sgLightIntensityFromPosition(lt, pl_pos);
+    intensity = sgLightIntensityFromPosition(lt, pl_pos);           /* overwritten at once */
     intensity = GetIntensityLinear(lt, pl_pos);
     GameShadowDensitySet(intensity * 96.0f);
 }

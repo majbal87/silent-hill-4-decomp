@@ -28,8 +28,9 @@ void sfFilterGrayscale(int depth);                          /* empty on the PC, 
 void sfFilterSepia(int depth);
 
 /* ---------------------------------------------------------------- sf_filter_auto.c: a fade to black that goes on by itself
-   0: the picture is clear, 128: black. */
+   0: the picture is clear, FADE_MAX: black. */
 
+#define FADE_MAX 0x80                           /* a screen that is all dark */
 void sfFilterAutoFadeSetCurrent(int depth);
 void sfFilterAutoFadeSetTarget(int target, int speed);      /* speed: added in each frame */
 void sfFilterAutoFade(void);                                /* one step; draws it */

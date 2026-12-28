@@ -13,10 +13,20 @@
 
 /* ---------------------------------------------------------------- message_load.c: finding a text */
 
-/* the packs for the whole game; each stage has one of its own, from 4 on (stage_message) */
+/* the packs (message_dataid): the first three are for the whole game; the others belong to one stage each (stage_message). The tunnel and the spiral
+   stairs have none: their number is 3, which is empty */
 #define MES_PACK_COMMON 0                       /* menus and questions */
 #define MES_PACK_ITEM   1
 #define MES_PACK_MEMO   2
+#define MES_PACK_3LDK   4                       /* room 302 */
+#define MES_PACK_SUBWAY 5
+#define MES_PACK_FOREST 6
+#define MES_PACK_WATER  7
+#define MES_PACK_BUILDING 8
+#define MES_PACK_HOME   9                       /* the apartments */
+#define MES_PACK_HOSPITAL 10
+#define MES_PACK_PAST_HOME 11                   /* the same files as 9 */
+#define MES_PACK_LAST   12
 
 /* texts of MES_PACK_COMMON that several files use */
 #define MES_BRIGHTNESS  0x28
@@ -112,6 +122,9 @@ int MessageNowPage(void);
 void MessageUiSuspend(void);                    /* empty, so MessageUiResume has nothing to do */
 void MessageUiResume(void);
 void MessageHandle(void);
+/* the answers to a question with yes and no, here and from MessageCtrlDtSelectedAtLast; other answers are counted from 0 as they stand */
+#define MES_ANSWER_YES 0
+#define MES_ANSWER_NO  1
 int MessageNowSelect(void);
 
 /* ---------------------------------------------------------------- message_ctrl_dt.c: message programs. An event gives a list of commands, each

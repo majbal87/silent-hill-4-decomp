@@ -1,5 +1,6 @@
 /* sh4/game/enemy/en_parameter.c: how strong an enemy is, by its kind, its type and the game's level */
 #include "enemy.h"
+#include "en_scratch.h"                     /* EN_SCR_PARAM_NURSE */
 
 #define LEVEL_MAX 5                         /* rows for each type */
 
@@ -11,7 +12,7 @@ static const int type_tbl[21] = {
     2,  /* SCRATCH */  2,  /* KILLER */   1,  /* NURSE */    1,  /* SAMPLE */ 1,  1
 };
 
-/* the row in enemy_parameter. A nurse is type 1 of the scratch; its own row is not used */
+/* the row in enemy_parameter. A NURSE has a type of SCRATCH; the row of its own kind is not used */
 // PC 0x00468dc0
 static int EnemyParameterIndexGet(EnemyKind kind, int type, int level)
 {
@@ -20,7 +21,7 @@ static int EnemyParameterIndexGet(EnemyKind kind, int type, int level)
 
     if (kind == ENEMY_KIND_NURSE) {
         kind = ENEMY_KIND_SCRATCH;
-        type = 1;
+        type = EN_SCR_PARAM_NURSE;
     }
     for (i = 0; i < kind; i++) index += type_tbl[i] * LEVEL_MAX;
     index += type * LEVEL_MAX + level;

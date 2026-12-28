@@ -20,16 +20,16 @@ typedef struct {
 } _cam3EvSet;                                   /* 0x40 bytes */
 
 enum { CAM3EV_STEP_WAIT, CAM3EV_STEP_ROTATE, CAM3EV_STEP_FOCUS, CAM3EV_STEP_END, CAM3EV_STEP_CLEAR };
-#define EVNT_LOOKS_LIKE_FACE 65                 /* has a condition of its own, see cam3EvInitEventFlag */
-#define EVENT_LOOKS_LIKE_FACE_OVER 1503         /* the event flag it sets */
+#define EVNT_LOOKS_LIKE_FACE 65                 /* has a condition of its own, see cam3EvInitEventFlag; it sets EVENT_PROLOGUE_TEXT_SEEN */
 
 static _cam3EvSet cam3ev_evnt[] = {
-    { { 399.89914f, -74.619415f, -206.37549f }, { 600.0f, 0.0f, -206.37549f }, 60.0f, 1, 72 },         /* the chest */
-    { { 1150.0f, -115.0f, 100.0f }, { 950.0f, 0.0f, 100.0f }, 180.0f, 1, 12 },                         /* the furniture that was moved */
-    { { 634.7868f, -224.65012f, -893.1555f }, { 634.7868f, 0.0f, -585.0f }, 60.0f, 1, 71 },            /* the window: Cynthia outside */
-    { { 149.46835f, -224.65012f, -893.1555f }, { 149.46835f, 0.0f, -650.0f }, 60.0f, 2, 71 },          /* the same from the bedroom */
-    { { 536.0f, -135.0f, -350.0f }, { 205.0f, 0.0f, -360.0f }, 70.0f, 2, 2 },                          /* the telephone */
-    { { 1277.0f, -305.0f, -68.0f }, { 1000.0f, 0.0f, -68.0f }, 60.0f, 1, EVNT_LOOKS_LIKE_FACE },       /* prologue: "It looks like a face." */
+    { { 399.89914f, -74.619415f, -206.37549f }, { 600.0f, 0.0f, -206.37549f }, 60.0f, SCENE_RL00_LIVING_ROOM, 72 }, /* the chest */
+    { { 1150.0f, -115.0f, 100.0f }, { 950.0f, 0.0f, 100.0f }, 180.0f, SCENE_RL00_LIVING_ROOM, 12 },                 /* the furniture that was moved */
+    { { 634.7868f, -224.65012f, -893.1555f }, { 634.7868f, 0.0f, -585.0f }, 60.0f, SCENE_RL00_LIVING_ROOM, 71 },    /* the window: Cynthia outside */
+    { { 149.46835f, -224.65012f, -893.1555f }, { 149.46835f, 0.0f, -650.0f }, 60.0f, SCENE_RL01_BEDROOM, 71 },      /* the same from the bedroom */
+    { { 536.0f, -135.0f, -350.0f }, { 205.0f, 0.0f, -360.0f }, 70.0f, SCENE_RL01_BEDROOM, 2 },                      /* the telephone */
+    /* prologue: "It looks like a face." */
+    { { 1277.0f, -305.0f, -68.0f }, { 1000.0f, 0.0f, -68.0f }, 60.0f, SCENE_RL00_LIVING_ROOM, EVNT_LOOKS_LIKE_FACE },
     { { 0.0f }, { 0.0f }, -1.0f, -1 }
 };
 static float rot_start_value;                   /* 0 to 1: the turning begins softly */
@@ -219,7 +219,7 @@ static void cam3EvInitEventFlag(void)
         } else if (evSet->evntNo == -1) {
             evSet->active = 1;
         } else if (evSet->evntNo == EVNT_LOOKS_LIKE_FACE) {
-            if (!EVENT_FLAG_CHECK(EVENT_LOOKS_LIKE_FACE_OVER)) evSet->active = 1;
+            if (!EVENT_FLAG_CHECK(EVENT_PROLOGUE_TEXT_SEEN)) evSet->active = 1;
             else evSet->active = 0;
         } else if (EventFlagCheckMayBegin(evSet->evntNo)) {
             evSet->active = 1;

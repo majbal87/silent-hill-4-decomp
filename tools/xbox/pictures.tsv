@@ -1,0 +1,14 @@
+# Pictures inside the Xbox program: game data, never source, never in git (the rule of the PC proof: PICTURES in tools/link/model.py).
+# tools/xbox/match.py does not compare these bytes and tools/xbox/link/final.py carries them from the owner's file inside our piece; both count them apart.
+# The first seven are picture files of the kind .bmp, each beginning with "BM" (xbox/src/pc/disc_error.c says what is known of them). Places and sizes are
+# those of the table disc_error_pictures at 0x269478. The languages were read from the pictures themselves.
+address	bytes	what
+0x0020ff60	0x80b8	disc_error_bmp_0: the disc error screen in English (by disc_error.c), 512 x 64, 256 colors
+0x00218018	0x8198	disc_error_bmp_1: the same in French, 512 x 64, 256 colors; not used by the program
+0x002201b0	0x81b0	disc_error_bmp_2: German, not used
+0x00228360	0x819c	disc_error_bmp_3: Italian, not used
+0x00230500	0x81c8	disc_error_bmp_4: Spanish, not used
+0x002386c8	0x186d8	disc_error_bmp_5: the disc error screen in Korean (by disc_error.c), 500 x 100, 65536 colors
+0x00250da0	0x186d8	disc_error_bmp_6: Japanese, 500 x 100, 65536 colors; not used (an Xbox set to Japanese shows the English one)
+0x002913b0	0x1000	save_image of save_file.cpp: the picture beside a saved game (the file saveimage.xbx, mark "XPR0"), 64 x 64; xbox/include/xbox_save_image.h
+0x002923d8	0x1000	save_image of save_data.cpp: the same bytes a second time; nothing points at them

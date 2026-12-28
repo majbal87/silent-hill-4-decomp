@@ -76,13 +76,13 @@ static int _check_target(sfObj *o, float dist, int mode)
     sgVector3Sub(pos_d, pos_e, p->pos);
     dist_s = pos_d[0] * pos_d[0] + pos_d[2] * pos_d[2];
     if (dist_s > dist) return 0;
-    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == 13) ht = 1000.0f * 1000.0f;
-    else if (gamew.stage == GAME_STAGE_SPIRAL && gamew.scene == 7) ht = 1000.0f * 1000.0f;
+    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == SCENE_SB13_ESCALATOR) ht = 1000.0f * 1000.0f;
+    else if (gamew.stage == GAME_STAGE_SPIRAL && gamew.scene == SCENE_ST07_WALL_MEN) ht = 1000.0f * 1000.0f;
     else ht = 600.0f * 600.0f;
     if (pos_d[1] * pos_d[1] > ht) return 0;
 
     /* no wall between a point 1.5 m above his feet and the enemy; the last 15 cm are left out. In one scene walls do not count */
-    if (!(gamew.stage == GAME_STAGE_SPIRAL && gamew.scene == 7)) {
+    if (!(gamew.stage == GAME_STAGE_SPIRAL && gamew.scene == SCENE_ST07_WALL_MEN)) {
         sgVec4 peye;
         sgVec4 psub;
         __declspec(align(16)) sgLine line;
@@ -319,7 +319,7 @@ int PlayerBattleSearchNearEnemies(void)
                 sgVec4 pos_e;
 
                 EnemyObjGetTargetPos(o, pos_e);
-                PlayerViewPointSetTarget(pos_e, pos_e, 3);
+                PlayerViewPointSetTarget(pos_e, pos_e, VIEW_PRIO_ENEMY);
             }
         }
     }

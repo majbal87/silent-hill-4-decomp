@@ -84,11 +84,15 @@ float SubTitleMessageAlphaFromPos(float near_, float far_, float *target_pos)
    64 x 32 pixels: the same picture of 32 x 32 twice, side by side. In it are clouds that drift, up to four spots that come and go, and at the end all
    of it is made as bright as the curse is strong. */
 
+/* EilCursePoint.stat */
+#define SPOT_NONE               0
+#define SPOT_COMES              1               /* it gets stronger */
+#define SPOT_GOES               2               /* it fades */
 typedef struct {                                /* a spot, 16 x 16 */
     short x0, y0;                               /* 00 its upper left corner, 0 to 15 */
     float r;                                    /* 04 how strong it is: 0 to 1 */
     float add;                                  /* 08 added to r in every frame */
-    short stat;                                 /* 0c 0: there is none; 1: it comes; 2: it goes */
+    short stat;                                 /* 0c SPOT_... */
     short type;                                 /* 0e which picture of point_uv. Never 2: see "Chances" at EilMakeCursedTexture */
     int pad;                                    /* 10 PC only, not used */
 } EilCursePoint;                                /* 0x14 bytes */
@@ -101,7 +105,7 @@ typedef struct {
     EilCursePoint points[4];                    /* 210 */
 } EilCurseWork;                                 /* 0x260 bytes */
 static EilCurseWork ce_work;
-IDirect3DTexture8 *eileen_special_texture = 0;  /* the finished picture, PC only. Not static: model3_vu1.c draws with it */
+IDirect3DTexture8 *eileen_special_texture = 0;  /* the finished picture; not in the PS2 prototype. Not static: model3_vu1.c draws with it */
 
 /* Where the pictures lie in the texture file. It has eight places of 32 x 32: the clouds are in the second, the three spots of 16 x 16 in the sixth;
    the others are not used. */
@@ -164,26 +168,26 @@ u64 EilMakeCursedTexture(float po)
     a = ftoi(4.0f * po);
     for (i = 0; i < 4; i++) {
         point = &work->points[i];
-        if (i < a && point->stat == 0) {
+        if (i < a && point->stat == SPOT_NONE) {
             point->x0 = sgMathRandI() & 0xf;
             point->y0 = sgMathRandI() & 0xf;
             point->r = 0.0f;
             point->add = 0.03f + 0.02f * sgMathRandF();
             point->type = sgMathRandI() % 3;
-            point->stat = 1;
+            point->stat = SPOT_COMES;
         }
-        if (point->stat == 1) {
+        if (point->stat == SPOT_COMES) {
             point->r += point->add;
             if (point->r > 1.0f) {
                 point->r = 1.0f;
-                point->stat = 2;
+                point->stat = SPOT_GOES;
             }
         }
-        if (point->stat == 2) {
+        if (point->stat == SPOT_GOES) {
             point->r -= point->add;
             if (point->r < 0.0f) {
                 point->r = 0.0f;
-                point->stat = 0;
+                point->stat = SPOT_NONE;
             }
         }
     }
@@ -198,7 +202,7 @@ u64 EilMakeCursedTexture(float po)
     base_u = sgMathAbsF(sgMathSinF(work->base_u));
     base_v = sgMathAbsF(sgMathCosF(work->base_v));
 
-    data = EilDataMisc(1);
+    data = EilDataMisc(EIL_MISC_CURSE);
     if (data) {
         tex = sgTexArcGetTexture(data, 0);
         clut = sgTexArcGetClut(data, 0);
@@ -283,7 +287,7 @@ void effectMakeTextures(void)
     effectFreeTextures();
     cacheCreateTexture(d3d_device, 64, 32, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &eileen_special_texture, 1);
     for (i = 0; i < 4; i++) {
-        ce_work.points[i].stat = 0;
+        ce_work.points[i].stat = SPOT_NONE;
         ce_work.points[i].r = 0.0f;
     }
 }

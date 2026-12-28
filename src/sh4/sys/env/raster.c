@@ -102,17 +102,17 @@ void sfVSync(int n)
 static void VBlankInit(void)
 {
     VBlankSetDispFrame(0, 0);
-    DisableIntc(2);
+    DisableIntc(INTC_VBLANK_S);
     vb_work.frame_count = 0;
-    vb_work.callback_id = AddIntcHandler(2, VSyncCallbackFunc, 0);
-    EnableIntc(2);
+    vb_work.callback_id = AddIntcHandler(INTC_VBLANK_S, VSyncCallbackFunc, 0);
+    EnableIntc(INTC_VBLANK_S);
 }
 
 static void VBlankQuit(void)
 {
     DIntr();
-    DisableIntc(2);
-    RemoveIntcHandler(2, vb_work.callback_id);
+    DisableIntc(INTC_VBLANK_S);
+    RemoveIntcHandler(INTC_VBLANK_S, vb_work.callback_id);
     EIntr();
 }
 

@@ -17,8 +17,8 @@ void PlayerNeckInit(void) { min_dist = FAR_AWAY; }
 /* Something offers itself: pos is where it is, v_point what to look at, often the same. prio: 0 to 3, a higher one is more important; 3 is for
    enemies near him.
 
-   It has to be within 5 m, not more than 3 m higher or lower, in front of him, and with no wall in between. Only with prio 3 the whole way is tested:
-   for the others something may stand in the last 75 cm before it, and nothing is tested if it is nearer than 1.5 m.
+   It has to be within 5 m, not more than 3 m higher or lower, in front of him, and with no wall in between. Only with VIEW_PRIO_ENEMY the whole
+   way is tested: for the others something may stand in the last 75 cm before it, and nothing is tested if it is nearer than 1.5 m.
 
    It takes the place of the best offer so far if it is neither less important nor farther away. So one that is more important but farther away is
    lost if it comes later. */
@@ -37,7 +37,7 @@ void PlayerViewPointSetTarget(float *pos, float *v_point, int prio)
     sq = subvec[0] * subvec[0] + subvec[2] * subvec[2];
     if (sq > min_dist) return;
     if (sq > FAR_AWAY) return;
-    if (prio == 3) {
+    if (prio == VIEW_PRIO_ENEMY) {
         __declspec(align(16)) sgLine line;
         int hit;
         sgVectorCopy(line.start, p->v_pos);
@@ -80,7 +80,7 @@ void PlayerViewPointSetTarget(float *pos, float *v_point, int prio)
 }
 
 // PC 0x005340b0
-void PlayerMoveNeckSetTarget(float *pos) { PlayerViewPointSetTarget(pos, pos, 0); }
+void PlayerMoveNeckSetTarget(float *pos) { PlayerViewPointSetTarget(pos, pos, VIEW_PRIO_NORMAL); }
 
 // PC 0x005340d0
 static void search_near_item(_PLAYER_WORK *p, GameObjType type)
@@ -104,8 +104,9 @@ static void search_near_item(_PLAYER_WORK *p, GameObjType type)
    farther to the side the less up or down. While he is hurt, uses a holy item or is in an idle motion he looks straight ahead; while he fights, only
    at his target.
 
-   BUG (original): when the offers are thrown away min_prio stays. PlayerBattleSearchNearEnemies has offered the near enemies with 3 just before, so
-   his target, offered with 0, is refused: with an enemy near, visible and in front of him he looks straight ahead while he fights. */
+   BUG (original): when the offers are thrown away min_prio stays. PlayerBattleSearchNearEnemies has offered the near enemies with VIEW_PRIO_ENEMY
+   just before, so his target, offered with VIEW_PRIO_NORMAL, is refused: with an enemy near, visible and in front of him he looks straight
+   ahead while he fights. */
 // PC 0x00534150
 void PlayerMoveNeck(_PLAYER_WORK *p)
 {
@@ -129,7 +130,7 @@ void PlayerMoveNeck(_PLAYER_WORK *p)
         sgVectorCopy(targ, sg_vector_zero);
         min_dist = FAR_AWAY;
     } else if (p->battle_stat > PB_STAT_NONE) {
-        if (p->battle_stat < 0x1e) {            /* PB_STAT_START to PB_STAT_STEP */
+        if (p->battle_stat < PB_STAT_STEPS_END) {               /* PB_STAT_START to PB_STAT_STEP */
             min_dist = FAR_AWAY;
             if (p->target) {
                 sgVec4 pos_e;
@@ -180,8 +181,8 @@ void PlayerMoveNeck(_PLAYER_WORK *p)
 }
 
 /* The function of an object of a scene's table that is a view point (OBJ(SEARCH) in scene_obj_data_*.c): it offers itself in every frame, if the
-   level of the game and the event flags allow it. f1: its priority; f2: the levels, a bit for each, 0 for all; vx, vy, vz: what to look at if it is
-   not the place itself. */
+   level of the game and the event flags allow it. f1: its priority; f2: the levels, a bit for each (1 << ACTION_LEVEL_...), 0 or 0xf for all; vx,
+   vy, vz: what to look at if it is not the place itself. */
 // PC 0x00534470
 void PlayerViewPointObj(sfObj *obj)
 {
@@ -191,17 +192,17 @@ void PlayerViewPointObj(sfObj *obj)
 
     if (w->f2 != 0 && w->f2 != 0xf) {
         switch (gamew.level) {
-        case 0:
-            if (!(w->f2 & 1)) return;
+        case ACTION_LEVEL_BEGINNER:             /* does not occur: GameSetGameLevel never sets it */
+            if (!(w->f2 & (1 << ACTION_LEVEL_BEGINNER))) return;
             break;
-        case 1:
-            if (!(w->f2 & 2)) return;
+        case ACTION_LEVEL_EASY:
+            if (!(w->f2 & (1 << ACTION_LEVEL_EASY))) return;
             break;
         default:
-            if (!(w->f2 & 4)) return;
+            if (!(w->f2 & (1 << ACTION_LEVEL_NORMAL))) return;
             break;
-        case 3:
-            if (!(w->f2 & 8)) return;
+        case ACTION_LEVEL_HARD:
+            if (!(w->f2 & (1 << ACTION_LEVEL_HARD))) return;
             break;
         }
     }

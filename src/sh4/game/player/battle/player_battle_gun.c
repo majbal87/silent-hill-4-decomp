@@ -122,7 +122,7 @@ void PlayerBattleGunSetMotion(void)
 // PC 0x0053e010
 int PlayerBattleGunNeutral(void)
 {
-    PlayerEquipHandModelSet(PLAYER_HENRY, 1);
+    PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_WEAPON);
     playerw[0].hit_reduce = 0.0f;
     if (PlayerUIGet()->move == 0.0f) gun_setmotion(&playerw[0], GUN_AIM);
     else PlayerAnimeSetNextSub(&playerw[0], PLAYER_ANIME_READY_MOVE, PlayerBattleGeneralGetSubAnim(&playerw[0], PlayerUIGet()));

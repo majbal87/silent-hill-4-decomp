@@ -9,8 +9,11 @@
 
 /* The motions of the hits HIT_TYPE_THROWN to HIT_TYPE_THROWN_LAST, in which he is thrown to the floor (dam_tbl in player_battle_hit.c). Times are
    seconds in the motion. */
+/* BossStagParam.correct, bits */
+#define TILT_ALONG  1                           /* forwards or backwards, along the slope of the floor */
+#define TILT_ACROSS 2                           /* to a side too */
 typedef struct {
-    unsigned int correct;                       /* 00 bit 0: he is tilted along the slope of the floor, bit 1: across it too */
+    unsigned int correct;                       /* 00 TILT_...: how he is tilted with the floor */
     float fly;                                  /* 04 until here he flies ... */
     float roll;                                 /* 08 ... rolls on, slower ... */
     float foot;                                 /* 0c ... and lies; then he gets up */
@@ -19,15 +22,15 @@ typedef struct {
 } BossStagParam;                                /* 0x18 bytes */
 #define ANIME_BOSS_STAG 0x4f                    /* the first of these motions */
 static BossStagParam boss_param[9] = {
-    { 1, 0.433f, 0.8f, 1.533f, 2.333f, 0.333f },        /* 4f HIT_TYPE_THROWN, hit from in front */
-    { 1, 0.533f, 0.9f, 1.766f, 2.266f, 0.466f },        /* 50 kind 10, from in front */
-    { 3, 0.7f, 0.833f, 2.133f, 2.5f, 0.633f },          /* 51 kind 11, from in front */
-    { 3, 0.7f, 0.9f, 2.433f, 2.866f, 0.633f },          /* 52 kind 12 */
-    { 1, 0.466f, 0.833f, 2.0f, 2.566f, 0.4f },          /* 53 kind 13 */
-    { 1, 0.8f, 0.933f, 2.166f, 2.533f, 0.566f },        /* 54 HIT_TYPE_THROWN_LAST */
-    { 1, 0.6f, 0.866f, 2.066f, 2.633f, 0.233f },        /* 55 HIT_TYPE_THROWN, from behind */
-    { 1, 0.333f, 1.0f, 1.933f, 2.666f, 0.266f },        /* 56 kind 10, from behind */
-    { 1, 0.633f, 0.766f, 1.966f, 2.433f, 0.433f },      /* 57 kind 11, from behind */
+    { TILT_ALONG, 0.433f, 0.8f, 1.533f, 2.333f, 0.333f },               /* 4f HIT_TYPE_THROWN, hit from in front */
+    { TILT_ALONG, 0.533f, 0.9f, 1.766f, 2.266f, 0.466f },               /* 50 kind 10, from in front */
+    { TILT_ALONG | TILT_ACROSS, 0.7f, 0.833f, 2.133f, 2.5f, 0.633f },   /* 51 kind 11, from in front */
+    { TILT_ALONG | TILT_ACROSS, 0.7f, 0.9f, 2.433f, 2.866f, 0.633f },   /* 52 kind 12 */
+    { TILT_ALONG, 0.466f, 0.833f, 2.0f, 2.566f, 0.4f },                 /* 53 kind 13 */
+    { TILT_ALONG, 0.8f, 0.933f, 2.166f, 2.533f, 0.566f },               /* 54 HIT_TYPE_THROWN_LAST */
+    { TILT_ALONG, 0.6f, 0.866f, 2.066f, 2.633f, 0.233f },               /* 55 HIT_TYPE_THROWN, from behind */
+    { TILT_ALONG, 0.333f, 1.0f, 1.933f, 2.666f, 0.266f },               /* 56 kind 10, from behind */
+    { TILT_ALONG, 0.633f, 0.766f, 1.966f, 2.433f, 0.433f },             /* 57 kind 11, from behind */
 };
 static float stag_current;                      /* how fast he is pushed now: units a frame in stag_proc, units a second when he gets free of a hold */
 
@@ -64,7 +67,7 @@ static void stag_target_lert(float target)
 static int type_is_stagger(void)
 {
     int ret = 0;
-    int type = PlayerBattleHitGetType(0);
+    int type = PlayerBattleHitGetType(PLAYER_HENRY);
     if (type >= HIT_TYPE_BLAST && type <= HIT_TYPE_15) ret = 1;
     return ret;
 }
@@ -73,7 +76,7 @@ static int type_is_stagger(void)
 static int type_is_boss_stagger(void)
 {
     int ret = 0;
-    int type = PlayerBattleHitGetType(0);
+    int type = PlayerBattleHitGetType(PLAYER_HENRY);
     if (type >= HIT_TYPE_THROWN && type <= HIT_TYPE_THROWN_LAST) ret = 1;
     return ret;
 }
@@ -83,7 +86,7 @@ static int type_is_boss_stagger(void)
 // PC 0x0053b760
 static int stag_proc(float stag_dist)
 {
-    float stag_time = PlayerBattleHitGetStagTime(0);
+    float stag_time = PlayerBattleHitGetStagTime(PLAYER_HENRY);
     float stag_dir;
     int ret = 0;
     sgVec4 pos_l;
@@ -91,7 +94,7 @@ static int stag_proc(float stag_dist)
     sgVec4 pos_r;
 
     if (stag_time > 0.0f) {
-        stag_dir = PlayerBattleHitGetStagDir(0);
+        stag_dir = PlayerBattleHitGetStagDir(PLAYER_HENRY);
         stag_dist *= sfSysEnvSPF();
         stag_target_lert(stag_dist);
         sgVectorCopy(pos_n, playerw[0].pos);
@@ -122,7 +125,7 @@ int PlayerBattleDamageProc(void)
     PlayerUIWork *ui_work = PlayerUIGet();
 
     if (p->holy_stat) {                         /* he was just putting a candle down: that is broken off */
-        p->holy_stat = 0;
+        p->holy_stat = HOLY_STAT_NONE;
         p->holy_kind = ITEM_EMPTY;
         PlayerBattleHolyItemCharacterDestruct();
     }
@@ -130,20 +133,20 @@ int PlayerBattleDamageProc(void)
 
     if (p->hold == HOLD_NONE) {
         if (PlayerStageIsAnotherWorld(gamew.stage) == 1) {
-            PlayerAnimeSetNext(p, PlayerBattleHitGetMotion(0));
+            PlayerAnimeSetNext(p, PlayerBattleHitGetMotion(PLAYER_HENRY));
             if (p->damage == PLAYER_DAMAGE_REELING) {
                 float stag_dist;
                 float over_ratio;
                 if (p->battle_stat) p->battle_stat = PB_STAT_NONE;
-                stag_dist = PlayerBattleHitGetStagDist(0);
+                stag_dist = PlayerBattleHitGetStagDist(PLAYER_HENRY);
                 if (stag_dist > 0.0f) {
-                    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == 13) {
+                    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == SCENE_SB13_ESCALATOR) {
                         stag_sb13(stag_dist);
                     } else if (type_is_boss_stagger()) {
                         stag_boss(stag_dist);
                     } else {
-                        if (PlayerBattleHitGetType(0) == HIT_TYPE_BLAST) p->anim_speed = 1.6f;
-                        else if (PlayerBattleHitGetType(0) == HIT_TYPE_15) p->anim_speed = 2.0f;
+                        if (PlayerBattleHitGetType(PLAYER_HENRY) == HIT_TYPE_BLAST) p->anim_speed = 1.6f;
+                        else if (PlayerBattleHitGetType(PLAYER_HENRY) == HIT_TYPE_15) p->anim_speed = 2.0f;
                         stag_proc(stag_dist);
                     }
                 }
@@ -287,15 +290,15 @@ int PlayerBattleDamageProc(void)
 
         /* the first moment he is pushed away from the enemy, with up to 5 m a second; not if it held him by a foot (then the direction is 9999.9) */
         ftime = sgAnimeCurrentFloatFrame(p->anim_frame) * sfSysEnvSPF();
-        if (ftime < 0.2f && PlayerBattleHitGetStagDir(0) < 1000.0f) {
+        if (ftime < 0.2f && PlayerBattleHitGetStagDir(PLAYER_HENRY) < 1000.0f) {
             sgVec4 pos_l;
             sgVec4 pos_n;
             sgVec4 pos_r;
             sgVectorCopy(pos_n, p->pos);
             if (ftime < 0.1f) stag_target_lert(METER(5.0f));
             else stag_target_lert(0.0f);
-            pos_n[0] += sgMathSinF(PlayerBattleHitGetStagDir(0)) * (stag_current * sfSysEnvSPF());
-            pos_n[2] += sgMathCosF(PlayerBattleHitGetStagDir(0)) * (stag_current * sfSysEnvSPF());
+            pos_n[0] += sgMathSinF(PlayerBattleHitGetStagDir(PLAYER_HENRY)) * (stag_current * sfSysEnvSPF());
+            pos_n[2] += sgMathCosF(PlayerBattleHitGetStagDir(PLAYER_HENRY)) * (stag_current * sfSysEnvSPF());
             sgVectorCopy(pos_l, p->pos);
             PlayerMaphitSetPos(pos_l, pos_n, pos_r);
             p->pos[0] = pos_r[0];
@@ -478,16 +481,16 @@ static void stag_boss(float stag_dist)
     param = &boss_param[num];
     if (ftime > param->se) PlayerSESetBattleGeneral(PLAYER_SE_FALL, &playerw[0]);
     if (ftime < param->fly) {
-        if (param->correct & 1) set_angle_x();
-        if (param->correct & 2) set_angle_z();
+        if (param->correct & TILT_ALONG) set_angle_x();
+        if (param->correct & TILT_ACROSS) set_angle_z();
         stag_proc(stag_dist);
     } else if (ftime < param->roll) {
-        if (param->correct & 1) set_angle_x();
-        if (param->correct & 2) set_angle_z();
+        if (param->correct & TILT_ALONG) set_angle_x();
+        if (param->correct & TILT_ACROSS) set_angle_z();
         stag_proc(0.4f * stag_dist);
     } else if (ftime < param->foot) {
-        if (param->correct & 1) set_angle_x();
-        if (param->correct & 2) set_angle_z();
+        if (param->correct & TILT_ALONG) set_angle_x();
+        if (param->correct & TILT_ACROSS) set_angle_z();
     } else {
         mov_angle_x(0.0f);
         mov_angle_z(0.0f);

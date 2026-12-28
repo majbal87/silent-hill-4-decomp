@@ -312,7 +312,7 @@ if __name__ == '__main__':
     if set(sys.argv[1:]) - {'--short'}: print('not understood. The first lines of tools/link/libs.py say how it is used', file=sys.stderr); sys.exit(2)
     for l in unpack(): print(l)
     S = state(); all_ = find() is not None
-    if '--short' in sys.argv and all_: print(f'ok       all {len(S)}: {len(FILES)} library files, and what is built from Microsoft\'s source in work/libs'); sys.exit(0)
+    if '--short' in sys.argv and all_: print(f'ok       all {len(S)} of Microsoft\'s original libraries are here: {len(FILES)} library files as Microsoft made them, and what is built from Microsoft\'s source, in work/libs (not libs/, which is for the decompiled source)'); sys.exit(0)
     if '--short' in sys.argv:
         bad = [w for n, s, p, w in S if s != 'ok']; print(f'missing  {len(bad)} of {len(S)} (python3 -I tools/link/libs.py lists them)'); [print('wrong    ' + w) for n, s, p, w in S if s == 'wrong']; sys.exit(1)
     for n, s, p, w in S: print(f'{s:8} {w}' + (f'   ({p.relative_to(R)})' if p else ''))

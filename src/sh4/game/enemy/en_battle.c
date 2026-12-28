@@ -500,9 +500,9 @@ float EnemyBattleAutoRecover(sfObj *obj)
    EnemyBattleAttackStart makes one, but it hurts only once it has a place. EnemyBattleAttackChangePos (a ball), ...SetLine (a line) or, if the shape
    hangs on a bone, ...Update give it that and are called again in each frame while it moves, until EnemyBattleAttackEnd. */
 
-/* Returns 0: failed, 1: begun, 2: this attack was under way already and has only been changed. damage, shock below 0: those of attack_kind
-   (battle_weapon_table.c), or unchanged. dir_type 0: the attack's direction is the way its shape moves; 1 or more: it is given none, and who is hit
-   takes the direction from the attack's place to himself. A line always has the direction of the line, except in ...Update with dir_type 1. */
+/* Returns an EN_ATTACK_START_...; with GOES_ON the attack has only been changed. damage, shock below 0: those of attack_kind
+   (battle_weapon_table.c), or unchanged. dir_type: an EN_ATTACK_DIR_... A line always has the direction of the line, except in ...Update with
+   EN_ATTACK_DIR_NONE. */
 // PC 0x00450080
 int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_kind, float damage, float shock, sfCldType type, int dir_type)
 {
@@ -511,10 +511,10 @@ int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_ki
     BattleHit *pbh;
     sfCldPart *pcp;
 
-    if (attack_id < 0 || attack_id >= EN_BATTLE_ATTACK_MAX) return 0;
-    if (!obj) return 0;
+    if (attack_id < 0 || attack_id >= EN_BATTLE_ATTACK_MAX) return EN_ATTACK_START_FAILED;
+    if (!obj) return EN_ATTACK_START_FAILED;
     pbd = EnemyObjBattleData(obj);
-    if (!pbd) return 0;
+    if (!pbd) return EN_ATTACK_START_FAILED;
     pba = pbd->attack_cld[attack_id];
     if (pba) {
         pbh = &pba->battle_hit;
@@ -522,7 +522,7 @@ int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_ki
             if (damage >= 0.0f) BattleHitSetDamage(pbh, damage);
             if (shock >= 0.0f) BattleHitSetShock(pbh, shock);
             sfCldPartSetType(sfCldObjectPart(&pba->cld_obj, 0), type);
-            return 2;
+            return EN_ATTACK_START_GOES_ON;
         }
         BattleHitDestruct(pbh);
         sfCldObjectDestruct(&pba->cld_obj);
@@ -530,13 +530,13 @@ int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_ki
         pbd->attack_cld[attack_id] = 0;
     }
     pba = sfAllocateListAllocate(&en_battle_work.attack_cld);
-    if (!pba) return 0;
+    if (!pba) return EN_ATTACK_START_FAILED;
     sfCldObjectConstruct(&pba->cld_obj);
     sfCldObjectSetNParts(&pba->cld_obj, 1);
     if (pba->cld_obj.n_parts < 1 || !(pcp = sfCldObjectPart(&pba->cld_obj, 0))) {
         sfCldObjectDestruct(&pba->cld_obj);
         sfAllocateListFree(&en_battle_work.attack_cld, pba);
-        return 0;
+        return EN_ATTACK_START_FAILED;
     }
     pbd->attack_cld[attack_id] = pba;
     pbh = &pba->battle_hit;
@@ -547,7 +547,7 @@ int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_ki
     pcp->hit_type = type;
     pcp->hit_kind = CLD_KIND_ENEMY_ATTACK;
     pba->reset = dir_type + 1;
-    return 1;
+    return EN_ATTACK_START_NEW;
 }
 
 // PC 0x00450250
@@ -575,7 +575,7 @@ void EnemyBattleAttackEndAll(sfObj *obj)
     for (i = 0; i < EN_BATTLE_ATTACK_MAX; i++) EnemyBattleAttackEnd(obj, i);
 }
 
-/* the attack is now a ball there; with dir_type 0 its direction is the way it has come since the last call */
+/* the attack is now a ball there; with EN_ATTACK_DIR_MOVE its direction is the way it has come since the last call */
 // PC 0x00450320
 void EnemyBattleAttackChangePos(sfObj *obj, int attack_id, float *pos, float radius)
 {
@@ -600,14 +600,14 @@ void EnemyBattleAttackChangePos(sfObj *obj, int attack_id, float *pos, float rad
     sfCldObjectUpdate(&pba->cld_obj);
     pbh = &pba->battle_hit;
     switch (pba->reset) {
-    case 0:
+    case EN_ATTACK_RESET_NO:
         BattleHitGetOriginPoint(pbh, vec);
         sgVector3Sub(vec, pos, vec);
         sgVectorNormalize(vec, vec);
         BattleHitSetDirection(pbh, vec);
         break;
-    case 1:
-        pba->reset = 0;
+    case EN_ATTACK_RESET_FIRST:
+        pba->reset = EN_ATTACK_RESET_NO;
         break;
     }
     BattleHitSetOriginPoint(pbh, pos);
@@ -643,7 +643,7 @@ void EnemyBattleAttackSetLine(sfObj *obj, int attack_id, float *pos, float *targ
     sgVectorCopy(pline->end, ttarget);
     sfCldObjectUpdate(&pba->cld_obj);
     pbh = &pba->battle_hit;
-    pba->reset = 0;
+    pba->reset = EN_ATTACK_RESET_NO;
     sgVector3Sub(vec, ttarget, pos);
     sgVectorNormalize(vec, vec);
     BattleHitSetDirection(pbh, vec);
@@ -692,10 +692,10 @@ void EnemyBattleAttackUpdate(sfObj *obj, int attack_id)
         sgVectorNormalize(vec, vec);
         BattleHitSetOriginPoint(pbh, line->start);
         switch (pba->reset) {
-        case 1:
-            pba->reset = 0;
+        case EN_ATTACK_RESET_FIRST:
+            pba->reset = EN_ATTACK_RESET_NO;
         /* fall through */
-        case 0:
+        case EN_ATTACK_RESET_NO:
             BattleHitSetDirection(pbh, vec);
             break;
         }
@@ -703,14 +703,14 @@ void EnemyBattleAttackUpdate(sfObj *obj, int attack_id)
     default:
         sfCldPartGetCenter(pcp, pos);
         switch (pba->reset) {
-        case 0:
+        case EN_ATTACK_RESET_NO:
             BattleHitGetOriginPoint(pbh, vec);
             sgVector3Sub(vec, pos, vec);
             sgVectorNormalize(vec, vec);
             BattleHitSetDirection(pbh, vec);
             break;
-        case 1:
-            pba->reset = 0;
+        case EN_ATTACK_RESET_FIRST:
+            pba->reset = EN_ATTACK_RESET_NO;
             break;
         }
         BattleHitSetOriginPoint(pbh, pos);
@@ -812,14 +812,14 @@ void EnemyBattleAttackChangePosDirect(EnemyBattleAttack *pba, float *pos, float 
     sfCldObjectUpdate(&pba->cld_obj);
     pbh = &pba->battle_hit;
     switch (pba->reset) {
-    case 0:
+    case EN_ATTACK_RESET_NO:
         BattleHitGetOriginPoint(pbh, vec);
         sgVector3Sub(vec, pos, vec);
         sgVectorNormalize(vec, vec);
         BattleHitSetDirection(pbh, vec);
         break;
-    case 1:
-        pba->reset = 0;
+    case EN_ATTACK_RESET_FIRST:
+        pba->reset = EN_ATTACK_RESET_NO;
         break;
     }
     BattleHitSetOriginPoint(pbh, pos);
@@ -890,7 +890,7 @@ void EnemyBattleResetExorcismDamage(sfObj *obj)
 /* ---------------------------------------------------------------- how it looks and sounds */
 
 /* The animation for a hit. dir: the direction of the attack, turned into the enemy's own axes; down: 1: it falls; after a
-   revolver, a pickaxe or the strong attack of shovel and hatchet it always does. Returns -1 (EN_BDANM_EXTRA) for
+   revolver, a pickaxe or the strong attack of shovel and hatchet it always does. Returns EN_BDANM_EXTRA for
    BDT_OTHER: the enemy has to choose for itself */
 // PC 0x00450b30
 EnemyBattleDamageAnimeNumber EnemyBattleDamageAnime(BattleDamageType type, float *dir, int down)
@@ -900,7 +900,7 @@ EnemyBattleDamageAnimeNumber EnemyBattleDamageAnime(BattleDamageType type, float
 
     if (dir[2] <= 0.0f) back = 0;
     else back = 1;
-    m = -1;
+    m = EN_BDANM_EXTRA;
     switch (type) {
     case BDT_PIPE:
     case BDT_CUTTER:
@@ -957,11 +957,11 @@ int EnemyBattleAnimeIsDown(EnemyBattleDamageAnimeNumber anime)
     return 0;
 }
 
-/* 0: an ordinary attack, 1: a strong one, 2: neither (stun gun and others) */
+/* Returns a BATTLE_STRENGTH_... */
 // PC 0x00450c20
 int EnemyBattleDamageStrength(BattleDamageType type)
 {
-    int r = 2;
+    int r = BATTLE_STRENGTH_OTHER;
 
     switch (type) {
     case BDT_GUN:
@@ -975,7 +975,7 @@ int EnemyBattleDamageStrength(BattleDamageType type)
     case BDT_PICK:
     case BDT_CHAINSAW:
     case BDT_SMALL:
-        r = 0;
+        r = BATTLE_STRENGTH_NORMAL;
         break;
     case BDT_REVOLVER:
     case BDT_PIPE_ST:
@@ -987,7 +987,7 @@ int EnemyBattleDamageStrength(BattleDamageType type)
     case BDT_HATCHET_ST:
     case BDT_PICK_ST:
     case BDT_CHAINSAW_ST:
-        r = 1;
+        r = BATTLE_STRENGTH_CHARGED;
         break;
     }
     return r;
@@ -1001,12 +1001,11 @@ int EnemyBattleDamageIsExorcism(BattleAttackKind kind)
     return r;
 }
 
-/* for the sound an enemy makes when it is hurt: 0 none or a quiet one, 1 a strike, 2 a shot, 3 the finishing attack (with shovel, pickaxe or
-   chain saw, and Eileen's: 1) */
+/* For the sound an enemy makes when it is hurt: returns an EN_DAMAGE_SOUND_... */
 // PC 0x00450c90
 int EnemyBattleDamageSoundType(BattleAttackKind kind)
 {
-    int r = 1;
+    int r = EN_DAMAGE_SOUND_STRIKE;
 
     switch (kind) {
     case BAK_PLAYER_HAND_GUN:
@@ -1015,7 +1014,7 @@ int EnemyBattleDamageSoundType(BattleAttackKind kind)
     case BAK_PLAYER_EIL_GUN_N:
     case BAK_KILLER_SHOOT:
     case BAK_KILLER_RAPIDFIRE:
-        r = 2;
+        r = EN_DAMAGE_SOUND_SHOT;
         break;
     case BAK_PLAYER_STUNGUN:
     case BAK_PLAYER_SPRAY:
@@ -1028,10 +1027,10 @@ int EnemyBattleDamageSoundType(BattleAttackKind kind)
     case BAK_KILLER_CHAINSAW_STAB:
     case BAK_KILLER_CHAINSAW_SHAKE:
     case BAK_GHOSTSTAIN_FLICK:
-        r = 0;
+        r = EN_DAMAGE_SOUND_QUIET;
         break;
     case BAK_PLAYER_FINISH:
-        r = 3;
+        r = EN_DAMAGE_SOUND_FINISH;
         break;
     }
     return r;
@@ -1084,20 +1083,20 @@ void EnemyBattleIgnoreLastDamageID(sfObj *obj)
     pbd->last_damage_id = -1;
 }
 
-/* how the weapon sounds in flesh: 0 not at all, 2 the cutter, 3 the pickaxe, 1 everything else, bullets too */
+/* How the weapon sounds in flesh: returns an EN_FLESH_SOUND_... */
 // PC 0x00450e00
 int EnemyBattleAttackSoundType(BattleAttackKind kind)
 {
-    int r = 1;
+    int r = EN_FLESH_SOUND_STRIKE;
 
     switch (kind) {
     case BAK_PLAYER_CUTTER:
     case BAK_PLAYER_CUTTER_ST:
-        r = 2;
+        r = EN_FLESH_SOUND_CUTTER;
         break;
     case BAK_PLAYER_PICK:
     case BAK_PLAYER_PICK_ST:
-        r = 3;
+        r = EN_FLESH_SOUND_PICK;
         break;
     case BAK_PLAYER_STUNGUN:
     case BAK_PLAYER_SPRAY:
@@ -1110,7 +1109,7 @@ int EnemyBattleAttackSoundType(BattleAttackKind kind)
     case BAK_KILLER_CHAINSAW_STAB:
     case BAK_KILLER_CHAINSAW_SHAKE:
     case BAK_GHOSTSTAIN_FLICK:
-        r = 0;
+        r = EN_FLESH_SOUND_NONE;
         break;
     }
     return r;
@@ -1120,9 +1119,9 @@ int EnemyBattleAttackSoundType(BattleAttackKind kind)
 void EnemyBattleHitSoundCall(sfObj *obj, BattleAttackKind kind)
 {
     switch (EnemyBattleAttackSoundType(kind)) {
-    case 1: EnemySoundCallTX(obj, SE_FLESH_PIPE); break;
-    case 2: EnemySoundCallTX(obj, SE_FLESH_KNIFE); break;
-    case 3: EnemySoundCallTX(obj, SE_FLESH_PICK); break;
+    case EN_FLESH_SOUND_STRIKE: EnemySoundCallTX(obj, SE_FLESH_PIPE); break;
+    case EN_FLESH_SOUND_CUTTER: EnemySoundCallTX(obj, SE_FLESH_KNIFE); break;
+    case EN_FLESH_SOUND_PICK: EnemySoundCallTX(obj, SE_FLESH_PICK); break;
     }
 }
 

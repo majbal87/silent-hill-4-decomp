@@ -29,12 +29,12 @@ static void set_wakeup_startpos_at_fade(float x, float z, float angle)
     PlayerSetLocalPos(ppos, 0);
 }
 
-/* Scene form 2, the bedroom from the end of the prologue to that of the water prison: there the demo must draw the telephone itself
+/* RL_MAP_BEDROOM_DAYTIME, the bedroom from the end of the prologue to that of the water prison: there the demo must draw the telephone itself
    (ev_3ldk0_demo.c). */
 // PC 0x004d37f0
 static int ev_wakedemo_common_init(sfObj *obj)
 {
-    if (gamew.real_scene == 2) ev_rl01a_demo_init(obj);
+    if (gamew.real_scene == RL_MAP_BEDROOM_DAYTIME) ev_rl01a_demo_init(obj);
     else ev_demo_init(obj);
     DemoSetSeamless(1);
     return 1;
@@ -43,7 +43,7 @@ static int ev_wakedemo_common_init(sfObj *obj)
 // PC 0x004d3840
 static int ev_wakedemo_common_draw(sfObj *obj)
 {
-    if (gamew.real_scene == 2) return ev_rl01a_demo_draw(obj);
+    if (gamew.real_scene == RL_MAP_BEDROOM_DAYTIME) return ev_rl01a_demo_draw(obj);
     return ev_demo_draw(obj);
 }
 

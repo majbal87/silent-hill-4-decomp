@@ -5,7 +5,7 @@
    when the event flag of its item is set (miscMemoHaveAMemo); the list is built each time the scrapbook is opened, in the order of memo_mes_tbl.
 
    There is code for changing directly from the scrapbook to the map. On the PC it is switched off: pcMapMemoSwitchEnabled always returns 0, so
-   SELECT_MAP, NOTHING_MAP and EXEC_MAP never come. */
+   SELECT_MAP, NOTHING_MAP and MAP_MEMO_TO_MAP never come. */
 #include "game_misc_map.h"
 #include "player.h"
 #include "game_objs.h"
@@ -27,6 +27,11 @@
 #define FADE_SPEED 0x10                         /* a frame; FADE_MAX is all dark */
 #define MES_NO_MEMO 0                           /* its text for an empty scrapbook */
 
+/* the steps of miscMemoMain */
+#define MAIN_STEP_LOAD 0
+#define MAIN_STEP_RUN  1
+#define MAIN_STEP_END  2                        /* tells miscMapMemoMain how it ended */
+
 /* the steps of memo_Exec */
 #define EXEC_STEP_INIT    0
 #define EXEC_STEP_FADE_IN 1
@@ -45,10 +50,18 @@
 #define READ_STEP_LEAVE     20
 #define READ_STEP_OTHER     100                 /* to the next memo or the one before */
 
+/* the steps of memo_Select */
+#define LIST_STEP_INIT 0
+#define LIST_STEP_WAIT 1                        /* waits for the player */
+#define LIST_STEP_MOVE 2                        /* the cursor has moved */
+
+/* which way the list moves: MemoWork.scroll_dir, from sfMenuHandle; 0: it stands */
+#define SCROLL_UP   (-1)                        /* later memos come into sight below */
+#define SCROLL_DOWN 1                           /* earlier ones above */
+
 enum { SE_CURSOR = 0x9c9c, SE_CLOSE = 0x9ca1 };
 enum { SELECT_NONE, SELECT_CLOSE, SELECT_MEMO, SELECT_MAP };                    /* what memo_Select returns */
 enum { NOTHING_NONE, NOTHING_CLOSE, NOTHING_MAP };                              /* memo_DispNothingHandle */
-enum { EXEC_NONE, EXEC_MAP, EXEC_CLOSE = 3 };   /* memo_Exec and miscMemoMain, as miscMapMemoMain wants it */
 
 typedef struct {
     GameItem kind;                              /* 0 */
@@ -72,7 +85,7 @@ typedef struct {
     unsigned char memo_draw_flag;               /* 12c it is loaded and may be drawn */
     unsigned char morph_flag;                   /* 12d the scrapbook closes: bend the picture (second half of the game only) */
     unsigned char menu_disp_flag;               /* 12e draw the list */
-    char scroll_dir;                            /* 12f the list moves up (-1), stands (0) or moves down (1) */
+    char scroll_dir;                            /* 12f SCROLL_UP, SCROLL_DOWN, or 0 */
 } MemoWork;                                     /* 0x130 bytes */
 
 /* all memos, in the order of the list */
@@ -252,8 +265,8 @@ static void memo_Init(MemoWork *work)
 /* Puts the lines in their places. ratio: how far the list has moved, 0 to 1.
 
    When the cursor leaves the ten lines, sfMenuHandle has already made another item the first one. But while the list moves, the ten lines are still
-   the old ones, shifted by d, and the new one is the eleventh (work_last). It comes in above (scroll_dir 1) or below (-1), and the line at the
-   other end goes. Made for a list that glides and fades; but ratio is only ever 0 or 1, so it jumps by a whole line after one frame. */
+   the old ones, shifted by d, and the new one is the eleventh (work_last). It comes in above (SCROLL_DOWN) or below (SCROLL_UP), and the line
+   at the other end goes. Made for a list that glides and fades; but ratio is only ever 0 or 1, so it jumps by a whole line after one frame. */
 // PC 0x0051fd70
 static void memo_MenuWorkSet(MemoDisp *mwk, MemoWork *work, float ratio)
 {
@@ -266,7 +279,7 @@ static void memo_MenuWorkSet(MemoDisp *mwk, MemoWork *work, float ratio)
     MemoDisp *work_last = &mwk[DISP_NUM];
     int disp_count = 0;
 
-    if (work->scroll_dir == -1 || work->scroll_dir == 1) {
+    if (work->scroll_dir == SCROLL_UP || work->scroll_dir == SCROLL_DOWN) {
         d = (float)LINE_H * ratio;
         d *= work->scroll_dir;
     } else {
@@ -275,7 +288,7 @@ static void memo_MenuWorkSet(MemoDisp *mwk, MemoWork *work, float ratio)
     }
 
     /* down: the new line is the menu's first item now; the old first one is behind it */
-    if (work->scroll_dir == 1) {
+    if (work->scroll_dir == SCROLL_DOWN) {
         int index;
         obj = sfMenuObjGetNext(obj);
         top_id = sfMenuObjGetId(obj);
@@ -291,7 +304,7 @@ static void memo_MenuWorkSet(MemoDisp *mwk, MemoWork *work, float ratio)
         }
     }
     /* up: the old first line is the one before the menu's first item */
-    if (work->scroll_dir == -1) {
+    if (work->scroll_dir == SCROLL_UP) {
         obj = sfMenuObjGetPrev(obj);
         top_id = sfMenuObjGetId(obj);
     }
@@ -306,14 +319,14 @@ static void memo_MenuWorkSet(MemoDisp *mwk, MemoWork *work, float ratio)
             dst->y = d + (disp_count * LINE_H + LINE_Y);
             dst->alpha = 128;
             disp_count++;
-            if (work->scroll_dir == -1 && i == 0) dst->alpha = ftoi(ALPHA_MAX - ratio * ALPHA_MAX);
-            if (work->scroll_dir == 1 && i == DISP_NUM - 1) dst->alpha = ftoi(ALPHA_MAX - ratio * ALPHA_MAX);
+            if (work->scroll_dir == SCROLL_UP && i == 0) dst->alpha = ftoi(ALPHA_MAX - ratio * ALPHA_MAX);
+            if (work->scroll_dir == SCROLL_DOWN && i == DISP_NUM - 1) dst->alpha = ftoi(ALPHA_MAX - ratio * ALPHA_MAX);
             dst++;
         }
         obj = sfMenuObjGetNext(obj);
     }
 
-    if (work->scroll_dir == -1) {               /* the new line, below the last */
+    if (work->scroll_dir == SCROLL_UP) {        /* the new line, below the last */
         int index = top_id + DISP_NUM;
         p_memo = &memo_objects[index];
         if (p_memo->table_index != -1) {
@@ -332,7 +345,7 @@ static void memo_UpdateMenuWork(MemoDisp *mwk, MemoWork *work)
 {
     float ratio = 0.0f;
 
-    if (work->scroll_dir == -1 || work->scroll_dir == 1) {
+    if (work->scroll_dir == SCROLL_UP || work->scroll_dir == SCROLL_DOWN) {
         work->timer++;
         ratio = get_ratio(work->timer, 1);
     }
@@ -401,7 +414,7 @@ static int CanGoToMap(void)
         rtv = 0;
         break;
     case GAME_STAGE_PAST_HOME:
-        if (gamew.scene == 21 || gamew.scene == 25) {
+        if (gamew.scene == SCENE_CM21_OLD_ROOM_302 || gamew.scene == 25) {      /* no part of a map shows these two */
             rtv = 0;
             break;
         }
@@ -418,7 +431,7 @@ static int CanGoToMap(void)
 static int memo_Select(MemoWork *work)
 {
     static int tmp_id;                          /* where the cursor was before it moved */
-    static int target_x;                        /* these two are never read */
+    static int target_x;                        /* this and the next are never read */
     static int target_y;
     static char is_up;
     int rtv = SELECT_NONE;
@@ -431,10 +444,10 @@ static int memo_Select(MemoWork *work)
 
     stepPush();
     switch (stepGet()) {
-    case 0:
-        stepSet(1);
+    case LIST_STEP_INIT:
+        stepSet(LIST_STEP_WAIT);
         break;
-    case 1:                                     /* waits for the player */
+    case LIST_STEP_WAIT:                        /* waits for the player */
         tmp_id = sfMenuGetId(&work->menu);
         work->scroll_dir = 0;
         if (mouseWheelUp() || mouseWheelDown() || (rep & (SF_PAD_UP | SF_PAD_DOWN))) {
@@ -458,7 +471,7 @@ static int memo_Select(MemoWork *work)
                     target_y = cur_id * LINE_H + LINE_Y + 4;
                 }
             }
-            stepSet(2);
+            stepSet(LIST_STEP_MOVE);
         } else if (mouseMoved()) {
             int i;                              /* PC only: as many steps up or down as lead to the line under the mouse */
             int num;
@@ -500,7 +513,7 @@ static int memo_Select(MemoWork *work)
                         target_y = cur_id * LINE_H + LINE_Y + 4;
                     }
                 }
-                stepSet(2);
+                stepSet(LIST_STEP_MOVE);
             }
         } else if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER)) {
             work->memo_id = sfMenuGetId(&work->menu);
@@ -515,7 +528,7 @@ static int memo_Select(MemoWork *work)
         }
         memo_InitMenuWork(menu_disp_work, work);
         break;
-    case 2:                                     /* the cursor has moved: waits until the list stands, then the new title shakes */
+    case LIST_STEP_MOVE:                        /* the cursor has moved: waits until the list stands, then the new title shakes */
         memo_UpdateMenuWork(menu_disp_work, work);
         if (memo_ScrollWait(work, work->scroll_dir)) {
             id = sfMenuGetId(&work->menu);
@@ -525,7 +538,7 @@ static int memo_Select(MemoWork *work)
                 else sfSeSysCallEx(SE_CURSOR);
             }
             work->memo_id = id;
-            stepSet(1);
+            stepSet(LIST_STEP_WAIT);
         }
         break;
     }
@@ -542,13 +555,13 @@ static __forceinline int memo_MesPut(MemoWork *work)
         int id = memo_objects[work->memo_id].table_index;
         switch (GameGetGameLevel()) {
         case 0:
-        case 1:
+        case GAME_LEVEL_EASY:
             id = memo_mes_tbl[id].mes_id[0];
             break;
-        case 2:
+        case GAME_LEVEL_NORMAL:
             id = memo_mes_tbl[id].mes_id[1];
             break;
-        case 3:
+        case GAME_LEVEL_HARD:
         default:
             id = memo_mes_tbl[id].mes_id[2];
             break;
@@ -667,15 +680,15 @@ static void memo_DispNothing(void)
 /* Draws nothing: it only looks up the name of the map key's button. On the PC no key leads to the map from here. */
 static void disp_mes_goto_map(int x, int y)
 {
-    int mes_id = miscOptionGetButtonMesId(GamePadGetWork(KEY_MAP));
+    int mes_id = miscOptionGetButtonMesId(GamePadGetWork(KEY_MAP));             /* never read */
 }
 
 /* Draws a frame of the scrapbook: the page, the picture of the memo, the list. The text of a memo is put by message_handle.c. */
 // PC 0x00520bb0
 static void memo_BgDraw(MemoWork *work)
 {
-    sgTexData *tex = sf2dGetTex(MAP_MEMO_TEX, 1);
-    unsigned int cbp = sf2dGetCBP(MAP_MEMO_TEX, 1);
+    sgTexData *tex = sf2dGetTex(MAP_MEMO_TEX, PICT_MEMO_PAGE);
+    unsigned int cbp = sf2dGetCBP(MAP_MEMO_TEX, PICT_MEMO_PAGE);
 
     sgDmaDrawPathWait();
     sf2dSetTexData(&work->bg, SF_2D_QUAD, tex, 1, 0);
@@ -707,12 +720,12 @@ static void memo_BgDraw(MemoWork *work)
     sgDmaDrawPathWait();
 }
 
-/* A frame of the scrapbook. Returns EXEC_NONE as long as it is open. */
+/* A frame of the scrapbook. Returns MAP_MEMO_OPEN as long as it is open. */
 // PC 0x00520cf0
 static int memo_Exec(MemoWork *work)
 {
     static int goto_map_flag = 0;
-    int rtv = EXEC_NONE;
+    int rtv = MAP_MEMO_OPEN;
     _sfMenuObj *obj = sfMenuGetTop(&work->menu);
     int fade_speed;
 
@@ -788,8 +801,8 @@ static int memo_Exec(MemoWork *work)
         }
         if (miscMMFade(fade_speed) == FADE_MAX) {
             work->menu_disp_flag = 0;
-            if (goto_map_flag) rtv = EXEC_MAP;
-            else rtv = EXEC_CLOSE;
+            if (goto_map_flag) rtv = MAP_MEMO_TO_MAP;
+            else rtv = MAP_MEMO_CLOSED;
         }
         break;
     }
@@ -810,24 +823,24 @@ void miscMemoInit(void)
     memo_Init(&memo_work);
 }
 
-/* A frame of the scrapbook, for miscMapMemoMain. Returns EXEC_NONE as long as it is open, and EXEC_CLOSE one frame after memo_Exec did. */
+/* A frame of the scrapbook, for miscMapMemoMain. Returns MAP_MEMO_OPEN as long as it is open, and MAP_MEMO_CLOSED one frame after memo_Exec did. */
 // PC 0x00521020
 int miscMemoMain(void)
 {
     static int f_rtv;                           /* what memo_Exec said last */
-    int rtv = 0;
+    int rtv = MAP_MEMO_OPEN;
 
     stepPush();
     switch (stepGet()) {
-    case 0:
+    case MAIN_STEP_LOAD:
         if (memo_TexConstruct()) stepUp();
         break;
-    case 1:
+    case MAIN_STEP_RUN:
         f_rtv = memo_Exec(&memo_work);
         if (f_rtv) stepUp();
         memo_BgDraw(&memo_work);
         break;
-    case 2:
+    case MAIN_STEP_END:
         memo_Destruct(&memo_work);
         rtv = f_rtv;
         break;

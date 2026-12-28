@@ -10,7 +10,10 @@
 typedef struct { unsigned short bit; unsigned char delay, interval; } sfPadRapid;
 
 static sfPadStatus pad_status[4];
-static unsigned int pad_sub_repeat = 0;         /* buttons of the PC's second word */
+static unsigned int pad_sub_repeat = 0;         /* buttons of the PC's second word: SUB_... */
+/* two of its bits, "MoveForward" and "MoveBackward" (bit_names in src/pc/input.cpp) */
+#define SUB_FORWARD  4
+#define SUB_BACKWARD 8
 
 static __inline float ktClampFloat(float f, float min, float max)
 {
@@ -19,6 +22,7 @@ static __inline float ktClampFloat(float f, float min, float max)
     return f;
 }
 
+/* act_no: the motor, 1 the large, 2 the small one (VIB_MOTOR_... in game_pad.c) */
 // PC 0x00553cb0
 void sfPadActuatorRun(int port_no, int act_no, int level, float time)
 {
@@ -91,7 +95,8 @@ static void PadAnalogGet(int pad_no)
     }
 }
 
-/* a direction of the stick as direction buttons: eight sectors, the first begins at 0 */
+/* a direction of the stick as direction buttons: eight sectors, the first begins at 0, which is to
+   the right, and the next ones follow downwards (clockwise) */
 // PC 0x00554100
 static unsigned int Analog2CrossKey(float degree)
 {
@@ -145,12 +150,12 @@ void sfPadRead(void)
     pad_sub_repeat = pcPadGetSubRepeat();
     PadAnalogGet(0);
     pad_dir_old = sfPadGetForMenu(0);
-    pad_dir = sfPadGet(0) & 0xf;
+    pad_dir = sfPadGet(0) & SF_PAD_CROSS;
     if (pad_dir == 0 && pad_status[0].stick.power_l > 0.5f) pad_dir = Analog2CrossKey(pad_status[0].stick.degree_l);
     pad_status[0].cross_dir = pad_dir;
     pad_status[0].cross_dir_trg = (pad_dir_old ^ pad_dir) & pad_dir;
-    pad_status[0].cross_dir |= sfPadGet(0) & ~0xf;
-    pad_status[0].cross_dir_trg |= sfPadGetTrigger(0) & ~0xf;
+    pad_status[0].cross_dir |= sfPadGet(0) & ~SF_PAD_CROSS;
+    pad_status[0].cross_dir_trg |= sfPadGetTrigger(0) & ~SF_PAD_CROSS;
 }
 
 // PC 0x00554230
@@ -193,8 +198,8 @@ int sfPadGetPageDir(int no)
 {
     int rtv = 0;
     if (no) return rtv;
-    if (pad_sub_repeat & 4) rtv = 1;
-    else if (pad_sub_repeat & 8) rtv = -1;
+    if (pad_sub_repeat & SUB_FORWARD) rtv = 1;
+    else if (pad_sub_repeat & SUB_BACKWARD) rtv = -1;
     return rtv;
 }
 

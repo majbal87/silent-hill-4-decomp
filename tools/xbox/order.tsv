@@ -1,0 +1,38 @@
+# Files whose functions the compiler writes in another order than the program has them. The bytes of each function are right; tools/xbox/link/final.py puts each at its place, so it does
+# not see the order. Made by tools/xbox/link/whole.py --write, which reports every other file. breaks: how often the next function of our object stands in front of it in the program.
+# file	breaks	the functions with such a follower
+xbox/src/pc/sound/sound_engine.cpp	10	SoundEngine::openDevice SoundEngine::start SoundEngine::toDecibels SoundEngine::fadeDecibels SoundEngine::fadeIn SoundEngine::setListener SoundEngine::exec SoundEngine::setEffectVolumeCtl SoundEngine::SoundEngine SoundEngine::playSeq
+xbox/src/pc/sound/sound_pack.cpp	2	SoundPack::freeSeq SoundPack::startSeq
+xbox/src/sglib/animation/sg_anime.c	1	sgAnimePlayData
+xbox/src/sglib/animation/sg_animedata.c	1	sgAnmDataIsLoop
+xbox/src/sglib/intersect/sg_abt.c	3	sgPolygonNext sgPolygonCorner sgPolygonSetId
+xbox/src/sglib/renderer/SVrender/sg_svrender_vd_vu1.c	3	sfCldObjectPart sfCldPartKind sfCldPartType
+xbox/src/sglib/renderer/TErender/specularmapping.c	1	SpecularMappingInit
+xbox/src/sglib/texture/EHtexture/sg_texarc.c	1	pcTexSet
+xbox/src/sh4/game/eileen/eil_battle.c	1	EilBattleHitProcess
+xbox/src/sh4/game/eileen/eil_sub.c	1	EilMakeCursedTexture
+xbox/src/sh4/game/enemy/en_common.c	1	EnemySubObjCharacter
+xbox/src/sh4/game/enemy/killer/en_killer_last.c	1	EnemyKillerLastDestruct
+xbox/src/sh4/game/enemy/stages/en_stage_building.c	1	EnemyStageBuildingGetWallThickness
+xbox/src/sh4/game/enemy/texture/en_tex_earthworm.c	2	EnemyTexEarthwormDestruct draw_tex
+xbox/src/sh4/game/enemy/texture/en_tex_made.c	1	EnemyTexMadePrepare
+xbox/src/sh4/game/event/3ldk0/ev_3ldk0_demowake.c	1	ev_wakedemo_common_init
+xbox/src/sh4/game/event/ev_cmn_func.c	2	ev_cmn_trgchk_mcd ev_goto_spiral_with_eileen_init
+xbox/src/sh4/game/event/event_wake.c	1	EventWakeHandlerInit
+xbox/src/sh4/game/event/pasthome0/ev_pasthome0_etc.c	1	ev_pasthome_cm24_th_init
+xbox/src/sh4/game/event/pasthome0/ev_pasthome0_item.c	1	ev_pasthome0_cm09_58_Item_end
+xbox/src/sh4/game/event/subway0/ev_subway0_etc.c	1	ev_subway0_084_exec
+xbox/src/sh4/game/misc/misc_map.c	2	miscMapEileenTriDraw miscMapDispInit
+xbox/src/sh4/game/misc/misc_memo.c	1	memo_Select
+xbox/src/sh4/game/objs/game_obj.c	4	GameObjClearControl GameObjSetRenderFirst GameObjGetWorkEnemy GameObjRenderDemo
+xbox/src/sh4/game/player/battle/player_battle.c	1	sfFrame30
+xbox/src/sh4/game/player/battle/player_battle_curse.c	2	power_by_dist damage_by_dist_red
+xbox/src/sh4/game/player/battle/player_battle_holy.c	1	sfFrame30
+xbox/src/sh4/game/room/rl00_fridge.c	1	FanRL01Construct
+xbox/src/sh4/sys/apps/font_dic.c	1	dicTransCode
+xbox/src/sh4/sys/apps/sf_allocatelist.c	1	sfAllocateListAllocate
+xbox/src/sh4/sys/apps/sf_message.c	3	sfMessagePcInit sfMessageSetFontTexture sfMessageDataTextLength
+xbox/src/sh4/sys/apps/sf_obj.c	1	sfObjAllocate
+xbox/src/sh4/sys/apps/sf_pad2.c	1	sfPadRead
+xbox/src/sh4/sys/sound/adx_file.c	1	FileGet
+xbox/src/sh4/sys/storage/sf_fileread.c	3	ReallocateCache sfFileLoad sfFileArcCheck

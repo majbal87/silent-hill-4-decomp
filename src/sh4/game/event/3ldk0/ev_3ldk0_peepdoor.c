@@ -17,6 +17,7 @@
 /* ... and what every look needs */
 #define HALLWAY_FILE   0xf000f028               /* the hallway's model and, as file 1, its texture */
 #define PEEP_VIEW_ANGLE RAD(90.0f)
+#define MES_CHECK_ON_NEIGHBOR 209               /* "BETTER CHECK ON YOUR NEIGHBOR SOON!", in MES_PACK_3LDK */
 
 static struct {
     int model_draw_flag;                        /* 0 1: PEEPDOOR_TEXT: the text is on the wall */
@@ -34,7 +35,7 @@ typedef struct {
     unsigned char is_cancel_ok;                 /* 28 1: KEY_CANCEL ends it. What skips any demo ends it with 0 too (DemoSkipMain) */
 } PeepdoorWork;                                 /* 0x2c bytes */
 
-/* Sets the fog of a demo; for 0, the hallway without a demo, that of demo 50. */
+/* Sets the fog of a demo; for PEEPDOOR_NOBODY, the hallway without a demo, that of DEMO_DOOR_TEXT. */
 // PC 0x004d7420
 static void ev_peepdoor_fog_set(int demo_id)
 {
@@ -42,7 +43,7 @@ static void ev_peepdoor_fog_set(int demo_id)
     unsigned char col[4];
 
     param = GetDemoParam(demo_id);
-    if (demo_id == 0) param = GetDemoParam(50);
+    if (demo_id == PEEPDOOR_NOBODY) param = GetDemoParam(DEMO_DOOR_TEXT);
     col[0] = param.color_r;
     col[1] = param.color_g;
     col[2] = param.color_b;
@@ -74,6 +75,10 @@ static void force_demo_camera_set(void)
 
 /* ---------------------------------------------------------------- the hallway without a demo: PEEPDOOR_NOBODY and PEEPDOOR_TEXT */
 
+#define LOOK_STEP_BEGIN 0                       /* sfObj.step, also of ev_peepdoor_exec */
+#define LOOK_STEP_LOOK  1
+#define LOOK_STEP_DARK  2
+
 // PC 0x004d74e0
 static int ev_peepdoor_hallway_exec(sfObj *obj)
 {
@@ -82,7 +87,7 @@ static int ev_peepdoor_hallway_exec(sfObj *obj)
 
     force_camera_set();
     switch (obj->step) {
-    case 0:                                     /* the hallway instead of the room; the picture gets clear in a second */
+    case LOOK_STEP_BEGIN:                       /* the hallway instead of the room; the picture gets clear in a second */
         GameGuiDispOff();
         sfObjSetThread(obj, GAME_THREAD_ALWAYS);
         GameCommonMapDrawOff();
@@ -93,13 +98,13 @@ static int ev_peepdoor_hallway_exec(sfObj *obj)
             sgEMModelSetGlobalTexture(&info->em_model, sfFileArcGetAddress(FLAT_GTEX));
         }
 
-        ev_peepdoor_fog_set(0);
+        ev_peepdoor_fog_set(PEEPDOOR_NOBODY);
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         gamew.now_peeping = 1;
         obj->step++;
         break;
 
-    case 1:                                     /* until the player has seen enough */
+    case LOOK_STEP_LOOK:                        /* until the player has seen enough */
         if (sfFilterAutoFadeCheckEnd() && rl_text.model_draw_flag) rl_text.message_draw_flag = 1;
         if (GamePadChkTrg(0, KEY_DEMOSKIP) || mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
             rl_text.message_draw_flag = 0;
@@ -108,7 +113,7 @@ static int ev_peepdoor_hallway_exec(sfObj *obj)
         }
         break;
 
-    case 2:                                     /* dark again */
+    case LOOK_STEP_DARK:                        /* dark again */
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
             rtv = 1;
@@ -128,7 +133,7 @@ static int ev_peepdoor_hallway_draw(sfObj *obj)
         HandPrintDraw(0);
         if (rl_text.model_draw_flag) {
             TextPrintDraw(0);
-            if (rl_text.message_draw_flag) MessageSubtitlesPut(4, 209);           /* "BETTER CHECK ON YOUR NEIGHBOR SOON!" */
+            if (rl_text.message_draw_flag) MessageSubtitlesPut(MES_PACK_3LDK, MES_CHECK_ON_NEIGHBOR);
             else MessageClear();
         }
     }
@@ -155,7 +160,12 @@ static unsigned int ev_peepdoor_hallway_file[] = { HALLWAY_FILE, PEEP_TEX_DOOR, 
 
 /* ---------------------------------------------------------------- event 3: the first time */
 
-/* Demo 50 plays in the living room: Henry finds "Don't go out!! Walter" on the inside of the door. Then he sees Eileen in the hallway. */
+/* DEMO_DOOR_TEXT plays in the living room: Henry finds "Don't go out!! Walter" on the inside of the door. Then he sees Eileen in the hallway. */
+
+#define FIRST_STEP_BEGIN   0
+#define FIRST_STEP_ROOM    1
+#define FIRST_STEP_HALLWAY 2
+#define FIRST_STEP_DARK    3
 
 // PC 0x004d7720
 static int ev_3ldk0_rl00_003_init(sfObj *obj)
@@ -174,7 +184,7 @@ static int ev_3ldk0_rl00_003_init(sfObj *obj)
     EventInstSetPlayerStop(evinst, 1);
     EventInstSetSubtitleDisable(evinst, 1);
     gamew.door_move_disable = 1;
-    DemoSet(50);
+    DemoSet(DEMO_DOOR_TEXT);
     SetDemoDefViewAngle();
     demo_end_flag = 0;
     ev_radio_end_reserved();
@@ -188,9 +198,9 @@ static int ev_3ldk0_rl00_003_exec(sfObj *obj)
     int rtv = 0;
     PeepdoorWork *info;
 
-    if (obj->step >= 2) force_demo_camera_set();
+    if (obj->step >= FIRST_STEP_HALLWAY) force_demo_camera_set();
     switch (obj->step) {
-    case 0:
+    case FIRST_STEP_BEGIN:
         GameGuiDispOff();
         DemoModeEnter();
         gamew.now_peeping = 1;
@@ -198,7 +208,7 @@ static int ev_3ldk0_rl00_003_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:                                     /* the living room; then it gets dark and the hallway takes its place */
+    case FIRST_STEP_ROOM:                       /* the living room; then it gets dark and the hallway takes its place */
         if (DemoMain()) {
             DemoSet(PEEPDOOR_FIRST);
             GameCommonMapDrawOff();
@@ -214,7 +224,7 @@ static int ev_3ldk0_rl00_003_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 2:                                     /* the hallway */
+    case FIRST_STEP_HALLWAY:
         if (DemoMain()) {
             ev_peepdoor_fog_set(PEEPDOOR_FIRST);
             obj->step++;
@@ -222,7 +232,7 @@ static int ev_3ldk0_rl00_003_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 3:
+    case FIRST_STEP_DARK:
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
             rtv = 1;
@@ -235,8 +245,8 @@ static int ev_3ldk0_rl00_003_exec(sfObj *obj)
 // PC 0x004d7910
 static int ev_3ldk0_rl00_003_draw(sfObj *obj)
 {
-    if (obj->step == 1) RL00FridgeModelDraw();
-    if (obj->step >= 2) {
+    if (obj->step == FIRST_STEP_ROOM) RL00FridgeModelDraw();
+    if (obj->step >= FIRST_STEP_HALLWAY) {
         sgEMRenderDraw(&((PeepdoorWork *)obj->work_pt0)->em_model);
         HandPrintDraw(0);
     }
@@ -284,6 +294,12 @@ static unsigned int ev_monster_file[] = { DEMO_FILE_SUPER, 0xf000f265, HALLWAY_F
 
 /* A "check" says so. A "func" is called when its demo has been chosen, and ends the sound that made Henry look. */
 
+/* Events without a driver: only their flags are asked, with EventFlagCheckMayBegin. ev_peepdoor sets them by itself (PeepdoorDemo.flag) */
+#define PEEPDOOR_EVENT_TEXT           2204
+#define PEEPDOOR_EVENT_SUPER_EILEEN   3033
+#define PEEPDOOR_EVENT_SUPER_KEY      3031
+#define PEEPDOOR_EVENT_EILEEN_RICHARD 3025
+
 /* PEEPDOOR_SUPER_MONSTER: never. What PhenomGetStatus says is thrown away. */
 // PC 0x004d79c0
 static int ev_3ldk_peepdoor_monster_check(void)
@@ -309,7 +325,7 @@ int ev_3ldk_peepdoor_check_2204(void)
 {
     int rtv = 0;
 
-    if (!EVENT_FLAG_CHECK(EVENT_IE_FIRST_DEMO_OVER) && EventFlagCheckMayBegin(2204) == 1) {
+    if (!EVENT_FLAG_CHECK(EVENT_IE_FIRST_DEMO_OVER) && EventFlagCheckMayBegin(PEEPDOOR_EVENT_TEXT) == 1) {
         rl_text.model_draw_flag = 1;
         rtv = 1;
     }
@@ -325,7 +341,7 @@ static void ev_3ldk_peepdoor_func_2204(void) { ev_3ldk0_2203_knock_off(); }
 int ev_3ldk_peepdoor_check_34b(void)
 {
     int rtv = 0;
-    if (EventFlagCheckMayBegin(3033) == 1) rtv = 1;
+    if (EventFlagCheckMayBegin(PEEPDOOR_EVENT_SUPER_EILEEN) == 1) rtv = 1;
     return rtv;
 }
 
@@ -337,7 +353,7 @@ static void ev_3ldk_peepdoor_func_34b(void) { ev_3ldk0_034a_voice_off(); }
 int ev_3ldk_peepdoor_check_30b(void)
 {
     int rtv = 0;
-    if (EventFlagCheckMayBegin(3031) == 1) rtv = 1;
+    if (EventFlagCheckMayBegin(PEEPDOOR_EVENT_SUPER_KEY) == 1) rtv = 1;
     return rtv;
 }
 
@@ -349,7 +365,7 @@ static void ev_3ldk_peepdoor_func_30b(void) { ev_3ldk0_030a_chaim_off(); }
 int ev_3ldk_peepdoor_check_21(void)
 {
     int rtv = 0;
-    if (EventFlagCheckMayBegin(3025) == 1) rtv = 1;
+    if (EventFlagCheckMayBegin(PEEPDOOR_EVENT_EILEEN_RICHARD) == 1) rtv = 1;
     return rtv;
 }
 
@@ -384,12 +400,12 @@ static int is_prob_ok(int demo_no)
 static int ev_3ldk_peepdoor_check_2029(void)
 {
     int rtv = 0;
-    if ((EVENT_FLAG_CHECK(312) && !EVENT_FLAG_CHECK(EVENT_FOREST_HOLE_ASKED))
-        || (EVENT_FLAG_CHECK(1540) && !EVENT_FLAG_CHECK(1547))) rtv = is_prob_ok(PEEPDOOR_SUPER_1);
+    if ((EVENT_FLAG_CHECK(EVENT_SB14_VOICE_OVER) && !EVENT_FLAG_CHECK(EVENT_FOREST_HOLE_ASKED))
+        || (EVENT_FLAG_CHECK(EVENT_SUPER_TRIES_KEY) && !EVENT_FLAG_CHECK(EVENT_SUPER_WITH_EILEEN))) rtv = is_prob_ok(PEEPDOOR_SUPER_1);
     return rtv;
 }
 
-/* Richard, from his talk with Eileen (58) until Henry comes back from the forest. Until the second of his demos has been seen (1665) both are always
+/* Richard, from his talk with Eileen (58) until Henry comes back from the forest. Until the second of his demos has been seen both are always
    possible, afterwards both are rare. */
 // PC 0x004d7b50
 static int ev_3ldk_peepdoor_check_2034(void)
@@ -397,7 +413,7 @@ static int ev_3ldk_peepdoor_check_2034(void)
     int rtv = 0;
 
     if (EVENT_FLAG_CHECK(EVENT_RICHARD_IN_HALLWAY) && !EVENT_FLAG_CHECK(EVENT_FR_LAST_DEMO_OVER)) {
-        if (!EVENT_FLAG_CHECK(1665)) {
+        if (!EVENT_FLAG_CHECK(EVENT_PEEPDOOR_2034_SEEN)) {
             rtv = 1;
         } else {
             if (sgMathRandI() % 5 == 0) rtv = is_prob_ok(PEEPDOOR_RICHARD_2);
@@ -412,7 +428,7 @@ static int ev_3ldk_peepdoor_check_2033(void)
     int rtv = 0;
 
     if (EVENT_FLAG_CHECK(EVENT_RICHARD_IN_HALLWAY) && !EVENT_FLAG_CHECK(EVENT_FR_LAST_DEMO_OVER)) {
-        if (!EVENT_FLAG_CHECK(1665)) {
+        if (!EVENT_FLAG_CHECK(EVENT_PEEPDOOR_2034_SEEN)) {
             rtv = 1;
         } else {
             if (sgMathRandI() % 5 == 0) rtv = is_prob_ok(PEEPDOOR_RICHARD_1);
@@ -444,7 +460,7 @@ static int ev_3ldk_peepdoor_check_2036(void)
 static int ev_3ldk_peepdoor_check_2031(void)
 {
     int rtv = 0;
-    if (EVENT_FLAG_CHECK(1540)) rtv = is_prob_ok(PEEPDOOR_SUPER_3);
+    if (EVENT_FLAG_CHECK(EVENT_SUPER_TRIES_KEY)) rtv = is_prob_ok(PEEPDOOR_SUPER_3);
     return rtv;
 }
 
@@ -462,7 +478,7 @@ static int ev_3ldk_peepdoor_check_2035(void)
 static int ev_3ldk_peepdoor_check_2030(void)
 {
     int rtv = 0;
-    if (EVENT_FLAG_CHECK(1540)) rtv = is_prob_ok(PEEPDOOR_SUPER_2);
+    if (EVENT_FLAG_CHECK(EVENT_SUPER_TRIES_KEY)) rtv = is_prob_ok(PEEPDOOR_SUPER_2);
     return rtv;
 }
 
@@ -470,7 +486,7 @@ static int ev_3ldk_peepdoor_check_2030(void)
 static int ev_3ldk_peepdoor_check_2032(void)
 {
     int rtv = 0;
-    if (EVENT_FLAG_CHECK(1540)) rtv = is_prob_ok(PEEPDOOR_SUPER_4);
+    if (EVENT_FLAG_CHECK(EVENT_SUPER_TRIES_KEY)) rtv = is_prob_ok(PEEPDOOR_SUPER_4);
     return rtv;
 }
 
@@ -499,15 +515,15 @@ static const PeepdoorDemo *get_demo_info(void)
     static const PeepdoorDemo event_demo_tbl[] = {
         { PEEPDOOR_SUPER_MONSTER, ev_3ldk_peepdoor_monster_check, 0, ev_monster_file, 0, 1 },
         { PEEPDOOR_HAUNTED, ev_3ldk_peepdoor_check_2208, 0, ev2208_file, ev_3ldk_peepdoor_func_2208, 1 },
-        { PEEPDOOR_TEXT, ev_3ldk_peepdoor_check_2204, 1622, ev_peepdoor_hallway_file, ev_3ldk_peepdoor_func_2204, 1 },
-        { PEEPDOOR_SUPER_EILEEN, ev_3ldk_peepdoor_check_34b, 1547, ev034_b_file, ev_3ldk_peepdoor_func_34b, 0 },
-        { PEEPDOOR_SUPER_KEY, ev_3ldk_peepdoor_check_30b, 1540, ev030_b_file, ev_3ldk_peepdoor_func_30b, 0 },
+        { PEEPDOOR_TEXT, ev_3ldk_peepdoor_check_2204, EVENT_PEEPDOOR_TEXT_SEEN, ev_peepdoor_hallway_file, ev_3ldk_peepdoor_func_2204, 1 },
+        { PEEPDOOR_SUPER_EILEEN, ev_3ldk_peepdoor_check_34b, EVENT_SUPER_WITH_EILEEN, ev034_b_file, ev_3ldk_peepdoor_func_34b, 0 },
+        { PEEPDOOR_SUPER_KEY, ev_3ldk_peepdoor_check_30b, EVENT_SUPER_TRIES_KEY, ev030_b_file, ev_3ldk_peepdoor_func_30b, 0 },
         { PEEPDOOR_EILEEN_RICHARD, ev_3ldk_peepdoor_check_21, EVENT_RICHARD_IN_HALLWAY, ev021_file, ev_3ldk_peepdoor_func_21, 0 },
         { PEEPDOOR_EILEEN_SWEEPS, EvIsEileenSweeping, EVENT_EILEEN_SWEPT, ev081_file, 0, 1 }
     };
     static const PeepdoorDemo other_demo_tbl[] = {
         { PEEPDOOR_SUPER_1, ev_3ldk_peepdoor_check_2029, 0, ev2029_file, 0, 1 },
-        { PEEPDOOR_RICHARD_2, ev_3ldk_peepdoor_check_2034, 1665, ev2034_file, 0, 1 },
+        { PEEPDOOR_RICHARD_2, ev_3ldk_peepdoor_check_2034, EVENT_PEEPDOOR_2034_SEEN, ev2034_file, 0, 1 },
         { PEEPDOOR_RICHARD_1, ev_3ldk_peepdoor_check_2033, 0, ev2034_file, 0, 1 },
         { PEEPDOOR_EILEEN, ev_3ldk_peepdoor_check_2036, 0, ev081_file, 0, 1 },
         { PEEPDOOR_SUPER_3, ev_3ldk_peepdoor_check_2031, 0, ev030_b_file, 0, 1 },
@@ -606,7 +622,7 @@ static int decide_next_demo(int demo_num)
         }
         break;
     case PEEPDOOR_HAUNTED:                      /* never reached: demo_setting does not ask for it */
-        next_demo = 0;
+        next_demo = PEEPDOOR_NOBODY;
         break;
     }
     return next_demo;
@@ -700,7 +716,7 @@ static int ev_peepdoor_exec(sfObj *obj)
 
     force_demo_camera_set();
     switch (obj->step) {
-    case 0:
+    case LOOK_STEP_BEGIN:
         GameGuiDispOff();
         DemoModeEnter();
         GameCommonMapDrawOff();
@@ -717,7 +733,7 @@ static int ev_peepdoor_exec(sfObj *obj)
         obj->step++;
         break;
 
-    case 1:                                     /* the demo, until it is over or the player has seen enough */
+    case LOOK_STEP_LOOK:                        /* the demo, until it is over or the player has seen enough */
         if (info->is_cancel_ok) {
             if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) DemoEndSignal();
         }
@@ -728,7 +744,7 @@ static int ev_peepdoor_exec(sfObj *obj)
         DemoAutoFade();
         break;
 
-    case 2:                                     /* dark again */
+    case LOOK_STEP_DARK:                        /* dark again */
         if (sfFilterAutoFadeCheckEnd()) {
             gamew.now_peeping = 0;
             rtv = 1;

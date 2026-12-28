@@ -37,6 +37,7 @@ from model import *
 from mkobj import write_obj, RDATA
 
 SWITCH = 'GOG_EDITS'
+BLOCKS = {'.data': (D0, D1), '.rdata': (0x5b7000, D0), '.bss': (BSS0, BSS1)}          # where the game has the files' blocks of variables
 W = R / 'toolchain/wibo/wibo'; LINK = R / 'toolchain/msvc7.0/Bin/LINK.EXE'
 # what GOG's dshow.dll of the version 1.0 GOG v7 (87116) gives out (read from the file)
 DSHOW = {'CoCreateGuid', 'CoCreateInstance', 'CoCreateInstanceEx', 'CoFreeUnusedLibraries', 'CoInitialize', 'CoInitializeEx', 'CoTaskMemAlloc', 'CoTaskMemFree', 'CoUninitialize'}
@@ -125,6 +126,12 @@ class Sources(Model):
                     for p in un.pieces:
                         if p.name == k[1] and p.addr is None and (p.kind == '.bss') == (a >= BSS0): p.addr = a; p.how = 'pc'
 
+    laid = {}          # {id(a changed block of variables): {offset of a variable: its place in the game}}, see Reader.learn
+    def in_changed(s, un, y):
+        """(block, offset) of what a symbol names, if that is a variable of a changed block"""
+        tg = s.target(un, y); o = s.owner(tg[1]) if tg[0] == 'def' else tg[1:] if tg[0] == 'piece' else None; return o if o and id(o[0]) in s.laid else None
+    def game_addr(s, un, y): o = s.in_changed(un, y); return s.laid[id(o[0])].get(o[1]) if o else super().game_addr(un, y)
+
     def link_order(s):          # a file of yours has no place in the game: it must not be counted among those that have (fit_order)
         super().link_order(); s.order = [un for un in s.order if un.lib or un.rel in GAMEFILES]
         for un in s.units: un.index = None
@@ -200,7 +207,7 @@ def link(M, L, edits, switch, name, say):
 class Reader:
     """where things are in the new program and in the game's, and whether two pieces are the same but for addresses"""
     def __init__(s, M, K):
-        s.M = M; s.K = K; KON.read_result(M, K); s.out = K.out; s.exe = M.exe; s.q = {}; s.memo = {}
+        s.M = M; s.K = K; KON.read_result(M, K); s.out = K.out; s.exe = M.exe; s.q = {}; s.memo = {}; s.begin = {}; s.last = {}
         s.abs = {y.name: y.value for un in K.units for y in un.obj.symbols if y and y.sec == -1 and y.cls == 2}          # names that are plain numbers (the C runtime's __except_list)
         for un in K.units:                          # each piece of the new program and its twin in the model of the switched-off sources
             u_ = K.twin[id(un)]
@@ -212,7 +219,7 @@ class Reader:
         for un in K.units:                          # (read_result takes a merged piece's place from the first link that names it, without a look at the bytes)
             for p in un.pieces:
                 if id(p) in K.named and id(p) not in K.landed and not (s.bytes_at(s.out, p, K.named[id(p)]) and p.comdat != 5): del K.named[id(p)]
-        s.settle(); s.tell_apart(); s.settle()
+        s.settle(); s.tell_apart(); s.settle(); s.learn()
 
     def keys(s, un):
         n = collections.Counter()
@@ -298,7 +305,7 @@ class Reader:
     def old(s, un, y):
         """where the game has it, or None (it does not have it, or nothing shows where)"""
         if y.sec <= 0 and y.name in s.abs: return s.abs[y.name]
-        v = s.K.twin[id(un)]
+        v = s.K.twin.get(id(un), un)
         if v is un: return s.M.game_addr(un, y)
         if y.sec <= 0: return s.M.game_addr(v, y)
         p = un.bysec.get(y.sec); q = s.q.get(id(p)) if p is not None else None
@@ -326,27 +333,259 @@ class Reader:
         """the links of a piece at a that do not lead where the object's names say: [(offset, name, where it leads)]"""
         un = p.unit; return [(off, un.obj.symbols[k].name, to) for off, k, t in p.relocs for to in [s.leads(e, p, a, off, t)] if not s.right(e, where, un, un.obj.symbols[k], to)] if p.data is not None else []
 
-    def the_games(s, p):
-        """None: the piece is the game's but for addresses. Else in words what differs"""
-        q = s.q.get(id(p)); g = q.addr if q is not None else None
+    def the_games(s, p): return s.differs(p, s.q.get(id(p)))
+    def differs(s, p, q):
+        """None: the piece p is the game's but for addresses. Else in words what differs. q: its twin in the model"""
+        block = not p.comdat and p.group in BLOCKS and not p.unit.lib; bss = p.kind == '.bss'; g = q.addr if q is not None else None
         if g is None:          # the game may have it as another one of the file's pieces: the same bytes and links, of which each linker kept one
             for z in p.unit.pieces:
                 q = s.q.get(id(z)) if z is not p and z.group == p.group and z.data == p.data else None
                 if q is not None and q.addr is not None and s.bytes_at(s.exe, p, q.addr) and not s.links(s.exe, s.old, p, q.addr): return None
             return 'not in the game'
-        if p.kind == '.bss' and any(s.exe.rd(g, p.size)): return 'other contents'          # all zeros here, and the game has values there
-        if p.kind == '.bss':          # without contents: only the places of the variables and the room up to the next file's block can tell
-            if not hasattr(s, 'bss'): s.bss = sorted({z.addr for un in s.M.units for z in un.pieces if z.kind == '.bss' and z.addr is not None} | {LIBBSS0})
-            i = bisect.bisect_right(s.bss, g); room = s.bss[i] - g if i < len(s.bss) else p.size
-            return None if q.size == p.size and len(q.votes) < 2 and 0 <= room - p.size < 32 else 'other variables'
+        if bss and any(s.exe.rd(g, p.size)): return 'other contents'          # all zeros here, and the game has values there
+        lo, hi, sure, more = s.stretch(q) if block else (g, g + p.size, True, False); room = hi - g - p.size          # behind the block only the way to the next one's line, or it is longer or shorter
+        fits = lo <= g and room >= 0 and (more or room < (min(hi & -hi, 64) if bss else 16) and not any(s.exe.rd(g + p.size, room)))
+        if bss: return None if q.size == p.size and len(q.votes) < 2 and fits else 'other variables'          # without contents: only the places of the variables and the room can tell
         if q.size != p.size or not s.bytes_at(s.exe, p, g): return f'{q.size:,} bytes before, {p.size:,} now' if q.size != p.size and q is not p else 'other instructions' if p.kind == '.text' else 'other contents'
         bad = s.links(s.exe, s.old, p, g)
-        return None if not bad else 'uses something else: ' + ', '.join(sorted({plain(n) for o, n, t in bad})[:4])
+        if bad: return 'uses something else: ' + ', '.join(sorted({plain(n) for o, n, t in bad})[:4])
+        return 'other contents' if not fits else 'other variables' if block and len(q.votes) > 1 else None          # (links that do not agree where the block begins)
+
+    def unseen(s, q):
+        """the names of the variables of a block that no link of matching code places, though code uses them that is changed or new"""
+        un = q.unit; users = [z for z in un.pieces if z.kind == '.text' and not z.same and (z.addr is not None or id(z) in s.K.landed)] if len(q.symvotes) < len(q.syms) else []
+        used = {un.obj.symbols[k].idx for z in users for o, k, t in z.relocs}; return {y.name for y in q.syms if y.idx in used and y.value not in q.symvotes}
+
+    # ---- where the game has a file's block of variables that was changed, and what the links in it say. Which variable stands where: class Block
+    def things(s, k):
+        """{where a thing of section k begins in the game: (where it ends or, if it is a changed block, its last known place; not changed?; its id)}"""
+        if k not in s.begin:
+            B = s.begin[k] = {a: (a, True, 0) for a in s.M.trios} | {a: (b, True, 0) for a, b, w in PICTURES} if k == '.data' else {LIBBSS0: (LIBBSS0, True, 0)} if k == '.bss' else {}; end = 0
+            for z in sorted((z for un in s.M.units for z in un.pieces if z.kind == k and z.addr is not None), key=lambda z: z.addr):
+                a = z.addr; m = min((c.most_common(1)[0][0] for c in z.symvotes.values()), default=a) if k == '.bss' and not z.unit.lib else a
+                if a < end <= m < end + 64: a = m          # without contents, a new variable in front of the others seems to stand in the block before: this one begins with the first that a link names
+                end = max(end, z.addr + z.size); e = (s.last.get(id(z), a) + 1, False, id(z)) if id(z) in s.M.laid else (a + z.size, True, id(z))
+                if a not in B or not e[1] or B[a][1] and e[0] > B[a][0]: B[a] = e
+        return sorted(s.begin[k]), s.begin[k]
+
+    def stretch(s, q):
+        """(from, to, sure, open): the game's bytes that can be the block q: from the end of what stands before it to where the next thing begins. sure: that end is
+        known. open: the next thing is a changed block and may begin earlier; then that one reports what is left between"""
+        k = q.group; S, B = s.things(k); T = s.M.trios if k == '.data' else (); lo, hi = BLOCKS[k]; mine = lambda i: B[S[i]][2] == id(q); where = collections.Counter()
+        for a, n in [c.most_common(1)[0] for c in q.symvotes.values()] or [(q.addr, 1)]:
+            if a is None or not lo <= a < hi: continue
+            i = bisect.bisect_right(S, a) - 1
+            while i > 0 and mine(i) and S[i] not in T: i -= 1
+            where[i] += n
+        i = where.most_common(1)[0][0] if where else s.loose(q, S, B)
+        if i is None: return (None,) * 4
+        j = i + 1
+        while j < len(S) and mine(j): j += 1
+        e, sure, n = (S[i], True, 0) if mine(i) and S[i] in T else B[S[i]] if i >= 0 and not mine(i) else (lo, False, 0)
+        return e if where or k != '.bss' else e + -e % q.align, S[j] if j < len(S) else hi, sure, j < len(S) and not B[S[j]][1] and S[j] not in T
+
+    def loose(s, q, S, B):
+        """No link says where a block is: the number in S of what stands before it. The room behind that belongs to nobody, and the block stands there as a whole; or most
+        of its variables do; or it is the first such room behind the file before"""
+        index = lambda z: -1 if z.unit.index is None else z.unit.index; V = [q.data[x:y].rstrip(b'\0') for n, x, y, z in variables(q)] if q.data else []; free = {}
+        near = max(((index(z), z.addr) for z in s.blocks if z.group == q.group and z.addr is not None and index(z) < index(q)), default=(0, 0))[1]
+        for i in range(len(S) - 1 if index(q) >= 0 else 0):
+            e, sure, n = B[S[i]]; e += -e % q.align if q.data is None else 0; room = S[i + 1] - e; g = s.exe.rd(e, room); n = sum(len(v) for v in V if len(v) > 4 and v in g)
+            if (q is q.unit.lead) == (B[S[i]] == (S[i], True, 0)) and (n or sure and (any(g) or q.data is None and room >= q.size)):
+                free[i] = 0 <= room - q.size < 16 and s.M.is_same(q, e) and s.M.links_agree(q, e), n, S[i] > near, -abs(S[i] - near)
+        return max(free, key=free.get, default=None)
+
+    def learn(s):
+        """The tables of a changed block, too, say where the game has the functions and tables they name (model.settle asks only blocks that are the game's as a
+        whole). Without that, a function that only such a table names would look new."""
+        M = s.M; s.blocks = [q for un in M.order + [un for un in M.units if un.index is None] if not un.lib for q in un.pieces if not q.comdat and q.group in BLOCKS]
+        s.own_places(); M.laid = {id(q): {} for q in s.blocks if s.differs(q, q)}
+        for turn in range(9 if M.laid else 0):
+            laid = {}
+            for q in s.blocks:          # placed only by where the file before ends (model.fit, fit_order): not to be trusted if that one was changed
+                if q.how in ('fit', 'order') and not q.votes and (q.data == TRIO or s.differs(q, q)): q.addr = None; s.begin = {}
+            for q in sorted(s.blocks, key=lambda q: not q.votes):          # those that links name first: they show what is taken
+                if q.addr is not None and s.differs(q, q) is None: continue
+                b = Block(s, q.unit, q, q); laid[id(q)] = {b.V[i][1]: a for i, a in b.at.items()}; A = [a for a in b.at.values() if b.lo <= a < b.hi]
+                q.addr, s.last[id(q)] = (min(A), max(A)) if A else (None, 0); q.how = q.how or 'fit'; s.begin = {}          # there it begins and ends, as far as is known
+                if q.data is not None: q.seen = (q.addr, False, b.says())
+            if laid == M.laid: break
+            M.laid = laid; M.settle(); s.begin = {}; s.memo.clear(); s.own_places()
+
+    def own_places(s):
+        """Where links name a function, a text or a number at several places of the game, or at one that is not its own, some code or table uses another one now than the
+        game's does. Its place is where its // PC line says, or where its bytes are"""
+        M = s.M
+        for p in (p for un in M.units if not un.lib for p in un.pieces if p.addr is not None and p.data is not None and (p.kind == '.text' or p.comdat)):
+            n = p.name if p.name in M.ext else None; o = p.sec.comdat_sym.value if n else 0; a = M.ext[n] - o if n else p.addr
+            if M.is_same(p, a): continue
+            p.addr = p.addr if p.how == 'pc' else next((b - o for b in (M.extvotes[n] if n else p.votes) if M.is_same(p, b - o)), a)
+            if n: M.ext[n] = p.addr + o
 
 def variables(p):
     """the variables of a block: [(name, from, to, symbol)]"""
     ys = sorted({y.value: y for y in p.syms if y.name != p.sec.name and not y.name.startswith('.')}.values(), key=lambda y: y.value)
     return [(y.name, y.value, b.value if b else p.size, y) for y, b in zip(ys, ys[1:] + [None])]
+
+class Block:
+    """A file's block of variables that is another one than the game's. A table made longer or shorter moves whatever stands behind it, and the game's program has
+    neither names nor borders between variables. So each variable is looked for: where matching code or a matching table names it, there it is; the others follow
+    in their order, found by their contents. Nothing is left out: what finds no partner with the same bytes and links, here or in the game, is reported (rows).
+      V      [(name, from, to, symbol)], see variables();  at  {number in V: address in the game}
+      links  [[(offset, symbol's number)]] of each;  c  [the bytes of each that are surely its own, in fours: behind them only zeros];  end  [the same to the byte]
+      w      [how much of each says something: its bytes that are not 0, its links]"""
+    def __init__(s, Rd, un, p, q):
+        s.Rd = Rd; s.un = un; s.p = p; s.V = V = variables(p); s.at = {}; s.links = [[] for v in V]; s.c = []; s.end = []; s.w = []; s.taken = (); i = 0
+        for off, k, t in sorted(p.relocs):
+            while i < len(V) - 1 and V[i + 1][1] <= off: i += 1
+            s.links[i].append((off - V[i][1], k))
+        for (n, x, y, z), L in zip(V, s.links):
+            d = p.data[x:y] if p.data is not None else b'\1'; c = max(len(d.rstrip(b'\0')), *(o + 4 for o, k in L), 0); s.c.append(min(c + -c % 4, y - x)); s.end.append(c); s.w.append(4 * len(L) + sum(map(bool, d)))
+        s.lo, s.hi, s.sure, _ = Rd.stretch(q) if q else (None,) * 4; s.unseen = Rd.unseen(q) if q and p.data is None else ()
+        if s.lo is None: return
+        # ---- what links say. Several places: some code uses another variable now; then the contents decide, and where the others of the block are
+        old = {n: x for n, x, y, z in variables(q)}
+        for i, v in enumerate(V):
+            C = q.symvotes.get(old.get(v[0]))
+            if C: s.at[i] = max(C, key=lambda a: (s.fits(i, a), q.votes[a - old[v[0]]], C[a]))
+        wrong = [i for i in s.at if not s.fits(i, s.at[i])]          # each has the contents of the other: the code uses them the other way round
+        for i in [i for i in wrong if any(s.w[m] > 7 and s.fits(m, s.at[i]) for m in wrong)]: del s.at[i]
+        best = {}; row = []          # of these the most that stand in the same order here and there; any other only if none of them has its place
+        for i, a in s.at.items():
+            if not s.lo <= a < s.hi: continue
+            m = max((m for m in best if s.at[m] < a), key=lambda m: best[m][0], default=None); best[i] = (len(V) + 1 if s.fits(i, a) else 1) + (best[m][0] if m is not None else 0), m
+        i = max(best, key=lambda m: best[m][0], default=None)
+        while i is not None: row.append(i); i = best[i][1]
+        for i in best:
+            if i not in row and list(s.at.values()).count(s.at[i]) > 1: del s.at[i]
+        s.taken = {s.at[i] for i in best if i in s.at and i not in row}
+        # ---- the others, between those: from the last to the first
+        s.I = [i for i in range(len(V)) if i in row or i not in s.at]; e = len(s.I); b = s.hi
+        for i in row: n = s.I.index(i); a = s.at[i]; ok = s.fits(i, a); s.between(n + 1, e, a + s.size(i), b, a + (s.c[i] if ok else 4), ok); e = n; b = a
+        s.between(0, e, s.lo, b, s.lo, s.sure); s.slide(row)
+        # ---- where variables stand in the game that are not in this block any more, but in another one
+        mine = {id(y) for y in p.syms}; there = [Rd.old(un, y) for y in un.obj.symbols if y and y.cls in (2, 3) and id(y) not in mine and (y.sec == 0 or y.sec in un.bysec and un.bysec[y.sec].kind in BLOCKS)]
+        s.stops = [a for a in there if a and s.lo <= a < s.hi]
+
+    def size(s, i): return s.V[i][2] - s.V[i][1]
+    def rd(s, a, b): return s.Rd.exe.rd(a, b - a).ljust(b - a, b'\0') if b > a else b''
+
+    def same(s, i, a, n, links=True):
+        """are the first n bytes of variable i those of the game at a, and do its links lead to the same things? (links=None: or to something whose place is not sure)"""
+        g = s.rd(a, a + n); pos = 0; un = s.un; Rd = s.Rd
+        if s.p.data is None: return not any(g)
+        d = s.p.data[s.V[i][1]:][:n]; L = [(o, un.obj.symbols[k]) for o, k in s.links[i] if o + 4 <= n]
+        for o, y in L:
+            if d[pos:o] != g[pos:o]: return False
+            pos = o + 4
+        return d[pos:] == g[pos:] and all(Rd.right(Rd.exe, Rd.old, un, y, u(g, 'I', o)[0] - u(d, 'i', o)[0] & 0xffffffff) or links is None and (Rd.old(un, y) is None or Rd.M.in_changed(un, y)) for o, y in L)
+
+    def fits(s, i, a):
+        """can the game have variable i at a? The last 15 bytes of its room at the most can be only the way to the next one's line, and need not be there"""
+        return a not in s.taken and s.same(i, a, s.c[i]) and not any(s.rd(a + s.c[i], a + s.size(i) - 15))
+
+    def between(s, i, j, a, b, f, sure):
+        """gives the variables I[i:j] their places in the game's bytes a to b. f: where the first can begin at the earliest. sure: what stands before them ends at a"""
+        I = s.I; todo = [(i, j, a, b, f, sure)]; line = sorted(range(-15, 16), key=abs); bss = s.p.data is None
+        while todo:
+            i, j, a, b, f, sure = todo.pop()
+            if i == j: continue
+            left = b - a - sum(map(s.size, I[i:j])); G = [a + s.V[m][1] - s.V[I[i]][1] for m in I[i:j]] if left == 0 or bss and b == s.hi and 0 < left < min(b & -b, 64) else []          # as much room as here: only contents can be other ones
+            if bss: s.at.update(zip(I[i:j], G)); continue
+            n, k, P = s.run(i, j, f, b)
+            if G and (not n or P[0] != G[k - i] and n < sum(s.w[m] for m, g in zip(I[i:j], G) if s.same(m, g, s.size(m)))): s.at.update(zip(I[i:j], G)); continue
+            if n: m = I[k + len(P) - 1]; s.at.update(zip(I[k:], P)); todo += [(i, k, a, P[0], f, sure), (k + len(P), j, P[-1] + s.size(m), b, P[-1] + s.c[m], True)]; continue
+            while sure and i < j:          # small ones say little: only right behind the one before ...
+                m = I[i]; g = next((a + d for d in line if f <= a + d <= b - s.c[m] and not any(s.rd(a, a + d)) and s.fits(m, a + d)), None)
+                if g is None: break
+                s.at[m] = g; a = g + s.size(m); f = g + s.c[m]; i += 1
+            while sure and i < j:          # ... or right before the next one
+                m = I[j - 1]; e = b - s.size(m); g = next((e + d for d in line if f <= e + d <= b - s.c[m] and not any(s.rd(e + d + s.c[m], b)) and s.fits(m, e + d)), None)
+                if g is None: break
+                s.at[m] = b = g; j -= 1
+            if sure and i < j and s.alike(I[i], a, b, j == i + 1): s.at[I[i]] = a; i += 1; f = a + 4
+            if i < j and b - s.size(I[j - 1]) >= f and s.alike(I[j - 1], b - s.size(I[j - 1]), b, True): s.at[I[j - 1]] = b - s.size(I[j - 1])
+
+    def run(s, i, j, a, b):
+        """the longest row of variables of I[i:j] that stands in the game between a and b: (how much it says, 8 at least, its first one, [places])"""
+        I = s.I; G = s.rd(a, b); best = (7, 0, []); seen = set(); H = []
+        for m in I[i:j]:          # each is looked for by its longest piece without a link, or by a link whose place is known, whatever is rarer
+            d = s.p.data[s.V[m][1]:][:s.c[m]]; cut = [-4, *(o for o, k in s.links[m]), len(d)]; find = [max(((o + 4, d[o + 4:e]) for o, e in zip(cut, cut[1:])), key=lambda q: len(q[1]))]
+            find += [(o, struct.pack('<I', to + u(d, 'i', o)[0] & 0xffffffff)) for o, k in s.links[m] for to in [s.Rd.old(s.un, s.un.obj.symbols[k])] if to is not None][:1]
+            H.append(min(((G.count(q), o, q) for o, q in find if q.strip(b'\0')), default=(0, 0, b'')))
+        for most in (20, len(G)):          # first by what does not stand everywhere
+            for k, (n, o, q) in zip(range(i, j), H):
+                e = G.find(q) if 0 < n <= most else -1
+                while e >= 0:
+                    P = []; m = k; h = a + e - o; n = 0; e = G.find(q, e + 1)
+                    while m < j and (m, h) not in seen and a <= h <= b - s.c[I[m]] and s.fits(I[m], h): seen.add((m, h)); P.append(h); n += s.w[I[m]]; h += s.size(I[m]); m += 1
+                    if n > best[0]: best = (n, k, P)
+            if best[2]: return best
+        return 0, 0, []
+
+    def alike(s, i, a, b, whole):
+        """is variable i, though it has other contents, what the game has at a? Likely, if half of the bytes are the same from the beginning on (and, if that is all up to b, from the end)"""
+        d = s.p.data[s.V[i][1]:][:s.c[i]]; g = s.rd(a, b).rstrip(b'\0') if whole else s.rd(a, min(b, a + len(d))); n = min(len(d), len(g)); same = lambda *v: len(os.path.commonprefix(v)); m = same(d, g)
+        return not s.fits(i, a) and 0 < n <= 2 * (m + (same(d[m:][::-1], g[m:][::-1]) if whole else 0))
+
+    def slide(s, fixed):
+        """Which of equal neighbours is the new one, the contents do not tell. In the lists of scenes (scene_obj_data.h) an object begins with its TYPE: so let new and
+        missing rows begin there"""
+        first = lambda i: re.match(r'_(TYPE|SCENE|END)_\d+$', s.V[i][0]); n = len(s.V); e = 0
+        while e < n:
+            b = e = e + 1          # b to e: new here; or, if b is e, the game has something more in front of b
+            while e < n and e not in s.at: e += 1
+            if e >= n or b - 1 not in s.at or b == e and s.at[e] - s.at[b - 1] - s.size(b - 1) < 8: continue
+            for step in (-1, 1):
+                at = dict(s.at); i, j = b, e
+                while 0 < i and j < n and not first(i):
+                    m, k = (i - 1, j - 1) if step < 0 else (j, i); g = at[j] - s.size(k) if step < 0 else at[i - 1] + s.size(i - 1)
+                    if m in fixed or m not in at or not s.fits(k, g): break
+                    del at[m]; at[k] = g; i += step; j += step
+                if 0 < i and j < n and first(i): s.at = at; break
+
+    def says(s):
+        """what the variables say about places, as model.settle reads it: [(target, address)]. One with another length or other links says, counted from its beginning and
+        from its end, only what is found where it says"""
+        M = s.Rd.M; out = []; X = [v[1] for v in s.V]; s.rows()
+        for d in {a - X[i] for i, (*A, whole) in s.room.items() for a in A}:
+            for off, t, y, tg, to, add in M.links(s.p, d):
+                i = bisect.bisect_right(X, off) - 1; *A, whole = s.room.get(i, (False,)); p, o = tg[1:] if tg[0] == 'piece' else (None, 0)
+                if to is None or X[i] + d not in A: continue
+                if tg[0] in ('def', 'ext') and tg[1] in M.defs: v, p, z = M.defs[tg[1]][0]; o = z.value; tg = ('piece', p, o) if M.owner(tg[1]) else ('ext', tg[1])
+                if tg[0] in ('piece', 'ext') and (whole or p and p.data is not None and M.is_same(p, to - o)): out.append((tg, to))
+        return out
+
+    def rows(s):
+        """[(name, its place in the block, where the game has it, what is different or None)]. Sets room {number: (its place, its place counted from the end, is all of it
+        the same but for links whose places are not sure?)}"""
+        V = s.V; bss = s.p.data is None; out = []; prev = None; s.room = {}; hidden = 'new (or nothing in the program shows where the game has it)'
+        if s.lo is None: return [(n, x, None, hidden) for n, x, y, z in V]
+        G = sorted({s.hi, *s.stops, *(g for g in s.at.values() if s.lo <= g < s.hi)}); e = G[0]; a = s.lo if s.sure else e          # a to e: what the game has behind the last one that has a place, up to the next
+        what = lambda a, b: 0 if bss else len(s.rd(a, b).rstrip(b'\0')); line = lambda v: min(v & -v, s.p.align) if v else s.p.align          # the line something that begins at v can need
+        for i, (n, x, y, z) in enumerate(V):
+            g = s.at.get(i); o = y - x; c = s.c[i]; last = i + 1 == len(V); how = None
+            if g is None:
+                twin = [f' (or {nice(V[m][0])}, which holds the same)' for m in (i - 1, i + 1) if not bss and m in s.at and s.fits(i, s.at[m])]
+                if bss: how = 'new' if a == e else hidden + f', or {prev} has another size' * bool(prev)
+                else: how = f'new or other contents: the game has {what(a, e):,} other bytes ' + (f'behind {prev}' if prev else 'here') if what(a, e) else 'new' + ''.join(twin[:1])
+            elif not s.lo <= g < s.hi:
+                if not s.same(i, g, o if bss else c): how = 'other contents'
+                elif not bss or g < BSS0: how = 'the same contents, but in another section or file'
+            else:
+                front = what(a, g) if i == 0 else 0; e = G[bisect.bisect_right(G, g)]; r = e - g; c = c if c <= r else s.end[i]; more = what(g + c, e); direct = e == (s.hi if last else s.at.get(i + 1))
+                here, there = (1, min(e & -e, 64 if bss else 16)) if last else (min(line(e), line(y)),) * 2 if direct else (line(y), line(e))
+                room = max(c, o - here + 1, r - there + 1) <= min(o, r); same = c <= r and s.same(i, g, c)          # room: the difference is only the way to the next one's line
+                whole = room and not more and c <= r and s.same(i, g, c, None); s.room[i] = g, g if whole else g + what(g, e) + -what(g, e) % 4 - s.c[i], whole
+                if n in s.unseen: how = hidden
+                elif not same: how = 'other contents' + f', {r:,} bytes before, {o:,} now (up to the next one)' * (direct and not room)
+                elif not last and i + 1 not in s.at: how = f'{r:,} bytes at the most before, {o:,} now' if bss and o - r >= here else None          # what is left belongs to that one
+                elif more or r > o and not room: how = f'the game has {r - o if r > o else more:,} bytes more at its end or behind it' + ' (a text or number may have stood there)' * (last and s.p.group == '.rdata')
+                elif not room: how = f'{r:,} bytes before, {o:,} now (up to the next one)'
+                if front: how = (how + '; ' if how else '') + f'the game has {front:,} bytes more in front of it'
+                a = g + (o if bss or not same else c); prev = nice(n)
+            out.append((n, x, g if how != hidden else None, how))
+        return out
 
 def nice(n):
     m = re.match(r'\?(\w+)@\?\w+\?\?(\w+)@', n); return f'{m[1]} in {m[2]}' if m else plain(n)
@@ -451,41 +690,12 @@ def only_order(Rd, p, g):
     return same_but_order(bytes(d), Rd.exe.rd(g, n), g, alike)
 
 # ---------------------------------------------------------------------------------------------------------------------------------
-def changed_block(M, K, Rd, un, p, q, base):
-    """A file's block of variables that is another one than the game's, variable by variable: [(name, its place in the block, where the game has it, what is
-    different or None)]. Where the game has a variable is shown by the links of matching code; one that no such link names is looked for at its distance
-    from the nearest places that are known, before and behind it. The game's block as a whole begins at base.room (model.fit_order)."""
-    V = variables(p); known = {}; out = []; old = {n: x for n, x, y, z in variables(q)} if q is not None else {}
-    for i, (n, x, y, z) in enumerate(V):
-        if n in old and q.symvotes.get(old[n]): known[i] = q.symvotes[old[n]].most_common(1)[0][0]
-    marks = [(V[i][1], a) for i, a in known.items()]
-    if base.room and p.group == '.data':
-        marks.append((0, base.room[0]))
-        if 0 <= base.room[1] - base.room[0] - p.size < 16: marks.append((p.size, base.room[0] + p.size))
-    marks.sort()
-    def there(i, ga):
-        n, x, y, z = V[i]
-        if p.data is None: return not any(Rd.exe.rd(ga, y - x))          # all zeros here: so must the game's be
-        if 0 < known.get(i + 1, 0) - ga < y - x and not any(p.data[x + known[i + 1] - ga:y]): y = x + known[i + 1] - ga          # only the room up to the next one is another
-        d = p.data[x:y]; m = {o for off, k, t in p.relocs for o in range(off - x, off - x + 4)}; g = Rd.exe.rd(ga, y - x).ljust(y - x, b'\0')
-        return all(c == e for o, (c, e) in enumerate(zip(d, g)) if o not in m) and all(Rd.right(Rd.exe, Rd.old, un, un.obj.symbols[k], ((struct.unpack_from('<I', g, off - x)[0]) - struct.unpack_from('<i', p.data, off)[0]) & 0xffffffff) for off, k, t in p.relocs if x <= off < y)
-    for i, (n, x, y, z) in enumerate(V):
-        if n.startswith('$'): continue
-        ga = known.get(i); how = None
-        if ga is not None: how = None if there(i, ga) else 'other contents'
-        else:
-            before = [a + x - o for o, a in marks if o <= x][-1:]; behind = [a + x - o for o, a in marks if o > x][:1]; sure = before == behind != []          # the same place from both sides: nothing came in between
-            if not (sure or p.data is not None) or not any(there(i, a) for a in before + behind): how = 'other contents' if sure else 'new (or nothing in the program shows where the game has it)'
-            if sure: ga = before[0]
-        out.append((n, x, ga, how))
-    return out
-
 def compare(M, K, Rd, edits):
     """every piece of our files in the new program against the game's. Fills K.lists"""
     N = K.lists = collections.defaultdict(list); K.count = collections.Counter(); K.rows = []; ties = set()
     for un in K.units:
         if not un.lib: ties |= set(re.findall(r'^// TIE: (\w+)', un.src.read_text(errors='replace'), re.M))
-    K.bad = []; tables = []; names_at = collections.defaultdict(set)
+    K.bad = []; tables = []; names_at = collections.defaultdict(set); at_line = collections.defaultdict(set); [at_line[a].add(f) for un in M.units if not un.lib for a, f in un.pc]          # at_line: the functions that the // PC lines have at a place of the game
     for un in K.units:
         base = K.twin[id(un)]
         for p in un.pieces:
@@ -512,21 +722,24 @@ def compare(M, K, Rd, edits):
                 order = n in ties and mine and only_order(Rd, p, g)
                 if order: K.rows[-1] = (*K.rows[-1][:3], 'the same, in another order', *K.rows[-1][4:])
                 elif n in ties and mine: w += '; a tie, but more than the order of its instructions is another' if order is False else '; a tie: whether only the order of its instructions is another cannot be said without xcrun llvm-objdump (xcode-select --install)'
+                other = min(at_line[g], default=None) or next((z.nice() for v in M.units for z in v.pieces if z is not q and z.kind == '.text' and z.funcs and z.addr == g and z.same), None) if q.how == 'refs' and mine and not order and n not in at_line[g] else None
+                if other: w += f'; or it is new, and used where the game uses {other}'
                 N['ties' if order else 'switch' if by_switch and not mine else 'yours'].append((un.rel, n, a, g, w + (f'; also changed by {SWITCH}' if by_switch and mine else '')))
             elif lib: K.count['library constants and tables'] += 1; w and p.kind != '.bss' and N['library'].append(f'{p.nice()[:60]} ({un.rel}): {w}')
             elif not p.comdat and p.group in ('.data', '.bss', '.rdata'):
                 if w is None: K.count['variables'] += len(variables(p)); continue
-                for n, x, ga, how in changed_block(M, K, Rd, un, p, q, base):
-                    K.count['variables'] += 1
-                    if how: N['variables'].append((un.rel, nice(n), K.landed[id(p)] + x, ga, how))
+                b = Block(Rd, un, p, q); L = b.rows(); K.count['variables'] += len(L); L = [(un.rel, nice(n), a + x, ga, how) for n, x, ga, how in L if how]
+                N['variables'] += L or [(un.rel, p.nice(), a, g, w + ', but where in this block could not be found out')] * (w != 'other variables' and not b.stops)          # (then only links do not agree, and the code that has them is reported; stops: a variable went elsewhere, and is reported there)
             elif w is None: K.count['constants'] += 1
             elif p.comdat == 5: tables.append((un, p, (un.rel, p.nice()[:60], a, g, w)))          # goes with a function: its table of exceptions
             elif g is None: K.count['new constants'] += 1
             else: N['constants'].append((un.rel, p.nice()[:60], a, g, w))
     # ---- globals without a value, which the linker places one by one
+    ends = sorted({*M.ext.values()}); room = lambda a: next(iter(ends[bisect.bisect_right(ends, a):]), 1 << 32) - a
     for n, size in sorted(M.common.items()):
         if n in K.cname and n not in M.ext and n not in M.defs: N['variables'].append(('', nice(n), K.cname[n][0], None, 'new'))
         elif n in K.cname and n not in M.defs and any(M.exe.rd(M.ext[n], size)): K.count['variables'] += 1; N['variables'].append(('', nice(n), K.cname[n][0], M.ext[n], 'other contents'))          # it has a value in the game
+        elif n in K.cname and n not in M.defs and size > room(M.ext[n]): N['variables'].append(('', nice(n), K.cname[n][0], M.ext[n], f'{room(M.ext[n]):,} bytes at the most before, {size:,} now'))
     # ---- what the game has and the new program does not
     have = {(un.rel, p.name) for un in K.units for p in un.pieces if id(p) in K.landed or id(p) in K.named} | {('', n) for n in K.cname}
     def twin_there(un, p):          # another function of the file with the same bytes and links is in the program: the linker kept one, and it is all the same which

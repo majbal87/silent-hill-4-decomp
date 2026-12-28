@@ -15,12 +15,6 @@
 #include "sys_storage.h"
 #include <string.h>
 
-/* shaderSetVertex: the four vertex shaders for flat drawing, in the order of PC_SPACE_... in sf_2d.h */
-#define VS_2D       0x10000000      /* the PS2's coordinates */
-#define VS_2D_RAW   0x10000001      /* pixels of the 640 x 480 screen */
-#define VS_2D_W     0x10000002      /* the PS2's coordinates, texture in perspective */
-#define VS_2D_CONST 0x10000003      /* x, y, z times constant 40, plus constant 41 */
-
 /* ---------------------------------------------------------------- the file's variables
    ORDER: do not rename or move them. */
 
@@ -42,7 +36,7 @@ static DWORD xbox_pixel_shader[60] = {
     0xfffffff0, 0xffffffff, 0x000001ff                      /* which constants the steps use: 0 in the first, else none */
 };
 static float prim_w = -1.0f;                                /* the next point's w (pcPrimSetW); below 0: none */
-static int prim_tcc = 1;                                    /* the PS2's TCC: 0 a texture's color only, 1 its alpha too */
+static int prim_tcc = TCC_ALPHA;                            /* the PS2's TCC, TCC_... */
 
 /* the points to draw: two lists, each for one kind of shape */
 #define PRIM_LISTS 2
@@ -88,9 +82,9 @@ u32 pcGsColor(u32 col)
 
 /* Does pcPrimDraw use the alpha of its texture? Off for textures that have none worth using, such as a copy of the screen. */
 // PC 0x00563820
-void pcPrimTexAlphaOff(void) { prim_tcc = 0; }
+void pcPrimTexAlphaOff(void) { prim_tcc = TCC_NO_ALPHA; }
 // PC 0x00563830
-void pcPrimTexAlphaOn(void) { prim_tcc = 1; }
+void pcPrimTexAlphaOn(void) { prim_tcc = TCC_ALPHA; }
 
 /* draw without a texture */
 // PC 0x00563840
@@ -419,7 +413,7 @@ int pcPrimDraw(u64 alpha, u64 prim, u64 test, u8 no_tex_set, void *tex, float te
             w = (float)iw;
             h = (float)ih;
         }
-        pc2dTexOn(prim_tcc, 0, filter);
+        pc2dTexOn(prim_tcc, TFX_MODULATE, filter);
     }
 
     pcPrimFinish(space, w, h, z);

@@ -294,6 +294,18 @@ float (*scene_offset_tbl[15])[4] = {
 
 /* ---------------------------------------------------------------- the steps of a stage */
 
+#define ANOTHER_STEP_SCENE_INIT 1               /* the step of GameAnotherWorldSceneInit: its place in stage_func_tbl */
+/* the steps of GameAnotherWorldLoading */
+#define ANOTHER_LOAD_START      0
+#define ANOTHER_LOAD_WAIT       1
+#define ANOTHER_LOAD_SOUND      2
+#define ANOTHER_LOAD_SOUND_WAIT 3
+#define ANOTHER_LOAD_FADE       4               /* until the picture is dark */
+/* the steps of GameAnotherWorldSceneEnd */
+#define ANOTHER_END_FADE_START  0
+#define ANOTHER_END_FADE_WAIT   1
+#define ANOTHER_END_CLEAR       2
+#define ANOTHER_END_FILE_WAIT   3               /* until nothing is being read any more */
 static void (*stage_func_tbl[8])(void) = {
     GameAnotherWorldStageInit, GameAnotherWorldSceneInit, GameAnotherWorldLoading, GameAnotherWorldSceneSet, AnotherWorldMain,
     GameAnotherWorldSceneEnd, GameAnotherWorldStageEnd, 0
@@ -324,29 +336,29 @@ static void GameAnotherWorldLoading(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case ANOTHER_LOAD_START:
         NowLoadingByObj();
         GameFileLoadScene(gamew.stage, gamew.scene);
         sfSoundDataLoadSceneData();
         sfStepUp();
         break;
-    case 1:
+    case ANOTHER_LOAD_WAIT:
         if (!sfFileWait(1)) break;
         sfStepUp();
         /* fall through */
-    case 2:
+    case ANOTHER_LOAD_SOUND:
         pcGameFilePreloadScene(gamew.stage, gamew.scene);
         SoftResetDisable();
         sfSoundDataSetSceneData();
         sfStepUp();
         break;
-    case 3:
+    case ANOTHER_LOAD_SOUND_WAIT:
         if (!sfSoundDataSetEndCheck()) break;
         SoftResetEnable();
         NowLoadingKill();
         sfStepUp();
         break;
-    case 4:
+    case ANOTHER_LOAD_FADE:
         if (!sfFilterAutoFadeCheckEnd()) break;
         sfStepPop();
         sfStepUp();
@@ -359,7 +371,7 @@ static void GameAnotherWorldLoading(void)
 // PC 0x004f0100
 static void GameAnotherWorldSetupBloodSplash(void)
 {
-    if (gamew.stage == GAME_STAGE_SPIRAL && gamew.scene != 7) return;
+    if (gamew.stage == GAME_STAGE_SPIRAL && gamew.scene != SCENE_ST07_WALL_MEN) return;
     HitBloodSplash_AllocObjAndInit();
     HitBloodDrop_AllocObjAndInit();
     splash_obj = sfObjAllocate();
@@ -424,22 +436,22 @@ static void GameAnotherWorldSceneEnd(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case ANOTHER_END_FADE_START:
         GamePauseDisable();
         PlayerUIMotionStop();
         PlayerSetInvincible();
         EventSetDisable();
         sdInitBeforeSceneChange();
-        sfFilterAutoFadeSetTarget(0x80, 16);
+        sfFilterAutoFadeSetTarget(FADE_MAX, 16);
         fade_timer = 0;
         sfStepUp();
         break;
-    case 1:
+    case ANOTHER_END_FADE_WAIT:
         if (fade_timer++ < 16) break;
         EileenSceneEnd();
         sfStepUp();
         break;
-    case 2:
+    case ANOTHER_END_CLEAR:
         GameCommonSceneEnd();
         if (splash_obj) sfObjDestruct(splash_obj);
         splash_obj = 0;
@@ -447,11 +459,11 @@ static void GameAnotherWorldSceneEnd(void)
         drop_obj = 0;
         sfStepUp();
         /* fall through */
-    case 3:
+    case ANOTHER_END_FILE_WAIT:
         if (!sfFileWait(1)) break;
         sfStepPop();
         if (gamew.gameover) sfStepUp();
-        else if (!gamew.next_stage) sfStepSet(1);               /* GameAnotherWorldSceneInit: the next scene of the same stage */
+        else if (!gamew.next_stage) sfStepSet(ANOTHER_STEP_SCENE_INIT);         /* the next scene of the same stage */
         else sfStepUp();
         return;
     }

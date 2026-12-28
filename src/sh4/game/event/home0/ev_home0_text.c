@@ -102,6 +102,9 @@ _EventDriver ev_home0_ie15_plate = EV_TEXT(0, MsgHome0_ie15_plate);
 // PC 0x004e2960
 static int ev_home0_ie01_Msg_124_trgchk(sfObj *obj) { return !EVENT_FLAG_CHECK(EVENT_LOCKER_OPEN); }
 
+#define LOCKER_TEXT_STEP_TEXT 0
+#define LOCKER_TEXT_STEP_KEY  1                 /* the key is gone */
+
 /* the locker is opened: its key is gone */
 // PC 0x004e2970
 static int ev_home0_ie01_Msg_124b_exec(sfObj *obj)
@@ -109,10 +112,10 @@ static int ev_home0_ie01_Msg_124b_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
+    case LOCKER_TEXT_STEP_TEXT:
         if (ev_cmn_exec_mcd(obj)) obj->step++;
         break;
-    case 1:
+    case LOCKER_TEXT_STEP_KEY:
         miscItemmenuEraseItemByKind(ITEM_KEY_ROCKER106);
         rtv = 1;
         break;
@@ -127,21 +130,21 @@ static int ev_home0_ie01_Msg_124c_trgchk(sfObj *obj) { return EVENT_FLAG_CHECK(E
 // PC 0x004e29d0
 static int ev_home0_ie07_Msg_130_end(sfObj *obj)
 {
-    if (!MessageCtrlDtSelectedAtLast()) EVENT_FLAG_ON(EVENT_FLAT202_RINGS);
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EVENT_FLAG_ON(EVENT_FLAT202_RINGS);
     return 1;
 }
 
 // PC 0x004e29f0
 static int ev_home0_ie07_Msg_after_130_trgchk(sfObj *obj)
 {
-    if (EVENT_FLAG_CHECK(1115) && !EVENT_FLAG_CHECK(EVENT_FLAT202_ANSWERED)) return ev_cmn_trgchk_mcd(obj);
+    if (EVENT_FLAG_CHECK(EVENT_FLAT202_CALLED) && !EVENT_FLAG_CHECK(EVENT_FLAT202_ANSWERED)) return ev_cmn_trgchk_mcd(obj);
     return 0;
 }
 
 // PC 0x004e2a10
 static int ev_home0_ie14_Msg_132_end(sfObj *obj)
 {
-    if (!MessageCtrlDtSelectedAtLast()) EVENT_FLAG_OFF(1153);
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EVENT_FLAG_OFF(EVENT_FLAT202_BELL);
     return 1;
 }
 
@@ -160,9 +163,9 @@ static int ev_home0_ie06_gun_init(sfObj *obj)
 
     inst = EventObjEventinst(obj);
     if (inst) {
-        if (!EVENT_FLAG_CHECK(1215)) {
+        if (!EVENT_FLAG_CHECK(EVENT_IE06_GUN_LOOKED_AT)) {
             EventInstSetValAddr(inst, 0, MsgHome0_ie06_gun_1st);
-            EVENT_FLAG_ON(1215);
+            EVENT_FLAG_ON(EVENT_IE06_GUN_LOOKED_AT);
         } else {
             EventInstSetValAddr(inst, 0, MsgHome0_ie06_gun);
         }

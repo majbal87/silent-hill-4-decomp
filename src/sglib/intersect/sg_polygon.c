@@ -348,7 +348,7 @@ float sgPolygonNearestPoint(sgPolygon *poly, float *p, float *near_p)
     return near_r;
 }
 
-/* the same; *type tells where the nearest point lies: 0 on a corner, 1 on an edge, 2 inside the polygon */
+/* the same; *type tells where the nearest point lies: SG_POLYGON_NEAR_... */
 // PC 0x00420660
 float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int *type)
 {
@@ -359,7 +359,7 @@ float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int
     int j, n_vertices;
     sgVec4 plane_p;
     float plane_r;
-    int point_in = 1, tp, near_type = 0;
+    int point_in = 1, tp, near_type = SG_LINE_NEAR_START;
     float *v0, *v1;
     sgVec4 ov, tv, tv2;
 
@@ -397,14 +397,14 @@ float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int
             near_type = tp;
         }
     }
-    near_type--;                                /* from the line's three kinds (0 start, 1 end, 2 between) to 0 corner, 1 edge */
-    if (near_type < 0) near_type = 0;
+    near_type--;                                /* from SG_LINE_NEAR_... to SG_POLYGON_NEAR_...: START and END become CORNER, BETWEEN becomes EDGE */
+    if (near_type < SG_POLYGON_NEAR_CORNER) near_type = SG_POLYGON_NEAR_CORNER;
 
     if (point_in) {
         if (plane_r < near_r) {
             near_r = plane_r;
             sgVectorCopy(near_p, plane_p);
-            near_type = 2;
+            near_type = SG_POLYGON_NEAR_FACE;
         }
     }
     *type = near_type;

@@ -22,7 +22,7 @@ typedef struct {
     int capture_free_check;                     /* 26c */
     u32 capture_tex0;                           /* 270 u64 on the PS2 */
     int allocated;                              /* 274 1: between EnemyTexConstructAll and EnemyTexDestructAll */
-    void *pc_texture[EN_TEX_ID_MAX];            /* 278 PC only: Direct3D textures; see en_texture.h for the two */
+    void *pc_texture[EN_TEX_ID_MAX];            /* 278 not in the PS2 prototype: Direct3D textures; see en_texture.h for the two */
     void *pc_clut_texture[EN_TEX_ID_MAX];       /* 2bc */
 } EnemyTexWork;                                 /* 0x300 bytes */
 typedef struct {

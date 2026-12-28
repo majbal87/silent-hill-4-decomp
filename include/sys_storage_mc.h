@@ -89,8 +89,16 @@ int xbSaveHasDrive(void);
 int xbSaveGetBlocks(int drive, int *a, int *b, unsigned int *free);     /* leaves all three alone */
 int xbSaveMakeRoom(int blocks);                                 /* always 1. With 0 save_main.c would leave the message that there is no room */
 
-/* ---------------------------------------------------------------- mc_sys.c. The jobs: call once with fn 0, then with fn 1 every frame while they
-   answer 1. 0: done, below 0: failed (-1 no save file could be made, -2 reading or writing, -3 the check afterwards, never on the PC) */
+/* ---------------------------------------------------------------- mc_sys.c. The jobs: call once with fn MC_JOB_START, then with MC_JOB_GO_ON every
+   frame while they answer MC_JOB_BUSY. Below 0: failed */
+
+#define MC_JOB_START 0                          /* fn: begins at the job's first step, and does it. The answer to this call is not looked at */
+#define MC_JOB_GO_ON 1
+#define MC_JOB_DONE  0                          /* what the jobs return */
+#define MC_JOB_BUSY  1
+#define MC_JOB_NOT_OPEN   -1                    /* no save file could be made */
+#define MC_JOB_FAILED     -2                    /* reading, writing or deleting failed */
+#define MC_JOB_NO_PICTURE -3                    /* never on the PC. On the Xbox: the picture for its own menu could not be written */
 
 void sfNMcSetDecide(int port, int d);
 void sfNMcSetFileExist(int port);
@@ -142,6 +150,6 @@ void McSaveSetEnding(void);
 int McGetSaveEnd(void);                         /* 1: it has been left */
 void McSaveDraw(int depth);
 void McLoadMain(void);                          /* one frame of the load screen */
-int McCheckIsNeeded(void);                      /* 1: McCheckStart has not run yet. PC only */
+int McCheckIsNeeded(void);                      /* 1: McCheckStart has not run yet; not in the PS2 prototype */
 void McCheckStart(void);
 #endif

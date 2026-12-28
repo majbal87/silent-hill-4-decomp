@@ -7,7 +7,7 @@
 #include "sg_light.h"
 
 /* ---- 098: door 19 of scene 20. It opens at EVENT_JASPER_OVER; from then on a sound comes from it, and smoke rises. If the flag is set already when
-   the scene begins, it starts with obj->step 1: no sound of opening, but the rest. */
+   the scene begins, it starts with FR20_DOOR_STEP_SOUND: no sound of opening, but the rest. */
 
 typedef struct {
     sgEMModel emmodel;                          /* 00 */
@@ -16,6 +16,10 @@ typedef struct {
     int se_slot;                                /* 94 the sound; -1: none */
 } _DoorWork;                                    /* 0xa0 bytes */
 #define SE_DOOR 0xc79e                          /* the sound that comes from the open door */
+#define FR20_DOOR_STEP_LOCKED 0                 /* sfObj.step */
+#define FR20_DOOR_STEP_SOUND 1                  /* its sound begins */
+#define FR20_DOOR_STEP_OPEN 2                   /* it stands open, and the smoke begins */
+#define FR20_DOOR_STEP_DONE 3
 
 // PC 0x004df560
 int ev_forest0_fr20_098_init(sfObj *obj)
@@ -39,7 +43,7 @@ int ev_forest0_fr20_098_init(sfObj *obj)
         sgBoneConstruct(&wk->bone);
         sgBoneSetLocalTrans(&wk->bone, pos);
         wk->emmodel.parent_bone = &wk->bone;
-        if (EVENT_FLAG_CHECK(EVENT_JASPER_OVER)) obj->step = 1;
+        if (EVENT_FLAG_CHECK(EVENT_JASPER_OVER)) obj->step = FR20_DOOR_STEP_SOUND;
         wk->se_slot = -1;
     }
     return 1;
@@ -53,18 +57,18 @@ int ev_forest0_fr20_098_exec(sfObj *obj)
     sgVec4 r;
 
     switch (obj->step) {
-    case 0:
+    case FR20_DOOR_STEP_LOCKED:
         if (EVENT_FLAG_CHECK(EVENT_JASPER_OVER)) {
             obj->step++;
-            DoorSeCallKeyUnLock(20, 19);
-            DoorSeCallOpen(20, 19);
+            DoorSeCallKeyUnLock(SCENE_FR20_HOUSE, FR20_DOOR);
+            DoorSeCallOpen(SCENE_FR20_HOUSE, FR20_DOOR);
         }
         break;
-    case 1:
+    case FR20_DOOR_STEP_SOUND:
         wk->se_slot = sfSePosCallEx(SE_DOOR, 1.0f, pos_a, 0, 0, 4000.0f, 1);
         obj->step++;
         break;
-    case 2:
+    case FR20_DOOR_STEP_OPEN:
         if (EVENT_FLAG_CHECK(EVENT_JASPER_OVER)) {
             sgVec4 jas_pos = { 1015.0f, -360.0f, 333.0f, 0.0f };
             sgQuatFromAxisAngle(r, sg_vector_unit_y, 0.25f);
@@ -74,7 +78,7 @@ int ev_forest0_fr20_098_exec(sfObj *obj)
             obj->step++;
         }
     /* fall through */
-    case 3:
+    case FR20_DOOR_STEP_DONE:
         sfSePosChangeEx(SE_DOOR, 1.0f, pos_a, 0, 0, 4000.0f, wk->se_slot);
         break;
     }
@@ -165,6 +169,12 @@ typedef struct {
     int slot;                                   /* b0 the sound */
 } _fr07_ThingWork;                              /* 0xc0 bytes */
 #define QUAKE_TIME 0.45f                        /* so long the picture shakes */
+#define SE_THING_DOWN 50100                     /* it hits the ground */
+#define THING_STEP_WAIT 0                       /* sfObj.step: it hangs above, or lies there since an earlier visit */
+#define THING_STEP_START 1                      /* set by ev_forest0_fr07_thing_fall_start: it falls, faster and faster */
+#define THING_STEP_FALL 2
+#define THING_STEP_QUAKE 3                      /* it is down; the picture shakes for QUAKE_TIME (at the end of the function) */
+#define THING_STEP_DOWN 4
 static sfObj *g_thingobj;
 
 // PC 0x004df930
@@ -188,7 +198,7 @@ int ev_forest0_fr07_thing_fall_init(sfObj *obj)
 // PC 0x004df9a0
 int ev_forest0_fr07_thing_fall_start(sfObj *obj)
 {
-    if (g_thingobj) g_thingobj->step = 1;
+    if (g_thingobj) g_thingobj->step = THING_STEP_START;
     return 1;
 }
 
@@ -200,47 +210,47 @@ int ev_forest0_fr07_thing_fall_exec(sfObj *obj)
     float swing_v;
 
     switch (obj->step) {
-    case 0:                                     /* it hangs above, or lies there since an earlier visit */
+    case THING_STEP_WAIT:
         sgVectorCopy(wk->pos, postbl[0]);
         g_thingobj = obj;
         sgBoneSetLocalTrans(&wk->bone, wk->pos);
         wk->wait = 0.0f;
         if (EVENT_FLAG_CHECK(EVENT_FOREST_THING_FALLEN)) {
             EVENT_FLAG_ON(EVENT_FOREST_THING_FALLEN);
-            obj->step = 4;
+            obj->step = THING_STEP_DOWN;
             wk->pos[1] = postbl[1][1];
             sgBoneSetLocalTrans(&wk->bone, wk->pos);
         }
         break;
-    case 1:                                     /* ev_forest0_fr07_thing_fall_start: it falls, faster and faster */
+    case THING_STEP_START:
         EVENT_FLAG_ON(EVENT_FOREST_THING_FALLEN);
         wk->rate_thing = 0.0f;
         wk->wait = 0.0f;
         obj->step++;
         wk->rate_thing = 2222.2f;
     /* fall through */
-    case 2:
+    case THING_STEP_FALL:
         wk->rate_thing += 1960.0f * sfSysEnvSPF();
         wk->pos[1] += wk->rate_thing * sfSysEnvSPF();
         if (wk->pos[1] > postbl[1][1]) {
             wk->pos[1] = postbl[1][1];
-            wk->slot = sfSePosCallEx(0xc3b4, 1.0f, wk->pos, 0, 0, 4000.0f, 1);
+            wk->slot = sfSePosCallEx(SE_THING_DOWN, 1.0f, wk->pos, 0, 0, 4000.0f, 1);
             obj->step++;
         }
         sgBoneSetLocalTrans(&wk->bone, wk->pos);
         break;
-    case 3:                                     /* it is down; the picture shakes for QUAKE_TIME, see below */
+    case THING_STEP_QUAKE:
         wk->wait += sfSysEnvSPF();
         if (wk->wait < QUAKE_TIME) break;
         obj->step++;
     /* fall through */
-    case 4:
+    case THING_STEP_DOWN:
         wk->pos[1] = postbl[1][1];
         sgBoneSetLocalTrans(&wk->bone, wk->pos);
         break;
     }
-    if (obj->step == 4) return 1;
-    if (obj->step == 3) {
+    if (obj->step == THING_STEP_DOWN) return 1;
+    if (obj->step == THING_STEP_QUAKE) {
         static int bQuake;
         sgVec4 pos, campos, v0;
         bQuake = !bQuake;
@@ -303,12 +313,16 @@ int ev_forest0_fr_child_end(sfObj *obj)
 /* ---- 095b: Henry touches door 14 of scene 13 while EVENT_FOREST_LOOP is set, and comes through door 13 into scene 13 again. As long as the flag is
    set the picture swims there. It is set while he carries the rusty bloody key (GameForestSceneExec). */
 
+#define FR13_DOOR_BACK 13                       /* the door he comes through */
+#define LOOP_STEP_CLEAR 0                       /* sfObj.step of the effect: as always, or ... */
+#define LOOP_STEP_SWIMS 1                       /* ... the picture swims */
+
 // PC 0x004dfcd0
 static int ev_forest0_fr17_095b_end(sfObj *obj)
 {
     sfFilterAutoFadeSetCurrent(0x80);
-    gamew.player_touch_door_no = 13;
-    GameSetNextSceneDoor(13, 13);
+    gamew.player_touch_door_no = FR13_DOOR_BACK;
+    GameSetNextSceneDoor(SCENE_FR13_LOOP, FR13_DOOR_BACK);
     DoorSeCallOpenInstantly(DOOR_MAT_KOSHI);
     DoorSeCallCloseReserve(DOOR_MAT_KOSHI);
     return 1;
@@ -321,16 +335,16 @@ _EventDriver ev_forest0_fr17_095b = { 3161, 0, 0, ev_forest0_fr17_095b_exec, 0, 
 int ev_forest0_fr13_095b_efc_exec(sfObj *obj)
 {
     switch (obj->step) {
-    case 0:
+    case LOOP_STEP_CLEAR:
         if (EVENT_FLAG_CHECK(EVENT_FOREST_LOOP)) {
             GameFilterNoiseInit();
-            obj->step = 1;
+            obj->step = LOOP_STEP_SWIMS;
         }
         break;
-    case 1:
+    case LOOP_STEP_SWIMS:
         if (!EVENT_FLAG_CHECK(EVENT_FOREST_LOOP)) {
             GameFilterNoiseInit();
-            obj->step = 0;
+            obj->step = LOOP_STEP_CLEAR;
         }
         break;
     }
@@ -341,7 +355,7 @@ int ev_forest0_fr13_095b_efc_exec(sfObj *obj)
 int ev_forest0_fr13_095b_efc_draw(sfObj *obj)
 {
     switch (obj->step) {
-    case 1:
+    case LOOP_STEP_SWIMS:
         sceGsSyncPath(0, 0);
         sfFilterBlurBL(5, 50);
         sceGsSyncPath(0, 0);
@@ -427,9 +441,9 @@ typedef struct {
     int flag;                                   /* 10 the event flag from which on it is there; 0: always */
 } DoolPartData;                                 /* 0x14 bytes */
 static DoolPartData dool_data[6] = {            /* by obj->kind: the body, then head, arms and legs */
-    { { ARC(0xdb, 7), ARC(0xdb, 15), 0, 0 }, 0 }, { { ARC(0xdb, 10), ARC(0xdb, 18), 0, 0 }, 557 },
-    { { ARC(0xdb, 6), ARC(0xdb, 14), 0, 0 }, 558 }, { { ARC(0xdb, 5), ARC(0xdb, 13), 0, 0 }, 559 },
-    { { ARC(0xdb, 9), ARC(0xdb, 17), 0, 0 }, 560 }, { { ARC(0xdb, 8), ARC(0xdb, 16), 0, 0 }, 561 }
+    { { ARC(0xdb, 7), ARC(0xdb, 15), 0, 0 }, 0 }, { { ARC(0xdb, 10), ARC(0xdb, 18), 0, 0 }, EVENT_DOLLS_HEAD_LAID },
+    { { ARC(0xdb, 6), ARC(0xdb, 14), 0, 0 }, EVENT_DOLLS_RIGHT_ARM_LAID }, { { ARC(0xdb, 5), ARC(0xdb, 13), 0, 0 }, EVENT_DOLLS_LEFT_ARM_LAID },
+    { { ARC(0xdb, 9), ARC(0xdb, 17), 0, 0 }, EVENT_DOLLS_RIGHT_LEG_LAID }, { { ARC(0xdb, 8), ARC(0xdb, 16), 0, 0 }, EVENT_DOLLS_LEFT_LEG_LAID }
 };
 
 // PC 0x004dff30
@@ -461,7 +475,7 @@ typedef struct {
     int old_root;                               /* 00 the place he comes from: a line of root_data ("root": route) */
     int now_root;                               /* 04 */
     int next_root;                              /* 08 */
-    int stat;                                   /* 0c what he goes back to when he has spoken: 0 waiting, 1 walking */
+    int stat;                                   /* 0c what he goes back to when he has spoken: JAS_STAT_... */
     int counter;                                /* 10 how long he still waits */
     sgVec4 pos;                                 /* 20 his way in one frame */
     float rot;                                  /* 30 the way he faces */
@@ -471,6 +485,8 @@ typedef struct {
 enum {                                          /* obj->step: places in jas_func */
     JAS_WAIT_INIT, JAS_WAIT, JAS_WALK_INIT, JAS_WALK_ROTATE, JAS_WALK, JAS_TALK_INIT, JAS_TALK_STREAM_READY, JAS_TALK, JAS_TALK_END, JAS_FINISH
 };
+#define JAS_STAT_WAIT 0
+#define JAS_STAT_WALK 1
 typedef struct {                                /* a place to which he walks */
     sgVec4 pos;                                 /* 00 */
     int root[4];                                /* 10 where he may go from here */
@@ -539,7 +555,7 @@ static int jas_wait_init(sfObj *obj)
 {
     WalkJasperWork *wk = (WalkJasperWork *)obj->work_pt0;
 
-    wk->stat = 0;
+    wk->stat = JAS_STAT_WAIT;
     ev_cmn_bg_char_SetAnimDelay(obj, JAS_ANIME_WAIT, 0.6f);
     wk->counter = (int)(150.0f * (sgMathRandF() + 1.0f));       /* 5 to 10 seconds */
     obj->step = JAS_WAIT;
@@ -563,7 +579,7 @@ static int jas_walk_init(sfObj *obj)
     GameObjFigureData *objfg;
     int next_root;
 
-    wk->stat = 1;
+    wk->stat = JAS_STAT_WALK;
     ev_cmn_bg_char_SetAnimDelay(obj, JAS_ANIME_WALK, 0.5f);
     objfg = GameObjGetWorkFigure(obj);
     pos[0] = objfg->x;
@@ -641,7 +657,7 @@ static int jas_walk(sfObj *obj)
 }
 
 /* "I...I...I w-w-wonder what they did here...?" */
-static _SubtitleMessageData ev_027_mes[] = { { 6, 49, 4.0f }, { -2, -1, 0.0f } };
+static _SubtitleMessageData ev_027_mes[] = { { MES_PACK_FOREST, 49, 4.0f }, { -2, -1, 0.0f } };
 
 // PC 0x004e0560
 static int jas_talk_init(sfObj *obj)
@@ -687,7 +703,7 @@ static int jas_talk_end(sfObj *obj)
 {
     WalkJasperWork *wk = (WalkJasperWork *)obj->work_pt0;
 
-    if (wk->stat == 1) {
+    if (wk->stat == JAS_STAT_WALK) {
         ev_cmn_bg_char_SetAnimDelay(obj, JAS_ANIME_WALK, 0.5f);
         obj->step = JAS_WALK;
     } else {
@@ -727,7 +743,7 @@ int ev_forest0_fr20_walk_jasper_exec(sfObj *obj)
         obj->step = JAS_FINISH;
         return 1;
     }
-    info = &player_ext_info[0];
+    info = &player_ext_info[PLAYER_HENRY];
     sgVector3Sub(v, info->pos, pos);
     r = sgVector3Length(v);
     sgVector3NormalizeLen(pl_dir, v);

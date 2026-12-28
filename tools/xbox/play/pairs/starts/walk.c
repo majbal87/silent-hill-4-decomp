@@ -1,0 +1,6 @@
+    int p[4];
+    p[0] = BITS(-330.0); p[1] = BITS(-10.0); p[2] = BITS(-1993.0); p[3] = BITS(1.0);
+    GameSetNextStage(GAME_STAGE_SUBWAY, 2);
+    PlayerSetNextStartPos((float *)p, -1.5707964f);
+    EVENT_FLAG_ON(EVENT_AFTER_PROLOGUE);
+    GameItemGet(ITEM_IRON_PIPE); GameItemGet(ITEM_HANDGUN); GameItemGet(ITEM_SMALL_BULLET); GameItemGet(ITEM_HEALTH_DRINK);

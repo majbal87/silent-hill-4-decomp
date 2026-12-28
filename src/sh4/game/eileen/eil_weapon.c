@@ -115,7 +115,9 @@ static BattleAttackKind gun_attack_kinds[5] = {
 };
 
 /* by EileenArmsTypeNo */
-static int eil_arms_model_no[6] = { 0, 2, 3, 4, 5, 6 };                         /* model_type of eil_data.c */
+static int eil_arms_model_no[6] = {             /* model_type of eil_data.c */
+    0, EIL_MODEL_HANDBAG, EIL_MODEL_CLUB, EIL_MODEL_ROD, EIL_MODEL_CHAIN, EIL_MODEL_GUN
+};
 static BattleAttackKind *eil_attack_kinds[6] = {
     0, handbag_attack_kinds, club_attack_kinds, rod_attack_kinds, chain_attack_kinds, gun_attack_kinds
 };
@@ -262,13 +264,17 @@ static void EilWeaponRotHosei(sfObj *obj)
     work->rot_hosei_on = 1;
 }
 
-/* obj->step of a weapon: 0 is the beginning, then it stays in the one of its kind */
+/* obj->step of a weapon: after the first it stays in the one of its kind */
 #define EIL_WEAPON_STEP_INIT    0
 #define EIL_WEAPON_STEP_CLUB    1
 #define EIL_WEAPON_STEP_HANDBAG 2
 #define EIL_WEAPON_STEP_CHAIN   3
 #define EIL_WEAPON_STEP_ROD     4
 #define EIL_WEAPON_STEP_GUN     5
+
+/* The two steps of what swings: obj->step_s of EilHandBag, EilChain and EilRod, obj->step of EileenBust */
+#define SWING_STEP_INIT         0
+#define SWING_STEP_RUN          1
 
 /* The function of the weapon's object. */
 // PC 0x004456c0
@@ -452,7 +458,7 @@ void EileenWeaponGunfireSet(void)
 // PC 0x00443d50
 float EilArmsRange(EileenArmsTypeNo arms_type)
 {
-    if (arms_type <= EIL_ARMS_NONE || arms_type >= 6) return 0.0f;
+    if (arms_type <= EIL_ARMS_NONE || arms_type >= EIL_ARMS_MAX) return 0.0f;
     return attack_ranges[arms_type];
 }
 
@@ -629,7 +635,7 @@ static void EilHandBag(sfObj *obj)
     work = (EilWeaponWork *)obj->work_pt0;
     chara = &work->chara;
     switch (obj->step_s) {
-    case 0:
+    case SWING_STEP_INIT:
         obj->work_pt1 = sfObjWorkAllocateAlign16(obj, sizeof(HandBagWork));
         if (!obj->work_pt1) return;
 
@@ -642,7 +648,7 @@ static void EilHandBag(sfObj *obj)
         chain->chain_points[1].r = 24.0f;
         obj->step_s++;
         /* fall through */
-    case 1:
+    case SWING_STEP_RUN:
         bag = HandBag(obj);
         chain = HandBagChain(bag);
 
@@ -745,7 +751,7 @@ static void EilChain(sfObj *obj)
 
     chara = (sfCharacter *)obj->work_pt0;
     switch (obj->step_s) {
-    case 0:
+    case SWING_STEP_INIT:
         obj->work_pt1 = sfObjWorkAllocateAlign16(obj, sizeof(HandBagWork));
         if (!obj->work_pt1) return;
 
@@ -762,7 +768,7 @@ static void EilChain(sfObj *obj)
         ChainCreate(chain, 8, 0.9f, 4.0f);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case SWING_STEP_RUN:
         bag = HandBag(obj);
         chain = HandBagChain(bag);
         bone = sfCharacterBone(chara, 0);
@@ -835,7 +841,7 @@ static void EilRod(sfObj *obj)
 
     chara = (sfCharacter *)obj->work_pt0;
     switch (obj->step_s) {
-    case 0:
+    case SWING_STEP_INIT:
         obj->work_pt1 = sfObjWorkAllocateAlign16(obj, sizeof(RodWork));
         rod_work = (RodWork *)obj->work_pt1;
         if (!rod_work) return;
@@ -844,7 +850,7 @@ static void EilRod(sfObj *obj)
         RodPointConstruct(&rod_work->rod_points[1], sfCharacterBone(chara, 2), rod_point_offsets[1]);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case SWING_STEP_RUN:
         rod_work = (RodWork *)obj->work_pt1;
         for (i = 0; i < 2; i++) {
             rod = &rod_work->rod_points[i];
@@ -928,7 +934,7 @@ static void EileenBust(sfObj *obj)
 
     work = (BustWork *)obj->work_pt0;
     switch (obj->step) {
-    case 0:
+    case SWING_STEP_INIT:
         GameObjConstruct(obj, GAME_OBJ_TYPE_EFFECT);
         mdl_type = obj->work[1].si;
         if (mdl_type == EILEEN_BUST_EOL || mdl_type == EILEEN_BUST_CYBL) sfObjSetThread(obj, GAME_THREAD_ETC);
@@ -954,7 +960,7 @@ static void EileenBust(sfObj *obj)
         if (mdl_type >= EILEEN_BUST_CYBL) work->rod.hardness = 0.15f;
         obj->step++;
         break;
-    case 1:
+    case SWING_STEP_RUN:
         chara = work->chara;
         if (work->model_addr != chara->model_work.model) {
             GameObjDestruct(obj);

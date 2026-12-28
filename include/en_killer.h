@@ -34,6 +34,16 @@ enum {
 #define KIL_BONE_IK_FOOT_R 0x34
 /* EnemyObjType: what he holds. GUN2 and GUN3 stand in one place (KIL_STEP_CM); PIPE2 is only in the last fight */
 enum { KIL_TYPE_PIPE, KIL_TYPE_GUN, KIL_TYPE_CHAINSAW, KIL_TYPE_GUN2, KIL_TYPE_GUN3, KIL_TYPE_PIPE2 };
+/* EnemyObjParameterType: his rows in enemy_parameter.c, and which animations (en_modeldata.c) */
+#define KIL_PARAM_HUNT 0                    /* the man who hunts the player */
+#define KIL_PARAM_LAST 1                    /* Walter in the last fight */
+#define KIL_PARAM_BODY 2                    /* his real body; it has no row */
+/* EnemyKillerSubWork.hand */
+#define KIL_HAND_R 0                        /* pipe, chain saw or gun */
+#define KIL_HAND_L 1                        /* always a gun */
+/* model and texture types of the two in the last fight (en_modeldata.c); before it he has 0 */
+#define KLL_MODEL 99                        /* Walter */
+#define KLB_MODEL 98                        /* his real body */
 
 typedef enum {                              /* 1, 2: struck from the front and from behind; S: the stronger one; U, D: on his back and on his face */
     EN_KIL_ANM_NT, EN_KIL_ANM_WALK, EN_KIL_ANM_BACK, EN_KIL_ANM_RUN,
@@ -73,7 +83,7 @@ typedef struct {
 typedef struct {                            /* the beginning of EnemyObjCommonWork.work of both */
     sgVec4 head_rot;                        /* 00 */
     sgVec4 neck_rot;                        /* 10 */
-    EnemyKillerHand hand[2];                /* 20 right, left */
+    EnemyKillerHand hand[2];                /* 20 KIL_HAND_R, KIL_HAND_L */
     int head_mode;                          /* 50 */
     EnemyRwWork *rw_work;                   /* 54 */
     EnemyFmWork *fm_work;                   /* 58 */
@@ -98,7 +108,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     int head_mode;                          /* 80 not used */
     int super_armor_count;                  /* 84 hits in a row, cleared by torch or saw: the second or third stops him */
     float super_armor_wait;                 /* 88 seconds since the last one; at 1.6 the count goes down by one and this begins again */
-    int attack_hand;                        /* 8c the hand that shoots: 0 right, 1 left */
+    int attack_hand;                        /* 8c the hand that shoots: KIL_HAND_... */
     BattleAttackKind attack_kind;           /* 90 0: the pipe has hit or its time is over */
     float timer;                            /* 94 seconds; each step uses this and attack_timer for its own purpose */
     int attack_count;                       /* 98 CM: how often he has shot since he last aimed */
@@ -126,6 +136,10 @@ typedef enum {                              /* EnemyObjStep of Walter; named aft
     KLL_STEP_DAMAGE, KLL_STEP_FINISH, KLL_STEP_DEAD,
     KLL_STEP_MAX
 } EnemyKillerLastStep;
+/* EnemyKillerLastWork.avoid_check */
+#define KLL_AVOID_NONE 0
+#define KLL_AVOID_NOW  1                    /* the player dodges */
+#define KLL_AVOID_OVER 2                    /* he has dodged, and has stopped */
 typedef struct {                            /* EnemyObjCommonWork.work of Walter */
     EnemyKillerSubWork subwork;             /* 00 */
     sgVec4 target_pos;                      /* 70 where he wants to go */
@@ -136,7 +150,7 @@ typedef struct {                            /* EnemyObjCommonWork.work of Walter
     BattleAttackKind attack_kind;           /* 90 0: the attack has hit or is over */
     float blow_range;                       /* 94 how far his turn hurts: grows */
     int revenge;                            /* 98 hits he has taken and not paid back: the more, the fiercer he is */
-    int avoid_check;                        /* 9c the player dodged while he aimed: 1: he still does, 2: no more */
+    int avoid_check;                        /* 9c KLL_AVOID_...: whether the player dodged while he aimed */
     EnemySearchData *search;                /* a0 */
 } EnemyKillerLastWork;                      /* 0xb0 bytes */
 typedef char EnemyKillerLastWork_size_check[sizeof(EnemyKillerLastWork) == 0xb0 ? 1 : -1];
@@ -195,8 +209,10 @@ void EnemyKillerHandControl(sfObj *obj);
 /* CanAttack: the player may be attacked now (EnemyMayAttackPlayer); CanFinish: he is dead. Both do not use obj */
 int EnemyKillerCanAttack(sfObj *obj);
 int EnemyKillerCanFinish(sfObj *obj);
-/* 0: the player is not before him or more than 15 m away, or there is a wall. 1: he can hit him. 2: the same, but the player has his back to him;
-   then walls are not asked for */
+/* what EnemyKillerCheckShootRange returns */
+#define KIL_SHOOT_RANGE_OUT  0              /* the player is not before him or more than 15 m away, or there is a wall */
+#define KIL_SHOOT_RANGE_IN   1              /* he can hit him */
+#define KIL_SHOOT_RANGE_BACK 2              /* the same, but the player has his back to him; then walls are not asked for */
 int EnemyKillerCheckShootRange(sfObj *obj);
 void EnemyKillerReload(sfObj *obj);
 int EnemyKillerBulletRest(sfObj *obj, int lr);

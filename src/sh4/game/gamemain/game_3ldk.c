@@ -21,8 +21,8 @@ static void g3ldkEnd(void);
 
 /* The time of day in the flat, from the end of the story back to its beginning: the first row whose event flag is set counts; flag 0: always. */
 static struct { int time, flag; } time_table[8] = {
-    { GAME_3LDK_TIME_NIGHT, 2060 },             /* these two: the last stage */
-    { GAME_3LDK_TIME_NIGHT, 2051 },
+    { GAME_3LDK_TIME_NIGHT, 2060 },             /* event 222 sets it, but the game has no such event: never set */
+    { GAME_3LDK_TIME_NIGHT, EVENT_LAST_CHAMBER_LEFT },
     { GAME_3LDK_TIME_NIGHT, EVENT_RADIO_NOISE_ONLY },
     { GAME_3LDK_TIME_NIGHT, EVENT_LATTER_HALF },
     { GAME_3LDK_TIME_EVENING, EVENT_MZ_LAST_DEMO_OVER },
@@ -30,16 +30,27 @@ static struct { int time, flag; } time_table[8] = {
     { GAME_3LDK_TIME_DAYTIME, EVENT_AFTER_PROLOGUE },
     { GAME_3LDK_TIME_NIGHT, 0 }
 };
+
+#define G3LDK_STEP_SCENE_INIT 1                 /* the step of g3ldkSceneInit: its place in g3ldk_funcs */
+/* the steps of g3ldkLoad */
+#define G3LDK_LOAD_START   0
+#define G3LDK_LOAD_WAIT    1
+#define G3LDK_LOAD_PRELOAD 2
+#define G3LDK_LOAD_FADE    3                    /* until the picture is dark */
+/* the steps of g3ldkSceneEnd */
+#define G3LDK_END_FADE_START 0
+#define G3LDK_END_FADE_WAIT  1
+#define G3LDK_END_CLEAR      2
+#define G3LDK_END_FILE_WAIT  3                  /* until nothing is being read any more */
 static void (*g3ldk_funcs[8])(void) = { g3ldkInit, g3ldkSceneInit, g3ldkLoad, g3ldkSceneSet, g3ldkStageMain, g3ldkSceneEnd, g3ldkEnd, 0 };
 
-/* Returns how far the story is, for what is to be seen through the hole in the wall: 0, 1 once he is in the water prison, 2 once he is
-   in the building. */
+/* Returns how far the story is, for what is to be seen through the hole in the wall: PEEP_LEVEL_... */
 // PC 0x004efc90
 int ev_3ldk_get_peep_level(void)
 {
-    int rtv = 0;
-    if (EVENT_FLAG_CHECK(EVENT_BD_FIRST_DEMO_OVER)) rtv = 2;
-    else if (EVENT_FLAG_CHECK(EVENT_MZ_FIRST_DEMO_OVER)) rtv = 1;
+    int rtv = PEEP_LEVEL_START;
+    if (EVENT_FLAG_CHECK(EVENT_BD_FIRST_DEMO_OVER)) rtv = PEEP_LEVEL_BUILDING;
+    else if (EVENT_FLAG_CHECK(EVENT_MZ_FIRST_DEMO_OVER)) rtv = PEEP_LEVEL_WATER;
     return rtv;
 }
 
@@ -51,12 +62,12 @@ void Peep3ldkInit(void)
     gamew.pre_demo_index = EIL_DEMO_NOBODY;
     gamew.eil_interval = 0;
     switch (ev_3ldk_get_peep_level()) {
-    case 0:
-    case 1:
+    case PEEP_LEVEL_START:
+    case PEEP_LEVEL_WATER:
         if (sgMathRandI() & 1) gamew.pre_demo_type = EIL_DEMO_TYPE_CHANGABLE_UNDRESS;
         else gamew.pre_demo_type = EIL_DEMO_TYPE_SINGLE_UNDRESS;
         break;
-    case 2:
+    case PEEP_LEVEL_BUILDING:
         gamew.pre_demo_type = EIL_DEMO_TYPE_SINGLE_DRESSUP;
         break;
     }
@@ -118,21 +129,21 @@ static void g3ldkLoad(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case G3LDK_LOAD_START:
         NowLoadingByObj();
         GameFileLoadScene(gamew.stage, gamew.scene);
         sfStepUp();
         break;
-    case 1:
+    case G3LDK_LOAD_WAIT:
         if (!sfFileWait(1)) break;
         sfStepUp();
         /* fall through */
-    case 2:
+    case G3LDK_LOAD_PRELOAD:
         pcGameFilePreloadScene(gamew.stage, gamew.scene);
         NowLoadingKill();
         sfStepUp();
         /* fall through */
-    case 3:
+    case G3LDK_LOAD_FADE:
         if (!sfFilterAutoFadeCheckEnd()) break;
         sfStepPop();
         sfStepUp();
@@ -176,27 +187,27 @@ static void g3ldkSceneEnd(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case G3LDK_END_FADE_START:
         GamePauseDisable();
-        sfFilterAutoFadeSetTarget(0x80, 16);
+        sfFilterAutoFadeSetTarget(FADE_MAX, 16);
         fade_timer = 0;
         sdInitBeforeSceneChange();
         sfStepUp();
         break;
-    case 1:
+    case G3LDK_END_FADE_WAIT:
         if (fade_timer++ < 16) break;
         sfStepUp();
         break;
-    case 2:
+    case G3LDK_END_CLEAR:
         Camera3ldkEventSceneEnd();
         GameCommonSceneEnd();
         sfStepUp();
         /* fall through */
-    case 3:
+    case G3LDK_END_FILE_WAIT:
         if (!sfFileWait(1)) break;
         sfStepPop();
         if (gamew.gameover) sfStepUp();
-        else if (!gamew.next_stage) sfStepSet(1);               /* g3ldkSceneInit: the next scene of the same stage */
+        else if (!gamew.next_stage) sfStepSet(G3LDK_STEP_SCENE_INIT);           /* the next scene of the same stage */
         else sfStepUp();
         return;
     }

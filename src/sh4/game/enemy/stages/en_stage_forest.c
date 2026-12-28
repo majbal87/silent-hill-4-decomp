@@ -5,7 +5,7 @@
 
 static sgVec4 fr19_start_pos = { 250.0f, 0.0f, 2800.0f, 3.14f };    /* [3]: the direction */
 
-/* A "floor" is a part of the forest here. In the second half only number 3 matters, where the FLAMES of type 0 goes about: for the other ghosts
+/* A "floor" is a part of the forest here. In the second half only number 3 matters, where the FLAMES of EN_FLA_TYPE_FIRE goes about: for the other ghosts
    EnemyManageMayAppearGhost names their scenes itself. */
 // PC 0x004c16b0
 int EnemyStageForestGetFloorNumber(int scene)
@@ -14,7 +14,7 @@ int EnemyStageForestGetFloorNumber(int scene)
 
     if (!StageInfoIsLatterHalf()) {
         switch (scene) {
-        case 1:
+        case SCENE_FR01_ARRIVAL:
         case 15:
         case 18:
             r = 1;
@@ -32,12 +32,12 @@ int EnemyStageForestGetFloorNumber(int scene)
             break;
         case 4:
         case 5:
-        case 6:
+        case SCENE_FR06_JASPERS_STONE:
         case 7:
         case 8:
             r = 3;
             break;
-        case 20:
+        case SCENE_FR20_HOUSE:
         case 21:
         case 22:
         case 24:
@@ -72,7 +72,7 @@ float EnemyStageForestGetBottomHeightInScene(int scene)
         r = 40.0f;
         break;
     case 11:
-    case 13:
+    case SCENE_FR13_LOOP:
     case 14:
         r = 80.0f;
         break;

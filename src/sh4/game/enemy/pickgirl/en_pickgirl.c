@@ -32,9 +32,30 @@ enum { PICKGIRL_BONE_BODY = 8, PICKGIRL_BONE_CHEST = 9, PICKGIRL_BONE_HEAD = 0xb
 #define CRAWL_SIZE 80.0f                                /* 40 cm: radius of the ball she bumps into others with while she crawls; also how high her
                                                            middle is then. Else the ball has METER(0.3f) */
 
-/* sub steps that other functions ask for too */
-#define ATTACK_MISSED   4                               /* of ATTACK, CAPTURE and CAPTURE2 */
+/* EnemyObjSubStep of her steps, each named after its step (but THROUGH_WALL, CHASE_IN_WALL and APPEAR_FROM_WALL: the sub steps of
+   en_ghost_common_control.c) */
+#define WANDER_CHOOSE   1                               /* chooses where to go */
+#define WANDER_GO       2
+#define WANDER_STAY     3                               /* stays where she is for a while */
+#define WANDER_LIE_DOWN 4                               /* then CRAWL */
+#define CHASE_GO        1
+#define ATTACK_REACH    1                               /* reaches out. ATTACK_...: of CAPTURE2 too, and all but REACH of CAPTURE */
+#define ATTACK_HOLD     2                               /* holds him, until he gets free */
+#define ATTACK_LET_GO   3
+#define ATTACK_MISSED   4
 #define CAPTURE_BITE    1                               /* CAPTURE3 goes on with it */
+#define CONFRONT_NEAR   1                               /* comes nearer */
+#define VACANT_FLOAT    1
+#define CRAWL_CHOOSE    1                               /* chooses where to go */
+#define CRAWL_GO        2
+#define CRAWL_STOP      3                               /* for a while */
+#define CRAWL_GET_UP    4                               /* then WANDER */
+#define CRAWL_CHASE_GO     1
+#define CRAWL_CHASE_GET_UP 2                            /* then CHASE */
+#define CAPTURE3_GET_UP 1
+#define TREPANG_CHOOSE  1                               /* chooses where to go */
+#define TREPANG_GO      2
+#define TREPANG_GET_UP  3
 #define DAMAGE_STAY     1                               /* stays up */
 #define DAMAGE_FALL     2
 #define DAMAGE_CHAINSAW 3
@@ -45,10 +66,20 @@ enum { PICKGIRL_BONE_BODY = 8, PICKGIRL_BONE_CHEST = 9, PICKGIRL_BONE_HEAD = 0xb
 #define DOWN_GET_UP     4
 #define DOWN_REMEMBERED 98                              /* these two begin the step: she lay here already ... */
 #define DOWN_RELEASED   99                              /* ... or the sword has been pulled out */
+#define RISE_GET_UP     1
 #define EXORCISM_FALL   1
 #define EXORCISM_LIE    2
 #define EXORCISM_RISE   3
-#define FINISHED_NOW    99                              /* begins the step: he has just begun to pin her down. 0: she is found like that */
+#define EXORCISM_GET_UP 4
+#define CRAWL_DAMAGE_GO_ON  1                           /* these three: after the animation of the hit she crawls on, */
+#define CRAWL_DAMAGE_GET_UP 2                           /* ... gets up and bites him, */
+#define CRAWL_DAMAGE_DOWN   3                           /* ... or stays down. GET_UP and DOWN begin half a second before its end */
+#define FINISHED_WRITHE 1                               /* writhes, or has begun to lie there */
+#define FINISHED_LIE    2
+#define FINISHED_BEFORE 3                               /* a second after NOW she writhes for the first time */
+#define FINISHED_NOW    99                              /* begins the step: he has just begun to pin her down. With ENEMY_SUB_STEP_BEGIN she
+                                                           is found like that */
+#define WAIT_LOOK       1                               /* until he is near */
 
 static int check_event_flag(void);
 static void EnemyPickgirlAnimeChangeHook(sfObj *obj);
@@ -112,14 +143,22 @@ static void EnemyPickgirlRiseFromCrawl(sfObj *obj);
 
 static sgVec4 bite_pos = { 0.0f, -300.0f, 60.0f, 0.0f };                    /* her mouth, from the place she stands at: there she holds his heart */
 static EnemyEffectStickyBone pickgirl_sticky_bone[32] = {                   /* two threads from each of sixteen bones */
-    { 1, { 0, 0, 0 }, 0, 1 }, { 1, { 0, 0, 0 }, 0, 1 }, { 2, { 0, 0, 0 }, 0, 1 }, { 2, { 0, 0, 0 }, 0, 1 },
-    { 3, { 0, 0, 0 }, 0, 1 }, { 3, { 0, 0, 0 }, 0, 1 }, { 5, { 0, 0, 0 }, 0, 1 }, { 5, { 0, 0, 0 }, 0, 1 },
-    { 6, { 0, 0, 0 }, 0, 1 }, { 6, { 0, 0, 0 }, 0, 1 }, { 8, { 0, 0, 0 }, 0, 1 }, { 8, { 0, 0, 0 }, 0, 1 },
-    { 9, { 0, 0, 0 }, 0, 1 }, { 9, { 0, 0, 0 }, 0, 1 }, { 0xb, { 0, 0, 0 }, 0, 1 }, { 0xb, { 0, 0, 0 }, 0, 1 },
-    { 0xc, { 0, 0, 0 }, 0, 1 }, { 0xc, { 0, 0, 0 }, 0, 1 }, { 0xd, { 0, 0, 0 }, 0, 1 }, { 0xd, { 0, 0, 0 }, 0, 1 },
-    { 0xe, { 0, 0, 0 }, 0, 1 }, { 0xe, { 0, 0, 0 }, 0, 1 }, { 0x10, { 0, 0, 0 }, 0, 1 }, { 0x10, { 0, 0, 0 }, 0, 1 },
-    { 0x11, { 0, 0, 0 }, 0, 1 }, { 0x11, { 0, 0, 0 }, 0, 1 }, { 0x12, { 0, 0, 0 }, 0, 1 }, { 0x12, { 0, 0, 0 }, 0, 1 },
-    { 0x13, { 0, 0, 0 }, 0, 1 }, { 0x13, { 0, 0, 0 }, 0, 1 }, { 0x15, { 0, 0, 0 }, 0, 1 }, { 0x15, { 0, 0, 0 }, 0, 1 }
+    { 1, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 1, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 2, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 2, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 3, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 3, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 5, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 5, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 6, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 6, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 8, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 8, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 9, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 9, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0xb, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0xb, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0xc, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0xc, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0xd, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0xd, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0xe, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0xe, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0x10, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0x10, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0x11, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0x11, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0x12, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0x12, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0x13, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0x13, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT },
+    { 0x15, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }, { 0x15, { 0, 0, 0 }, 0, EN_STRING_UPRIGHT }
 };
 static EnemyGhostFeetParameter pickgirl_feet = {
     { 0x57, 0x58 }, { 7, 4 }, { 0x24, 0x1e }, 8,
@@ -134,7 +173,8 @@ static EnemyGhostWallThroughParameter pickgirl_through_parameter = {        /* i
 };
 static EnemyGhostInWallParameter pickgirl_in_wall_parameter = { 0.6f, 0.005f, 0.1f, 0.0f, METER(5.0f), METER(2.0f), METER(0.3f) };
 static EnemyGhostAppearFromWallParameter pickgirl_appear_parameter = {
-    EN_GIRL_ANM_WO1, 1, EN_GIRL_ANM_NT, 1, 0.0f, 100.0f, 100.0f, 400.0f, 300.0f, 0.1f, NORMAL_HEIGHT, 75, SE_PICKGIRL_WALL
+    EN_GIRL_ANM_WO1, GHOST_ANIME_IN_PLACE, EN_GIRL_ANM_NT, 1, 0.0f, 100.0f, 100.0f, 400.0f, 300.0f, 0.1f, NORMAL_HEIGHT, 75,
+    SE_PICKGIRL_WALL
 };
 static const EnemyRwMotion rw_wlks = {                                      /* crawling: the foot that stands still carries her forwards */
     0x5a, 0x59, 1.0f, { { 40, EN_RW_RIGHT_FOOT }, { 0x7fff, EN_RW_LEFT_FOOT } }
@@ -168,7 +208,7 @@ static void appear_check_sb(sfObj *obj)
     if (!pe) return;
     if (pe->condition == ENEMY_CONDITION_DEAD) return;
     dscene = pe->scene;
-    if (pe->stage == GAME_STAGE_SUBWAY && (dscene == 14 || dscene == 22)) return;
+    if (pe->stage == GAME_STAGE_SUBWAY && (dscene == SCENE_SB14_TRAIN || dscene == SCENE_SB22_TRAIN_MOVED)) return;
     EnemyManageDataEraseDirect(pe);
 }
 
@@ -183,9 +223,9 @@ void EnemyPickgirlConstruct(sfObj *obj)
     EnemyManageDataOne *pe;
 
     EnemyObjConstruct(obj, ENEMY_KIND_PICKGIRL);
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_2) appear_check_sb(obj);
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_2) appear_check_sb(obj);
     /* not if he comes in at that end of the scene (EnemyManageMayAppearGhost has the same rule) */
-    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == 3 && EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[2] < 150.0f) {
+    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == SCENE_SB03_TOILETS && EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[2] < 150.0f) {
         EnemyObjCommitSuicideDirect(obj);
         return;
     }
@@ -203,7 +243,7 @@ void EnemyPickgirlConstruct(sfObj *obj)
         return;
     }
     type = EnemyObjType(obj);
-    if (type == 0 && !EVENT_FLAG_CHECK(EVENT_SB20_DEMO_OVER) && EnemyNowScene() != 20) {
+    if (type == PICKGIRL_TYPE_CYNTHIA && !EVENT_FLAG_CHECK(EVENT_SB20_DEMO_OVER) && EnemyNowScene() != SCENE_SB20_TURNSTILES_LATE) {
         EnemyObjCommitSuicideDirect(obj);
         return;
     }
@@ -228,7 +268,7 @@ void EnemyPickgirlConstruct(sfObj *obj)
         EnemyObjCommitSuicide(obj);
         return;
     }
-    if (type == 0) {                        /* type 1 has no hair: its hair_work stays 0, and the functions of the hair do nothing */
+    if (type == PICKGIRL_TYPE_CYNTHIA) {    /* type 1 has no hair: its hair_work stays 0, and the functions of the hair do nothing */
         ew->hair_work = EnemyPickgirlHairMakeWork(obj);
         if (!ew->hair_work) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_ERASE);
@@ -264,11 +304,11 @@ void EnemyPickgirlConstruct(sfObj *obj)
             EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE_IN_WALL);
             goto end;
         }
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_2) {
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_2) {
         EnemyObjSetStep(obj, PICKGIRL_STEP_WAIT);
         goto end;
     }
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1 && !check_event_flag()) {      /* not there yet */
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1 && !check_event_flag()) {      /* not there yet */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -276,7 +316,7 @@ void EnemyPickgirlConstruct(sfObj *obj)
         EnemyObjSetStep(obj, PICKGIRL_STEP_EVENT);
     } else if ((EnemyObjFirstStatus(obj) & ENEMY_PLACE_MASK) == ENEMY_PLACE_WAIT) {       /* never: no scene places her so */
         EnemyObjSetStep(obj, PICKGIRL_STEP_WAIT);
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_ANOTHERSCENE || EnemyClCheckInWall(EnemyObjCharaCenterPos(obj))) {
         /* she has come after him from another scene, or her place is inside a wall */
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
@@ -322,7 +362,7 @@ void EnemyPickgirlHandle(sfObj *obj)
     EnemyPickgirlHeadControl(obj);
     EnemyAnimeProcess(obj);
     if (EnemySetLightingOffByFloor(obj)) EnemySetLightingOffBySphereHit(obj, METER(0.9f));
-    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == 3) {     /* at one end of this scene she gets no light */
+    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == SCENE_SB03_TOILETS) {     /* at one end of this scene she gets no light */
         pos = EnemyObjCharaPos(obj);
         if (pos[2] < 500.0f) sfCharacterSetLightingOff(EnemyObjChara(obj), 1);
     }
@@ -714,9 +754,9 @@ static void EnemyPickgirlControlWander(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLK);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonResetHeight(obj, NORMAL_HEIGHT);
@@ -730,7 +770,7 @@ static void EnemyPickgirlControlWander(sfObj *obj)
         ew->move_speed_accel = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* chooses where to go */
+    case WANDER_CHOOSE:
         EnemyGetRandomPointInPassage(target, METER(0.3f));
         EnemyClSetTargetHeight(target, target, METER(1.3f));
         EnemyGhostCommonResetPath(obj);
@@ -752,24 +792,24 @@ static void EnemyPickgirlControlWander(sfObj *obj)
                 EnemyObjSetMode(obj, PICKGIRL_MODE_CRAWL);
                 EnemyAnimeSetFrame(obj, -1);        /* backwards: she lies down */
                 EnemyAnimeSetSpeed(obj, -1.0f);
-                EnemyObjSetSubStep(obj, 4);
+                EnemyObjSetSubStep(obj, WANDER_LIE_DOWN);
                 return;
             }
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_NT);
             ew->timer = sgMathRandFs() * 2.0f + 3.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, WANDER_STAY);
             break;
         }
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 2:                                 /* goes there. The way may lead through a wall that divides the scene (EnemyGhostCommonSearchPath) */
+    case WANDER_GO:                         /* the way may lead through a wall that divides the scene (EnemyGhostCommonSearchPath) */
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyPickgirlMoveSpeedControl(obj);
         switch (EnemyGhostCommonSearchPath(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
-        case 1:
+        case GHOST_PATH_WALL_NEAR:
             EnemyObjSetStep(obj, PICKGIRL_STEP_THROUGH_WALL);
             return;
-        case 2:
+        case GHOST_PATH_WALL_FAR:
             if (EnemyObjPlayerDistance(obj) > METER(5.0f)) EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL_H);
             break;
         }
@@ -781,7 +821,7 @@ static void EnemyPickgirlControlWander(sfObj *obj)
         EnemyClAddMove(obj, vec);
         EnemyGhostCommonSetEventMeasureTargetNearXZ(obj, target, pos, METER(1.0f), EnemyEDPickgirlWanderResetTarget);
         break;
-    case 3:                                 /* stays where she is */
+    case WANDER_STAY:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLK);
@@ -790,7 +830,7 @@ static void EnemyPickgirlControlWander(sfObj *obj)
             EnemyObjPrevSubStep(obj);
         }
         break;
-    case 4:                                 /* lies down */
+    case WANDER_LIE_DOWN:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, PICKGIRL_STEP_CRAWL);
         return;
     }
@@ -814,9 +854,9 @@ static void EnemyPickgirlControlChase(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLK);
-        EnemyGhostCommonResetMoveMode(obj, 1);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_SLOW);
         EnemyGhostCommonResetPath(obj);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
@@ -831,13 +871,13 @@ static void EnemyPickgirlControlChase(sfObj *obj)
         ew->timer = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case CHASE_GO:
         sgVectorCopy(target, EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER));
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyPickgirlMoveSpeedControl(obj);
         f = 0;
         switch (EnemyGhostCommonSearchPath(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
-        case -1:                            /* no way: after two seconds off the screen she goes on inside the walls. Not if she has lost him: then
+        case GHOST_PATH_NONE:               /* after two seconds off the screen she goes on inside the walls. Not if she has lost him: then
                                                this step, and the time, begins again in each frame */
             if (EnemyCheckCharaClip(obj)) {
                 f = 1;
@@ -850,10 +890,10 @@ static void EnemyPickgirlControlChase(sfObj *obj)
                 }
             }
             break;
-        case 1:
+        case GHOST_PATH_WALL_NEAR:
             EnemyObjSetStep(obj, PICKGIRL_STEP_THROUGH_WALL);
             return;
-        case 2:
+        case GHOST_PATH_WALL_FAR:
             if (EnemyObjPlayerDistance(obj) > METER(5.0f)) EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL_H);
             break;
         }
@@ -863,7 +903,7 @@ static void EnemyPickgirlControlChase(sfObj *obj)
         EnemyObjSetCharaRot(obj, rot);
         EnemyQuatToVectorZ(vec, rot);
         switch (EnemyGhostCommonMoveMode(obj)) {
-        case 2:                             /* he looks away */
+        case GHOST_MOVE_FAST:
             r = EnemyParameterMoveSpeed2(ENEMY_KIND_PICKGIRL, EnemyObjParameterType(obj));
             break;
         default:
@@ -893,7 +933,7 @@ static void EnemyPickgirlControlAttack(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
@@ -904,7 +944,7 @@ static void EnemyPickgirlControlAttack(sfObj *obj)
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - 220.0f);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStop(obj);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyClSetPriority(obj, EN_CL_PRIO_MIDDLE);
         EnemyObjSetMode(obj, PICKGIRL_MODE_ATTACK);
@@ -913,14 +953,14 @@ static void EnemyPickgirlControlAttack(sfObj *obj)
         EnemyPickgirlHeadControlStop(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* reaches out */
+    case ATTACK_REACH:
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 2));
         EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
         sgVector3Scale(vec, vec, EnemyParameterMoveSpeed(ENEMY_KIND_PICKGIRL, EnemyObjParameterType(obj)) * dt);
         EnemyClAddMove(obj, vec);
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDPickgirlAttackStep1, obj);
         break;
-    case 2:                                 /* holds him, until he gets free */
+    case ATTACK_HOLD:
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), ew->attack_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
         if (!EnemyGhostCommonPlayerBattleHitSetHeartPos(tpos)) {
@@ -930,7 +970,7 @@ static void EnemyPickgirlControlAttack(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* lets go */
+    case ATTACK_LET_GO:
     case ATTACK_MISSED:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlAttackEnd, obj);
         break;
@@ -1012,8 +1052,8 @@ static void EnemyPickgirlControlConfront(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
-        if (EnemyObjType(obj) > 0) {        /* type 1 has no hair for it */
+    case ENEMY_SUB_STEP_BEGIN:
+        if (EnemyObjType(obj) > PICKGIRL_TYPE_CYNTHIA) {        /* type 1 has no hair for it */
             EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE);
             return;
         }
@@ -1033,8 +1073,8 @@ static void EnemyPickgirlControlConfront(sfObj *obj)
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
-        if (EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) != 1 && EnemyGetPlayerDirDiffXZ(ENEMY_PLAYER_TYPE_PLAYER, pos) > 0.0f) {
+    case CONFRONT_NEAR:
+        if (EnemyIsPlayerFighting(ENEMY_PLAYER_TYPE_PLAYER, obj) != EN_FIGHT_THIS && EnemyGetPlayerDirDiffXZ(ENEMY_PLAYER_TYPE_PLAYER, pos) > 0.0f) {
             /* nothing happens here; the prototype has the empty question too */
         }
         EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
@@ -1071,7 +1111,7 @@ static void EnemyPickgirlControlCapture(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - 160.0f);
@@ -1089,7 +1129,7 @@ static void EnemyPickgirlControlCapture(sfObj *obj)
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 3));
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlAttack2Step1, obj);
         break;
-    case 2:                                 /* holds him, until he gets free */
+    case ATTACK_HOLD:
         ew->timer -= dt;
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), bite_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
@@ -1102,7 +1142,7 @@ static void EnemyPickgirlControlCapture(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* lets go */
+    case ATTACK_LET_GO:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlAttackEnd2, obj);
         break;
     case ATTACK_MISSED:
@@ -1127,13 +1167,13 @@ static void EnemyPickgirlControlCapture2(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
-        EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
+        EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));     /* vec is never read */
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_ATT1A);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
         EnemyGhostCommonSetHeightTarget(obj, ppos[1] - 220.0f);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyClSetPriority(obj, EN_CL_PRIO_MIDDLE);
@@ -1142,12 +1182,12 @@ static void EnemyPickgirlControlCapture2(sfObj *obj)
         EnemyPickgirlHeadControlStop(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* reaches out */
+    case ATTACK_REACH:
         set_confront_target(obj);
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 3));
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDPickgirlAttackStep1, obj);
         break;
-    case 2:                                 /* holds him, until he gets free */
+    case ATTACK_HOLD:
         ew->timer -= dt;
         sgQuatMulVector(tpos, EnemyObjCharaRot(obj), ew->attack_pos);
         sgVector3Add(tpos, EnemyObjCharaPos(obj), tpos);
@@ -1158,7 +1198,7 @@ static void EnemyPickgirlControlCapture2(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* lets go */
+    case ATTACK_LET_GO:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlAttackEnd, obj);
         break;
     case ATTACK_MISSED:
@@ -1175,7 +1215,7 @@ static void EnemyPickgirlControlCapture2(sfObj *obj)
 static void EnemyPickgirlControlVacant(sfObj *obj)
 {
     EnemyPickgirlWork *ew;
-    float *pos;
+    float *pos;                             /* set, but never read */
     sgVec4 vec;
     float dt, d;
 
@@ -1183,7 +1223,7 @@ static void EnemyPickgirlControlVacant(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_NT);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
@@ -1196,7 +1236,7 @@ static void EnemyPickgirlControlVacant(sfObj *obj)
         ew->timer2 = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case VACANT_FLOAT:
         if (EnemyClCheckLastCollidePlayer(obj)) {
             EnemyQuatToVectorZ(vec, EnemyObjCharaRot(obj));
             d = EnemyGetPlayerDirDiff2XZ(ENEMY_PLAYER_TYPE_PLAYER, vec);
@@ -1221,12 +1261,12 @@ static void EnemyPickgirlControlVacant(sfObj *obj)
 // PC 0x004b3a80
 static int check_hit_hair(sfObj *obj)
 {
-    EnemyPickgirlWork *ew;
+    EnemyPickgirlWork *ew;                  /* set, but never read */
     sgVec4 tpos;
     EnemyClHitResult *cres;
     int i, r;
 
-    if (EnemyObjType(obj) > 0) return 0;
+    if (EnemyObjType(obj) > PICKGIRL_TYPE_CYNTHIA) return 0;
     ew = EnemyObjWork(obj);
     cres = EnemyClHitResultTmpNew();
     r = 0;
@@ -1258,7 +1298,7 @@ static void EnemyPickgirlControlCrawl(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLKS);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetCenterHeight(obj, CRAWL_SIZE);
@@ -1276,12 +1316,12 @@ static void EnemyPickgirlControlCrawl(sfObj *obj)
         ew->continuity_count = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* chooses where to go */
+    case CRAWL_CHOOSE:
         EnemyGetRandomPointInPassage(target, METER(0.3f));
         EnemyClSetTargetHeight(target, target, METER(0.3f));
         if (EnemyGhostCommonSearchPathDirect(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
             EnemyPickgirlRiseFromCrawl(obj);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, CRAWL_GET_UP);
             return;
         }
         sgVector3Sub(vec, tpos, pos);
@@ -1290,15 +1330,15 @@ static void EnemyPickgirlControlCrawl(sfObj *obj)
         if (r > 0.0f && sgMathRandF() < 0.1f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLKN);
             ew->timer = sgMathRandFs() * 2.0f + 3.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, CRAWL_STOP);
             break;
         }
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 2:
+    case CRAWL_GO:
         if (EnemyGhostCommonSearchPathDirect(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
             EnemyPickgirlRiseFromCrawl(obj);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, CRAWL_GET_UP);
             return;
         }
         r = dt * (PI / 9);
@@ -1309,14 +1349,14 @@ static void EnemyPickgirlControlCrawl(sfObj *obj)
         EnemyAnimeSetSpeed(obj, ew->move_speed * 0.5f + 0.75f);
         EnemyGhostCommonSetEventMeasureTargetNearXZ(obj, target, pos, METER(1.0f), EnemyEDPickgirlCrawlResetTarget);
         break;
-    case 3:                                 /* stops */
+    case CRAWL_STOP:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLKS);
             EnemyObjPrevSubStep(obj);
         }
         break;
-    case 4:                                 /* gets up */
+    case CRAWL_GET_UP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, PICKGIRL_STEP_WANDER);
         return;
     }
@@ -1348,7 +1388,7 @@ static void EnemyPickgirlControlCrawlChase(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLKS);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetCenterHeight(obj, CRAWL_SIZE);
@@ -1364,16 +1404,16 @@ static void EnemyPickgirlControlCrawlChase(sfObj *obj)
         ew->continuity_count = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case CRAWL_CHASE_GO:
         sgVectorCopy(target, EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER));
         if (EnemyGhostCommonSearchPathDirect(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
             EnemyPickgirlRiseFromCrawl(obj);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, CRAWL_CHASE_GET_UP);
             return;
         }
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) > METER(10.0f)) {
             EnemyPickgirlRiseFromCrawl(obj);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, CRAWL_CHASE_GET_UP);
             return;
         }
         r = dt * (PI / 9);
@@ -1383,7 +1423,7 @@ static void EnemyPickgirlControlCrawlChase(sfObj *obj)
         EnemyPickgirlMoveSpeedControl(obj);
         EnemyAnimeSetSpeed(obj, (ew->move_speed + 1.0f) * 0.75f);
         break;
-    case 2:                                 /* gets up */
+    case CRAWL_CHASE_GET_UP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, PICKGIRL_STEP_CHASE);
         return;
     }
@@ -1414,7 +1454,7 @@ static void EnemyPickgirlControlCapture3(sfObj *obj)
     ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonFeetSwingStop(obj);
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
@@ -1425,7 +1465,7 @@ static void EnemyPickgirlControlCapture3(sfObj *obj)
         ew->timer = 1.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case CAPTURE3_GET_UP:
         set_confront_target(obj);
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ENEMY_PLAYER_TYPE_PLAYER, pos, dt * (PI / 12));
         if (EnemyAnimeIsEnd(obj)) {
@@ -1458,7 +1498,7 @@ static void EnemyPickgirlControlTrepang(sfObj *obj)
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_DM);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetCenterHeight(obj, CRAWL_SIZE);
@@ -1476,12 +1516,12 @@ static void EnemyPickgirlControlTrepang(sfObj *obj)
         ew->move_speed_accel = 0.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case TREPANG_CHOOSE:
         EnemyGetRandomPointInPassage(target, METER(0.3f));
         EnemyClSetTargetHeight(target, target, METER(0.3f));
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 2:
+    case TREPANG_GO:
         ew->timer2 += dt;
         if (ew->timer2 >= 3.0f && EnemyClCheckLastCollidePlayer(obj)) {
             ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
@@ -1493,14 +1533,14 @@ static void EnemyPickgirlControlTrepang(sfObj *obj)
             }
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_UPD);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, TREPANG_GET_UP);
             break;
         }
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_UPD);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, TREPANG_GET_UP);
             break;
         }
         if (EnemyGhostCommonSearchPathDirect(obj, tpos, target, pos, METER(0.3f), METER(2.0f))) {
@@ -1520,7 +1560,7 @@ static void EnemyPickgirlControlTrepang(sfObj *obj)
         sgVector3Scale(vec, vec, (ew->move_speed * 0.5f + 0.75f) * dt * 600.0f);
         EnemyClAddMove(obj, vec);
         break;
-    case 3:                                 /* gets up */
+    case TREPANG_GET_UP:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlRevival, obj);
         break;
     }
@@ -1535,7 +1575,7 @@ static void EnemyPickgirlControlThroughWall(sfObj *obj)
     int r;
 
     ew = EnemyObjWork(obj);
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonResetHeight(obj, NORMAL_HEIGHT);
@@ -1550,43 +1590,43 @@ static void EnemyPickgirlControlThroughWall(sfObj *obj)
     pickgirl_through_parameter.move_speed = EnemyParameterMoveSpeed(ENEMY_KIND_PICKGIRL, EnemyObjParameterType(obj)) * 2.0f;
     r = EnemyGhostCommonThroughWall(obj, &pickgirl_through_parameter);
     switch (r) {
-    case -1:
+    case GHOST_THROUGH_NO_WAY:
         EnemyObjSetStep(obj, PICKGIRL_STEP_WANDER);
         break;
-    case 1:
+    case GHOST_THROUGH_ON_WAY:
         if (ew->timer <= 0.0f) EnemyPickgirlSetEventPlayerCheck(obj);
         break;
-    case 2:
+    case GHOST_THROUGH_INSIDE:
         EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE_IN_WALL);
         break;
-    case 3:
+    case GHOST_THROUGH_BEHIND:
         EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE);
         break;
     }
 }
 
-/* Moves about inside the wall: 2.5 times as fast as outside until she has found a place to come out in front of the player, then ten times. Nothing
-   can hit her meanwhile. */
+/* Moves about inside the wall: at 2.5 times her slower speed outside (MoveSpeed) until she has found a place to come out in front of the player,
+   then at ten times that speed. Nothing can hit her meanwhile. */
 // PC 0x004b3cd0
 static void EnemyPickgirlControlChaseInWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyObjSetMode(obj, PICKGIRL_MODE_IN_WALL);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_THROUGH);
     }
     pickgirl_in_wall_parameter.move_speed = EnemyParameterMoveSpeed(ENEMY_KIND_PICKGIRL, EnemyObjParameterType(obj)) * 10.0f;
     r = EnemyGhostCommonInWall(obj, &pickgirl_in_wall_parameter);
     switch (r) {
-    case 1:
+    case GHOST_IN_WALL_READY:
         EnemyObjSetStep(obj, PICKGIRL_STEP_APPEAR_FROM_WALL);
         break;
-    case 2:
+    case GHOST_IN_WALL_THIN:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, PICKGIRL_STEP_THROUGH_WALL);
         break;
-    case 3:                                 /* never: for points in the room, and no scene has any */
+    case GHOST_IN_WALL_ROOM:                /* never: for points in the room, and no scene has any */
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE);
         break;
@@ -1599,18 +1639,18 @@ static void EnemyPickgirlControlAppearFromWall(sfObj *obj)
 {
     int r;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyObjSetMode(obj, PICKGIRL_MODE_APPEAR);
     }
     pickgirl_appear_parameter.move_speed = EnemyParameterMoveSpeed(ENEMY_KIND_PICKGIRL, EnemyObjParameterType(obj));
     r = EnemyGhostCommonAppearFromWall(obj, &pickgirl_appear_parameter);
     switch (r) {
-    case 1:
+    case GHOST_APPEAR_COMING:
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         if (EnemyObjSoundNumber(obj) != SE_PICKGIRL_APPEAR) EnemySoundCallT(obj, SE_PICKGIRL_APPEAR);
         break;
-    case 3:
+    case GHOST_APPEAR_FINISHED:
         EnemyClSetPriority(obj, EN_CL_PRIO_MIDDLE);
         EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE);
         break;
@@ -1742,7 +1782,7 @@ static void EnemyPickgirlControlDamage(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         sgVec4 dir, rrot;
         EnemyGhostCommonPlayerRelease();
@@ -1750,7 +1790,7 @@ static void EnemyPickgirlControlDamage(sfObj *obj)
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyGhostCommonEnterPointUnlock(obj);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_CIRCLELIMIT);
@@ -1825,7 +1865,7 @@ static void EnemyPickgirlControlDamage(sfObj *obj)
     }
 }
 
-/* She lies on the floor. Without health she gets one or two minutes, but only until she stirs, which soon comes: then 1 to 5 seconds are left
+/* She lies on the floor. Without health she gets one to two minutes, but only until she stirs, which soon comes: then 1 to 5 seconds are left
    (DOWN_LIE). With some health she gets up at once if she still has endurance or, by chance, if she has much health (above half always), otherwise
    after 1 to 5 seconds. Type 0 may creep away instead (TREPANG). As long as she lies (DYING) the player can pin her down with a sword
    (EnemyEDPickgirlFinish); type 0 seizes him if he stands in her hair for 1.5 seconds meanwhile. */
@@ -1838,7 +1878,7 @@ static void EnemyPickgirlControlDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DOWN_REMEMBERED:
     case DOWN_RELEASED:
         if (EnemyObjSubStep(obj) == DOWN_RELEASED) {
@@ -1861,7 +1901,7 @@ static void EnemyPickgirlControlDown(sfObj *obj)
         if (EnemyGhostCommonDownTimer(obj) > 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         } else {
-            if (EnemyBattleEndurance(obj) > 0.0f && EnemyBattleDiceHP(obj, 0.0f, 100.0f) && EnemyObjType(obj) < 1) {
+            if (EnemyBattleEndurance(obj) > 0.0f && EnemyBattleDiceHP(obj, 0.0f, 100.0f) && EnemyObjType(obj) < PICKGIRL_TYPE_NO_HAIR) {
                 EnemyObjSetStep(obj, PICKGIRL_STEP_TREPANG);
                 return;
             }
@@ -1872,7 +1912,7 @@ static void EnemyPickgirlControlDown(sfObj *obj)
         break;
     case DOWN_LIE:
         if (EnemyGhostCommonDownTimer(obj) <= 0.0f) {
-            if (EnemyBattleDiceHP(obj, 0.0f, 100.0f) && sgMathRandF() < 0.2f && EnemyObjType(obj) < 1) {
+            if (EnemyBattleDiceHP(obj, 0.0f, 100.0f) && sgMathRandF() < 0.2f && EnemyObjType(obj) < PICKGIRL_TYPE_NO_HAIR) {
                 EnemyObjSetStep(obj, PICKGIRL_STEP_TREPANG);
                 break;
             }
@@ -1883,12 +1923,12 @@ static void EnemyPickgirlControlDown(sfObj *obj)
                 EnemyObjSetSubStep(obj, DOWN_RISE);
             }
         } else if (sgMathRandF() < 0.01f) {
-            if (EnemyBattleDiceHP(obj, 0.0f, 100.0f) && sgMathRandF() < 0.5f && EnemyObjType(obj) < 1) {
+            if (EnemyBattleDiceHP(obj, 0.0f, 100.0f) && sgMathRandF() < 0.5f && EnemyObjType(obj) < PICKGIRL_TYPE_NO_HAIR) {
                 EnemyObjSetStep(obj, PICKGIRL_STEP_TREPANG);
                 break;
             }
             /* BUG (original), probably: the time is set, not added to as MULTI and FLAMES do it when they stir. So without health, too, she gets up a
-               few seconds after her fall and not after one or two minutes: she stirs after about three seconds on average */
+               few seconds after her fall and not after one to two minutes: she stirs after about three seconds on average */
             EnemyGhostCommonSetDownTimer(obj, sgMathRandF() * 4.0f + 1.0f);
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_ROTD);
             EnemyObjSetSubStep(obj, DOWN_STIR);
@@ -1935,7 +1975,7 @@ static void EnemyPickgirlControlDown(sfObj *obj)
 static void EnemyPickgirlControlRise(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WLKC);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyObjSetCenterHeight(obj, CRAWL_SIZE);
@@ -1948,7 +1988,7 @@ static void EnemyPickgirlControlRise(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case RISE_GET_UP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, PICKGIRL_STEP_CHASE);
         break;
     }
@@ -1965,13 +2005,13 @@ static void EnemyPickgirlControlExorcismDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClExistPlayerMove(obj);
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonStickyCut(obj);
         EnemyGhostCommonSoundStop(obj);
         EnemyGhostCommonPlayerRelease();
-        EnemyGhostCommonResetMoveMode(obj, 0);
+        EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
@@ -2018,7 +2058,7 @@ static void EnemyPickgirlControlExorcismDown(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 4:                                 /* gets up */
+    case EXORCISM_GET_UP:
         EnemyEventSet(EnemyEDAnimeIsEndSoon, obj, EnemyEDPickgirlRevival, obj);
         return;
     }
@@ -2050,7 +2090,7 @@ static void EnemyPickgirlControlCrawlDamage(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, PICKGIRL_MODE_CRAWL_END);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyBattleDamageSynthesize(&bd, obj);
@@ -2062,28 +2102,28 @@ static void EnemyPickgirlControlCrawlDamage(sfObj *obj)
         }
         if (EnemyBattleReduceHP(obj, bd.damage) <= 0.0f) d = 1;
         else d = 0;
-        if (BattleAttackStrength(bd.kind) == 1) {
+        if (BattleAttackStrength(bd.kind) == BATTLE_STRENGTH_CHARGED) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WKD2);
         } else {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_WKD1);
         }
         ew->continuity_count++;
         if (d) {
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, CRAWL_DAMAGE_DOWN);
         } else if (EnemyBattleEndurance(obj) > 0.0f && EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
             if (ew->continuity_count >= (sgMathRandI() & 3) + 5) EnemyObjSetCondition(obj, ENEMY_CONDITION_INVINCIBLE);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, CRAWL_DAMAGE_GET_UP);
         } else {
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:                                 /* crawls on */
+    case CRAWL_DAMAGE_GO_ON:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, PICKGIRL_STEP_CRAWL);
         break;
-    case 2:                                 /* gets up */
+    case CRAWL_DAMAGE_GET_UP:
         if (EnemyAnimeIsEndSoon(obj, 0.5f)) EnemyPickgirlToCapture(obj);
         break;
-    case 3:                                 /* stays down */
+    case CRAWL_DAMAGE_DOWN:
         if (EnemyAnimeIsEndSoon(obj, 0.5f)) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_ROTD);
             EnemyObjSetStep(obj, PICKGIRL_STEP_DOWN);
@@ -2100,7 +2140,7 @@ static void EnemyPickgirlControlFinished(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyGhostCommonSoundCall(obj, SE_PICKGIRL_PINNED);
     /* fall through */
     case FINISHED_NOW:
@@ -2110,19 +2150,19 @@ static void EnemyPickgirlControlFinished(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         if (EnemyObjSubStep(obj) == FINISHED_NOW) {
             ew->timer = 1.0f;
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, FINISHED_BEFORE);
             break;
         }
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* writhes, or has begun to lie there */
+    case FINISHED_WRITHE:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyGhostCommonSoundCall(obj, SE_PICKGIRL_PINNED);
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_DNT);
             EnemyObjNextSubStep(obj);
         }
     /* fall through */
-    case 2:                                 /* lies */
+    case FINISHED_LIE:
         if (EnemyGhostCheckRemoveSword(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_ROTD);
@@ -2134,15 +2174,15 @@ static void EnemyPickgirlControlFinished(sfObj *obj)
         }
         if (EnemyObjAnimeNum(obj) != EN_GIRL_ANM_TDM && sgMathRandF() < 0.001f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_TDM + ew->falling_direction);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
-    case 3:                                 /* a second after he began */
+    case FINISHED_BEFORE:
         ew->timer -= EnemySecondPerFrame();
         if (ew->timer <= 0.0f) {
             EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_TDM);
             EnemySoundCallT(obj, SE_PICKGIRL_HIT);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, FINISHED_WRITHE);
         }
         break;
     }
@@ -2170,7 +2210,7 @@ static void EnemyPickgirlControlWait(sfObj *obj)
     pos = EnemyObjCharaCenterPos(obj);
     ppos = EnemyGetPlayerEyePos(ENEMY_PLAYER_TYPE_PLAYER);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyPickgirlAnimeSet(obj, EN_GIRL_ANM_NT);
         EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
         EnemyGhostCommonSetHeight(obj, NORMAL_HEIGHT);
@@ -2182,7 +2222,7 @@ static void EnemyPickgirlControlWait(sfObj *obj)
         EnemyPickgirlHeadControlStart(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WAIT_LOOK:
         if (EnemyPlayerDistanceXZ(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(5.0f) && !EnemyClCheckHitOnlyWall(0, pos, ppos)) {
             EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE);
         }
@@ -2316,7 +2356,7 @@ static void EnemyPickgirlSetEventPlayerCheck(sfObj *obj)
         es->dist_limit = METER(10.0f);
         es->dist_limit2 = METER(5.0f);
         es->angle_limit = PI / 2;
-        if (EnemyObjSubStep(obj) < 4) es->type = EN_SENSE_TYPE_NOSIGHT_OF_PLAYER;       /* always: CHASE has only 0 and 1 */
+        if (EnemyObjSubStep(obj) < 4) es->type = EN_SENSE_TYPE_NOSIGHT_OF_PLAYER;       /* always: CHASE has no sub step above CHASE_GO */
         else es->type = EN_SENSE_TYPE_SIGHT_OF_PLAYER;
         EnemyEventSet(EnemyEDSenseTest, es, EnemyEDPickgirlMissingInChase, obj);
         break;
@@ -2436,7 +2476,7 @@ static void EnemyEDPickgirlMissingInChase(void *obj, int result)
     if (EnemyClCheckInWall(pos)) {
         EnemyObjSetStep(obj, PICKGIRL_STEP_CHASE_IN_WALL);
     } else {
-        EnemyObjSetSubStep(obj, 0);
+        EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
     }
 }
 
@@ -2557,7 +2597,7 @@ static void EnemyEDPickgirlAttackEnd(void *obj, int result)
 // PC 0x004b51d0
 static void EnemyEDPickgirlAttackEnd2(void *obj, int result)
 {
-    EnemyPickgirlWork *ew;
+    EnemyPickgirlWork *ew;                  /* set, but never read */
 
     ew = EnemyObjWork(obj);
     EnemyPickgirlIgnoreHairTarget(obj);
@@ -2575,7 +2615,7 @@ static void EnemyEDPickgirlAttackEnd2(void *obj, int result)
 // PC 0x004b5260
 static void EnemyEDPickgirlAttackEnd3(void *obj, int result)
 {
-    EnemyPickgirlWork *ew;
+    EnemyPickgirlWork *ew;                  /* set, but never read */
     sgVec4 dir;
     float d;
 
@@ -2652,10 +2692,10 @@ static void EnemyEDPickgirlAdditionalDamageDown(void *obj, int result)
         EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
     }
     switch (EnemyBattleDamageSoundType(bd.kind)) {
-    case 0:
+    case EN_DAMAGE_SOUND_QUIET:
         EnemySoundCallTR(obj, SE_PICKGIRL_HIT_S, 1.0f);
         break;
-    case 3:
+    case EN_DAMAGE_SOUND_FINISH:
         EnemySoundCallFinishT(obj, SE_PICKGIRL_HIT);
         break;
     default:
@@ -2691,7 +2731,7 @@ static void EnemyEDPickgirlAdditionalDamageDown(void *obj, int result)
 // PC 0x004b56c0
 static void EnemyEDPickgirlFinish(void *obj, int result)
 {
-    EnemyPickgirlWork *ew;
+    EnemyPickgirlWork *ew;                  /* set, but never read */
 
     ew = EnemyObjWork(obj);
     EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
@@ -2722,7 +2762,7 @@ static void EnemyEDPickgirlRevival(void *obj, int result)
     EnemyObjSetCenterHeight(obj, METER(1.0f));
     EnemyObjTargetPosIsCenter(obj);
     EnemyGhostIgnoreFinishAndRemove(obj);
-    if (EnemyObjStep(obj) != PICKGIRL_STEP_TREPANG && EnemyObjType(obj) < 1) {
+    if (EnemyObjStep(obj) != PICKGIRL_STEP_TREPANG && EnemyObjType(obj) < PICKGIRL_TYPE_NO_HAIR) {
         EnemyObjSetStep(obj, PICKGIRL_STEP_CRAWL);
     } else {
         EnemyObjSetStep(obj, PICKGIRL_STEP_RISE);

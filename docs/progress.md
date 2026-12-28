@@ -18,7 +18,7 @@ functions: 7,937 of 7,937.
 a variable, a table or a number that the program has. 18 more, named `unused_...`, are ours and only keep a variable in its place. No check proves any of them.
 
 **Assembly.** 25 small functions (1,978 bytes, 0.13% of the game's code) are inline assembly, most likely as in the original.
-Not counted: the inline functions and macros of a few instructions each that other functions use (PL_FTOI, RoundF, floatExp, ftoi, sgMathAtan2F, sgMathCosF, sgMathSinF, sgMathTanF, sgSqrt).
+Not counted: the inline functions and macros of a few instructions each that other functions use (RoundF, floatExp, ftoi, sgMathAtan2F, sgMathCosF, sgMathSinF, sgMathTanF, sgSqrt).
 
 Among the right ones, not proven like the rest:
 - ties, whose bytes depend on how many declarations the headers in front of them hold and not on their own text; match.py builds them with filler in front, and they count as

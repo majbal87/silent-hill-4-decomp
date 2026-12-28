@@ -175,8 +175,8 @@ int EilCheckHurdle(EileenWork *eil, float *target_)
     return 0;
 }
 
-/* On which side of her is more room, up to 2 m? Returns 0 for the right, 1 for the left, also if they are the same, and -1 if there is less than 10
-   cm on both. */
+/* On which side of her is more room, up to 2 m? Returns EIL_SIDE_RIGHT, EIL_SIDE_LEFT also if they are the same, and EIL_SIDE_NONE if there is
+   less than 10 cm on both. */
 // PC 0x004404a0
 int EilCheckSide(EileenWork *eil)
 {
@@ -200,13 +200,13 @@ int EilCheckSide(EileenWork *eil)
     if (sfMaphitHybTestLineFrontHitPlane(&line, &plane)) sgLineIntersectPlaneRatio(&line, &plane, &right);
     else right = 1.0f;
 
-    if (left < 0.05f && right < 0.05f) return -1;
-    if (left < right) return 0;
-    return 1;
+    if (left < 0.05f && right < 0.05f) return EIL_SIDE_NONE;
+    if (left < right) return EIL_SIDE_RIGHT;
+    return EIL_SIDE_LEFT;
 }
 
-/* Is the way ahead free for the next 80 cm, 30 cm to the right and to the left of her? Returns 0 if only on the right, 1 if only on the left, 2 on
-   both, -1 on neither. */
+/* Is the way ahead free for the next 80 cm, 30 cm to the right and to the left of her? Returns an EIL_SIDE_...: on
+   which of the two it is. */
 // PC 0x00440690
 int EilCheckFrontSide(EileenWork *eil)
 {
@@ -234,10 +234,10 @@ int EilCheckFrontSide(EileenWork *eil)
     sgVector3Add(line.end, line.start, v);
     if (!sfMaphitHybTestLineFrontHitPlane(&line, &plane)) right_ok = 1;
 
-    if (!left_ok && !right_ok) return -1;
-    if (left_ok && right_ok) return 2;
-    if (right_ok) return 0;
-    return 1;
+    if (!left_ok && !right_ok) return EIL_SIDE_NONE;
+    if (left_ok && right_ok) return EIL_SIDE_BOTH;
+    if (right_ok) return EIL_SIDE_RIGHT;
+    return EIL_SIDE_LEFT;
 }
 
 /* The same behind her. */
@@ -268,10 +268,10 @@ int EilCheckBackSide(EileenWork *eil)
     sgVector3Add(line.end, line.start, v);
     if (!sfMaphitHybTestLineFrontHitPlane(&line, &plane)) right_ok = 1;
 
-    if (!left_ok && !right_ok) return -1;
-    if (left_ok && right_ok) return 2;
-    if (right_ok) return 0;
-    return 1;
+    if (!left_ok && !right_ok) return EIL_SIDE_NONE;
+    if (left_ok && right_ok) return EIL_SIDE_BOTH;
+    if (right_ok) return EIL_SIDE_RIGHT;
+    return EIL_SIDE_LEFT;
 }
 
 /* ---------------------------------------------------------------- the ground */
@@ -344,7 +344,7 @@ static void CheckHeights(EileenWork *eil, float *stand_pos, float base_height, f
     float h;
     sgVec4 dv;
 
-    if (eil->stage_no == GAME_STAGE_WATER && eil->scene_no == 40) {
+    if (eil->stage_no == GAME_STAGE_WATER && eil->scene_no == SCENE_MZ40_FAT) {
         h = CheckPointHeight(stand_pos);
         if (sgMathAbsF(h - base_height) > METER(0.5f)) h = NO_HEIGHT;
         for (xi = 0; xi < HEIGHTS_SIDE * HEIGHTS_SIDE; xi++) heights[xi] = h;
@@ -550,7 +550,7 @@ int EilMoveInit(EileenWork *eil, int with_henry)
         sgQuatMulVector(v, q, sg_vector_unit_z);
         sgVector3Scale(v, v, METER(0.8f));
         sgVector3Add(v, pl_pos, v);
-        if (gamew.stage == GAME_STAGE_FOREST && gamew.prev_scene == 23 && gamew.scene == 22) sgVectorCopy(v, fr22_init_pos);
+        if (gamew.stage == GAME_STAGE_FOREST && gamew.prev_scene == SCENE_FR23_BURNT_HOUSE && gamew.scene == 22) sgVectorCopy(v, fr22_init_pos);
         sfCharacterSetTrans(chara, v);
         sfCharacterSetRot(chara, pl_rot);
     }
@@ -562,8 +562,8 @@ int EilMoveInit(EileenWork *eil, int with_henry)
         sgVector3Add(v, pl_pos, d);
         GetStandPosition(v, v);
     }
-    if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == 12) {
-        if (v[1] > 0.0f) v[1] = 0.0f;           /* the lifts and their shafts: not below the height 0 */
+    if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == SCENE_BD12_LIFTS) {
+        if (v[1] > 0.0f) v[1] = 0.0f;           /* not below the height 0 */
     }
 
     BallUpdate(eil, v);

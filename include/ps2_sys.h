@@ -8,6 +8,7 @@
 
 void FlushCache(int operation);
 void SyncDCache(void *begin, void *end);
+#define INTC_VBLANK_S 2                         /* cause: the vertical blank begins */
 int AddIntcHandler(int cause, int (*handler)(int), int next);
 int RemoveIntcHandler(int cause, int id);
 int EnableIntc(int cause);

@@ -11,9 +11,11 @@ enum {
 };
 typedef struct {
     unsigned char step;                         /* 0 EVBOX_STEP_... */
-    unsigned char step_s;                       /* 1 */
+    unsigned char step_s;                       /* 1 set to 0 and never read */
     unsigned char is_pausefunc_end;             /* 2 */
 } EvBoxWork;
+#define EVBOX_EXEC_BEGIN 0                      /* sfObj.step of the event: the menu itself runs in pausefunc_itembox_exec */
+#define EVBOX_EXEC_WAIT  1
 static EvBoxWork ev_box_work;
 
 static void work_init(EvBoxWork *wk) { memset(wk, 0, sizeof(EvBoxWork)); }
@@ -78,7 +80,7 @@ static void pausefunc_itembox_exec(void)
 }
 
 // PC 0x004ce350
-static int ev_cmn_itembox_trgchk_072(sfObj *obj) { return EVENT_FLAG_CHECK(1512); }
+static int ev_cmn_itembox_trgchk_072(sfObj *obj) { return EVENT_FLAG_CHECK(EVENT_ITEMBOX_NOTICED); }
 
 // PC 0x004ce360
 static int ev_cmn_itembox_init(sfObj *obj)
@@ -105,12 +107,12 @@ static int ev_cmn_itembox_exec(sfObj *obj)
     EvBoxWork *wk = &ev_box_work;
 
     switch (obj->step) {
-    case 0:
+    case EVBOX_EXEC_BEGIN:
         obj->step++;
         EventPauseSet();
         EventPauseFuncSet(pausefunc_itembox_exec);
         break;
-    case 1:
+    case EVBOX_EXEC_WAIT:
         if (wk->is_pausefunc_end) {
             sfSeCallEx(SE_ITEMBOX_CLOSE, 1.0f, 0.0f, 0, 1);
             rtv = 1;
@@ -127,7 +129,7 @@ static int ev_cmn_itembox_end(sfObj *obj)
     GameGuiDispOn();
     miscItemBoxDestruct();
     GameCommonMapDrawOn();
-    EVENT_FLAG_ON(1607);
+    EVENT_FLAG_ON(EVENT_ITEMBOX_CLOSED);
     miscItemmenuSetIdleStep();
     sfSdPause(SD_PAUSE_END);
     return 1;

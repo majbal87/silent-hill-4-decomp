@@ -42,7 +42,7 @@ void GameInit(void)
     GemaGetItemAllInit();
     PlayerInitParam();
     PlayerInitGame();
-    sfFilterAutoFadeSetCurrent(0x80);
+    sfFilterAutoFadeSetCurrent(FADE_MAX);
     GameCameraMatrixSetForce(sg_matrix_unit);
     EnemyInit();
     miscMapWarmInit();
@@ -54,7 +54,7 @@ void GameInit(void)
     PhenomSysInit();
     McNewGame();
     GamePauseCancel();
-    GameSetNextStage(GAME_STAGE_3LDK, 2);
+    GameSetNextStage(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     gamew.game_init_executed = 1;
     GameCommonMapDrawOff();
     miscItemmenuInit();

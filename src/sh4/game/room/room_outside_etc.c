@@ -8,6 +8,15 @@
 #define USABALL_FILE(n) (0xf000f047 + ((n) << 16))      /* 0 the model, 1 its texture */
 #define KUBI_FILE(n) (0xf000f016 + ((n) << 16))
 
+/* the steps of the balloon */
+#define USABALL_STEP_INIT       0
+#define USABALL_STEP_DRIFT      1
+/* and of the head */
+#define KUBI_STEP_INIT          0
+#define KUBI_STEP_WAIT          1               /* until kubi_falltime */
+#define KUBI_STEP_FALL          2
+#define KUBI_STEP_GONE          3
+
 static int kubi_move;                           /* 1: it comes */
 static int usaball_move;
 static sgVec4 usaball_rot;
@@ -78,7 +87,7 @@ static void RoomOutSideUsaBallControl(sfObj *obj)
 
     if (usaball_move == 0) return;
     switch (obj->step) {
-    case 0:
+    case USABALL_STEP_INIT:
         sfObjSetDestructor(obj, RoomOutSideUsaBallDestruct);
         obj->work_pt0 = sfObjWorkAllocate(obj, sizeof(sfCharacter));
         chara = (sfCharacter *)obj->work_pt0;
@@ -88,7 +97,7 @@ static void RoomOutSideUsaBallControl(sfObj *obj)
         usaball_time += (GameGetPlayTime() - usaball_last_access) * 0.0001f;
         obj->step++;
         break;
-    case 1:
+    case USABALL_STEP_DRIFT:
         temp = (sgMathSinF(usaball_time * 3.1415927f) + 1.0f) / 2.0f;
         sgVector3Lerp(usaball_pos, pos0, pos1, temp);
         usaball_time += 0.0001f;
@@ -134,7 +143,7 @@ static void RoomOutSideKubiControl(sfObj *obj)
 
     temp_pos[2] = fall_far;
     switch (obj->step) {
-    case 0:
+    case KUBI_STEP_INIT:
         sfObjSetDestructor(obj, RoomOutSideKubiDestruct);
         obj->work_pt0 = sfObjWorkAllocate(obj, sizeof(sfCharacter));
         chara = (sfCharacter *)obj->work_pt0;
@@ -148,7 +157,7 @@ static void RoomOutSideKubiControl(sfObj *obj)
         kubi_time = 0;
         obj->step++;
         break;
-    case 1:
+    case KUBI_STEP_WAIT:
         if (kubi_time++ > kubi_falltime) {
             chara = (sfCharacter *)obj->work_pt0;
             sfCharacterGetTrans(chara, pos);
@@ -170,7 +179,7 @@ static void RoomOutSideKubiControl(sfObj *obj)
             obj->step++;
         }
         break;
-    case 2:
+    case KUBI_STEP_FALL:
         chara = (sfCharacter *)obj->work_pt0;
         sfCharacterGetTrans(chara, pos);
         pos[1] += fall_speed;
@@ -181,8 +190,11 @@ static void RoomOutSideKubiControl(sfObj *obj)
         sfCharacterSetRot(chara, q0);
         if (pos[1] > -1200.0f) obj->step++;
         break;
-    case 3:
+    case KUBI_STEP_GONE:
         break;
     }
+    /* BUG (original): while the head waits to fall (KUBI_STEP_WAIT) and once it is gone (KUBI_STEP_GONE) nothing has set chara in this frame. The
+       program then passes on what an earlier call has left on the stack; what a player would notice is not worked out. The Xbox version asks
+       if (chara) */
     sfCharacterDraw(chara);
 }

@@ -46,7 +46,7 @@ void sfFrameSetZMode(sfFrame *frame, int test, int write);
 void sfFrameSetZPixelFormat(sfFrame *frame, int psm);
 void sfFrameSetZVRamAddr(sfFrame *frame, int addr);
 extern u32 frame_clear_color;                   /* 0xaarrggbb, Direct3D's order: with this the screen is cleared after every frame */
-void sfFrameSetFlag(int flag);                  /* PC only; no effect */
+void sfFrameSetFlag(int flag);                  /* not in the PS2 prototype; no effect */
 void sfFrameConstruct(sfFrame *frame);
 void sfFrameSetClearColor(sfFrame *frame, u8 red, u8 green, u8 blue, u8 alpha);     /* one color for all frames on the PC */
 int sfFrameZPixelFormat(sfFrame *frame);
@@ -58,7 +58,7 @@ unsigned int sfFrameZVRamAddr(sfFrame *frame);
 enum { PAUSE_NONE, PAUSE_START, PAUSE_ON, PAUSE_END };
 
 void sfSysEnvClearDrawBufferAlpha(void);        /* empty on the PC */
-int sfSysEnvPauseStatus(void);                  /* PC only */
+int sfSysEnvPauseStatus(void);                  /* not in the PS2 prototype */
 void InitScreenSetting(void);
 int sfSysEnvDrawBufferWidth(void);              /* 512: the size the game draws for. The real one is d3d_width, d3d_height */
 int sfSysEnvDrawBufferHeight(void);             /* 448 */

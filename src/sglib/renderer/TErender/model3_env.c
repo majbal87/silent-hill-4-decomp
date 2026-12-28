@@ -9,7 +9,7 @@
 
 Model3Env model3_env;
 
-/* PC only: the nine values of TEST that are known here (TEST_... in sg_texture.h, which says what they mean), each with a number */
+/* Not in the PS2 prototype: the nine values of TEST that are known here (TEST_... in sg_texture.h, which says what they mean), each with a number */
 #define KIND_ALL      0
 #define KIND_ALL_NO_Z       1                   /* the color and its alpha, not the depth */
 #define KIND_ALL_RGB        2                   /* only the color */
@@ -47,7 +47,8 @@ void Model3EnvSetTEST(u64 test)
 // PC 0x00427720
 void Model3EnvResetTEST(void) { model3_env.test = KIND_NEAR_ALPHA; }
 
-/* PC only. Sets Direct3D's alpha test, depth test and color mask for one of the nine kinds. In the depth buffer larger numbers are nearer. */
+/* Not in the PS2 prototype. Sets Direct3D's alpha test, depth test and color mask for one of the nine kinds. In the depth buffer larger numbers are
+   nearer. */
 #define TEST_STATES(alpha_test, alpha_func, z_func, z_write, colour_mask) \
     SET_RS(D3DRS_ALPHATESTENABLE, alpha_test); \
     SET_RS(D3DRS_ALPHAREF, 0); \

@@ -6,6 +6,12 @@
 #include "en_ghost.h"
 
 /* ---------------------------------------------------------------- en_multi.c */
+/* EnemyObjType: the model. Which ghosts have it (GHOST_ID in the scenes' tables): */
+#define MULTI_TYPE_COMMON 0                 /* four of them, 10 to 13, each in a world of its own */
+#define MULTI_TYPE_BIG    1                 /* only 6, in the building world; a tenth bigger */
+#define MULTI_TYPE_KEY    2                 /* only 1: it lies pinned down in the building world with a key (EnemyMultiControlEvent); later
+                                               also in the forest */
+#define MULTI_TYPE_SUBWAY 3                 /* only 7: in the subway, later also in the forest */
 typedef enum {                              /* the animations. One byte on the PS2 */
     EN_MULTI_ANM_NT, EN_MULTI_ANM_NT2, EN_MULTI_ANM_NT3,        /* 00 floats on the spot ("neutral") */
     EN_MULTI_ANM_WLK, EN_MULTI_ANM_WLKB,    /* 03 floats forwards, backwards */
@@ -43,6 +49,9 @@ enum {                                      /* EnemyObjMode */
     MULTI_MODE_SEIZE,                       /* 4 holds the player: it takes up more room (EnemyMultiControl) */
     MULTI_MODE_IN_WALL
 };
+/* EnemyMultiWork.falling_direction: how it lies. Added to the animations, of which there are two each */
+#define MULTI_ON_BACK 0
+#define MULTI_ON_FACE 1
 typedef struct {
     float *pos;                             /* 0 */
     float dist;                             /* 4 */
@@ -60,7 +69,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     float timer2;                           /* 38 */
     float sound_timer;                      /* 3c seconds until it may moan again */
     float transparency;                     /* 40 not used; see EnemyGhostCommonWork.transparency */
-    int falling_direction;                  /* 44 0: lies on its back, 1: on its face */
+    int falling_direction;                  /* 44 MULTI_ON_BACK or MULTI_ON_FACE */
     int attack_success;                     /* 48 how many of its grips have run their course since it last came out of a wall */
     int down_count;                         /* 4c goes up by 1 when it gets up, then is halved if it had no health; the higher, the less health it
                                                    gets back. 0 when the sword is pulled out, or when a candle or the medallion strikes it down */

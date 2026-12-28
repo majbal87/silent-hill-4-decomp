@@ -8,32 +8,42 @@
 #include "sys_sound.h"
 #include "pc_sound.h"
 
-typedef struct { int data_id; int se_slot; } SE_DATA;
+/* seSlotInfo.stat */
+#define SLOT_FREE        0
+#define SLOT_USED        1
+#define SLOT_REPLACEABLE 2                      /* used, but may be given to another enemy. Nothing sets this one */
+/* se_load_step, of sfSoundDataLoadSetEndCheck */
+#define SE_LOAD_IDLE  (-1)
+#define SE_LOAD_BEGIN 0
+#define SE_LOAD_ENTER 1                         /* waits for the files and enters their banks */
+#define SE_LOAD_WAIT  2                         /* waits until the banks are loaded */
+
+typedef struct { int data_id; int se_slot; } SE_DATA;           /* a file's number, and its bank: CHANNEL_... in pc_sound.h */
 typedef struct { int seq_data_id; int vab_data_id; } seSceneData;
 typedef struct {                                /* what is in banks 3 to 5 */
-    int stat;                                   /* 0 free, 1 used, 2 may be replaced; nothing sets 2 on the PC */
+    int stat;                                   /* SLOT_... */
     int en_id;
 } seSlotInfo;
 
 /* sd_se_file, stage_se_file, fr_scene_se_data and the last three tables are not used by anything, as in the prototype */
 int sd_se_file[1] = { 0xf000f294 };
-static SE_DATA start_se_data[2] = { { 0xf000f294, 2 }, { 0 } };
+static SE_DATA start_se_data[2] = { { 0xf000f294, CHANNEL_STAGE }, { 0 } };
 static SE_DATA *sd_se_data[1] = { start_se_data };
 
 int stage_se_file[12] = {           /* by stage */
     0, 0xf000f002, 0xf000f05e, 0xf000f0ab, 0xf000f199, 0xf000f10e, 0xf000f16b, 0xf000f142, 0xf000f0e3, 0xf000f18c, 0, 0xf000f1de,
 };
-static SE_DATA rl_stage_se_data[4] = { { 0xf000f002, 2 }, { 0xf001f002, 3 }, { 0xf002f002, 4 }, { 0 } };
-static SE_DATA sb_stage_se_data[3] = { { 0xf000f05e, 2 }, { 0xf001f05e, 1 }, { 0 } };
-static SE_DATA fr_stage_se_data[3] = { { 0xf000f0ab, 2 }, { 0xf001f0ab, 1 }, { 0 } };
-static SE_DATA mz_stage_se_data[3] = { { 0xf000f199, 2 }, { 0xf001f199, 1 }, { 0 } };
-static SE_DATA bd_stage_se_data[3] = { { 0xf000f10e, 2 }, { 0xf001f10e, 1 }, { 0 } };
-static SE_DATA ie_stage_se_data[3] = { { 0xf000f16b, 2 }, { 0xf001f16b, 1 }, { 0 } };
-static SE_DATA hs_stage_se_data[3] = { { 0xf000f142, 2 }, { 0xf001f142, 1 }, { 0 } };
-static SE_DATA cm_stage_se_data[3] = { { 0xf000f0e3, 2 }, { 0xf001f0e3, 1 }, { 0 } };
-static SE_DATA ls_stage_se_data[3] = { { 0xf000f18c, 2 }, { 0xf001f18c, 1 }, { 0 } };
+static SE_DATA rl_stage_se_data[4] = { { 0xf000f002, CHANNEL_STAGE }, { 0xf001f002, CHANNEL_ENEMIES }, { 0xf002f002, CHANNEL_ENEMIES + 1 }, { 0 } };
+static SE_DATA sb_stage_se_data[3] = { { 0xf000f05e, CHANNEL_STAGE }, { 0xf001f05e, CHANNEL_SEQ }, { 0 } };
+static SE_DATA fr_stage_se_data[3] = { { 0xf000f0ab, CHANNEL_STAGE }, { 0xf001f0ab, CHANNEL_SEQ }, { 0 } };
+static SE_DATA mz_stage_se_data[3] = { { 0xf000f199, CHANNEL_STAGE }, { 0xf001f199, CHANNEL_SEQ }, { 0 } };
+static SE_DATA bd_stage_se_data[3] = { { 0xf000f10e, CHANNEL_STAGE }, { 0xf001f10e, CHANNEL_SEQ }, { 0 } };
+static SE_DATA ie_stage_se_data[3] = { { 0xf000f16b, CHANNEL_STAGE }, { 0xf001f16b, CHANNEL_SEQ }, { 0 } };
+static SE_DATA hs_stage_se_data[3] = { { 0xf000f142, CHANNEL_STAGE }, { 0xf001f142, CHANNEL_SEQ }, { 0 } };
+static SE_DATA cm_stage_se_data[3] = { { 0xf000f0e3, CHANNEL_STAGE }, { 0xf001f0e3, CHANNEL_SEQ }, { 0 } };
+static SE_DATA ls_stage_se_data[3] = { { 0xf000f18c, CHANNEL_STAGE }, { 0xf001f18c, CHANNEL_SEQ }, { 0 } };
 static SE_DATA gt_stage_se_data[1] = { 0 };
-static SE_DATA st_stage_se_data[2] = { { 0xf000f1de, 2 }, { 0 } };
+static SE_DATA st_stage_se_data[2] = { { 0xf000f1de, CHANNEL_STAGE }, { 0 } };
 seSceneData fr_scene_se_data[3] = { { 0, 0xf000f0ab }, { 0, 0 }, { -1, -1 } };
 static SE_DATA *stage_se_data[13] = {
     0, rl_stage_se_data, sb_stage_se_data, fr_stage_se_data, mz_stage_se_data, bd_stage_se_data, ie_stage_se_data, hs_stage_se_data,
@@ -76,9 +86,9 @@ static void SeDataAddrCheckFreeMemory(void)
 // PC 0x0056d770
 void sfSoundDataLoadSet(int data_no)
 {
-    if (data_no >= 1) se_load_step = -1;
+    if (data_no >= 1) se_load_step = SE_LOAD_IDLE;
     else {
-        se_load_step = 0;
+        se_load_step = SE_LOAD_BEGIN;
         se_load_no = data_no;
     }
 }
@@ -92,10 +102,10 @@ int sfSoundDataLoadSetEndCheck(void)
     char *data;
 
     switch (se_load_step) {
-    case 0:
-        se_load_step = 1;
+    case SE_LOAD_BEGIN:
+        se_load_step = SE_LOAD_ENTER;
         return 0;
-    case 1:
+    case SE_LOAD_ENTER:
         if (!sfFileWait(1)) return 0;
 
         n = 0;
@@ -108,17 +118,17 @@ int sfSoundDataLoadSetEndCheck(void)
             }
         }
         if (n == 0) {
-            se_load_step = -1;
+            se_load_step = SE_LOAD_IDLE;
             return 1;
         }
 
         if (sfIsSoundOn()) sdLoadStart();
         se_load_step++;
         return 0;
-    case 2:
+    case SE_LOAD_WAIT:
         if (sdLoadCheckStatus()) return 0;
         SeDataAddrCheckFreeMemory();
-        se_load_step = -1;
+        se_load_step = SE_LOAD_IDLE;
         return 1;
     }
     return 1;
@@ -146,10 +156,10 @@ void sfSoundDataStageSet(void)
         data = sfFileArcGetAddress(se_data->data_id);
         if (!data) continue;                    /* always so on the PC */
 
-        if (slot_no == 2) {
+        if (slot_no == CHANNEL_STAGE) {
             if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
             load_count++;
-        } else if (slot_no == 1) {
+        } else if (slot_no == CHANNEL_SEQ) {
             seq_no = sdChangeStage2TrgNo(stage_no);
             if (seq_no >= 0 || stage_no == GAME_STAGE_3LDK || stage_no == GAME_STAGE_LAST) {
                 if (sfIsSoundOn()) sdLoadEntry(slot_no, data);
@@ -192,13 +202,13 @@ static void sfSoundDataEntrySceneEnemy(int *en_id, int en_kind_num)
 
         entry = 0;
         for (j = 0; j < 3; j++) {
-            if (se_slot_info[j].stat == 0) {
-                if (!sfSoundDataEntryEnemy(j + 3, en_id[i])) {
-                    se_slot_info[j].stat = 0;
+            if (se_slot_info[j].stat == SLOT_FREE) {
+                if (!sfSoundDataEntryEnemy(CHANNEL_ENEMIES + j, en_id[i])) {
+                    se_slot_info[j].stat = SLOT_FREE;
                     se_slot_info[j].en_id = 0;
                 } else {
                     entry = 1;
-                    se_slot_info[j].stat = 1;
+                    se_slot_info[j].stat = SLOT_USED;
                     se_slot_info[j].en_id = en_id[i];
                     load_count++;
                 }
@@ -208,12 +218,12 @@ static void sfSoundDataEntrySceneEnemy(int *en_id, int en_kind_num)
         if (entry) continue;
 
         for (j = 0; j < 3; j++) {
-            if (se_slot_info[j].stat == 2) {
-                if (!sfSoundDataEntryEnemy(j + 3, en_id[i])) {
-                    se_slot_info[j].stat = 0;
+            if (se_slot_info[j].stat == SLOT_REPLACEABLE) {
+                if (!sfSoundDataEntryEnemy(CHANNEL_ENEMIES + j, en_id[i])) {
+                    se_slot_info[j].stat = SLOT_FREE;
                     se_slot_info[j].en_id = 0;
                 } else {
-                    se_slot_info[j].stat = 1;
+                    se_slot_info[j].stat = SLOT_USED;
                     se_slot_info[j].en_id = en_id[i];
                     load_count++;
                 }

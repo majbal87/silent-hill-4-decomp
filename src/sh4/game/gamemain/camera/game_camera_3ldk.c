@@ -146,7 +146,7 @@ static void cam3RotFromTargetPos(float *target)
 // PC 0x005005e0
 void Camera3ldkLookAt(float *tgt)
 {
-    _PLAYER_WORK *player;
+    _PLAYER_WORK *player;                       /* never read */
     _cam3Work *cam_work;
     sgVec4 eye;
     sgVec4 tv;
@@ -204,19 +204,19 @@ static void cam3InitState(void)
     cambw.run = 1;
     cam_height = 0.0f;
     switch (gamew.scene) {                      /* all branches are the same */
-    case 1:
+    case SCENE_RL00_LIVING_ROOM:
         cambw.fov = CAM3_FOV;
         cambw.lookAtHeight = CAM3_LOOK_AT_HEIGHT;
         break;
-    case 2:
+    case SCENE_RL01_BEDROOM:
         cambw.fov = CAM3_FOV;
         cambw.lookAtHeight = CAM3_LOOK_AT_HEIGHT;
         break;
-    case 3:
+    case SCENE_RL02_BATHROOM:
         cambw.fov = CAM3_FOV;
         cambw.lookAtHeight = CAM3_LOOK_AT_HEIGHT;
         break;
-    case 4:
+    case SCENE_RL03_STORE_ROOM:
         cambw.fov = CAM3_FOV;
         cambw.lookAtHeight = CAM3_LOOK_AT_HEIGHT;
         break;
@@ -308,12 +308,12 @@ static void cam3DecidePosition(void)
         shake = cam3GetShakeHeight();
         shakeLvl = miscOptionGetPtr()->head_motion;
         switch (shakeLvl) {
-        case 0:                                 /* off */
+        case HEAD_MOTION_OFF:
             break;
-        case 1:                                 /* slight */
+        case HEAD_MOTION_SLIGHT:
             pos[1] += 3.0f * (0.5f * shake);
             break;
-        case 2:                                 /* on */
+        case HEAD_MOTION_ON:
             pos[1] += 3.0f * shake;
             break;
         }
@@ -372,8 +372,8 @@ static float cam3GetShakeHeight(void)
     return sgMathSinF(tf);
 }
 
-/* PC only. 1: the camera has made the turn from prev_rot to rot, so Player3ldkNormalObj may set prev_rot for the next one. ORDER: stands here, with
-   = 0 */
+/* Not in the PS2 prototype. 1: the camera has made the turn from prev_rot to rot, so Player3ldkNormalObj may set prev_rot for the next one. ORDER:
+   stands here, with = 0 */
 int pcCamera3ldkRotTaken = 0;
 
 static void cam3SetLookAt(float *pos) { sgVectorCopy(cam3_work.lookat, pos); }          /* nothing reads lookat */

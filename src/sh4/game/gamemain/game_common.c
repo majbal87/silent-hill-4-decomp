@@ -46,7 +46,8 @@ static void ScenePlayerSet(void)
         GameSceneLinkDoorStartPosition(door, pos);
         yr = GameSceneLinkDoorStartRotationAngleY(door);
 
-        if (door_no == 6 && scene == 2 && gamew.stage == GAME_STAGE_BUILDING) pos[0] = -390.0f;     /* PC only: one door's place put right */
+        /* not in the PS2 prototype: one door's place put right */
+        if (door_no == 6 && scene == 2 && gamew.stage == GAME_STAGE_BUILDING) pos[0] = -390.0f;
         PlayerSetNextStartPos(pos, yr);
     }
 }

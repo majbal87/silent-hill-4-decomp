@@ -1,0 +1,35 @@
+/* sh4/sys/raster/sf_filter_blur.c: the whole picture blurred: it is drawn over itself, moved by 2 pixels of a 640 x 480 screen to the
+   left, right, up and down, and the result is mixed into the picture. */
+#include "sf_filter.h"
+#include "sf_2d.h"
+#include "xbox_d3d.h"
+#include "pc_d3d.h"
+
+/* rgbaq: the color the blurred picture is multiplied with (128: unchanged); its alpha says how much of it is seen, 0..128 */
+// XBOX 0x00161b00 PC 0x00565d70
+void sfFilterBlurPlus(u64 rgbaq)
+{
+    float w, h;
+    float tex_w, tex_h;
+    IDirect3DTexture8 *tex;
+
+    screenGetSize(0, &w, &h);
+    pcPrimTexAlphaOff();
+    tex = pcScreenCapture(&tex_w, &tex_h);
+    screenSetTarget(0);
+    pcPrimClear();
+    pcPrimRect(0.0f, 0.0f, w, h, 0.0f, 0.0f, tex_w, tex_h, 0x80808080, 0x80808080);
+    pcPrimDraw(ALPHA_COPY_FIX | ALPHA_FIX(0x40), PRIM_RECT_TEX_GOURAUD, TEST_NONE, 0, tex, 1.0f, 1.0f, NULL, 0.0f, 0, PC_SPACE_640);
+    pcPrimClear();
+    pcPrimRect(2.0f, 0.0f, w + 2.0f, h, 0.0f, 0.0f, tex_w, tex_h, 0x80606060, 0x80606060);
+    pcPrimRect(-2.0f, 0.0f, w - 2.0f, h, 0.0f, 0.0f, tex_w, tex_h, 0x80606060, 0x80606060);
+    pcPrimRect(0.0f, 2.0f, w, h + 2.0f, 0.0f, 0.0f, tex_w, tex_h, 0x80606060, 0x80606060);
+    pcPrimRect(0.0f, -2.0f, w, h - 2.0f, 0.0f, 0.0f, tex_w, tex_h, 0x80606060, 0x80606060);
+    pcPrimDraw(ALPHA_ADD_FIX | ALPHA_FIX(0x10), PRIM_RECT_TEX_GOURAUD, TEST_NONE, 0, tex, 1.0f, 1.0f, NULL, 0.0f, 0, PC_SPACE_640);
+    tex = screenGetTargetTexture(0);
+    screenSetTargetScreen();
+    pcPrimClear();
+    pcPrimRect(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, w, h, (u32)rgbaq, (u32)rgbaq);
+    pcPrimDraw(ALPHA_MIX, PRIM_RECT_TEX_GOURAUD, TEST_NONE, 0, tex, 1.0f, 1.0f, NULL, 0.0f, 0, PC_SPACE_640);
+    pcPrimTexAlphaOn();
+}

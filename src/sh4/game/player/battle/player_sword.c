@@ -39,8 +39,8 @@ void PlayerSwordInitAtGameStart(void)
 {
     sgQzero(sword_all_work, sizeof(sword_all_work));
     sword_all_work[0].stage = GAME_STAGE_BUILDING;
-    sword_all_work[0].scene = 7;
-    sword_all_work[0].en_id = 0xffff0001;
+    sword_all_work[0].scene = SCENE_BD07_PINNED_GHOST;
+    sword_all_work[0].en_id = 0xffff0001;       /* GHOST_ID(1) in the scenes' tables */
     sword_all_work[0].trans[0] = -300.0f;
     sword_all_work[0].trans[1] = -110.0f;
     sword_all_work[0].trans[2] = -530.0f;
@@ -76,9 +76,9 @@ int PlayerSwordRemoveByID(int ghost_id)
     return 0;
 }
 
-/* Gives all swords of a scene to another scene of the same stage: to scene 99, which does not exist, when their ghosts wait there or are erased; or
-   for the subway train, when scene 14 becomes scene 22 (type 1). move is added to their places; with type 1 only for those in the part of the scene
-   where the train stands. The item events that let the player pull them out go with them. */
+/* Gives all swords of a scene to another scene of the same stage: to scene 99, which does not exist, when their ghosts wait there or are erased
+   (type EN_MOVESCENE_ALL); or for the subway train, when scene 14 becomes scene 22 (EN_MOVESCENE_IN_SB14_TRAIN). move is added to their places,
+   for the train only to those in the part of the scene where it stands. The item events that let the player pull them out go with them. */
 // PC 0x00542d30
 void PlayerSwordMoveScene(int old_scene, int new_scene, int type, float *move)
 {
@@ -88,7 +88,7 @@ void PlayerSwordMoveScene(int old_scene, int new_scene, int type, float *move)
     for (i = 0; i < PLAYER_FINISH_MAX; i++) {
         if (sword_all_work[i].stage == now_stage && sword_all_work[i].scene == old_scene) {
             sword_all_work[i].scene = new_scene;
-            if (type && (sword_all_work[i].trans[2] > -600.0f || sword_all_work[i].trans[0] < 3000.0f)) {
+            if (type != EN_MOVESCENE_ALL && (sword_all_work[i].trans[2] > -600.0f || sword_all_work[i].trans[0] < 3000.0f)) {
                 FinisherGetEventMoveScene(sword_all_work[i].en_id, old_scene, new_scene, 0, move);
             } else {
                 sgVector3Add(sword_all_work[i].trans, sword_all_work[i].trans, move);
@@ -298,13 +298,14 @@ static void set_angle(void)
 
 /* One frame while he uses a sword; sword_stat says how far he is (SWORD_STAT_...). Nothing can hurt him meanwhile. From DRAW to END he pins the
    ghost down. In the states from MISS_DRAW on the ghost is getting up already and he misses it. That never happens: only EnemyGhostFinish could
-   say so, by returning 2 for a ghost in ENEMY_CONDITION_RISE, but PlayerSwordCheckGhostFinish picks only ghosts in ENEMY_CONDITION_DYING. */
+   say so, by returning EN_GHOST_FINISH_LATE for a ghost in ENEMY_CONDITION_RISE, but PlayerSwordCheckGhostFinish picks only ghosts in
+   ENEMY_CONDITION_DYING. */
 // PC 0x00543570
 void PlayerSwordStatMain(void)
 {
     static float g_time;                        /* set and counted down, but never asked for */
     _PLAYER_WORK *p = &playerw[0];
-    float ftime;
+    float ftime;                                /* never read */
 
     ftime = sgAnimeCurrentFloatFrame(p->anim_frame) * sfSysEnvSPF();
     switch (p->sword_stat) {
@@ -314,7 +315,7 @@ void PlayerSwordStatMain(void)
         PlayerSetGotmode();
         p->sword_stat = SWORD_STAT_DRAW_WAIT;
         if (target_ghost) target_kind = EnemyObjKind(target_ghost);
-        else target_kind = 0;
+        else target_kind = ENEMY_KIND_NOTHING;
         if (p->weapon_kind != ITEM_EMPTY) {
             if (PlayerStickCheckFire()) PlayerStickSuspend();
             PlayerWeaponRelease(p->type);
@@ -372,7 +373,7 @@ void PlayerSwordStatMain(void)
         if (PlayerAnimeGetEnd(p)) {
             p->sword_stat = SWORD_STAT_NONE;
             PlayerStopGotmode();
-            PlayerEquipHandModelSet(PLAYER_HENRY, 0);
+            PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_EMPTY);
             if (p->weapon_kind != ITEM_EMPTY) {
                 PlayerWeaponSet(p->type, p->weapon_kind);
                 p->battle_stat = PB_STAT_REEQUIP;
@@ -382,7 +383,7 @@ void PlayerSwordStatMain(void)
             }
             if (target_kind == ENEMY_KIND_FAT) EvGetUndergroundKey();           /* that ghost had a key; only in the water prison */
             target_ghost = 0;
-            target_kind = 0;
+            target_kind = ENEMY_KIND_NOTHING;
         }
         break;
 
@@ -418,7 +419,7 @@ void PlayerSwordStatMain(void)
             p->sword_stat = SWORD_STAT_NONE;
             remove_model();
             PlayerStopGotmode();
-            PlayerEquipHandModelSet(PLAYER_HENRY, 0);
+            PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_EMPTY);
             if (p->weapon_kind != ITEM_EMPTY) {
                 PlayerWeaponSet(p->type, p->weapon_kind);
                 p->battle_stat = PB_STAT_REEQUIP;

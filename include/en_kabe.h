@@ -19,6 +19,11 @@
 #define KABE_PARAM_ABOVE 1                              /* KABE_TYPE_ABOVE */
 #define KABE_PARAM_BOSS  2
 
+/* what a hit does to him: set_damage_anime of both files returns it */
+#define KABE_HIT_STANDS   0
+#define KABE_HIT_LIMP     1                             /* he goes limp */
+#define KABE_HIT_CHAINSAW 2                             /* a chainsaw holds him */
+
 /* sounds of both files */
 #define SE_KABE_APPEAR    0xeb8c
 #define SE_KABE_DISAPPEAR 0xeb8d
@@ -40,7 +45,7 @@ typedef enum {                              /* the animations; up to DIE the sam
     EN_KABE_ANM_PEEP,                       /* 18 puts out its head */
     EN_KABE_ANM_LOOK,                       /* 19 looks around */
     EN_KABE_ANM_SINK,                       /* 1a dead, goes back into the wall */
-    EN_KABE_ANM_EVENT,                      /* 1b the same file as LOOK; never plays (EnemyKabeControlEvent) */
+    EN_KABE_ANM_EVENT,                      /* 1b the same file as LOOK; seen through the peephole (EnemyKabeControlEvent) */
     /* no files: another animation backwards */
     EN_KABE_ANM_DISAPPEAR,                  /* 1c APPEAR */
     EN_KABE_ANM_PEEP_END,                   /* 1d PEEP */

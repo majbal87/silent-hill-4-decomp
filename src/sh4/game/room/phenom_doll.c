@@ -5,6 +5,15 @@
 #define DOLL_MAX 15
 #define DOLL_DIST_Y 70.0f                       /* two dolls are at least so far apart, up or sideways */
 #define DOLL_DIST_Z 35.0f
+#define SE_DOLL                 0xcac6          /* sounds on and on until it is over; not while they go into the wall */
+/* the steps of one doll (PhenomDollSub) */
+#define DOLL_STEP_MAKE          0
+#define DOLL_STEP_COME_OUT      1               /* never reached: see DOLL_STEP_MAKE */
+#define DOLL_STEP_HANG          2               /* until it moves */
+#define DOLL_STEP_MOVE          3
+#define DOLL_STEP_WAIT_TURN     10              /* it is over: waits for its turn */
+#define DOLL_STEP_GO_IN         11              /* goes into the wall */
+#define DOLL_STEP_GONE          12
 
 static sgVec4 lit_dirction = { 0.0f, 1.0f, 1.0f, 0.0f };        /* "dirction" is the developers' */
 static sgVec4 lit_color = { 0.74f, 0.39f, 0.43f, 0.0f };
@@ -26,7 +35,7 @@ static void PhenomDollSub(sfObj *obj)
     float f;
 
     switch (obj->step) {
-    case 0:
+    case DOLL_STEP_MAKE:
         pppptr->timer = 0;
         GameObjConstruct(obj, GAME_OBJ_TYPE_EFFECT);
         PhenomMdlTexSet(obj, chara, PHENOM_FILE(22), PHENOM_FILE(4), pppptr->pos0);
@@ -35,9 +44,9 @@ static void PhenomDollSub(sfObj *obj)
         sfCharacterSetRot(chara, q);
         PhenomAnimeSet(chara, PHENOM_FILE(51));
         anm = sfCharacterAnime(chara);
-        obj->step += 3;
+        obj->step += DOLL_STEP_MOVE - DOLL_STEP_MAKE;           /* leaves out the two between them */
         break;
-    case 1:                                     /* comes out. Never on the PC: step 0 goes on with 3 */
+    case DOLL_STEP_COME_OUT:
         pppptr->timer++;
         sgVectorCopy(last_pos, pppptr->pos0);
         last_pos[0] += -40.0f;
@@ -45,7 +54,7 @@ static void PhenomDollSub(sfObj *obj)
         sfCharacterSetTrans(chara, last_pos);
         if (pppptr->timer == 80) obj->step++;
         break;
-    case 2:                                     /* waits, then moves */
+    case DOLL_STEP_HANG:
         if ((sgMathRandI() & 0xff) == 0) {
             switch (sgMathRandI() % 5) {
             case 0: PhenomAnimeSet(chara, PHENOM_FILE(46)); break;
@@ -57,23 +66,23 @@ static void PhenomDollSub(sfObj *obj)
             obj->step++;
         }
         break;
-    case 3:
+    case DOLL_STEP_MOVE:
         anm = sfCharacterAnime(chara);
         f = sgAnimeCurrentFloatFrame(anm);
         if (f >= sgAnimeEndFrame(anm)) obj->step--;
         break;
-    case 10:                                    /* it is over: waits for its turn, then goes into the wall */
+    case DOLL_STEP_WAIT_TURN:
         pppptr->timer--;
         if (pppptr->timer < 0) obj->step++;
         break;
-    case 11:
+    case DOLL_STEP_GO_IN:
         sgVectorCopy(last_pos, pppptr->pos0);
         last_pos[0] += pppptr->timer / 2.0f;
         sfCharacterSetTrans(chara, last_pos);
         pppptr->timer--;
         if (pppptr->timer < -80) obj->step++;
         break;
-    case 12:
+    case DOLL_STEP_GONE:
         PDWptr->sptr[pppptr->n] = 0;
         GameObjDestruct(obj);
         return;
@@ -85,7 +94,7 @@ static void OrderDollDisappear(sfObj *obj, int time)
 {
     PhenomObj *pppptr = (PhenomObj *)obj->work_pt0;
     pppptr->timer = time;
-    obj->step = 10;
+    obj->step = DOLL_STEP_WAIT_TURN;
 }
 
 // PC 0x005488a0
@@ -135,10 +144,10 @@ static void PhenomDollMain(sfObj *obj)
 
     switch (pptr->stat) {
     case PHENOM_STAT_ON:
-        PhenomCallLoopSound(ppptr, 0xcac6, 0.0f);
+        PhenomCallLoopSound(ppptr, SE_DOLL, 0.0f);
         PhenomChangeLoopSound(ppptr);
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             doll_app_flag = 1;
             for (i = 0; i < 30; i++) ppptr->sptr[i] = 0;
             ppptr->pos0[1] += 70.0f;
@@ -184,7 +193,7 @@ static void PhenomDollMain(sfObj *obj)
         PhenomDollSetLight();
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         PhenomStopLoopSound(ppptr);
         PhenomDollRemoveLight();
         if (doll_app_flag) {

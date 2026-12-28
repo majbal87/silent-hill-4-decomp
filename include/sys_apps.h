@@ -187,7 +187,7 @@ void *sfMemorySmallAlloc(unsigned int size);
 void sfMemorySmallFree(void *ap);
 
 void sfMemoryStackInit(void);
-void sfMemoryStackQuit(void);               /* PC only */
+void sfMemoryStackQuit(void);               /* not in the PS2 prototype */
 void *sfMemoryStackAlloc(unsigned int size);
 void sfMemoryStackFree(void *ptr);
 void sfMemoryStackFreeAll(void);            /* PC only */
@@ -204,7 +204,8 @@ typedef struct _sfMenuObjRect {
 typedef struct _sfMenuObj {
     _sfMenuObjRect *atari;                  /* 0 the item's place on the screen ("atari": hit area) */
     short id;                               /* 4 */
-    unsigned short flag;                    /* 6 bit 0: cannot be chosen. Nothing sets it */
+    unsigned short flag;                    /* 6 SF_MENU_OBJ_OFF, which nothing sets */
+#define SF_MENU_OBJ_OFF 1                   /* cannot be chosen */
     struct _sfMenuObj *next;                /* 8 the items form a ring */
     struct _sfMenuObj *prev;                /* c */
 } _sfMenuObj;
@@ -324,6 +325,7 @@ typedef struct {
 #define SF_PAD_DOWN    2
 #define SF_PAD_LEFT    4
 #define SF_PAD_RIGHT   8
+#define SF_PAD_CROSS   (SF_PAD_UP | SF_PAD_DOWN | SF_PAD_LEFT | SF_PAD_RIGHT)
 #define SF_PAD_CANCEL  0x10
 #define SF_PAD_ITEM    0x20                 /* only the developers' test menu asks for it here (phenom_control.c) */
 #define SF_PAD_DECIDE  0x40

@@ -31,7 +31,7 @@ _EventDriver ev_3ldk0_rl00_072 = {
 // PC 0x004da0e0
 static int ev_3ldk0_rl02_007_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene != 10) return 0;
+    if (gamew.real_scene != RL_MAP_BATHROOM_TO_SUBWAY) return 0;
     return ev_cmn_trgchk_mcd(obj);
 }
 
@@ -46,13 +46,13 @@ static int ev_3ldk0_rl02_007_init(sfObj *obj)
 // PC 0x004da130
 static int ev_3ldk0_rl02_007_end(sfObj *obj)
 {
-    if (MessageCtrlDtSelectedAtLast() == 0) {
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
         PlayerUIMotionStop();
         if (!EVENT_FLAG_CHECK(EVENT_SB_FIRST_DEMO_OVER)) {
             EventDriverWakeUpEvent(&ev_3ldk0_rl02_demo53, 0);
-            HoleToAnother(GAME_STAGE_SUBWAY, 1);
+            HoleToAnother(GAME_STAGE_SUBWAY, SCENE_SB01_ARRIVAL);
         } else {
-            GameSetNextStage(GAME_STAGE_TUNNEL, 1);
+            GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT01_TO_SUBWAY);
             HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
         }
     }
@@ -63,13 +63,17 @@ _EventDriver ev_3ldk0_rl02_007 = { 7, ev_3ldk0_rl02_007_trgchk, ev_3ldk0_rl02_00
 /* --------- 12: somebody has moved a piece of furniture. Shall Henry put it straight? If so the scene is built again, now with the hole in the wall
    behind it free, and once it is bright the text of ev_3ldk0_rl00_012_yes comes */
 
+#define SE_FURNITURE_STRAIGHT 0xc6d4            /* heard while the picture is still dark */
+#define STRAIGHT_STEP_BEGIN 0
+#define STRAIGHT_STEP_LIGHT 1
+
 // PC 0x004da190
 static int ev_3ldk0_012_mes(sfObj *obj)
 {
     int rtv = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) GameSetNextScene(gamew.scene);
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) GameSetNextScene(gamew.scene);
         rtv = 1;
     }
     return rtv;
@@ -79,7 +83,8 @@ _EventDriver ev_3ldk0_rl00_012 = { 12, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, 
 // PC 0x004da1c0
 static int rl00_012_yes_trg_chk(sfObj *obj)
 {
-    if (EVENT_FLAG_CHECK(EVENT_FURNITURE_STRAIGHT) && !EVENT_FLAG_CHECK(1536) && gamew.real_scene == 8) return 1;
+    if (EVENT_FLAG_CHECK(EVENT_FURNITURE_STRAIGHT) && !EVENT_FLAG_CHECK(EVENT_FURNITURE_TEXT_OVER)
+        && gamew.real_scene == RL_MAP_LIVING_STRAIGHT) return 1;
     return 0;
 }
 
@@ -89,12 +94,12 @@ static int rl00_012_yes_exec(sfObj *obj)
     int rtv = 0;
 
     switch (obj->step) {
-    case 0:
-        sfSeCallEx(0xc6d4, 1.0f, 0.0f, 0, 1);
+    case STRAIGHT_STEP_BEGIN:
+        sfSeCallEx(SE_FURNITURE_STRAIGHT, 1.0f, 0.0f, 0, 1);
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         obj->step++;
     /* fall through */
-    case 1:
+    case STRAIGHT_STEP_LIGHT:                   /* until the picture is back; then the text */
         if (sfFilterAutoFadeCheckEnd()) obj->step++;
         break;
     default:
@@ -107,7 +112,7 @@ static int rl00_012_yes_exec(sfObj *obj)
 // PC 0x004da260
 static int destruct_rl00_012_yes(sfObj *obj)
 {
-    EVENT_FLAG_ON(1536);
+    EVENT_FLAG_ON(EVENT_FURNITURE_TEXT_OVER);
     return 1;
 }
 _EventDriver ev_3ldk0_rl00_012_yes = {
@@ -120,7 +125,7 @@ _EventDriver ev_3ldk0_rl00_077 = EV_TEXT(77, Msg3ldk0_077);
 // PC 0x004da280
 static int ev_3ldk0_rl02_089_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene != 17 && gamew.real_scene != 28) return 0;
+    if (gamew.real_scene != RL_MAP_BATHROOM_TO_FOREST && gamew.real_scene != 28) return 0;      /* 28: no room ever has it (game_mapset.c) */
     return ev_cmn_trgchk_mcd(obj);
 }
 
@@ -138,9 +143,9 @@ static int ev_3ldk0_rl02_089_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) {
-            GameSetNextStage(GAME_STAGE_TUNNEL, 2);
-            if (!EVENT_FLAG_CHECK(EVENT_FR_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_FOREST, 1);
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
+            GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT02_TO_FOREST);
+            if (!EVENT_FLAG_CHECK(EVENT_FR_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_FOREST, SCENE_FR01_ARRIVAL);
             else HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
         }
         ret = 1;
@@ -152,14 +157,14 @@ _EventDriver ev_3ldk0_rl02_089 = { 89, ev_3ldk0_rl02_089_trgchk, ev_3ldk0_rl02_0
 // PC 0x004da330
 static int ev_3ldk0_rl02_099_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene != 21) return 0;
+    if (gamew.real_scene != RL_MAP_BATHROOM_TO_WATER) return 0;
     return ev_cmn_trgchk_mcd(obj);
 }
 
 // PC 0x004da350
 static int ev_3ldk0_rl02_099_init(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(1541)) MessageCtrlDtInit((McdData *)Msg3ldk0_099);
+    if (!EVENT_FLAG_CHECK(EVENT_WATER_HOLE_ASKED)) MessageCtrlDtInit((McdData *)Msg3ldk0_099);
     else MessageCtrlDtInit((McdData *)MsgCommon_QustionEnterHole);
     return 1;
 }
@@ -170,9 +175,9 @@ static int ev_3ldk0_rl02_099_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) {
-            GameSetNextStage(GAME_STAGE_TUNNEL, 3);
-            if (!EVENT_FLAG_CHECK(EVENT_MZ_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_WATER, 1);
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
+            GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT03_TO_WATER);
+            if (!EVENT_FLAG_CHECK(EVENT_MZ_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_WATER, SCENE_MZ01_CORRIDOR_1F);
             else HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
             ev_3ldk0_2203_knock_off();
             ev_3ldk0_2202_tv_off();
@@ -186,14 +191,14 @@ _EventDriver ev_3ldk0_rl02_099 = { 99, ev_3ldk0_rl02_099_trgchk, ev_3ldk0_rl02_0
 // PC 0x004da3e0
 static int ev_3ldk0_rl02_110_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene != 23) return 0;
+    if (gamew.real_scene != RL_MAP_BATHROOM_TO_BUILDING) return 0;
     return ev_cmn_trgchk_mcd(obj);
 }
 
 // PC 0x004da400
 static int ev_3ldk0_rl02_110_init(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(1549)) MessageCtrlDtInit((McdData *)Msg3ldk0_110);
+    if (!EVENT_FLAG_CHECK(EVENT_BUILDING_HOLE_ASKED)) MessageCtrlDtInit((McdData *)Msg3ldk0_110);
     else MessageCtrlDtInit((McdData *)MsgCommon_QustionEnterHole);
     return 1;
 }
@@ -204,9 +209,9 @@ static int ev_3ldk0_rl02_110_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) {
-            GameSetNextStage(GAME_STAGE_TUNNEL, 4);
-            if (!EVENT_FLAG_CHECK(EVENT_BD_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_BUILDING, 18);
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
+            GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT04_TO_BUILDING);
+            if (!EVENT_FLAG_CHECK(EVENT_BD_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_BUILDING, SCENE_BD18_ARRIVAL);
             else HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
             ev_3ldk0_2202_tv_off();
         }
@@ -219,7 +224,7 @@ _EventDriver ev_3ldk0_rl02_110 = { 110, ev_3ldk0_rl02_110_trgchk, ev_3ldk0_rl02_
 // PC 0x004da490
 static int ev_3ldk0_rl02_039_trgchk(sfObj *obj)
 {
-    if (gamew.real_scene != 25) return 0;
+    if (gamew.real_scene != RL_MAP_BATHROOM_TO_HOME) return 0;
     return ev_cmn_trgchk_mcd(obj);
 }
 
@@ -237,9 +242,9 @@ static int ev_3ldk0_rl02_039_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) {
-            GameSetNextStage(GAME_STAGE_TUNNEL, 5);
-            if (!EVENT_FLAG_CHECK(EVENT_IE_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_HOME, 24);
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
+            GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT05_TO_HOME);
+            if (!EVENT_FLAG_CHECK(EVENT_IE_FIRST_DEMO_OVER)) HoleToAnother(GAME_STAGE_HOME, SCENE_IE24_HALLWAY);
             else HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
             ev_3ldk0_2207_knock_off();
         }
@@ -263,7 +268,7 @@ static int ev_3ldk0_rl03_154_trgchk(sfObj *obj)
 // PC 0x004da560
 static int ev_3ldk0_rl03_154_init(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(1568)) MessageCtrlDtInit((McdData *)Msg_1330_27);
+    if (!EVENT_FLAG_CHECK(EVENT_HOSPITAL_HOLE_ASKED)) MessageCtrlDtInit((McdData *)Msg_1330_27);
     else MessageCtrlDtInit((McdData *)MsgCommon_QustionEnterHole);
     return 1;
 }
@@ -274,10 +279,10 @@ static int ev_3ldk0_rl03_154_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (MessageCtrlDtSelectedAtLast() == 0) {
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
             if (!EVENT_FLAG_CHECK(EVENT_HS_FIRST_DEMO_OVER)) {
-                GameSetNextStage(GAME_STAGE_TUNNEL, 6);
-                HoleToAnother(GAME_STAGE_HOSPITAL, 1);
+                GameSetNextStage(GAME_STAGE_TUNNEL, SCENE_GT06_TO_HOSPITAL);
+                HoleToAnother(GAME_STAGE_HOSPITAL, SCENE_HS01_ARRIVAL);
             } else {
                 GameSetNextStage(GAME_STAGE_TUNNEL, HoleHalfLatterTunnelScene());
                 HoleToAnother(HoleAnotherStage(), HoleAnotherScene());
@@ -328,7 +333,7 @@ _EventDriver ev_3ldk0_rl00_138 = {
 static int ev_3ldk0_rl00_149_trgchk(sfObj *obj)
 {
     if (!ev_cmn_trgchk_mcd(obj)) return 0;
-    return gamew.real_scene == 20;
+    return gamew.real_scene == RL_MAP_LIVING_NIGHT;
 }
 _EventDriver ev_3ldk0_rl00_149 = { 149, ev_3ldk0_rl00_149_trgchk, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)Msg3ldk0_149 } };
 _EventDriver ev_3ldk0_rl03_150 = EV_TEXT(150, Msg3ldk0_150);
@@ -339,7 +344,7 @@ static int ev_3ldk0_rl03_152_init(sfObj *obj)
     _EventInst *inst;
 
     inst = EventObjEventinst(obj);
-    if (!EVENT_FLAG_CHECK(1566)) EventInstSetValAddr(inst, 0, Msg3ldk0_152);
+    if (!EVENT_FLAG_CHECK(EVENT_WALL_LOOKED_AT)) EventInstSetValAddr(inst, 0, Msg3ldk0_152);
     else EventInstSetValAddr(inst, 0, Msg3ldk0_152_2);
     ev_cmn_init_mcd_val0(obj);
     return 1;
@@ -364,7 +369,11 @@ static int ev_mes_trgchk_after_furniture_moved(sfObj *obj)
     return 0;
 }
 
-/* with one of three sounds (sfObj.kind) first */
+#define SE_FRONT_DOOR_TEXT 0xc357               /* what it is like is not known */
+#define SOUND_TEXT_STEP_SOUND 0
+#define SOUND_TEXT_STEP_TEXT  1
+
+/* with one of three sounds (sfObj.kind, TEXT_SOUND_...) first */
 // PC 0x004da770
 static int ev_mes_exec_with_se(sfObj *obj)
 {
@@ -372,15 +381,15 @@ static int ev_mes_exec_with_se(sfObj *obj)
     short kind = obj->kind;
 
     switch (obj->step) {
-    case 0:
+    case SOUND_TEXT_STEP_SOUND:
         switch (kind) {
-        case 0: sfSeCallEx(0xc358, 1.0f, 0.0f, 0, 1); break;
-        case 1: sfSeCallEx(0xc357, 1.0f, 0.0f, 0, 1); break;
-        case 2: sfSeCallEx(SE_STEEL_DOOR_LOCKED, 1.0f, 0.0f, 0, 1); break;
+        case TEXT_SOUND_WINDOW: sfSeCallEx(SE_WINDOW_TEXT, 1.0f, 0.0f, 0, 1); break;
+        case TEXT_SOUND_FRONT: sfSeCallEx(SE_FRONT_DOOR_TEXT, 1.0f, 0.0f, 0, 1); break;
+        case TEXT_SOUND_LOCKED: sfSeCallEx(SE_STEEL_DOOR_LOCKED, 1.0f, 0.0f, 0, 1); break;
         }
         obj->step++;
         break;
-    case 1:
+    case SOUND_TEXT_STEP_TEXT:
         rtv = ev_cmn_exec_mcd(obj);
         break;
     }
@@ -433,7 +442,8 @@ static int ev_3ldk0_init_msg_list(sfObj *obj)
 /* --------- the living room */
 
 static _MessageList smallpict_msg[] = {
-    { Msg_1321_01, EVENT_AFTER_PROLOGUE }, { Msg_1303_01, 1518 }, { Msg_1330_43, EVENT_FURNITURE_STRAIGHT }, { Msg_1303_01, EVENT_SB_LAST_DEMO_OVER },
+    { Msg_1321_01, EVENT_AFTER_PROLOGUE }, { Msg_1303_01, EVENT_WAKE_DEMO_11 }, { Msg_1330_43, EVENT_FURNITURE_STRAIGHT },
+    { Msg_1303_01, EVENT_SB_LAST_DEMO_OVER },
     { Msg_1330_44, EVENT_FR_LAST_DEMO_OVER }, { Msg_1330_45, EVENT_BD_LAST_DEMO_OVER },
     { Msg_1330_46, EVENT_LATTER_HALF }, { Msg_1330_47, EVENT_SB_SECOND_VISIT }, { 0 }
 };
@@ -485,7 +495,7 @@ static _MessageList furniture_msg[] = {
 // PC 0x004da990
 static int ev_3ldk0_rl00_msg_furniture_before_trgchk(sfObj *obj)
 {
-    if (!EVENT_FLAG_CHECK(1518) && !EVENT_FLAG_CHECK(EVENT_FURNITURE_STRAIGHT)) return ev_cmn_trgchk_mcd(obj);
+    if (!EVENT_FLAG_CHECK(EVENT_WAKE_DEMO_11) && !EVENT_FLAG_CHECK(EVENT_FURNITURE_STRAIGHT)) return ev_cmn_trgchk_mcd(obj);
     return 0;
 }
 _EventDriver ev_3ldk0_rl00_Msg_Furniture_before = {
@@ -610,7 +620,7 @@ static _MessageList window_msg[] = {
 // PC 0x004daab0
 int ev_3ldk0_rl00_window_trgchk(void)
 {
-    if (gamew.scene == 1 && PhenomGetStatus(PHENOM_WINDOW) == PHENOM_STAT_ON) return 0;
+    if (gamew.scene == SCENE_RL00_LIVING_ROOM && PhenomGetStatus(PHENOM_WINDOW) == PHENOM_STAT_ON) return 0;
     return 1;
 }
 
@@ -665,7 +675,16 @@ _EventDriver ev_3ldk0_rl00_Msg_Table = {
 
 /* --------- 2212: the dirty coin is washed: it goes dark, a sound for two seconds, a text, and the clean coin */
 
-typedef struct { int timer; } _ev2212work;
+typedef struct { int timer; } _ev2212work;      /* frames */
+#define SE_COIN_WASHED 0xc60c
+#define WASH_STEP_BEGIN     0
+#define WASH_STEP_DARK      1                   /* until it is */
+#define WASH_STEP_SOUND     2
+#define WASH_STEP_WAIT      3
+#define WASH_STEP_TEXT      4                   /* Msg3ldk0_2212_WASH */
+#define WASH_STEP_FADE_IN   5
+#define WASH_STEP_LIGHT     6                   /* until the picture is back */
+#define WASH_STEP_GET       7                   /* the text with the clean coin */
 
 // PC 0x004dabc0
 static int ev_3ldk0_rl00_2212_trgchk(sfObj *obj)
@@ -691,41 +710,41 @@ static int ev_3ldk0_rl00_2212_exec(sfObj *obj)
     int ret = 0;
 
     switch (obj->step) {
-    case 0:
+    case WASH_STEP_BEGIN:
         sfFilterAutoFadeSetTarget(0x80, 0x80 / sfSysEnvFPS());
         obj->step++;
         break;
-    case 1:
+    case WASH_STEP_DARK:
         if (sfFilterAutoFadeCheckEnd()) obj->step++;
         break;
-    case 2:
-        sfSeCallEx(0xc60c, 1.0f, 0.0f, 0, 1);
+    case WASH_STEP_SOUND:
+        sfSeCallEx(SE_COIN_WASHED, 1.0f, 0.0f, 0, 1);
         wk->timer = sfSysEnvFPS() * 2;
         obj->step++;
         break;
-    case 3:
+    case WASH_STEP_WAIT:
         if (wk->timer-- == 0) {
             MessageCtrlDtInit((McdData *)Msg3ldk0_2212_WASH);
             obj->step++;
         }
         break;
-    case 4:
+    case WASH_STEP_TEXT:
         if (MessageCtrlDtMainHoldPuaseDisable()) {
             miscItemmenuEraseItemByKind(ITEM_1SS_COIN_DIRTY);
             obj->step++;
         }
         break;
-    case 5:
+    case WASH_STEP_FADE_IN:
         sfFilterAutoFadeSetTarget(0, 0x80 / sfSysEnvFPS());
         obj->step++;
         break;
-    case 6:
+    case WASH_STEP_LIGHT:
         if (sfFilterAutoFadeCheckEnd()) {
             MessageCtrlDtInit((McdData *)Msg3ldk0_2212_GET);
             obj->step++;
         }
         break;
-    case 7:
+    case WASH_STEP_GET:
         if (MessageCtrlDtMainHoldPuaseDisable()) {
             obj->step++;
             ret = 1;
@@ -753,20 +772,20 @@ static int ev_3ldk0_rl03_plate_text_init(sfObj *obj)
     return 1;
 }
 _EventDriver ev_3ldk0_rl03_plate_temp_text = {
-    3193, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0, { 1643, (int)Msg3ldk0_PlateOfDesire_Exp,
-    (int)Msg3ldk0_PlateOfDesire_AfterSet }
+    3193, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0,
+    { EVENT_PLATE_OF_TEMPTATION_SET, (int)Msg3ldk0_PlateOfDesire_Exp, (int)Msg3ldk0_PlateOfDesire_AfterSet }
 };
 _EventDriver ev_3ldk0_rl03_plate_origin_text = {
-    3194, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0, { 1644, (int)Msg3ldk0_PlateOfOrigin_Exp,
-    (int)Msg3ldk0_PlateOfOrigin_AfterSet }
+    3194, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0,
+    { EVENT_PLATE_OF_ORIGIN_SET, (int)Msg3ldk0_PlateOfOrigin_Exp, (int)Msg3ldk0_PlateOfOrigin_AfterSet }
 };
 _EventDriver ev_3ldk0_rl03_plate_surveil_text = {
-    3195, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0, { 1645, (int)Msg3ldk0_PlateOfObservation_Exp,
-    (int)Msg3ldk0_PlateOfObservation_AfterSet }
+    3195, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0,
+    { EVENT_PLATE_OF_SURVEILLANCE_SET, (int)Msg3ldk0_PlateOfObservation_Exp, (int)Msg3ldk0_PlateOfObservation_AfterSet }
 };
 _EventDriver ev_3ldk0_rl03_plate_chaos_text = {
-    3196, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0, { 1646, (int)Msg3ldk0_PlateOfChaos_Exp,
-    (int)Msg3ldk0_PlateOfChaos_AfterSet }
+    3196, ev_cmn_trgchk_mcd, ev_3ldk0_rl03_plate_text_init, ev_cmn_exec_mcd, 0, 0, 0,
+    { EVENT_PLATE_OF_CHAOS_SET, (int)Msg3ldk0_PlateOfChaos_Exp, (int)Msg3ldk0_PlateOfChaos_AfterSet }
 };
 
 /* --------- the living room again */
@@ -822,14 +841,14 @@ _EventDriver ev_3ldk0_rl00_HaveLiberationKey = {
 static int ev_3ldk0_rl00_clushlight_trgchk(sfObj *obj)
 {
     if (!EVENT_FLAG_CHECK(EVENT_RADIO_NOISE_ONLY)) return 0;
-    if (EVENT_FLAG_CHECK(1681)) return 0;
+    if (EVENT_FLAG_CHECK(EVENT_FAN_LOOKED_AT)) return 0;
     return ev_cmn_trgchk_mcd(obj);
 }
 
 // PC 0x004dae80
 static int ev_3ldk0_rl00_clushlight_end(sfObj *obj)
 {
-    EVENT_FLAG_ON(1681);
+    EVENT_FLAG_ON(EVENT_FAN_LOOKED_AT);
     return 1;
 }
 _EventDriver ev_3ldk0_rl00_clushlight = {
@@ -908,7 +927,7 @@ _EventDriver ev_3ldk0_rl01_Msg_SmallArticles = {
 static int ev_3ldk0_rl01_Msg_Bed_init(sfObj *obj)
 {
     if (!StageInfoIsAfterPrologue()) MessageCtrlDtInit((McdData *)Msg_1330_02);
-    else if (EVENT_FLAG_CHECK(1587)) MessageCtrlDtInit((McdData *)Msg_1330_03);
+    else if (EVENT_FLAG_CHECK(EVENT_RED_PAGE_5_TAKEN)) MessageCtrlDtInit((McdData *)Msg_1330_03);
     else MessageCtrlDtInit((McdData *)Msg_1330_02);
     return 1;
 }
@@ -942,7 +961,8 @@ _EventDriver ev_3ldk0_rl03_Msg_UnderHole = {
 static int ev_3ldk0_rl03_Msg_Shelf_init(sfObj *obj)
 {
     if (!StageInfoIsAfterPrologue()) MessageCtrlDtInit((McdData *)Msg_1324_05);
-    else if (HoleBathroomHoleLevel() == 2 || HoleBathroomHoleLevel() == 1) MessageCtrlDtInit((McdData *)Msg_1307_05);
+    else if (HoleBathroomHoleLevel() == HOLE_LEVEL_FOREST || HoleBathroomHoleLevel() == HOLE_LEVEL_SUBWAY)
+        MessageCtrlDtInit((McdData *)Msg_1307_05);
     else MessageCtrlDtInit((McdData *)Msg_1306_05);
     return 1;
 }
@@ -1021,7 +1041,7 @@ _EventDriver ev_3ldk0_rl03_Msg_Drier = {
 };
 _EventDriver ev_3ldk0_rl03_Msg_WashingMachine = EV_TEXT(0, Msg_1309_02);
 static _MessageList upperpart_shelf_msg[] = {
-    { Msg_1309_03, EVENT_SB_LAST_DEMO_OVER }, { MsgCommon_NotWorrisome, 1576 }, { Msg_1309_06 }, { 0 }
+    { Msg_1309_03, EVENT_SB_LAST_DEMO_OVER }, { MsgCommon_NotWorrisome, EVENT_STORE_ROOM_SOUND_HEARD }, { Msg_1309_06 }, { 0 }
 };
 _EventDriver ev_3ldk0_rl03_Msg_UpperpartShelf = {
     0, ev_cmn_trgchk_mcd_msg_list, ev_3ldk0_init_msg_list, ev_cmn_exec_mcd, 0, 0, 0, { (int)upperpart_shelf_msg }
@@ -1101,7 +1121,7 @@ static int ev_3ldk0_rl04_Msg_Hollow_init(sfObj *obj)
     _rl04_Msg_Hollow_Work *wk;
 
     wk = (_rl04_Msg_Hollow_Work *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_rl04_Msg_Hollow_Work)));
-    if (gamew.real_scene == 5) {
+    if (gamew.real_scene == RL_MAP_HIDDEN_ROOM) {
         MessageCtrlDtInit((McdData *)Msg_1330_10);
     } else if (!GameItemPossessionNumberSum(ITEM_NAVEL_STRING)) {
         MessageCtrlDtInit((McdData *)Msg_1330_19);
@@ -1116,7 +1136,7 @@ static int ev_3ldk0_rl04_Msg_Hollow_init(sfObj *obj)
 static int ev_3ldk0_rl04_Msg_Hollow_end(sfObj *obj)
 {
     _rl04_Msg_Hollow_Work *wk = (_rl04_Msg_Hollow_Work *)obj->work_pt0;
-    if (wk->goto_msg && MessageCtrlDtSelectedAtLast() == 0) EventDriverWakeUpEvent(&ev_3ldk0_rl04b_217, 0);
+    if (wk->goto_msg && MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) EventDriverWakeUpEvent(&ev_3ldk0_rl04b_217, 0);
     return 1;
 }
 _EventDriver ev_3ldk0_rl04_Msg_Hollow = {
@@ -1133,7 +1153,7 @@ static int ev_3ldk0_rl04_Msg_Walter_trgchk(sfObj *obj)
 // PC 0x004db170
 static int ev_3ldk0_rl04_Msg_Walter_init(sfObj *obj)
 {
-    if (gamew.real_scene == 5) MessageCtrlDtInit((McdData *)Msg_1330_09);
+    if (gamew.real_scene == RL_MAP_HIDDEN_ROOM) MessageCtrlDtInit((McdData *)Msg_1330_09);
     else MessageCtrlDtInit((McdData *)Msg_1330_11);
     return 1;
 }

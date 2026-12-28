@@ -68,23 +68,26 @@ int labelTable[4] = { 20216, 20110, 20222, 20219 };
 
 /* The sequences. On the PC channel n is the nth sound of sound\seq?.pac; the channels for which there is none do nothing. */
 SD_SEQ_MANAGER seqMan[8] = {
-    { 4, 43000, { -1, 0, 1, 2, 2, 3, 4, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 6, 43001, { -1, 0, 1, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 7, 43002, { -1, 0, 0, 1, 2, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 8, 43003, { -1, 0, 0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 3, 43004, { -1, 0, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 5, 43005, { -1, 0, 1, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
-    { 2, 43006, { -1, 0, 1, 2, 3, 3, 4, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_WATER, SEQ_WATER, { -1, 0, 1, 2, 2, 3, 4, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_HOME, SEQ_HOME, { -1, 0, 1, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_HOSPITAL, SEQ_HOSPITAL, { -1, 0, 0, 1, 2, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_PAST_HOME, SEQ_PAST_HOME, { -1, 0, 0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_FOREST, SEQ_FOREST, { -1, 0, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_BUILDING, SEQ_BUILDING, { -1, 0, 1, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
+    { GAME_STAGE_SUBWAY, SEQ_SUBWAY, { -1, 0, 1, 2, 3, 3, 4, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
     { 0, -1, { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0 } },
 };
 
 /* Reverb by stage and scene; scene -1: the rest of the stage. It goes into the PS2's queue (sd/sd.c) and is not heard on the PC, which has its own
    table by stage (pc/sound/sound_pack.cpp). */
 SD_REV_TABLE revTable[19] = {
-    { 2, 3, 3, 10 }, { 2, 10, 3, 10 }, { 2, 11, 3, 10 }, { 2, 15, 3, 10 }, { 2, 16, 3, 10 }, { 2, 17, 3, 10 },
-    { 2, 18, 3, 10 }, { 2, 19, 3, 10 }, { 2, 24, 3, 10 }, { 2, -1, 3, 50 }, { 4, 31, 3, 10 }, { 4, 32, 3, 10 },
-    { 4, 33, 3, 10 }, { 4, 34, 3, 10 }, { 4, 41, 3, 10 }, { 4, 42, 3, 10 }, { 4, 43, 3, 10 }, { 4, -1, 3, 50 },
-    { -1, -1, 3, 10 },
+    { GAME_STAGE_SUBWAY, SCENE_SB03_TOILETS, 3, 10 }, { GAME_STAGE_SUBWAY, SCENE_SB10_LADDER, 3, 10 },
+    { GAME_STAGE_SUBWAY, SCENE_SB11_LADDER, 3, 10 }, { GAME_STAGE_SUBWAY, SCENE_SB15_TRAIN_BUTTON, 3, 10 },
+    { GAME_STAGE_SUBWAY, 16, 3, 10 }, { GAME_STAGE_SUBWAY, 17, 3, 10 }, { GAME_STAGE_SUBWAY, 18, 3, 10 }, { GAME_STAGE_SUBWAY, 19, 3, 10 },
+    { GAME_STAGE_SUBWAY, 24, 3, 10 }, { GAME_STAGE_SUBWAY, -1, 3, 50 }, { GAME_STAGE_WATER, SCENE_MZ31_TOWER, 3, 10 },
+    { GAME_STAGE_WATER, SCENE_MZ32_WATER_WHEEL, 3, 10 }, { GAME_STAGE_WATER, SCENE_MZ33_TOWER_TOP, 3, 10 }, { GAME_STAGE_WATER, 34, 3, 10 },
+    { GAME_STAGE_WATER, 41, 3, 10 }, { GAME_STAGE_WATER, 42, 3, 10 }, { GAME_STAGE_WATER, SCENE_MZ43_SECOND_START, 3, 10 },
+    { GAME_STAGE_WATER, -1, 3, 50 }, { -1, -1, 3, 10 },
 };
 
 static float SeCallPosDistance(float *pos, float muteMeter, int mode);
@@ -229,20 +232,19 @@ void sdSysSetReverb(void)
 
 /* ---------------------------------------------------------------- the sequence, and the streams */
 
-/* Returns 0: stopped, 1: getting ready, 2: plays, 3: runs out. From CRI's numbers (adxGetStat); 1, 2 and 4 of those do not come up
-   on the PC. */
+/* What a stream does, ADX_STATE_... Of CRI's numbers (adxGetStat) ADXT_STAT_DECINFO, _PREP, _DECEND and _ERROR do not come up on the PC. */
 // PC 0x0056be00
 int sdSysGetAdxState(int track_no)
 {
     int retState;
 
     switch (adxGetStat(track_no)) {
-    case 0: retState = 0; break;
-    case 1: case 2: retState = 1; break;
-    case 3: retState = 2; break;
-    case 4: retState = 3; break;
-    case 5: case 6: retState = 0; break;
-    default: retState = 0; break;
+    case ADXT_STAT_STOP: retState = ADX_STATE_STOPPED; break;
+    case ADXT_STAT_DECINFO: case ADXT_STAT_PREP: retState = ADX_STATE_READYING; break;
+    case ADXT_STAT_PLAYING: retState = ADX_STATE_PLAYING; break;
+    case ADXT_STAT_DECEND: retState = ADX_STATE_RUNS_OUT; break;
+    case ADXT_STAT_PLAYEND: case ADXT_STAT_ERROR: retState = ADX_STATE_STOPPED; break;
+    default: retState = ADX_STATE_STOPPED; break;
     }
     return retState;
 }
@@ -373,9 +375,9 @@ void sdSysStopSeqWithFade(int fadeType, int fNextClear)
 
 /* Plays a stream on a track, at once, whatever plays there. Demos keep their volume while a menu is open, and so do the noises of labelTable.
 
-   stopType: what happens at a change of scene: 0 it plays on, 1 it fades out before it, from 2 on after it, with the kind of fade stopType - 1.
-   Whatever it says, a stream with SD_VOL_DISTANCE ends before the change, and if both tracks play, one of them does too (sdInitBeforeSceneChange and
-   sdInitAfterSceneChange in sound.c). */
+   stopType: what happens at a change of scene: with SD_STOP_NEVER it plays on, with SD_STOP_WITH_SCENE it fades out before it, from 2 on after it,
+   with the kind of fade stopType - 1. Whatever it says, a stream with SD_VOL_DISTANCE ends before the change, and if both tracks play, one of them
+   does too (sdInitBeforeSceneChange and sdInitAfterSceneChange in sound.c). */
 // PC 0x0056cf30
 void sdSysPlayADX(int adx_no, int track, int volType, int stopType, float volume)
 {
@@ -389,8 +391,8 @@ void sdSysPlayADX(int adx_no, int track, int volType, int stopType, float volume
     } else Ivol = ftoi(sdGetStreamMaster() * sdGetMenuMaster() * volume * 127.0f);
     Ivol = SD_LIMIT(Ivol, 0, 127);
     adxSetOutVol(track, dbTable[Ivol]);
-    adxSetPan(track, 0, -128);
-    adxSetPan(track, 1, -128);
+    adxSetPan(track, 0, SD_PAN_AS_RECORDED);
+    adxSetPan(track, 1, SD_PAN_AS_RECORDED);
 
     if (DataPathType()) sfSeGetAdxInfo(&pt, &playAdxNo, adx_no);
     else sdMergeGetAdxNoFromBgmNo(&pt, &playAdxNo, adx_no);     /* never reached: DataPathType always returns 1 on the PC */
@@ -678,7 +680,7 @@ void sfSdSetVolume(int no, float vol)
 void sfSdSetAngle(int no, float angle)
 {
     int tr = GetPlayTrack(no);
-    float pan, unused;
+    float pan, unused;                          /* unused: set, but never read */
 
     angle += RAD(90.0f);
     if (angle > RAD(180.0f)) angle -= RAD(360.0f);
@@ -723,7 +725,7 @@ void sfSeGetAdxInfo(int *pt, int *adx_no, int se_no)
     } else if (se_no < SD_NO_VOICE) {
         *pt = SD_PART_SE;
         *adx_no = se_no - SD_NO_LONG_SE;
-    } else if (se_no < 40000) {
+    } else if (se_no < SD_NO_SE) {
         *pt = SD_PART_BGM;
         *adx_no = se_no - SD_NO_VOICE;
     }
@@ -819,10 +821,10 @@ static int sdRadPan2IntPan(float rad_pan)
 }
 
 /* How loud a sound at a place is, 0..1. It gets quieter evenly with the distance, down to silence at muteMeter.
-   mode 0: by the distance from the sound to the player and by that from the player to the camera, the first 3 m of each for free (so silence is
-           3 m farther off).
-   mode 1: always 1.
-   mode 2: by the distance from the sound to the player on the ground. */
+   SE_DISTANCE_CAMERA: by the distance from the sound to the player and by that from the player to the camera, the first 3 m of each for free
+                       (so silence is 3 m farther off).
+   SE_DISTANCE_NONE:   always 1.
+   SE_DISTANCE_GROUND: by the distance from the sound to the player on the ground. */
 // PC 0x0056c640
 static float SeCallPosDistance(float *pos, float muteMeter, int mode)
 {
@@ -837,7 +839,7 @@ static float SeCallPosDistance(float *pos, float muteMeter, int mode)
     sgVectorCopy(cam_pos, CameraGetPos());
 
     switch (mode) {
-    case 0:
+    case SE_DISTANCE_CAMERA:
         sgVectorSub(tmp, cam_pos, chara_pos);
         len = (sgVector3Length(tmp) - METER(3.0f)) * downPerMeter;
         dist_cam = 1.0f - sdLimitF(len, 0.0f, 1.0f);
@@ -845,9 +847,9 @@ static float SeCallPosDistance(float *pos, float muteMeter, int mode)
         len = (sgVector3Length(tmp) - METER(3.0f)) * downPerMeter;
         dist_pos = 1.0f - sdLimitF(len, 0.0f, 1.0f);
         return dist_pos * dist_cam;
-    case 1:
+    case SE_DISTANCE_NONE:
         return 1.0f;
-    case 2:
+    case SE_DISTANCE_GROUND:
         sgVectorSub(tmp, pos_tmp, chara_pos);
         len = sgLength2(tmp[0], tmp[2]) * downPerMeter;
         return 1.0f - sdLimitF(len, 0.0f, 1.0f);

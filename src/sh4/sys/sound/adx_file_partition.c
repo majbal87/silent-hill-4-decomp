@@ -13,6 +13,14 @@ typedef struct {
     char *hd_afs_name;
     int merge_file_id;                          /* not used: AFS_... */
 } PartitionName;
+/* PartitionStatus.step */
+#define PARTITION_MUSIC_STOP 0                  /* the music fades out */
+#define PARTITION_MUSIC_WAIT 1
+#define PARTITION_DEMO       2                  /* the file for demos and their sound */
+#define PARTITION_DEMO_SET   3
+#define PARTITION_GAME       4                  /* the file for everything else; without any effect */
+#define PARTITION_GAME_SET   5
+#define PARTITION_DONE       6
 typedef struct {                                /* the numbers are stages */
     int demo_partition_idx;                     /* 000 whose file is in use ... */
     int game_partition_idx;                     /* 004 */
@@ -23,7 +31,7 @@ typedef struct {                                /* the numbers are stages */
     int step;                                   /* 948 of adxFilePartitionChange */
     int demo_target_idx;                        /* 94c ... and whose is to come */
     int game_target_idx;                        /* 950 */
-    int unknown954;                             /* 954 set to 0 and never read; PC only */
+    int unknown954;                             /* 954 set to 0 and never read; not in the PS2 prototype */
 } PartitionStatus;
 
 /* the next two are not used by anything */
@@ -54,10 +62,10 @@ static void SoundLoadPartition_BGM_SE(void)
     char realPath[128];
     strcpy(realPath, sfFilePathData());
     strcat(realPath, DataPathType() ? "bgm.afs" : "BGM.AFS");
-    adxSetPartition(2, realPath, ptinfo_bgm);
+    adxSetPartition(SD_PART_BGM, realPath, ptinfo_bgm);
     strcpy(realPath, sfFilePathData());
     strcat(realPath, DataPathType() ? "se.afs" : "SE.AFS");
-    adxSetPartition(3, realPath, ptinfo_se);
+    adxSetPartition(SD_PART_SE, realPath, ptinfo_se);
 }
 
 /* for the stage that has just been set in gamew.stage */
@@ -69,7 +77,7 @@ void adxFilePartitionChangeStart(void)
 
     stat->demo_target_idx = stage;
     stat->game_target_idx = stage;
-    stat->step = 0;
+    stat->step = PARTITION_MUSIC_STOP;
     stat->unknown954 = 0;
 }
 
@@ -80,7 +88,7 @@ void adxFilePartitionGameChangeStart(int stage)
 {
     PartitionStatus *stat = GetStatus();
     stat->game_target_idx = stage;
-    stat->step = 4;
+    stat->step = PARTITION_GAME;
 }
 
 /* Returns 1 when the change is done. */
@@ -95,33 +103,33 @@ int adxFilePartitionChange(void)
     pcStreamSetFile(afs_name);
 
     switch (stat->step) {
-    case 0:                                     /* the music fades out */
+    case PARTITION_MUSIC_STOP:
         adxSoundStopStart();
-        stat->step = 1;
+        stat->step = PARTITION_MUSIC_WAIT;
     /* fall through */
-    case 1:
+    case PARTITION_MUSIC_WAIT:
         if (!adxSoundStopWait()) break;
     /* fall through */
-    case 2:                                     /* the file for demos and their sound */
+    case PARTITION_DEMO:
         if (stat->demo_partition_idx == stat->demo_target_idx) {
-            stat->step = 4;
+            stat->step = PARTITION_GAME;
             break;
         }
     /* fall through */
-    case 3:
+    case PARTITION_DEMO_SET:
         stat->demo_partition_idx = stat->demo_target_idx;
     /* fall through */
-    case 4:                                     /* the file for everything else; without any effect */
+    case PARTITION_GAME:
         if (stat->game_partition_idx == stat->game_target_idx) {
-            stat->step = 6;
+            stat->step = PARTITION_DONE;
             break;
         }
     /* fall through */
-    case 5:
+    case PARTITION_GAME_SET:
         stat->game_partition_idx = stat->game_target_idx;
-        stat->step = 6;
+        stat->step = PARTITION_DONE;
     /* fall through */
-    case 6:
+    case PARTITION_DONE:
         return 1;
     }
     return 0;

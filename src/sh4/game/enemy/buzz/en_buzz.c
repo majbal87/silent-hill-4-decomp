@@ -19,22 +19,63 @@
 #define SE_BUZZ_DIE      0xeafa
 #define SE_BUZZ_DAMAGE_L 0xeafb                         /* for damage that has no sound of its own, like the spray's */
 #define SE_BUZZ_CRASH    0xeafc
+#define SE_BUZZ_FLY1     0xf6ae                         /* its buzzing, for the three that are heard at once (buzz_sound) */
+#define SE_BUZZ_FLY2     0xf6af
+#define SE_BUZZ_FLY3     0xf6b0
 
-/* sub steps (EnemyObjSubStep) */
-#define STAY_LOOK      1                                /* on a ceiling or the floor */
-#define STAY_TAKE_OFF  2
-#define STAY_GUARD     3
-#define WALL_REST      1                                /* on a wall */
-#define WALL_LOOK      2
-#define WALL_WALK      3
-#define WALL_TAKE_OFF  4
-#define WALL_GUARD     5
-#define DAMAGE_FALL    1
-#define DAMAGE_CRASH   2                                /* has hit the floor */
-#define DAMAGE_LOST    3                                /* falls out of the world */
-#define DAMAGE_CRASH_HIGH 4                             /* has hit the place where check_floor returns 1 */
-#define DOWN_STRUGGLE  1
-#define DOWN_REST      2
+/* EnemyParameterAttackPoint: which of its three numbers */
+#define ATTACK_POINT_BITE 1                             /* the first bite when it sucks */
+#define ATTACK_POINT_SUCK 2                             /* per second, while it sucks */
+#define ATTACK_POINT_DIVE 3
+
+/* what check_floor returns: how the floor under it is to be taken */
+#define FLOOR_NORMAL 0
+#define FLOOR_HELD   1                                  /* it does not lie on it, but is kept at a height of its own */
+#define FLOOR_NONE   2                                  /* it falls through */
+
+/* what lies ahead of it while it walks on a wall */
+#define AHEAD_WALL_GOES_ON 0
+#define AHEAD_OTHER_WALL   1
+#define AHEAD_WALL_ENDS    2
+
+/* sub steps (EnemyObjSubStep), named after their step. EnemyObjNextSubStep and ...PrevSubStep go to the number after and before */
+#define STAY_LOOK         1                             /* on a ceiling or the floor */
+#define STAY_TAKE_OFF     2
+#define STAY_GUARD        3
+#define WALL_REST         1                             /* on a wall */
+#define WALL_LOOK         2
+#define WALL_WALK         3
+#define WALL_TAKE_OFF     4
+#define WALL_GUARD        5
+#define WANDER_PICK_PLACE 1
+#define WANDER_FLY        2
+#define WANDER_HOVER      3
+#define TO_HOLD_COME_NEAR 1
+#define TO_HOLD_LAND      2
+#define TO_HOLD_CEILING   3                             /* only on a ceiling: until EN_BUZZ_ANM_TO_CEILING has ended */
+#define CAUTION_COME_NEAR 1
+#define CAUTION_HOVER     2
+#define ROUND_CIRCLE      1
+#define ROUND_IN_FRONT    2
+#define DIVE_FLY          1
+#define SUCK_COME_NEAR    1
+#define SUCK_FIRST_BITE   2
+#define SUCK_GO_ON        3
+#define PECK_COME_NEAR    1
+#define PECK_STRIKE       2
+#define ESCAPE_BACKWARDS  1
+#define ESCAPE_ALONG_WALL 2
+#define GATHER_FLY        1
+#define GATHER_HOVER      2
+#define GATHER_RISE       3
+#define WAIT_SIT          1
+#define WAIT_TAKE_OFF     2
+#define DAMAGE_FALL       1
+#define DAMAGE_CRASH      2                             /* has hit the floor */
+#define DAMAGE_LOST       3                             /* falls out of the world */
+#define DAMAGE_CRASH_HIGH 4                             /* has hit the place where check_floor returns FLOOR_HELD */
+#define DOWN_STRUGGLE     1
+#define DOWN_REST         2
 
 /* Meant to be true when a hit goes through the ball below the Buzz (sub_obj); the Buzz would then flee or take off.
    BUG (original): never true. Only enemies in the list of en_control.c are tested for hits, and nobody puts sub_obj there (EnemyControlEntry). */
@@ -84,13 +125,13 @@ static void EnemyEDBuzz2Normal(void *obj, int result);
 static float buzz_hit_size[5] = { 60.0f, 40.0f, 30.0f, 20.0f, 20.0f };          /* radius of the ball that can be hit, by difficulty level */
 static sgVec4 suck_pos = { 0.0f, -60.0f, -60.0f, 0.0f };        /* where it sits, from Henry's head bone: 30 cm up, 30 cm to the side it came from */
 static const EnemySoundTypeControlData buzz_sound = {           /* its buzzing: three are heard, those that began first (en_sound.c) */
-    EN_SOUND_TYPE_BUZZ, 5.0f, 5.0f, { 0xf6ae, 0xf6af, 0xf6b0 }
+    EN_SOUND_TYPE_BUZZ, 5.0f, 5.0f, { SE_BUZZ_FLY1, SE_BUZZ_FLY2, SE_BUZZ_FLY3 }
 };
 /* the box in which those of EN_BUZZ_TYPE_INCREASE are kept */
 static const __declspec(align(16)) sgAABB limit_pos = { { -320.0f, 100.0f, -280.0f, 0.0f }, { 410.0f, 500.0f, 210.0f, 0.0f } };
 
 /* in the order of EnemyBuzzStep */
-static void (*buzz_jump_table[16])(sfObj *) = {
+static void (*buzz_jump_table[EN_BUZZ_STEP_WAIT + 1])(sfObj *) = {
     EnemyBuzzControlInit, EnemyBuzzControlStayOnCeiling, EnemyBuzzControlStayOnWall, EnemyBuzzControlStayOnFloor, EnemyBuzzControlWander,
     EnemyBuzzControlToHold, EnemyBuzzControlCaution, EnemyBuzzControlRound, EnemyBuzzControlDive, EnemyBuzzControlSuckAttack,
     EnemyBuzzControlPeckAttack, EnemyBuzzControlEscape, EnemyBuzzControlGather, EnemyBuzzControlDamage, EnemyBuzzControlDown, EnemyBuzzControlWait
@@ -109,7 +150,7 @@ void EnemyBuzzConstruct(sfObj *obj)
         return;
     }
 
-    EnemyObjCharaConstruct(obj, 0, 0);
+    EnemyObjCharaConstruct(obj, EN_BUZZ_MODEL_SIT, EN_BUZZ_MODEL_SIT);
     ew = EnemyObjWorkAllocateAlign16(obj, sizeof(EnemyBuzzWork));
     EnemyBattleDataConstruct(obj);
     EnemyBattleSetHP(obj, EnemyParameterHP(ENEMY_KIND_BUZZ, 0), EnemyParameterEndurance(ENEMY_KIND_BUZZ, 0));
@@ -134,20 +175,20 @@ void EnemyBuzzConstruct(sfObj *obj)
         EnemyBuzzDataExtract(obj);
     } else {
         ew->first_type = EnemyObjType(obj);
-        switch (EnemyObjFirstStatus(obj) & 0xf) {
+        switch (EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) {
         case ENEMY_STATUS_DYING:            /* lies on the floor with 1 health; EnemyBuzzControlDown lets it get up */
-            EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DOWN + 1);
+            EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DOWN + BUZZ_CAN_GET_UP);
             EnemyAnimeSetFrame(obj, -1);
             EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj) - 1.0f);
-            ew->round_dir = 1;
+            ew->round_dir = BUZZ_CAN_GET_UP;
             ew->first_down = 1;
             EnemyObjSetStep(obj, EN_BUZZ_STEP_DOWN);
             break;
         case ENEMY_STATUS_DEAD:             /* no scene has one */
-            EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DIE + 1);
+            EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DIE + BUZZ_CAN_GET_UP);
             EnemyAnimeSetFrame(obj, -1);
             EnemyBattleReduceHP(obj, EnemyBattleMaxHP(obj));
-            ew->round_dir = 1;
+            ew->round_dir = BUZZ_CAN_GET_UP;
             EnemyClDestruct(ew->sub_obj);
             EnemySubObjDestruct(ew->sub_obj);
             ew->sub_obj = 0;
@@ -195,7 +236,7 @@ static void EnemyBuzzSubObjInit(sfObj *obj)
     }
     EnemyBattleDataConstruct(obj2);
     ew2->original = obj;
-    EnemyObjSetMode(obj2, -1);
+    EnemyObjSetMode(obj2, -1);              /* no EnemyBuzzMode */
 }
 
 // PC 0x00470a80
@@ -539,7 +580,7 @@ static void EnemyBuzzFlyControl(sfObj *obj)
     if (EnemyObjType(obj) == EN_BUZZ_TYPE_INCREASE) {
         EnemyClLimitMove(obj, pos, (sgAABB *)&limit_pos);
         if (pos[1] > 400.0f) check_increase(obj);
-    } else if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 31) {      /* there it cannot fly higher than y = -3200 */
+    } else if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ31_TOWER) {      /* there it cannot fly higher than y = -3200 */
         EnemyClGetMove(obj, vec);
         sgVector3Add(vec2, pos, vec);
         if (vec2[1] < -METER(16.0f)) {
@@ -569,11 +610,11 @@ static void EnemyBuzzAnimeSet(sfObj *obj, int anime)
         return;
     }
     if (anime == EN_BUZZ_ANM_TO_CEILING) {
-        if (oa >= EN_BUZZ_ANM_FLY) EnemyObjCharaChange(obj, 0, 0, EN_BUZZ_ANM_CEILING);
+        if (oa >= EN_BUZZ_ANM_FLY) EnemyObjCharaChange(obj, EN_BUZZ_MODEL_SIT, EN_BUZZ_MODEL_SIT, EN_BUZZ_ANM_CEILING);
     } else if (oa < EN_BUZZ_ANM_FLY && anime >= EN_BUZZ_ANM_FLY) {
-        EnemyObjCharaChange(obj, 1, 1, EN_BUZZ_ANM_FLY);
+        EnemyObjCharaChange(obj, EN_BUZZ_MODEL_FLY, EN_BUZZ_MODEL_FLY, EN_BUZZ_ANM_FLY);
     } else if (oa >= EN_BUZZ_ANM_FLY && anime < EN_BUZZ_ANM_FLY) {
-        EnemyObjCharaChange(obj, 0, 0, EN_BUZZ_ANM_CEILING);
+        EnemyObjCharaChange(obj, EN_BUZZ_MODEL_SIT, EN_BUZZ_MODEL_SIT, EN_BUZZ_ANM_CEILING);
     }
     EnemyAnimeSetForce(obj, anime);
 }
@@ -655,7 +696,7 @@ static void EnemyBuzzControlStayOnCeiling(sfObj *obj)
     EnemyBuzzSetEventDamageCheckOnWall(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.1f));
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_CEILING);
@@ -729,7 +770,7 @@ static void EnemyBuzzControlStayOnWall(sfObj *obj)
     sgVec4 rot;
     sgVec4 quat;
     int f;                                              /* 1: wants to take off */
-    int rf;                                             /* what lies ahead: 0 more of the wall, 1 another wall, 2 the end of this one */
+    int rf;                                             /* an AHEAD_... */
     float d;
     float dt;
 
@@ -741,7 +782,7 @@ static void EnemyBuzzControlStayOnWall(sfObj *obj)
     f = 0;
     EnemyBuzzSetEventDamageCheckOnWall(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.1f));
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_WALL);
@@ -780,7 +821,7 @@ static void EnemyBuzzControlStayOnWall(sfObj *obj)
     case WALL_WALK:
         EnemyClStickFloor(obj);
         if ((ew->timer -= dt) < 0.0f) {
-            if (sgMathRandF() < 0.3f) EnemyObjSetSubStep(obj, 0);
+            if (sgMathRandF() < 0.3f) EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
             else EnemyObjSetSubStep(obj, WALL_LOOK);
             break;
         }
@@ -791,24 +832,24 @@ static void EnemyBuzzControlStayOnWall(sfObj *obj)
         EnemyQuatToVectorZ(vec, rot);
         sgVector3Scale(vec, vec, 120.0f);
         sgVector3Add(tpos2, tpos, vec);
-        rf = 0;
+        rf = AHEAD_WALL_GOES_ON;
         if (EnemyClCheckHitOnlyWall(0, tpos, tpos2)) {
-            rf = 1;
+            rf = AHEAD_OTHER_WALL;
         } else {
             EnemyQuatToVectorY(vec, rot);
             sgVector3Scale(vec, vec, 120.0f);
             sgVector3Add(tpos, tpos2, vec);
-            if (!EnemyClCheckHitOnlyWall(0, tpos2, tpos)) rf = 2;
+            if (!EnemyClCheckHitOnlyWall(0, tpos2, tpos)) rf = AHEAD_WALL_ENDS;
         }
 
-        if (rf) {                           /* it cannot go on there: it turns, from the second frame on at 90 degrees a second */
+        if (rf != AHEAD_WALL_GOES_ON) {     /* it cannot go on there: it turns, from the second frame on at 90 degrees a second */
             if (ew->rotate < 0.0f) ew->rotate = sgMathMaxF(ew->rotate - RAD(60.0f) * dt, RAD(-90.0f) * dt);
             else ew->rotate = sgMathMinF(ew->rotate + RAD(60.0f) * dt, RAD(90.0f) * dt);
         }
         sgQuatFromAxisAngle(quat, sg_vector_unit_y, ew->rotate);
         sgQuatMul(rot, rot, quat);
         EnemyObjSetCharaRot(obj, rot);
-        if (rf < 2) {                       /* 30 cm a second; at the end of the wall it only turns */
+        if (rf < AHEAD_WALL_ENDS) {         /* 30 cm a second; at the end of the wall it only turns */
             EnemyQuatToVectorZ(vec, rot);
             sgVector3Scale(vec, vec, 60.0f * dt);
             EnemyClAddMove(obj, vec);
@@ -874,7 +915,7 @@ static void EnemyBuzzControlStayOnFloor(sfObj *obj)
     EnemyBuzzSetEventDamageCheckOnWall(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.1f));
         EnemyClLanding(obj, METER(0.2f));
         EnemyClSetPriority(obj, EN_CL_PRIO_S_HEAVY);
@@ -960,7 +1001,7 @@ static void EnemyBuzzControlWander(sfObj *obj)
     ew->target_player = EnemySearchNearestPlayer(pos);
     EnemyBuzzSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.2f));
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_FLY);
         EnemyClSetPriority(obj, EN_CL_PRIO_FEATHER);
@@ -970,7 +1011,7 @@ static void EnemyBuzzControlWander(sfObj *obj)
         EnemyBuzzSoundStart(obj);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* picks a new point: to one side, mostly only a little */
+    case WANDER_PICK_PLACE:                 /* to one side, mostly only a little */
         d = sgMathNoise1fSub(RAD(-90.0f), RAD(5.0f));
         sgQuatFromAxisAngle(rot2, sg_vector_unit_y, d);
         sgQuatMul(rot2, rot2, rot);
@@ -995,7 +1036,7 @@ static void EnemyBuzzControlWander(sfObj *obj)
         ew->timer = 1.0f + 2.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 2:                                 /* flies there */
+    case WANDER_FLY:
         if ((ew->timer -= dt) <= 0.0f || EnemyMeasureTargetDist(ew->target, pos) < METER(0.5f)) {
             if (sgMathRandF() < 0.01f) {
                 EnemyObjSetMode(obj, EN_BUZZ_MODE_HOVER);
@@ -1014,12 +1055,12 @@ static void EnemyBuzzControlWander(sfObj *obj)
             }
         }
         break;
-    case 3:                                 /* hovers */
+    case WANDER_HOVER:
         ew->can_attack = sgMathRandF() * 110.0f > EnemyGetPlayerHPRate(ew->target_player) ? 1 : 0;
         if ((ew->timer -= dt) <= 0.0f) {
             EnemyObjSetMode(obj, EN_BUZZ_MODE_WANDER);
             EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_FLY);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, WANDER_PICK_PLACE);
         }
         break;
     }
@@ -1061,7 +1102,7 @@ static void EnemyBuzzControlToHold(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyBuzzSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         /* BUG (original): tpos has no value yet; below, where it gets one, nothing uses it. So whether the Buzz sits down, and where, depends on
            what lies on the stack: if there is no wall on the way to that point the Buzz gives up, if there is one it flies to that wall and not to
            the one that Wander found. After it has given up, the test at the end still changes WANDER to CAUTION if ew->timer is used up, and Wander
@@ -1080,7 +1121,7 @@ static void EnemyBuzzControlToHold(sfObj *obj)
         ew->timer = 5.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* flies to a point before the wall */
+    case TO_HOLD_COME_NEAR:                 /* flies to a point before the wall */
         sgVector3Scale(vec, ew->wall_normal, METER(0.5f));
         sgVector3Add(tpos, ew->target, vec);
         if (EnemyMeasureTargetDistSq(tpos, pos) < 40.0f * 40.0f) {
@@ -1090,7 +1131,7 @@ static void EnemyBuzzControlToHold(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* and then onto it */
+    case TO_HOLD_LAND:                      /* and then onto it */
         sgVector3Scale(vec, ew->wall_normal, METER(0.1f));
         sgVector3Add(tpos, ew->target, vec);
         if (EnemyMeasureTargetDistSq(tpos, pos) < 6.0f * 6.0f) {
@@ -1110,12 +1151,12 @@ static void EnemyBuzzControlToHold(sfObj *obj)
             }
         }
         break;
-    case 3:
+    case TO_HOLD_CEILING:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_BUZZ_STEP_STAY_ON_CEILING);
         break;
     }
 
-    if (EnemyObjSubStep(obj) < 2 && ((ew->timer -= dt) <= 0.0f || EnemyClCheckLastCollidePlayer(obj))) {
+    if (EnemyObjSubStep(obj) < TO_HOLD_LAND && ((ew->timer -= dt) <= 0.0f || EnemyClCheckLastCollidePlayer(obj))) {
         EnemyObjSetStep(obj, EN_BUZZ_STEP_CAUTION);
     }
 }
@@ -1156,7 +1197,7 @@ static void EnemyBuzzControlCaution(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (sgMathRandF() < 0.25f && !EnemyIsPlayerFighting(ew->target_player, obj)) {
             EnemyQuatToVectorZ(vec, rot);
             if (sgVector3DotLocal(vec, dir) / d > COS60) {
@@ -1170,8 +1211,8 @@ static void EnemyBuzzControlCaution(sfObj *obj)
         EnemyObjSetMode(obj, EN_BUZZ_MODE_FLY);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* flies to him ... */
-    case 2:                                 /* ... and hovers when it is within 2 m, until he is more than 3 m away */
+    case CAUTION_COME_NEAR:
+    case CAUTION_HOVER:                     /* when it is within 2 m, until he is more than 3 m away */
         /* the point: 1 m before him, about 1.2 m above his feet and never lower than 80 cm */
         sgVector3Scale(vec, dir, METER(1.0f) / d);
         sgVector3Sub(tpos, ppos, vec);
@@ -1184,7 +1225,7 @@ static void EnemyBuzzControlCaution(sfObj *obj)
         }
         sgVectorCopy(ew->target, tpos);
 
-        if (EnemyObjSubStep(obj) == 1) {
+        if (EnemyObjSubStep(obj) == CAUTION_COME_NEAR) {
             if (d <= METER(2.0f)) {
                 EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_HOVER);
                 EnemyObjSetMode(obj, EN_BUZZ_MODE_HOVER);
@@ -1258,7 +1299,7 @@ static void EnemyBuzzControlRound(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.2f));
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_HOVER);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
@@ -1266,8 +1307,8 @@ static void EnemyBuzzControlRound(sfObj *obj)
         ew->timer2 = 3.0f + 3.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* flies round him ... */
-    case 2:                                 /* ... and is in front of him: attacks within one and a half seconds */
+    case ROUND_CIRCLE:
+    case ROUND_IN_FRONT:                    /* attacks within one and a half seconds */
         /* r: how far round him it still has to go; at most 60 degrees at a time */
         sgVector3Sub(vec, ppos, pos);
         rotr = EnemyVectorToAngle(vec);
@@ -1275,7 +1316,7 @@ static void EnemyBuzzControlRound(sfObj *obj)
         r = sgMathAngleRegulateF(protr - rotr + RAD(180.0f));
         d = sgMathAbsF(r);
         if (d < RAD(5.0f)) {
-            if (EnemyObjSubStep(obj) == 1) {
+            if (EnemyObjSubStep(obj) == ROUND_CIRCLE) {
                 ew->timer = 1.5f * sgMathRandF();
                 EnemyObjNextSubStep(obj);
             } else if ((ew->timer -= dt) <= 0.0f) {
@@ -1351,7 +1392,7 @@ static void EnemyBuzzControlDive(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.2f));
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_FLY);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
@@ -1359,7 +1400,7 @@ static void EnemyBuzzControlDive(sfObj *obj)
         ew->timer = 7.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case DIVE_FLY:
         if ((ew->timer -= dt) <= 0.0f) {
             EnemyBattleAttackEnd(obj, 0);
             EnemyObjSetStep(obj, EN_BUZZ_STEP_WANDER);
@@ -1368,11 +1409,12 @@ static void EnemyBuzzControlDive(sfObj *obj)
 
         sgVectorCopy(ew->target, ppos);
         ew->target[1] -= METER(1.8f);
-        switch (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_DIVE, EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, 3), -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-        case 1:
+        switch (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_DIVE, EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, ATTACK_POINT_DIVE), -1.0f,
+                                       SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+        case EN_ATTACK_START_NEW:
             ew->attack_step = EN_BUZZ_STEP_DIVE;
             break;
-        case 2:
+        case EN_ATTACK_START_GOES_ON:
             if (EnemyBattleAttackResultIsPlayerHit(obj, 0)) {
                 EnemyBattleAttackEnd(obj, 0);
                 ew->attack_step = 0;
@@ -1431,7 +1473,7 @@ static void EnemyBuzzControlSuckAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyBuzzSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (ew->target_player != ENEMY_PLAYER_TYPE_PLAYER) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_PECK_ATTACK);
             return;
@@ -1443,7 +1485,7 @@ static void EnemyBuzzControlSuckAttack(sfObj *obj)
         ew->timer2 = 7.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:                                 /* flies to his head: seven seconds to get there */
+    case SUCK_COME_NEAR:                    /* flies to his head: seven seconds to get there */
         if ((ew->timer2 -= dt) <= 0.0f || HIT_CLOSE_BY(ew)) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_ESCAPE);
             return;
@@ -1478,14 +1520,15 @@ static void EnemyBuzzControlSuckAttack(sfObj *obj)
             sgBoneSetLocalTrans(bone, vec);
             sgBoneSetLocalRot(bone, rot);
 
-            if (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_BLOODSUCK, EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, 1), 0.0f, SF_CLD_TYPE_SPHERE, 1)) {
+            if (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_BLOODSUCK, EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, ATTACK_POINT_BITE), 0.0f,
+                                       SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE)) {
                 EnemyBattleAttackChangePos(obj, 0, pos, METER(0.4f));
             }
             ew->attack_step = EN_BUZZ_STEP_SUCK_ATTACK;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* did that first bite hit him? */
+    case SUCK_FIRST_BITE:                   /* did that first bite hit him? */
         if (EnemyBattleAttackResult(obj, 0) == GB_HIT_RES_NONE) {
             EnemyBattleAttackEnd(obj, 0);
             ew->attack_step = 0;
@@ -1496,7 +1539,7 @@ static void EnemyBuzzControlSuckAttack(sfObj *obj)
         ew->attack_step = 0;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 3:                                 /* sucks. PlayerBattleDamageBuzzBloodsuck lets the blood splash */
+    case SUCK_GO_ON:                        /* sucks. PlayerBattleDamageBuzzBloodsuck lets the blood splash */
         if (HIT_CLOSE_BY(ew)) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_ESCAPE);
             return;
@@ -1508,7 +1551,7 @@ static void EnemyBuzzControlSuckAttack(sfObj *obj)
             EnemyObjSetStep(obj, EN_BUZZ_STEP_CAUTION);
             return;
         }
-        EnemyBattleAttackSetDamageDirect(EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, 2) * dt);
+        EnemyBattleAttackSetDamageDirect(EnemyParameterAttackPoint(ENEMY_KIND_BUZZ, 0, ATTACK_POINT_SUCK) * dt);
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_BUZZ_STEP_ESCAPE);
         break;
     }
@@ -1529,7 +1572,7 @@ static void EnemyBuzzControlPeckAttack(sfObj *obj)
     dt = EnemySecondPerFrame();
     EnemyBuzzSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.2f));
         EnemyObjSetMode(obj, EN_BUZZ_MODE_ATTACK);
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_HOVER);
@@ -1537,7 +1580,7 @@ static void EnemyBuzzControlPeckAttack(sfObj *obj)
         ew->timer2 = 3.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case PECK_COME_NEAR:
         if ((ew->timer2 -= dt) <= 0.0f || HIT_CLOSE_BY(ew)) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_ESCAPE);
             return;
@@ -1550,15 +1593,15 @@ static void EnemyBuzzControlPeckAttack(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* pecks; it can hurt from frame 5 of the animation on */
+    case PECK_STRIKE:                       /* it can hurt from frame 5 of the animation on */
         sgVectorCopy(ew->target, ppos);
         ew->target[1] -= METER(1.8f);
         if (EnemyAnimeNowFrame(obj) >= 5) {
-            switch (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_PECK, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-            case 1:
+            switch (EnemyBattleAttackStart(obj, 0, BAK_BUZZ_PECK, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+            case EN_ATTACK_START_NEW:
                 ew->attack_step = EN_BUZZ_STEP_PECK_ATTACK;
                 break;
-            case 2:
+            case EN_ATTACK_START_GOES_ON:
                 if (EnemyBattleAttackResult(obj, 0)) {
                     EnemyBattleAttackEnd(obj, 0);
                     ew->attack_step = 0;
@@ -1604,7 +1647,7 @@ static void EnemyBuzzControlEscape(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         release_bone(obj);
         EnemyClExistPlayerMove(obj);
         EnemyClMovePartChangeSize(obj, METER(0.2f));
@@ -1615,7 +1658,7 @@ static void EnemyBuzzControlEscape(sfObj *obj)
         ew->timer = 5.0f + 5.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case ESCAPE_BACKWARDS:
         sgVectorCopy(ew->target, EnemyGetPlayerEyePos(ew->target_player));
         sgVector3Scale(vec, ew->move_bk, 0.5f);
         sgVector3Add(tpos, pos, vec);
@@ -1629,7 +1672,7 @@ static void EnemyBuzzControlEscape(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case ESCAPE_ALONG_WALL:
         if (EnemyMeasureTargetDistSq(ew->target, pos) < 100.0f * 100.0f) EnemyObjSetStep(obj, EN_BUZZ_STEP_WANDER);
         break;
     }
@@ -1656,7 +1699,7 @@ static void EnemyBuzzControlGather(sfObj *obj)
     }
     EnemyBuzzSetEventDamageCheck(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         id = EnemyBuzzCheckDeathBlood(obj);
         if (!id) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_WANDER);
@@ -1669,13 +1712,13 @@ static void EnemyBuzzControlGather(sfObj *obj)
         ew->timer = 10.0f + 20.0f * sgMathRandF();
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* flies there; the time counts already */
+    case GATHER_FLY:                        /* the time counts already */
         if (EnemyMeasureTargetDistXZSq(ew->target, pos) <= 80.0f * 80.0f) {
             EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_HOVER);
             EnemyObjNextSubStep(obj);
         }
         /* fall through */
-    case 2:                                 /* hovers */
+    case GATHER_HOVER:
         if ((ew->timer -= dt) <= 0.0f) {
             ew->target[1] -= METER(1.2f);
             EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_FLY);
@@ -1684,7 +1727,7 @@ static void EnemyBuzzControlGather(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:                                 /* rises for two seconds */
+    case GATHER_RISE:                       /* for two seconds */
         if ((ew->timer -= dt) <= 0.0f) {
             EnemyObjSetStep(obj, EN_BUZZ_STEP_WANDER);
             return;
@@ -1715,37 +1758,37 @@ static void EnemyBuzzControlGather(sfObj *obj)
 
 /* ---------------------------------------------------------------- hurt, down, dead */
 
-/* Three places where a Buzz must not lie on the floor of the map. Returns 0 if it is at none of them, or at the one where it is only pushed aside;
-   1 if it is kept at a height of its own; 2 if it has to fall through. */
+/* Three places where a Buzz must not lie on the floor of the map. Returns FLOOR_NORMAL if it is at none of them, or at the one where it is only pushed
+   aside; else FLOOR_HELD or FLOOR_NONE. */
 // PC 0x00470310
 static int check_floor(sfObj *obj)
 {
     float *pos = EnemyObjCharaPos(obj);
     sgVec4 move;
 
-    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 32) {
+    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ32_WATER_WHEEL) {
         if (pos[1] >= -200.0f && pos[1] < -150.0f && pos[0] < 1500.0f && pos[2] > 100.0f) {
             EnemyClSetType(obj, EN_CL_TYPE_THROUGH_WALL);
             sgVectorClear(move);
             move[1] = -170.0f - pos[1];
             EnemyClAddMoveDirect(obj, move);
-            return 1;
+            return FLOOR_HELD;
         }
     }
     if (EnemyNowStage() == GAME_STAGE_BUILDING && EnemyNowScene() == 27) {
-        if (pos[1] >= 6100.0f && pos[1] <= 6180.0f && pos[2] < -1450.0f) return 2;
+        if (pos[1] >= 6100.0f && pos[1] <= 6180.0f && pos[2] < -1450.0f) return FLOOR_NONE;
         if (pos[1] >= 350.0f && pos[1] <= 420.0f && pos[2] < 1500.0f) {
             sgVectorClear(move);            /* half a meter in every frame, until it is out of there */
             move[2] = 100.0f;
             EnemyClAddMoveDirect(obj, move);
         }
     }
-    return 0;
+    return FLOOR_NORMAL;
 }
 
 /* It has been hit: the push throws it back, it falls, crashes onto the floor and lies there (DOWN). A wall stops it. If there is no floor, or one
    that cannot hold it (EnemyMapPolygonCanCatch), it falls out of the world.
-   round_dir is chosen here; with 1 it can get up again. The more health it has left the likelier that is, and never less than one time in three. */
+   round_dir is chosen here: BUZZ_CAN_GET_UP is the likelier the more health it has left, and never comes less than one time in three. */
 // PC 0x00472b40
 static void EnemyBuzzControlDamage(sfObj *obj)
 {
@@ -1766,7 +1809,7 @@ static void EnemyBuzzControlDamage(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyBattleDamage bd;
         release_bone(obj);
         EnemyClExistPlayerMove(obj);
@@ -1777,7 +1820,7 @@ static void EnemyBuzzControlDamage(sfObj *obj)
         EnemyBuzzSoundStop(obj);
         EnemyCommunicationSet(obj, ENEMY_KIND_BUZZ, ENEMY_COM_DAMAGE, pos, METER(10.0f), 3.0f);
         EnemyBattleDamageSynthesize(&bd, obj);
-        if (EnemyBattleDamageSoundType(bd.kind) == 0) EnemySoundCallT(obj, SE_BUZZ_DAMAGE_L);
+        if (EnemyBattleDamageSoundType(bd.kind) == EN_DAMAGE_SOUND_QUIET) EnemySoundCallT(obj, SE_BUZZ_DAMAGE_L);
         else EnemySoundCallT(obj, SE_BUZZ_DAMAGE);
 
         /* the push, sideways ten times as strong as up or down; ew->target is a rotation in this step: it looks where the hit went */
@@ -1788,8 +1831,8 @@ static void EnemyBuzzControlDamage(sfObj *obj)
 
         EnemyBattleReduceHP(obj, bd.damage);
         EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DAMAGE);
-        if (sgMathRandF() * 150.0f < 50.0f + EnemyBattleHPRate(obj)) ew->round_dir = 1;
-        else ew->round_dir = 0;
+        if (sgMathRandF() * 150.0f < 50.0f + EnemyBattleHPRate(obj)) ew->round_dir = BUZZ_CAN_GET_UP;
+        else ew->round_dir = BUZZ_CANNOT_GET_UP;
         EnemyObjNextSubStep(obj);
         return;
     }
@@ -1821,9 +1864,9 @@ static void EnemyBuzzControlDamage(sfObj *obj)
             EnemyClHitResultGetNormal(cres, nom);
             if (nom[1] < -COS45) {          /* the floor */
                 rv = check_floor(obj);
-                if (rv) {
+                if (rv != FLOOR_NORMAL) {
                     if (EnemyObjSubStep(obj) == DAMAGE_FALL) {
-                        if (rv == 2) {
+                        if (rv == FLOOR_NONE) {
                             EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
                             EnemyObjSetMode(obj, EN_BUZZ_MODE_FALL);
                             EnemyObjSetSubStep(obj, DAMAGE_LOST);
@@ -1878,7 +1921,7 @@ end:
 }
 
 /* It lies on the floor, struggles and rests by turns. Each time one of the two is over, it may die or get up. Without health it dies; but one shot
-   down in the air has always regained a little while it fell (EnemyBuzzControl). With health, one that can get up (round_dir) does so four times out
+   down in the air has always regained a little while it fell (EnemyBuzzControl). With health, one that can get up (BUZZ_CAN_GET_UP) does so four times out
    of five and crawls away over the floor; one that cannot dies one time in ten. */
 // PC 0x00473030
 static void EnemyBuzzControlDown(sfObj *obj)
@@ -1889,7 +1932,7 @@ static void EnemyBuzzControlDown(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0: {
+    case ENEMY_SUB_STEP_BEGIN: {
         EnemyMeasureResult mres;
         EnemyClMovePartChangeSize(obj, METER(0.1f));
         EnemyObjSetMode(obj, EN_BUZZ_MODE_DAMAGE);
@@ -1908,12 +1951,12 @@ static void EnemyBuzzControlDown(sfObj *obj)
     case DOWN_STRUGGLE:
     case DOWN_REST:
         if ((ew->timer -= dt) <= 0.0f || ew->finish_count >= 2) {
-            if (EnemyBattleHP(obj) <= 0.0f || (!ew->round_dir && sgMathRandF() < 0.1f)) {
+            if (EnemyBattleHP(obj) <= 0.0f || (ew->round_dir == BUZZ_CANNOT_GET_UP && sgMathRandF() < 0.1f)) {
                 ew->first_down = 0;
                 EnemyBuzzSetDie(obj);
                 return;
             }
-            if (ew->round_dir && sgMathRandF() < 0.8f) {
+            if (ew->round_dir != BUZZ_CANNOT_GET_UP && sgMathRandF() < 0.8f) {
                 ew->first_down = 0;
                 EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
                 EnemyObjSetStep(obj, EN_BUZZ_STEP_STAY_ON_WALL);
@@ -1932,7 +1975,7 @@ static void EnemyBuzzControlDown(sfObj *obj)
     }
 
     switch (check_floor(obj)) {
-    case 1:
+    case FLOOR_HELD:
         break;
     default:
         if (EnemyClStickFloor(obj)) EnemyClFreeFall(obj);
@@ -1959,7 +2002,7 @@ static void EnemyBuzzControlWait(sfObj *obj)
     EnemyBuzzSetEventDamageCheckOnWall(obj);
     EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyClMovePartChangeSize(obj, METER(0.1f));
         EnemyClLanding(obj, METER(0.2f));
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
@@ -1969,7 +2012,7 @@ static void EnemyBuzzControlWait(sfObj *obj)
         EnemyBuzzGetWallNormal(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WAIT_SIT:
         if (EnemyPlayerDistanceXZ(obj, ew->target_player) < METER(3.2f)) {
             ew->first_type = EN_BUZZ_TYPE_NORMAL;
             EnemyQuatToVectorY(vec, EnemyObjCharaRot(obj));
@@ -1982,7 +2025,7 @@ static void EnemyBuzzControlWait(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case WAIT_TAKE_OFF:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL);
             EnemyObjSetStep(obj, EN_BUZZ_STEP_CAUTION);
@@ -2026,7 +2069,7 @@ static int EnemyBuzzCheckHoldWall(sfObj *obj, float *target)
     if (EnemyClCheckHitOnlyWall(cres, pos, target)) {
         EnemyClHitResultGetPos(cres, tpos);
         EnemyClHitResultGetNormal(cres, nom);
-        if (EnemyClCheckTargetSpace(tpos, nom, METER(0.2f), 1.0f) >= 2) {
+        if (EnemyClCheckTargetSpace(tpos, nom, METER(0.2f), 1.0f) >= EN_CL_SPACE_CAN_CATCH) {
             sgVectorCopy(ew->target, tpos);
             sgVectorCopy(ew->wall_normal, nom);
             r = 1;
@@ -2048,7 +2091,7 @@ static void EnemyBuzzSetDie(sfObj *obj)
     EnemyCommunicationSet(obj, ENEMY_KIND_BUZZ, ENEMY_COM_DEAD, pos, METER(7.0f), 10.0f);
     EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
     EnemyBuzzAnimeSet(obj, EN_BUZZ_ANM_DIE + ew->round_dir);
-    if (!check_floor(obj)) EnemyEffectSetBloodPool(pos, METER(0.5f));
+    if (check_floor(obj) == FLOOR_NORMAL) EnemyEffectSetBloodPool(pos, METER(0.5f));
     EnemyObjFlagReset(obj, ENEMY_FLAG_BLOOD_ENABLE);
     if (ew->sub_obj) {
         EnemyEventAnnul(EnemyEDBattleDamageCheck, ew->sub_obj);
@@ -2118,7 +2161,7 @@ static void EnemyEDBuzzAdditionalDamage(void *obj, int result)
     if (BattleAttackIsFinish(bd.kind)) {    /* never: a finishing attack only counts on one that is DYING (regist_damage in en_battle.c) */
         bd.damage = EnemyBattleHP(obj);
         EnemySoundCallFinishT(obj, SE_BUZZ_DIE);
-    } else if (EnemyBattleDamageSoundType(bd.kind) == 0) {
+    } else if (EnemyBattleDamageSoundType(bd.kind) == EN_DAMAGE_SOUND_QUIET) {
         EnemySoundCallTR(obj, SE_BUZZ_DAMAGE_L, 0.5f);
     } else {
         EnemySoundCallT(obj, SE_BUZZ_DAMAGE);
@@ -2128,8 +2171,8 @@ static void EnemyEDBuzzAdditionalDamage(void *obj, int result)
     vec[1] = 0.0f;
     sgVector3Add(ew->move_bk, ew->move_bk, vec);
     if (EnemyObjSubStep(obj) < DAMAGE_CRASH) {
-        if (sgMathRandF() * 150.0f < 50.0f + EnemyBattleHPRate(obj)) ew->round_dir = 1;
-        else ew->round_dir = 0;
+        if (sgMathRandF() * 150.0f < 50.0f + EnemyBattleHPRate(obj)) ew->round_dir = BUZZ_CAN_GET_UP;
+        else ew->round_dir = BUZZ_CANNOT_GET_UP;
     }
 }
 
@@ -2153,7 +2196,7 @@ static void EnemyEDBuzzAdditionalDamageDown(void *obj, int result)
         sgVector3Scale(vec, bd.dir, 2.0f * bd.shock);
         vec[1] = 0.0f;
         sgVector3Add(ew->move_bk, ew->move_bk, vec);
-        if (EnemyBattleDamageSoundType(bd.kind) == 0) EnemySoundCallTR(obj, SE_BUZZ_DAMAGE_L, 0.5f);
+        if (EnemyBattleDamageSoundType(bd.kind) == EN_DAMAGE_SOUND_QUIET) EnemySoundCallTR(obj, SE_BUZZ_DAMAGE_L, 0.5f);
         else EnemySoundCallT(obj, SE_BUZZ_DAMAGE);
     }
     if (EnemyBattleHP(obj) <= 0.0f) {
@@ -2182,7 +2225,7 @@ static void EnemyEDBuzzDamageOnWall(void *obj, int result)
     sgVec4 vec;
 
     ew = EnemyObjWork(obj);
-    ew->round_dir = 1;
+    ew->round_dir = BUZZ_CAN_GET_UP;
     EnemyBattleDamageSynthesize(&bd, obj);
     if (BattleAttackIsFinish(bd.kind)) {
         EnemyBuzzSetDie(obj);

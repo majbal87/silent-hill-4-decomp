@@ -146,7 +146,7 @@ void ktVu0MatToQuat(float *q, float m[4][4])
     if (m[0][0] < m[1][1]) i = 1;
     if (m[i][i] < m[2][2]) i = 2;
     switch (i) {
-    case 0:
+    case 0:                                     /* x is the largest */
         s = sgMathSqrtF(m[0][0] - m[1][1] - m[2][2] + 1.0f);
         q[0] = s * 0.5f;
         if (s != 0.0f) s = 0.5f / s;
@@ -154,7 +154,7 @@ void ktVu0MatToQuat(float *q, float m[4][4])
         q[2] = (m[0][2] + m[2][0]) * s;
         q[3] = (m[1][2] - m[2][1]) * s;
         break;
-    case 1:
+    case 1:                                     /* y */
         s = sgMathSqrtF(m[1][1] - m[2][2] - m[0][0] + 1.0f);
         q[1] = s * 0.5f;
         if (s != 0.0f) s = 0.5f / s;
@@ -162,7 +162,7 @@ void ktVu0MatToQuat(float *q, float m[4][4])
         q[2] = (m[1][2] + m[2][1]) * s;
         q[3] = (m[2][0] - m[0][2]) * s;
         break;
-    case 2:
+    case 2:                                     /* z */
         s = sgMathSqrtF(m[2][2] - m[0][0] - m[1][1] + 1.0f);
         q[2] = s * 0.5f;
         if (s != 0.0f) s = 0.5f / s;

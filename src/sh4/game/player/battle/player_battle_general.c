@@ -185,7 +185,7 @@ static int neutral_all(void)
 {
     int sanim;
 
-    PlayerEquipHandModelSet(PLAYER_HENRY, 1);
+    PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_WEAPON);
     playerw[0].hit_reduce = 0.0f;
     sanim = PlayerBattleGeneralGetSubAnim(&playerw[0], PlayerUIGet());
     if (PlayerUIGet()->move == 0.0f || sanim == PLAYER_ANIME_STAND) {
@@ -454,7 +454,7 @@ int PlayerBattleGeneralStop(void)
     _PLAYER_WORK *p = &playerw[0];
     PlayerUIWork *ui_work = PlayerUIGet();
 
-    PlayerEquipHandModelSet(PLAYER_HENRY, 1);
+    PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_WEAPON);
     if (PlayerWeaponIsShoot(playerw[0].weapon_kind)) {
         PlayerBattleGunSetMotion();
     } else {
@@ -504,7 +504,7 @@ int PlayerBattleGeneralStopNoCancel(void)
     _PLAYER_WORK *p = &playerw[0];
     PlayerUIWork *ui_work = PlayerUIGet();
 
-    PlayerEquipHandModelSet(PLAYER_HENRY, 1);
+    PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_WEAPON);
     if (PlayerWeaponIsShoot(playerw[0].weapon_kind)) {
         PlayerBattleGunSetMotion();
     } else {

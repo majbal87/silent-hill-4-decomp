@@ -28,7 +28,7 @@ typedef struct {
     sf2dClutData clut_data;                                     /* 20 */
     u16 ot;                                                     /* 28 place in the drawing order table, for sf2dAddOT */
     u16 z;                                                      /* 2a depth; a new shape has 0xf000 */
-    u8 filter;                                                  /* 2c PC only: 1, as in a new shape: the texture is smoothed */
+    u8 filter;                                                  /* 2c not in the PS2 prototype: 1, as in a new shape: the texture is smoothed */
 } sf2dBase;                                                     /* 0x30 bytes */
 
 typedef struct { float x, y; int u, v; u32 col; } sf2dVertex;
@@ -59,7 +59,7 @@ void sf2dConstruct(void *buf, sf2dType type);
 void sf2dQuadUseSprite(void *buf);              /* changes nothing on the PC, but takes the PRIM_... flags away that were set before */
 sgTexData *sf2dGetTex(int arc_id, int t_id);    /* picture t_id of a file that is loaded; 0: it is not. The next: the same for a color table */
 u32 sf2dGetCBP(int arc_id, int c_id);
-void sf2dSetTexData(void *buf, sf2dType type, sgTexData *tex, u8 tcc, u8 tfx);     /* tcc 1: with the texture's alpha; tfx: 0 everywhere */
+void sf2dSetTexData(void *buf, sf2dType type, sgTexData *tex, u8 tcc, u8 tfx);     /* every caller says 1, 0: TCC_ALPHA, TFX_MODULATE */
 void sf2dSetClutData(void *buf, sf2dType type, u32 cbp, u32 ofs);                  /* ofs: which of the tables that lie at cbp */
 void sf2dSetOT(void *buf, sf2dType type, u16 ot);
 void sf2dSetZ(void *buf, sf2dType type, u16 z);
@@ -111,8 +111,10 @@ enum {
     PC_SPACE_64X32                              /* 3: pixels of a small picture of 64 x 32 */
 };
 
-/* The PS2's register PRIM: a shape and flags. The PC looks only at PRIM_GOURAUD and PRIM_BLEND. The shape follows from the functions that gave the
-   points, and whether there is a texture from pcPrimDraw's `tex` or the shape's own. */
+/* The PS2's register PRIM: a shape and flags. Only PRIM_GOURAUD, PRIM_FGE and PRIM_BLEND have an effect (gsSetPrim). In pcPrimDraw the shape follows
+   from the functions that gave the points, and whether there is a texture from pcPrimDraw's `tex` or the shape's own. */
+#define PRIM_POINT          0
+#define PRIM_LINE           1
 #define PRIM_LINE_STRIP     2
 #define PRIM_TRIANGLE       3
 #define PRIM_TRIANGLE_STRIP 4
@@ -120,6 +122,7 @@ enum {
 #define PRIM_SPRITE         6                   /* a rectangle, by two corners */
 #define PRIM_GOURAUD        8                   /* the colors run smoothly from corner to corner; without it a triangle has one color */
 #define PRIM_TEXTURE        0x10
+#define PRIM_FGE            0x20                /* fog; Sony's name for it */
 #define PRIM_BLEND          0x40                /* mixed with the picture as ALPHA says. Without it alpha counts only for the alpha test */
 #define PRIM_UV             0x100               /* positions in the texture are counted in pixels */
 /* what many effects use: with a texture, and mixed with the picture */
@@ -144,7 +147,7 @@ void pcPrimSetW(float w);                       /* w of the next pcPrimPoint or 
                                                    it makes their points' own w count, until -1 is set */
 void pcPrimClampOn(void);                       /* bring texture positions into the area of pcPrimSetClamp as points are added */
 void pcPrimClampOff(void);
-void pcPrimSetClamp(int mode, float u0, float u1, float v0, float v1);      /* mode: see gsClampCoord (src/pc/gs_state.c) */
+void pcPrimSetClamp(int mode, float u0, float u1, float v0, float v1);      /* mode: CLAMP_... (sg_texture.h) */
 void pcPrimTexAlphaOff(void);                   /* pcPrimDraw then leaves the alpha of its texture out */
 void pcPrimTexAlphaOn(void);                    /* the usual */
 extern u8 pcPrimNoZWrite;                       /* 1: pcPrimDraw leaves the depth buffer as it is */

@@ -1,0 +1,26 @@
+# new game, skip the cutscene
+36000:start
+40000:start
+44000:start
+48000:start
+52000:a
+54500:a
+57000:a
+59500:a
+63000:start
+66000:start
+69000:start
+72000:start
+75000:start
+78000:start
+81000:start
+90000:a
+94000:a
+98000:a
+102000:a
+106000:a
+110000:a
+114000:a
+118000:a
+122000:a
+126000:a

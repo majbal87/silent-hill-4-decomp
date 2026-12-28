@@ -303,23 +303,31 @@ static GAME_MAPDATA *tbl[15] = {                /* by GAME_STAGE_... */
    state stands first; flag 0 is always true. rl00 is scene 1, and so on. */
 typedef struct { int mapnum, flag; } GAME_CROSSDATA;
 static GAME_CROSSDATA cross_tbl_rl00[10] = {    /* the living room */
-    { 24, EVENT_ENDING_4 }, { 8, EVENT_ENDING_3 }, { 24, EVENT_ENDING_2 }, { 29, EVENT_FRONT_DOOR_OPEN }, { 22, EVENT_RADIO_NOISE_ONLY },
-    { 20, EVENT_LATTER_HALF }, { 15, EVENT_MZ_LAST_DEMO_OVER }, { 8, EVENT_FURNITURE_STRAIGHT }, { 1, EVENT_AFTER_PROLOGUE }, { 26, 0 }
+    { RL_MAP_LIVING_ENDING, EVENT_ENDING_4 }, { RL_MAP_LIVING_STRAIGHT, EVENT_ENDING_3 }, { RL_MAP_LIVING_ENDING, EVENT_ENDING_2 },
+    { RL_MAP_LIVING_DOOR_OPEN, EVENT_FRONT_DOOR_OPEN }, { RL_MAP_LIVING_NOISE, EVENT_RADIO_NOISE_ONLY }, { RL_MAP_LIVING_NIGHT, EVENT_LATTER_HALF },
+    { RL_MAP_LIVING_EVENING, EVENT_MZ_LAST_DEMO_OVER }, { RL_MAP_LIVING_STRAIGHT, EVENT_FURNITURE_STRAIGHT },
+    { RL_MAP_LIVING_DAYTIME, EVENT_AFTER_PROLOGUE }, { RL_MAP_LIVING_PROLOGUE, 0 }
 };
 static GAME_CROSSDATA cross_tbl_rl01[5] = {     /* the bedroom */
-    { 2, EVENT_ENDING_3 }, { 16, EVENT_LATTER_HALF }, { 9, EVENT_MZ_LAST_DEMO_OVER }, { 2, EVENT_AFTER_PROLOGUE }, { 30, 0 }
+    { RL_MAP_BEDROOM_DAYTIME, EVENT_ENDING_3 }, { RL_MAP_BEDROOM_NIGHT, EVENT_LATTER_HALF }, { RL_MAP_BEDROOM_EVENING, EVENT_MZ_LAST_DEMO_OVER },
+    { RL_MAP_BEDROOM_DAYTIME, EVENT_AFTER_PROLOGUE }, { RL_MAP_BEDROOM_PROLOGUE, 0 }
 };
 static GAME_CROSSDATA cross_tbl_rl02[7] = {     /* the bathroom */
-    { 27, EVENT_LATTER_HALF }, { 25, EVENT_BD_LAST_DEMO_OVER }, { 23, EVENT_MZ_LAST_DEMO_OVER }, { 21, EVENT_FR_LAST_DEMO_OVER },
-    { 17, EVENT_SB_LAST_DEMO_OVER }, { 10, EVENT_BATH_NOISE_OVER }, { 3, 0 }
+    { RL_MAP_BATHROOM_NIGHT, EVENT_LATTER_HALF }, { RL_MAP_BATHROOM_TO_HOME, EVENT_BD_LAST_DEMO_OVER },
+    { RL_MAP_BATHROOM_TO_BUILDING, EVENT_MZ_LAST_DEMO_OVER }, { RL_MAP_BATHROOM_TO_WATER, EVENT_FR_LAST_DEMO_OVER },
+    { RL_MAP_BATHROOM_TO_FOREST, EVENT_SB_LAST_DEMO_OVER }, { RL_MAP_BATHROOM_TO_SUBWAY, EVENT_BATH_NOISE_OVER }, { RL_MAP_BATHROOM, 0 }
 };
 static GAME_CROSSDATA cross_tbl_rl03[3] = {     /* the store room */
-    { 11, EVENT_CM21_DEMO_OVER }, { 4, EVENT_IE_FIRST_DEMO_OVER }, { 18, 0 }
+    { RL_MAP_STORE_ROOM_LAST, EVENT_CM21_DEMO_OVER }, { RL_MAP_STORE_ROOM_PLATES, EVENT_IE_FIRST_DEMO_OVER }, { RL_MAP_STORE_ROOM, 0 }
 };
-static GAME_CROSSDATA cross_tbl_rl04[2] = { { 12, EVENT_CM_FILM_OVER }, { 5, 0 } };
-static GAME_CROSSDATA cross_tbl_rl05[3] = { { 19, EVENT_LATTER_HALF }, { 13, EVENT_MZ_LAST_DEMO_OVER }, { 6, 0 } };
+static GAME_CROSSDATA cross_tbl_rl04[2] = {     /* the room behind the living room's wall */
+    { RL_MAP_HIDDEN_ROOM_EMPTY, EVENT_CM_FILM_OVER }, { RL_MAP_HIDDEN_ROOM, 0 }
+};
+static GAME_CROSSDATA cross_tbl_rl05[3] = {     /* Eileen's room, as the hole in the wall shows it */
+    { RL_MAP_EILEENS_NIGHT, EVENT_LATTER_HALF }, { RL_MAP_EILEENS_EVENING, EVENT_MZ_LAST_DEMO_OVER }, { RL_MAP_EILEENS_DAYTIME, 0 }
+};
 static GAME_CROSSDATA cross_tbl_rl06[2] = {     /* the hallway outside, as the peephole of the front door shows it */
-    { 14, EVENT_LATTER_HALF }, { 7, 0 }
+    { RL_MAP_HALLWAY_NIGHT, EVENT_LATTER_HALF }, { RL_MAP_HALLWAY, 0 }
 };
 
 /* Returns the files of the scene that runs, 0 if its stage has no maps. */
@@ -349,13 +357,13 @@ static int _tbl2scene(GAME_CROSSDATA *ctbl)
 static int _get_3ldk_scene(void)
 {
     switch (gamew.scene) {
-    case 1: return _tbl2scene(cross_tbl_rl00);
-    case 2: return _tbl2scene(cross_tbl_rl01);
-    case 3: return _tbl2scene(cross_tbl_rl02);
-    case 4: return _tbl2scene(cross_tbl_rl03);
-    case 5: return _tbl2scene(cross_tbl_rl04);
-    case 6: return _tbl2scene(cross_tbl_rl05);
-    case 7: return _tbl2scene(cross_tbl_rl06);
+    case SCENE_RL00_LIVING_ROOM: return _tbl2scene(cross_tbl_rl00);
+    case SCENE_RL01_BEDROOM: return _tbl2scene(cross_tbl_rl01);
+    case SCENE_RL02_BATHROOM: return _tbl2scene(cross_tbl_rl02);
+    case SCENE_RL03_STORE_ROOM: return _tbl2scene(cross_tbl_rl03);
+    case SCENE_RL04_HIDDEN_ROOM: return _tbl2scene(cross_tbl_rl04);
+    case SCENE_RL05_EILEENS_ROOM: return _tbl2scene(cross_tbl_rl05);
+    case SCENE_RL06_HALLWAY: return _tbl2scene(cross_tbl_rl06);
     }
     return 1;
 }
@@ -365,13 +373,13 @@ static int _get_3ldk_scene(void)
 int GameMapsetGet3ldkScene(int scene)
 {
     switch (scene) {
-    case 1: return _tbl2scene(cross_tbl_rl00);
-    case 2: return _tbl2scene(cross_tbl_rl01);
-    case 3: return _tbl2scene(cross_tbl_rl02);
-    case 4: return _tbl2scene(cross_tbl_rl03);
-    case 5: return _tbl2scene(cross_tbl_rl04);
-    case 6: return _tbl2scene(cross_tbl_rl05);
-    case 7: return _tbl2scene(cross_tbl_rl06);
+    case SCENE_RL00_LIVING_ROOM: return _tbl2scene(cross_tbl_rl00);
+    case SCENE_RL01_BEDROOM: return _tbl2scene(cross_tbl_rl01);
+    case SCENE_RL02_BATHROOM: return _tbl2scene(cross_tbl_rl02);
+    case SCENE_RL03_STORE_ROOM: return _tbl2scene(cross_tbl_rl03);
+    case SCENE_RL04_HIDDEN_ROOM: return _tbl2scene(cross_tbl_rl04);
+    case SCENE_RL05_EILEENS_ROOM: return _tbl2scene(cross_tbl_rl05);
+    case SCENE_RL06_HALLWAY: return _tbl2scene(cross_tbl_rl06);
     }
     return 1;
 }
@@ -387,8 +395,8 @@ int GameMapsetGetFileID(void)
         gamew.real_scene = _get_3ldk_scene();
         dat = &tbl[gamew.stage][gamew.real_scene - 1];
     } else if (gamew.stage == GAME_STAGE_TUNNEL) {
-        if (gamew.scene == 1 && !EVENT_FLAG_CHECK(EVENT_TUNNEL_PASSED)) {
-            gamew.real_scene = 12;
+        if (gamew.scene == SCENE_GT01_TO_SUBWAY && !EVENT_FLAG_CHECK(EVENT_TUNNEL_PASSED)) {
+            gamew.real_scene = GT_MAP_FIRST_TIME;
             dat = &tbl[gamew.stage][gamew.real_scene - 1];
         } else {
             gamew.real_scene = gamew.scene;

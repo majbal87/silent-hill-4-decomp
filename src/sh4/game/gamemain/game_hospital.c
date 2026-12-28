@@ -16,10 +16,10 @@ void GameHospitalStageSceneInit(void)
     }
     if (EVENT_FLAG_CHECK(EVENT_HS32_ROOMS_DEALT)) GameSceneLinkhs32DoorReplaceScene();        /* puts them into the table of doors */
 
-    if (gamew.scene == 4 && hs01_set_continue) {
+    if (gamew.scene == SCENE_HS04_LIFT && hs01_set_continue) {
         GameSetContinue();
         hs01_set_continue = 0;
     }
 
-    if (gamew.scene == 4 && EVENT_FLAG_CHECK(EVENT_WHEELS_GONE)) gamew.fog_effect_off = 1;
+    if (gamew.scene == SCENE_HS04_LIFT && EVENT_FLAG_CHECK(EVENT_WHEELS_GONE)) gamew.fog_effect_off = 1;
 }

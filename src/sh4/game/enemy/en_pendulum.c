@@ -14,7 +14,7 @@ void EnemyFeetConstruct(EnemyFeet *pef, EnemyFeetParameter *fparam)
     if (pef) {
         pef->fparam = fparam;
         pef->swing_mode = 1;
-        pef->reset = 2;
+        pef->reset = 2;                     /* the same as 1 */
         pef->mode = ENEMY_FEET_MODE_FIX;
         pef->scale = 1.0f;
     }
@@ -102,8 +102,8 @@ static int check_hit(float *pos, float *base_pos, float size, EnemyFeetMode mode
     sgVector3Sub(vec, pos, base_pos);
     sgVectorCopy(tpos, base_pos);
     switch (EnemyClCheckRepelWall(tpos, size, vec, m)) {
-    case EN_CL_RESULT_WALL:
-    case EN_CL_RESULT_CHARA:
+    case EN_CL_REPEL_WALL:
+    case EN_CL_REPEL_FLOOR:
         sgVectorCopy(pos, tpos);
         return 1;
     }

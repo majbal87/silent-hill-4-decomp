@@ -5,7 +5,7 @@
    can walk past it. Then it comes for him (APPROACH). No distance makes it lose him: it gives him up 20 seconds after it began to go for him or was
    last hurt (angry_timer; that he runs or touches it does not renew it), or when it runs against something, and does not notice him for 3 to 5
    seconds then. From far away it runs, and if he turns his back to it and his weapon is down it leaps at him (RUN_ATTACK). From near it walks up,
-   growls (THREATEN) and bites (WALK_ATTACK); dogs of EnemyObjType 1 hold on to his leg after that (HOLDING). From the normal level on it can also
+   growls (THREATEN) and bites (WALK_ATTACK); dogs of HYENA_TYPE_HOLD hold on to his leg after that (HOLDING). From the normal level on it can also
    leap back from him when he raises his weapon (BACKSTEP).
 
    EnemyHyenaHandle is called in every frame and runs one step (EnemyHyenaStep in en_hyena.h, EnemyHyenaControl...). A step does not change to the
@@ -49,6 +49,37 @@ enum { HYENA_BONE_ROOT = 0, HYENA_BONE_WAIST = 8, HYENA_BONE_CHEST = 9, HYENA_BO
 #define HYENA_BONE_IK_HAND_R    0x25
 
 #define HIT_TYPE_BITE           5                       /* for PlayerBattleHitByType: how Henry staggers (dam_tbl in player_battle_hit.c) */
+
+/* The sub steps (EnemyObjSubStep), named after the step they belong to (SIP_...: BLOOD_SIP). Each step begins with ENEMY_SUB_STEP_BEGIN, and most go
+   through the others in this order (EnemyObjNextSubStep) */
+#define WANDER_WALK             1
+#define WANDER_TURN             2
+#define WANDER_LAST_ROUND       3                       /* until the animation is over; then what wander_next says */
+#define LIE_DOWN_GO_DOWN        1
+#define LIE_DOWN_LIE            2
+#define LIE_DOWN_GET_UP         3
+#define SMELL_GO_ON             1
+#define SIP_WAIT                1                       /* BLOOD_SIP: there is no pool yet */
+#define SIP_START               2
+#define SIP_DRINK               3
+#define RUN_ATTACK_LEAP         1                       /* it cannot hurt anybody yet */
+#define RUN_ATTACK_HURT         2                       /* its nose hurts whom it touches */
+#define RUN_ATTACK_END          3                       /* until the animation is over */
+#define THREATEN_READY          1
+#define THREATEN_GROWL          2
+#define BACKSTEP_LEAP           1
+#define BACKSTEP_GROWL          2
+#define BACKSTEP_ATTACK_RUN     1
+#define WALK_ATTACK_BITE        1
+#define HOLDING_HOLD            1
+#define HOLDING_REST            2
+#define ESCAPE_RUN              1
+#define DAMAGE_FLINCH           1
+#define DOWN_FALL               1
+#define STRUGGLE_GO_ON          1
+#define RISE_GET_UP             1
+#define DEAD_LIE                1
+#define NT_STAND                1
 
 /* `time` frames, up to a quarter more or less */
 #define TIME_RANDOM(time) ((int)((sgMathRandF() * 0.51f - 0.25f) * (float)(time)) + (time))
@@ -233,7 +264,7 @@ void EnemyHyenaConstruct(sfObj *obj)
 
     EnemyControlEntry(obj);
     EnemyObjSetStep(obj, EN_HYENA_STEP_INIT);
-    EnemyObjSetSubStep(obj, 0);
+    EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
     if (etype == ENEMY_MANAGE_ENTRY_TYPE_ALREADY) {
         EnemyHyenaDataExtract(obj);
@@ -272,7 +303,7 @@ void EnemyHyenaConstruct(sfObj *obj)
     EnemyHyenaTongueInit(obj, ew->tongue, HYENA_TONGUE_NUM, init_rot);
     EnemyObjFlagSet(obj, ENEMY_FLAG_BLOOD_ENABLE);
 
-    switch (EnemyObjFirstStatus(obj) & 0xf) {
+    switch (EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) {
     case ENEMY_STATUS_DEAD:                 /* a dead dog that lies there from the beginning */
     case ENEMY_STATUS_EVENT_2:              /* the same, by the doors of the subway's toilets */
         EnemyObjSetStep(obj, EN_HYENA_STEP_DEAD_DEMO);
@@ -501,10 +532,10 @@ static void EnemyHyenaControlWander(sfObj *obj)
     ew = EnemyObjWork(obj);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->wander_lr = sgMathRandI() & 1;
         ew->wander_horming = 1;
-        /* 1 or 2, never 3 (sgMathRandI). In sub step 2 a 1 means two turns, for it turns again when wander_cnt becomes 0, and a 2 means one */
+        /* 1 or 2, never 3 (sgMathRandI). In WANDER_TURN a 1 means two turns, for it turns again when wander_cnt becomes 0, and a 2 means one */
         ew->wander_cnt = sgMathRandI() % 3 + 1;
         ew->rest_timer = TIME_RANDOM(sfSysEnvFPS() * 2);
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_WLK, 1.0f);
@@ -512,7 +543,7 @@ static void EnemyHyenaControlWander(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* walks straight on for about two seconds, then chooses how far to turn */
+    case WANDER_WALK:                       /* walks straight on for about two seconds, then chooses how far to turn */
         if (ew->rest_timer == 0) {
             float rot;
             float unit[4] = { RAD(45.0f), RAD(60.0f), RAD(75.0f), RAD(90.0f) };
@@ -545,14 +576,14 @@ static void EnemyHyenaControlWander(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* turns, a degree a frame, while it walks on */
+    case WANDER_TURN:                       /* turns, a degree a frame, while it walks on */
         if (EnemyHyenaTargetRadianHorming(obj, RAD(1.0f))) {
             int rnd;
 
             ew->wander_cnt--;
             if (ew->wander_cnt == 0) {
                 ew->rest_timer = TIME_RANDOM(sfSysEnvFPS() * 2);
-                EnemyObjSetSubStep(obj, 1);
+                EnemyObjSetSubStep(obj, WANDER_WALK);
                 break;
             }
 
@@ -570,13 +601,13 @@ static void EnemyHyenaControlWander(sfObj *obj)
                 ew->wander_next = HYENA_WANDER_STAND;
                 break;
             }
-            ew->wander_cnt = sgMathRandI() % 3 + 1;             /* no use: sub step 0 sets it again */
+            ew->wander_cnt = sgMathRandI() % 3 + 1;             /* no use: ENEMY_SUB_STEP_BEGIN sets it again */
             EnemyObjNextSubStep(obj);
         } else {
             break;
         }
         /* fall through */
-    case 3:                                 /* finishes the round of the animation */
+    case WANDER_LAST_ROUND:                 /* finishes the round of the animation */
         if (EnemyAnimeIsOver(obj)) {
             if (ew->wander_next == HYENA_WANDER_SMELL) {
                 smell_base_cnt = 2;
@@ -605,7 +636,7 @@ static void EnemyHyenaControlDescent(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         ew->pow = 0.0f;
         EnemyObjSetMode(obj, 1);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
@@ -651,7 +682,7 @@ static void EnemyHyenaControlApproach(sfObj *obj)
     target_rad = sgMathAngleRegulateF(CalcRadianXZ_V2V(ew->target_pos, epos) - ew->rot[1]);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         switch (ew->target) {
         case HYENA_TARGET_HENRY:
         case HYENA_TARGET_EILEEN:
@@ -809,20 +840,20 @@ static void EnemyHyenaControlLieDown(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->target_find = 0;
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY5, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* lies down */
+    case LIE_DOWN_GO_DOWN:                  /* lies down */
         if (EnemyAnimeIsEnd(obj)) {
             ew->play_anime_times = sgMathRandI() % 5 + 15;
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY4, 1.0f);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* lies. play_anime_times: rounds of 20 frames */
+    case LIE_DOWN_LIE:                      /* lies. play_anime_times: rounds of 20 frames */
         if (EnemyAnimeIsOver(obj)) {
             if (ew->target_find) {
                 ew->target_find = 0;
@@ -833,11 +864,11 @@ static void EnemyHyenaControlLieDown(sfObj *obj)
                 EnemyAnimeSetSpeed(obj, -1.0f);
                 EnemyObjNextSubStep(obj);
             } else {
-                EnemyObjSetSubStep(obj, 2);         /* it is 2 already */
+                EnemyObjSetSubStep(obj, LIE_DOWN_LIE);      /* it is that already */
             }
         }
         break;
-    case 3:
+    case LIE_DOWN_GET_UP:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_NT, 1.0f);
             EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_WANDER);
@@ -857,14 +888,14 @@ static int EnemyHyenaControlSmell(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->target_find = 0;
         ew->play_anime_times = smell_base_cnt + (sgMathRandI() & 1);
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY1, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case SMELL_GO_ON:
         if (EnemyAnimeIsOver(obj)) {
             if (ew->target_find) {
                 ew->target_find = 0;
@@ -880,7 +911,7 @@ static int EnemyHyenaControlSmell(sfObj *obj)
                 EnemyObjNextSubStep(obj);
                 return 1;
             }
-            EnemyObjSetSubStep(obj, 1);     /* it is 1 already */
+            EnemyObjSetSubStep(obj, SMELL_GO_ON);     /* it is that already */
         }
         break;
     }
@@ -917,29 +948,29 @@ static void EnemyHyenaControlBloodSip(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->target_find = 0;
         if (ew->blood_res.obj) {            /* it has come here for a pool */
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, SIP_START);
         } else {
             EnemyHyenaAnimeSet(obj, EN_HYENA_ANM_NT);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, SIP_WAIT);
         }
         break;
-    case 1:                                 /* a dog that begins with this step (ENEMY_STATUS_EVENT_1): waits for a pool to appear */
+    case SIP_WAIT:                          /* a dog that begins with this step (ENEMY_STATUS_EVENT_1): waits for a pool to appear */
         if (EnemySenseSmellOfBlood(&ew->blood_res, obj, METER(20.0f))) {
             ew->target = HYENA_TARGET_BLOOD;
             sgVectorCopy(ew->target_pos, ew->blood_res.pos);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, SIP_START);
         }
         break;
-    case 2:                                 /* begins to drink */
+    case SIP_START:                         /* begins to drink */
         ew->play_anime_times = sgMathRandI() % 2 + 3;
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY2, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 3:                                 /* drinks. flag[0]: the sound has begun; flag[1]: the first round is over */
+    case SIP_DRINK:                         /* drinks. flag[0]: the sound has begun; flag[1]: the first round is over */
         if (!ew->flag[0] && EnemyAnimeNowFrame(obj) > 8) {
             EnemyHyenaLoopSoundCall(obj, SE_HYENA_SIP);
             ew->flag[0] = 1;
@@ -1007,26 +1038,26 @@ static void EnemyHyenaControlRunAttack(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->run_attack_cnt++;
         EnemySoundCallTX(obj, SE_HYENA_BARK);
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_ATT1, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case RUN_ATTACK_LEAP:
         if (EnemyAnimeNowFrame(obj) >= 5) {
             /* BUG (original): EnemyParameterAttackPoint wants the number of the attack, 1 to 3, not EN_PARAM_... So here and in WALK_ATTACK it gives
                the value for the first attack. For the dogs all three are the same, so nothing comes of it */
             if (EnemyBattleAttackStart(obj, 0, BAK_HYENA_DASH,
                                        HYENA_DAMAGE(EnemyParameterAttackPoint(ENEMY_KIND_HYENA, EnemyObjType(obj), EN_PARAM_ATTACK_POINT)),
                                        EnemyParameterAttackPoint(ENEMY_KIND_HYENA, EnemyObjType(obj), EN_PARAM_ATTACK_POINT) * 3.0f,
-                                       SF_CLD_TYPE_SPHERE, 0)) {
+                                       SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
                 EnemyObjNextSubStep(obj);
             }
         }
         break;
-    case 2:
+    case RUN_ATTACK_HURT:
         if (EnemyAnimeNowFrame(obj) >= 5 && EnemyAnimeNowFrame(obj) <= 15) {
             if (EnemyHyenaAttackEnableCheckIE16(obj)) {
                 EnemyBattleAttackChangePos(obj, 0, sgBoneAbsTrans(EnemyObjGetCharaBone(obj, HYENA_BONE_NOSE)), 60.0f);
@@ -1041,7 +1072,7 @@ static void EnemyHyenaControlRunAttack(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
+    case RUN_ATTACK_END:
         if (EnemyAnimeIsEnd(obj)) {
             if (ew->flag[0]) {
                 ew->run_attack_cnt = 0;
@@ -1141,7 +1172,7 @@ static void EnemyHyenaControlThreaten(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         PlayerGetPos(ppos, PlayerGetCurrentType());
         sgVectorCopy(ew->ppos, ppos);
         ew->flag[0] = 1;
@@ -1149,7 +1180,7 @@ static void EnemyHyenaControlThreaten(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* gets ready. The speed 2 has no effect: see EnemyHyenaAnimeSetWithSpeed */
+    case THREATEN_READY:                    /* gets ready. The speed 2 has no effect: see EnemyHyenaAnimeSetWithSpeed */
         if (EnemyAnimeIsEnd(obj)) {
             ew->rest_timer = TIME_RANDOM(sfSysEnvFPS() * 7);
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY3, 1.0f);
@@ -1159,7 +1190,7 @@ static void EnemyHyenaControlThreaten(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* growls. Of the reasons below the last one that is true counts */
+    case THREATEN_GROWL:                    /* growls. Of the reasons below the last one that is true counts */
         if (ew->rest_timer <= sfSysEnvFPS() * 7 * 3 / 4) ew->flag[0] = 0;
         next = -1;
 
@@ -1219,25 +1250,25 @@ static void EnemyHyenaControlBackstep(sfObj *obj)
     target_rad = sgMathAngleRegulateF(CalcRadianXZ_V2V(ew->target_pos, epos) - ew->rot[1]);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_WLKB, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case BACKSTEP_LEAP:
         if (EnemyHyenaAnimeIsEndForwardFrame(obj, 4)) {
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_STY3, 1.0f);
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case BACKSTEP_GROWL:
         if (EnemyAnimeIsOver(obj)) {
             switch (gamew.level) {
-            case 0:
-            case 1:
+            case ACTION_LEVEL_BEGINNER:
+            case ACTION_LEVEL_EASY:
                 next = EN_HYENA_STEP_THREATEN;
                 break;
-            case 2:
+            case ACTION_LEVEL_NORMAL:
                 if (sgMathRandI() % 3 == 0 &&   /* in half of the cases, as below: sgMathRandI */
                     target_rad < RAD(24.0f) && target_rad > -RAD(24.0f)) {
                     next = EN_HYENA_STEP_BACKSTEP_ATTACK;
@@ -1245,7 +1276,7 @@ static void EnemyHyenaControlBackstep(sfObj *obj)
                     next = EN_HYENA_STEP_THREATEN;
                 }
                 break;
-            case 3:                         /* there is no level 4: GameSetGameLevel */
+            case ACTION_LEVEL_HARD:         /* ACTION_LEVEL_BEGINNER and ..._MANIA never come: GameSetGameLevel */
                 if (sgMathRandI() % 2 == 0 && target_rad < RAD(24.0f) && target_rad > -RAD(24.0f)) {
                     next = EN_HYENA_STEP_BACKSTEP_ATTACK;
                 } else {
@@ -1274,19 +1305,19 @@ static void EnemyHyenaControlBackstepAttack(sfObj *obj)
     dist = EnemyMeasureTargetDist(ew->target_pos, epos);
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_RUN, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case BACKSTEP_ATTACK_RUN:
         if (EnemyHyenaIsRun(obj) && dist <= METER(2.25f)) EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_RUN_ATTACK);
         break;
     }
 }
 
 /* Bites. It hits if from frame 3 to 10 of the animation its nose comes within 55 cm of one of his ankles. After that no dog bites for a while: 5.5
-   seconds at the easy level, 3.5 at the normal, 1 at the hard level, and 1.5 more after a dog of type 1. */
+   seconds at the easy level, 3.5 at the normal, 1 at the hard level, and 1.5 more after a dog of HYENA_TYPE_HOLD. */
 // PC 0x004905e0
 static void EnemyHyenaControlWalkAttack(sfObj *obj)
 {
@@ -1300,13 +1331,13 @@ static void EnemyHyenaControlWalkAttack(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemySoundCallTX(obj, SE_HYENA_BARK);
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_ATT2, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_BATTLE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WALK_ATTACK_BITE:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_NT, 1.0f);
             EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_APPROACH);
@@ -1323,20 +1354,21 @@ static void EnemyHyenaControlWalkAttack(sfObj *obj)
             }
 
             switch (gamew.level) {
-            case 0:
-            case 1:
+            case ACTION_LEVEL_BEGINNER:
+            case ACTION_LEVEL_EASY:
                 walk_attack_group_invalid_timer = 5.5f * sfSysEnvFPS();
                 break;
-            case 3:
+            case ACTION_LEVEL_HARD:
                 walk_attack_group_invalid_timer = 1.0f * sfSysEnvFPS();
                 break;
-            case 2:
+            case ACTION_LEVEL_NORMAL:
             default:
                 walk_attack_group_invalid_timer = 3.5f * sfSysEnvFPS();
                 break;
             }
 
-            if (EnemyObjType(obj) == 1) {   /* takes hold of the leg that is nearer to the line from its place through its nose, for two seconds */
+            /* takes hold of the leg that is nearer to the line from its place through its nose, for two seconds */
+            if (EnemyObjType(obj) == HYENA_TYPE_HOLD) {
                 walk_attack_group_invalid_timer += (int)(1.5f * sfSysEnvFPS());
                 EnemyObjGetCharaPos(obj, eline.start);
                 EnemyObjGetCharaBonePos(obj, HYENA_BONE_NOSE, eline.end);
@@ -1386,7 +1418,7 @@ static void EnemyHyenaControlHolding(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         /* stands so that it looks at that leg. 6 and 3: the bones above the ankles */
         EnemyObjGetCharaPos(obj, epos);
         if (ew->target_bodypart == HOLD_AT_FOOT_L) {
@@ -1416,7 +1448,7 @@ static void EnemyHyenaControlHolding(sfObj *obj)
         EnemyObjGetCharaBonePos(obj, HYENA_BONE_NOSE, nose);
         ew->holding_dist = EnemyMeasureTargetDist(ew->holding_pos, nose);
         /* fall through */
-    case 1: {                               /* holds. wk[0]: frames since he died */
+    case HOLDING_HOLD: {                    /* holds. wk[0]: frames since he died */
         char holding_end;
 
         if (player_ext_info[ew->target_player].status == PLAYER_STAT_DEAD) ew->wk[0].si++;
@@ -1444,7 +1476,7 @@ static void EnemyHyenaControlHolding(sfObj *obj)
         }
         break;
     }
-    case 2:
+    case HOLDING_REST:
         if (ew->rest_timer == 0) {
             EnemyHyenaSetInvalidWalkAttack(obj);
             EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_APPROACH);
@@ -1462,13 +1494,13 @@ static void EnemyHyenaControlEscape(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->play_anime_times = (sgMathRandI() & 1) + 3;
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_RUN, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ESCAPE_RUN:
         if (EnemyHyenaRunCornerCheck(obj, sfSysEnvFPS() / 8)) ew->flag[0] = 1;
         if (EnemyPlayerDistance(obj, ew->target_player) >= METER(5.0f)) ew->flag[0] = 1;
 
@@ -1504,11 +1536,11 @@ static void EnemyHyenaControlDamage(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case DAMAGE_FLINCH:
         if (EnemyAnimeIsEnd(obj)) {
             if (EnemyBattleHP(obj) == 0.0f) {
                 EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_DEAD);
@@ -1541,13 +1573,13 @@ static void EnemyHyenaControlDown(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyHyenaTongueBendlimitSetSoft(obj, ew->tongue, HYENA_TONGUE_NUM);        /* no effect: the limits are the same as the usual ones */
         EnemyObjSetMode(obj, 1);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case DOWN_FALL:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyObjSetMode(obj, 0);
             if (EnemyBattleHP(obj) <= 0.0f) {
@@ -1576,20 +1608,20 @@ static void EnemyHyenaControlStruggle(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (ew->bd_type == BDT_STUNGUN && !EnemyHyenaHPRateDownCheck(obj)) {
             ew->play_anime_times = 1;
         } else {
             ew->play_anime_times = sgMathRandI() % 3 + 2;               /* 2 or 3, never 4 */
             switch (gamew.level) {
-            case 0:
-            case 1:
+            case ACTION_LEVEL_BEGINNER:
+            case ACTION_LEVEL_EASY:
                 ew->play_anime_times += 5;
                 break;
-            case 3:
+            case ACTION_LEVEL_HARD:
                 ew->play_anime_times += 1;
                 break;
-            case 2:
+            case ACTION_LEVEL_NORMAL:
             default:
                 ew->play_anime_times += 3;
                 break;
@@ -1608,7 +1640,7 @@ static void EnemyHyenaControlStruggle(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case STRUGGLE_GO_ON:
         if (EnemyAnimeIsOver(obj)) {
             if (--ew->play_anime_times <= 0) {
                 if (EnemyBattleHP(obj) == 0.0f) {
@@ -1618,7 +1650,7 @@ static void EnemyHyenaControlStruggle(sfObj *obj)
                     EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_RISE);
                 }
             } else {
-                EnemyObjSetSubStep(obj, 1);         /* it is 1 already */
+                EnemyObjSetSubStep(obj, STRUGGLE_GO_ON);    /* it is that already */
             }
         }
         break;
@@ -1639,7 +1671,7 @@ static void EnemyHyenaControlRise(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (EnemyObjAnimeNum(obj) == EN_HYENA_ANM_ROTL) {
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_UPL, 1.0f);
         } else {
@@ -1648,7 +1680,7 @@ static void EnemyHyenaControlRise(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case RISE_GET_UP:
         if (EnemyAnimeIsEnd(obj)) {
             EnemyBattleAddEndurance(obj, EnemyBattleMaxEndurance(obj));
             EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_NT, 1.0f);
@@ -1740,7 +1772,7 @@ static void EnemyHyenaControlDead(sfObj *obj)
     }
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (ew->oiuti && ew->oiuti_timer < 0) {             /* never: the timer stops at 0 */
             EnemyObjNextSubStep(obj);
             break;
@@ -1751,7 +1783,7 @@ static void EnemyHyenaControlDead(sfObj *obj)
         }
         if (ew->stamp_dead) {
             EnemySoundCallFinishT(obj, SE_HYENA_DIE);
-            if (!ew->down_lr) {
+            if (ew->down_lr == HYENA_SIDE_LEFT) {
                 EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_DIEL, 1.0f);
             } else {
                 EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_DIER, 1.0f);
@@ -1772,7 +1804,7 @@ static void EnemyHyenaControlDead(sfObj *obj)
             ew->oiuti_timer = (sgMathRandI() % 6 + 5) * sfSysEnvFPS();
         }
         break;
-    case 1:
+    case DEAD_LIE:
         break;
     }
 }
@@ -1788,7 +1820,7 @@ static void EnemyHyenaControlDeadAdruptly(sfObj *obj)
 
     /* 45 and 60 are the last frames, but EnemyAnimeSetFrame goes round there and takes frame 0. It does not matter: both animations end as they
        begin */
-    if (!ew->down_lr) {
+    if (ew->down_lr == HYENA_SIDE_LEFT) {
         EnemyAnimeSetForce(obj, EN_HYENA_ANM_DIEL);
         EnemyAnimeSetFrame(obj, 45);
     } else {
@@ -1824,14 +1856,14 @@ static void EnemyHyenaControlNT(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->target_find = 0;
         ew->play_anime_times = (sgMathRandI() & 1) + 2;
         EnemyHyenaAnimeSetWithSpeed(obj, EN_HYENA_ANM_NT, 1.0f);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case NT_STAND:
         if (EnemyAnimeIsOver(obj)) {
             if (ew->target_find) {
                 ew->target_find = 0;
@@ -1839,7 +1871,7 @@ static void EnemyHyenaControlNT(sfObj *obj)
             } else if (--ew->play_anime_times <= 0) {
                 EnemyHyenaNextStepIssue(obj, EN_HYENA_STEP_WANDER);
             } else {
-                EnemyObjSetSubStep(obj, 1);         /* it is 1 already */
+                EnemyObjSetSubStep(obj, NT_STAND);          /* it is that already */
             }
         }
         break;
@@ -1911,7 +1943,7 @@ static int EnemyHyenaDamageEnableStamp(sfObj *obj)
    DAMAGE. While it falls, struggles or lies dying it goes on with that. A finishing attack takes all the health it has left (DEAD).
 
    It falls if its endurance is used up, and always from the revolver, the stun gun, the pick, and the strong attacks of spade and hatchet. Most
-   animations come in pairs, 1 for a fall to the left and 2 to the right; lr, 0 or 1, is added to choose between the two.
+   animations come in pairs, 1 for a fall to the left and 2 to the right; lr, HYENA_SIDE_LEFT (0) or ..._RIGHT (1), is added.
 
    BUG (original): lr is taken from the direction of the hit in the world, not as the dog sees it (set_damage_anime in en_twins.c turns the direction
    first; and there z means front or behind, not left or right). So on level ground the side to which a dog falls depends on how the scene lies, not
@@ -1968,9 +2000,9 @@ static void EnemyHyenaDamageAdditional(sfObj *obj)
     if (EnemyObjStep(obj) == EN_HYENA_STEP_DOWN) return;
 
     if (bd.dir[2] <= 0.0f) {
-        lr = 0;
+        lr = HYENA_SIDE_LEFT;
     } else {
-        lr = 1;
+        lr = HYENA_SIDE_RIGHT;
     }
 
     down = 0;
@@ -2007,9 +2039,9 @@ static void EnemyHyenaDamageAdditional(sfObj *obj)
                 CalcDirvectorUnitXZ_Radian(v1, ew->rot[1]);
                 sgVector3Cross(cross, v0, v1);
                 if (cross[1] >= 0.0f) {
-                    lr = 0;
+                    lr = HYENA_SIDE_LEFT;
                 } else {
-                    lr = 1;
+                    lr = HYENA_SIDE_RIGHT;
                 }
             }
         }
@@ -2377,14 +2409,14 @@ static void EnemyHyenaAnimeSet(sfObj *obj, EnemyHyenaAnime anime)
     switch (anime) {                        /* the side it lies on */
     case EN_HYENA_ANM_XXP1: case EN_HYENA_ANM_XXS1: case EN_HYENA_ANM_XXC: case EN_HYENA_ANM_XXG1: case EN_HYENA_ANM_ROTL:
     case EN_HYENA_ANM_DIEL:
-        ew->down_lr = 0;
+        ew->down_lr = HYENA_SIDE_LEFT;
         break;
     case EN_HYENA_ANM_XXP2: case EN_HYENA_ANM_XXP3: case EN_HYENA_ANM_XXP4: case EN_HYENA_ANM_XXS2: case EN_HYENA_ANM_XXG2:
     case EN_HYENA_ANM_XXG3: case EN_HYENA_ANM_ROTR: case EN_HYENA_ANM_DIER:
-        ew->down_lr = 1;
+        ew->down_lr = HYENA_SIDE_RIGHT;
         break;
     default:
-        ew->down_lr = 0;
+        ew->down_lr = HYENA_SIDE_LEFT;
         break;
     }
 
@@ -2997,7 +3029,7 @@ static EnemyHyenaTarget EnemyHyenaTargetSearch_sub(sfObj *obj, float *pos)
 
     player_find = -1;
     if (!EnemyHyenaIgnonePlayerCheck(obj)) {
-        pw = &playerw[0];
+        pw = &playerw[PLAYER_HENRY];
         player_dist[0] = SEARCH_FAR;
         if (pw->obj) {
             life_rate[0] = pw->life / pw->life_max;
@@ -3005,7 +3037,7 @@ static EnemyHyenaTarget EnemyHyenaTargetSearch_sub(sfObj *obj, float *pos)
                 player_dist[0] = METER(7.5f) * (1.0f - life_rate[0]);
                 player_find_dist_max = SEARCH_FAR;
                 if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) <= player_dist[0]) {
-                    if (player_dist[0] > player_find_dist_max) player_find = 0;
+                    if (player_dist[0] > player_find_dist_max) player_find = PLAYER_HENRY;
                 }
             }
         }
@@ -3123,9 +3155,9 @@ static void EnemyHyenaTargetSetPlayer(sfObj *obj, EnemyHyenaTarget trgtype)
     ew = EnemyObjWork(obj);
     ew->target_player = -1;
     if (trgtype == HYENA_TARGET_HENRY) {
-        ew->target_player = 0;
+        ew->target_player = PLAYER_HENRY;
     } else if (trgtype == HYENA_TARGET_EILEEN) {
-        ew->target_player = 1;
+        ew->target_player = 1;              /* Eileen */
     }
     EnemyHyenaTargetDummyPlayerInit(obj);
 }
@@ -3457,14 +3489,14 @@ static int EnemyHyenaInvalidWalkAttackCheck(sfObj *obj)
 static void EnemyHyenaSetInvalidWalkAttack(sfObj *obj)
 {
     switch (gamew.level) {
-    case 0:
-    case 1:
+    case ACTION_LEVEL_BEGINNER:
+    case ACTION_LEVEL_EASY:
         EnemyHyenaInvalidWalkAttackTimerset(obj, sfSysEnvFPS() * 6);
         break;
-    case 2:
+    case ACTION_LEVEL_NORMAL:
         EnemyHyenaInvalidWalkAttackTimerset(obj, sfSysEnvFPS() * 3);
         break;
-    case 3:
+    case ACTION_LEVEL_HARD:
         break;
     }
 }
@@ -3510,19 +3542,19 @@ static int EnemyHyenaWalkAttackGroupInvalidCheck(void)
     return walk_attack_group_invalid_timer != 0;
 }
 
-/* Returns 1 if the dogs leap back at this level: from the normal one (2) on. Only EnemyHyenaControlRise does not ask. */
+/* Returns 1 if the dogs leap back at this level: from the normal one on. Only EnemyHyenaControlRise does not ask. */
 // PC 0x0048d9a0
 static int EnemyHyenaBackStepGameLevel(void)
 {
     int ret;
 
     switch (gamew.level) {
-    case 0:
-    case 1:
+    case ACTION_LEVEL_BEGINNER:
+    case ACTION_LEVEL_EASY:
         ret = 0;
         break;
-    case 2:
-    case 3:
+    case ACTION_LEVEL_NORMAL:
+    case ACTION_LEVEL_HARD:
     default:
         ret = 1;
         break;

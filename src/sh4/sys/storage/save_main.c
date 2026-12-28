@@ -13,7 +13,10 @@
 
 /* Names of the steps, the messages and the modes are ours. A job (save, load, delete) takes three steps: start it, wait until it is done, and
    keep its message on the screen until three seconds have passed. The message after that ("Save completed.") stays for one second. */
-enum {                                          /* sfObj.step of the save screen; 0 to 6 prepare it */
+enum {                                          /* sfObj.step of the save screen. Before the list come steps that prepare it; 1, 4 and 5 do nothing */
+    SAVE_STEP_PICTURE = 0,                      /* loads the background picture */
+    SAVE_STEP_READ = 2,                         /* reads the system data: the list and the options. The next step waits until that is done */
+    SAVE_STEP_SHOW = 6,
     SAVE_STEP_LIST = 7,                         /* choosing a place in the list */
     SAVE_STEP_QUIT = 8,
     SAVE_STEP_ASK_LEAVE = 0xa,                  /* leave without saving? Asked only after the end of the game */
@@ -29,7 +32,10 @@ enum {                                          /* sfObj.step of the save screen
     SAVE_STEP_OVERWRITE_HOLD = 0x12d,
     SAVE_STEP_DELETE_HOLD = 0x12e
 };
-enum {                                          /* sfStepGet() of the load screen; 0 to 6 prepare it */
+enum {                                          /* sfStepGet() of the load screen. Before the list come steps that prepare it; 1, 4 and 5 do nothing */
+    LOAD_STEP_PICTURE = 0,                      /* loads the background picture */
+    LOAD_STEP_READ = 2,                         /* reads the system data, as in the save screen; the next step waits until that is done */
+    LOAD_STEP_CURSOR = 6,                       /* starts at the game chosen last */
     LOAD_STEP_LIST = 7,
     LOAD_STEP_LOAD = 0x64,
     LOAD_STEP_LEVEL = 0x6e,                     /* a finished game was chosen: the level of the new one */
@@ -44,15 +50,29 @@ enum {                                          /* sfStepGet() of the load scree
     LOAD_STEP_START_GAME = 0x3e6,
     LOAD_STEP_BACK = 0x3e7                      /* to the title */
 };
-enum {                                          /* sfStepGet() of McCheckStart; none of these is reached on the PC */
+enum {                                          /* sfStepGet() of McCheckStart; on the PC only CHECK_STEP_INIT is reached */
+    CHECK_STEP_INIT_NO_BUFFER = -1,             /* like the next one, but without AllocateCodedSaveData. Nothing sets this step */
+    CHECK_STEP_INIT = 0,
+    CHECK_STEP_FIND = 1,                        /* is there a save file, and room for one? */
+    CHECK_STEP_READ = 2,                        /* reads the options. The next step waits until that is done */
+    CHECK_STEP_READ_HOLD = 4,                   /* the message stays until three seconds have passed */
     CHECK_STEP_READ_FAILED = 0x28,
     CHECK_STEP_READ_DONE = 0x32,
     CHECK_STEP_ROOM = 0x3a,                     /* is there enough room to save? */
     CHECK_STEP_NO_ROOM = 0x3c,
     CHECK_STEP_END = 0x3de
 };
+/* Steps that only the PS2 version has. McSaveDraw and McLoadMain still ask for them here, but nothing sets them */
+#define MC_STEP_CARD_FIRST 0x46                 /* from here to MC_STEP_CARD_LAST: a memory card is read again, with a message in place of the list */
+#define MC_STEP_CARD_LAST  0x63
+#define SAVE_STEP_FORMAT_FAILED 0x72            /* a memory card could not be formatted */
 enum { MC_SAVE = 1, MC_LOAD = 2 };              /* which of the two screens it is */
 enum { SAVE_NOW_SAVING = 1, SAVE_NOW_DELETING = 2 };
+enum { ANSWER_YES = 0, ANSWER_NO = 1 };         /* yn_cur */
+enum { SAVE_PLACE_USED = 2, SAVE_PLACE_FREE = 3, SAVE_PLACE_NO_ROOM = 4 };       /* what FreeCheck returns */
+enum { SAVE_FOUND_GAME = 1, SAVE_FOUND_SYSTEM = 2 };     /* bits: what CheckMemoryCardExist returns */
+enum { SIDE_LEFT = 0, SIDE_RIGHT = 1 };         /* McDraw3LRT */
+enum { BAR_LARGE = 0, BAR_SMALL = 1 };          /* McDrawYN */
 
 /* the messages, from pack 0 (message_common_eu.bin) */
 enum {
@@ -98,8 +118,11 @@ char *tmp_save_filename = "sh4dv000.sav\0U";       /* MATCH: the game has this U
 
 /* the world Henry last came back from (HR3LDK_STAT_...), and what the list of saved games calls it: MES_PLACE + ret */
 LastVisitPlace lvp_list[19] = {
-    { 0, 0 }, { 1, 1 }, { 2, 8 }, { 3, 2 }, { 4, 10 }, { 5, 3 }, { 6, 12 }, { 7, 4 }, { 8, 14 }, { 9, 6 }, { 10, 5 }, { 11, 16 }, { 12, 17 },
-    { 13, 7 }, { 14, 9 }, { 15, 11 }, { 16, 13 }, { 17, 15 }, { -1, 0 },
+    { HR3LDK_STAT_NONE, 0 }, { HR3LDK_STAT_SUBWAY, 1 }, { HR3LDK_STAT_SUBWAY_LATER, 8 }, { HR3LDK_STAT_FOREST, 2 },
+    { HR3LDK_STAT_FOREST_LATER, 10 }, { HR3LDK_STAT_WATER, 3 }, { HR3LDK_STAT_WATER_LATER, 12 }, { HR3LDK_STAT_BUILDING, 4 },
+    { HR3LDK_STAT_BUILDING_LATER, 14 }, { HR3LDK_STAT_HOSPITAL, 6 }, { HR3LDK_STAT_HOME, 5 }, { HR3LDK_STAT_OLD_3LDK, 16 },
+    { HR3LDK_STAT_PAST_HOME, 17 }, { HR3LDK_STAT_UNDER_HOSPITAL, 7 }, { HR3LDK_STAT_UNDER_SUBWAY, 9 }, { HR3LDK_STAT_UNDER_FOREST, 11 },
+    { HR3LDK_STAT_UNDER_WATER, 13 }, { HR3LDK_STAT_UNDER_BUILDING, 15 }, { -1, 0 },
 };
 
 /* What the jobs of the PS2's memory card are called, in Shift-JIS: get data, format, unformat, save, load, big file, delete, end. Not used. */
@@ -113,14 +136,14 @@ static int check_needed = 1;
 /* ORDER: do not rename or move these variables, it would change where they lie in memory (docs/evidence.md) */
 static int save_dress;                      /* 1: Eileen wears the nurse's uniform */
 static int ana_x, ana_xo, ana_yo, ana_yr;   /* the left stick, see McAnalogMain */
-static int yn_cur;                          /* 0 yes, 1 no */
+static int yn_cur;                          /* ANSWER_... */
 static int save_timer;
 static int save_ending_sc;
 static int ana_yc, ana_yt;
 static int save_count_old;
 static int temp_gm_cur;                     /* the kind of game chosen for the new game, MC_GAME_... */
 static int save_continue;
-static int save_new_cos;
+static int save_new_cos;                    /* the costume chosen for Eileen: 0 her own clothes, 1 the nurse's uniform */
 static int save_cynthia_ava;
 static int save_end;
 static int ana_xt, ana_xc;
@@ -134,8 +157,8 @@ static int stat_disp;                       /* 1: details of the chosen game are
 static int save_hi_score;
 static int ana_y;
 static int mc_mode;                         /* MC_SAVE or MC_LOAD */
-static int save_new_level;
-static int save_draw;
+static int save_new_level;                  /* the level chosen for the new game, less 1: 0 is GAME_LEVEL_EASY */
+static int save_draw;                       /* 0: McSaveDraw draws nothing. Else the list it shows, plus 1; always 1 here, but the PS2 has two lists */
 static int save_count;
 static int save_ending;                     /* the endings seen, ENDING_... */
 static int temp_game_mode;                  /* how many of the two special kinds of game can be chosen */
@@ -149,6 +172,9 @@ static int save_now;                        /* SAVE_NOW_...: the chosen line of 
 static int draw_cursor;
 static int unused_13d1a1c_ck, unused_13d1a58_bi, unused_13d1a70, unused_13d1aa8_b;      /* fill gaps in memory; what the game has there is not known */
 static void unused_save_main(void) { unused_13d1a1c_ck = unused_13d1a58_bi = unused_13d1a70 = unused_13d1aa8_b = 0; }     /* keeps the compiler from dropping them */
+
+/* the arrow keys and the first four buttons (SF_PAD_... in sys_apps.h) */
+#define PAD_ANY (SF_PAD_UP | SF_PAD_DOWN | SF_PAD_LEFT | SF_PAD_RIGHT | SF_PAD_CANCEL | SF_PAD_ITEM | SF_PAD_DECIDE | SF_PAD_DEFAULT)
 
 /* a brightness that goes up and down, for whatever is chosen */
 #define PULSE(n, m) (u8)((save_timer & (n)) ? ((save_timer & ((n) - 1)) + (n)) * (m) : (2 * (n) - (save_timer & ((n) - 1))) * (m))
@@ -230,7 +256,7 @@ void McNewGame(void)
         save_dress_ava = 0;
         save_cynthia_ava = 0;
         save_hi_score = 0;
-        save_game_mode = 0;
+        save_game_mode = MC_GAME_NORMAL;
         save_1weapon = 0;
     }
 }
@@ -256,7 +282,7 @@ static void McAddEndingInfo(void)
     save_ending_no = ret;
     score = miscResult_calc();
     if (score > save_hi_score) save_hi_score = score;
-    if (save_game_mode == MC_GAME_ONE_WEAPON && GameGetGameLevel() == 3) save_1weapon = 1;      /* won on "Hard" */
+    if (save_game_mode == MC_GAME_ONE_WEAPON && GameGetGameLevel() == GAME_LEVEL_HARD) save_1weapon = 1;
     if (result_check_complete()) score = SCORE_COMPLETE;
     save_ending_sc = score;
 }
@@ -375,8 +401,8 @@ static void McAnalogMain(void)
 
 /* ---------------------------------------------------------------- is there room? */
 
-/* May a game be saved as file_no? Returns 2 if a game would be overwritten, 3 if the place is free, 4 if *blocks are missing on the disk.
-   The PC version assumes that 1024 blocks are free and needs 6 at most, so 4 never comes, and the step "no room" is never reached. */
+/* May a game be saved as file_no? Returns SAVE_PLACE_...; with SAVE_PLACE_NO_ROOM *blocks are missing on the disk.
+   The PC version assumes that 1024 blocks are free and needs 6 at most, so that never comes, and the step "no room" is never reached. */
 // PC 0x0056f940
 static int FreeCheck(int file_no, int *blocks)
 {
@@ -388,7 +414,7 @@ static int FreeCheck(int file_no, int *blocks)
     if (xbSaveHasDrive()) {
         made = saveMakeFile();
         used = saveIsUsed(file_no);
-        if (used && made) return 2;
+        if (used && made) return SAVE_PLACE_USED;
         else if (made) need = 2;
         else if (used) need = 4;
         else need = 6;
@@ -396,12 +422,13 @@ static int FreeCheck(int file_no, int *blocks)
         need = 6;
     }
     xbSaveGetBlocks(SAVE_DRIVE, &a, &b, &free);
-    if (need <= 1024) return 3;
+    if (need <= 1024) return SAVE_PLACE_FREE;
     *blocks = need - 1024;
-    return 4;
+    return SAVE_PLACE_NO_ROOM;
 }
 
-/* Returns two bits: 1 if a game is saved, 2 if there is a save file or an empty one could be made. *blocks: how many are missing on the disk.
+/* Returns two bits: SAVE_FOUND_GAME if a game is saved, SAVE_FOUND_SYSTEM if there is a save file or
+   an empty one could be made. *blocks: how many are missing on the disk.
    BUG (original): free never gets a value (xbSaveGetBlocks does nothing on the PC), so it is compared with whatever lies on the stack.
    Harmless, because McCheckStart, the only caller, stops before it gets here. */
 // PC 0x0056f9d0
@@ -418,13 +445,13 @@ static int CheckMemoryCardExist(int *blocks)
     if (made) {
         if (used) {
             *blocks = 0;
-            return 3;
+            return SAVE_FOUND_GAME | SAVE_FOUND_SYSTEM;
         }
         need = 2;
-        cnt = 2;
+        cnt = SAVE_FOUND_SYSTEM;
     } else if (used) {
         need = 4;
-        cnt = 1;
+        cnt = SAVE_FOUND_GAME;
     } else {
         need = 6;
         cnt = 0;
@@ -512,7 +539,7 @@ static int get_y30(int n) { return n * 15 + 75; }
 static int get_y24_l(int n) { return n * 12 + 314; }
 static int get_y24(int n) { return (n + 4) * 24 - 29; }
 
-/* The bar behind "Yes" (cur 0) or "No". mode 0: large, not used on the PC; 1: small. */
+/* The bar behind "Yes" (cur ANSWER_YES) or "No". BAR_LARGE is not used on the PC. */
 // PC 0x0056fa50
 static void McDrawYN(int cur, int mode)
 {
@@ -521,7 +548,7 @@ static void McDrawYN(int cur, int mode)
     u32 col = (0x80 << 24) | (c << 24);     /* BUG (original): black, and black that is added is invisible. The PS2 has c << 16, a pulsing blue */
     u64 alpha, prim;
 
-    if (mode == 0) {
+    if (mode == BAR_LARGE) {
         alpha = ALPHA_MIX;
         prim = PRIM_SPRITE;
         w = 100;
@@ -534,7 +561,7 @@ static void McDrawYN(int cur, int mode)
         h = 24;
         y = get_y24_l(6);
     }
-    if (cur == 0) x = 256 - w;
+    if (cur == ANSWER_YES) x = 256 - w;
     else x = 256;
     pcPrimClear();
     pcPrimRect(x, y, x + w, y + h, 1.0f, 1.0f, 1.0f, 1.0f, col, col);
@@ -549,7 +576,7 @@ static __inline void pcVertexSet(pcVertex *v, float x, float y, float z, u32 col
     v->col = col;
 }
 
-/* An arrow left (fn 0) or right (fn 1) of the level: there is another kind of game on that side. */
+/* An arrow on one side (fn: SIDE_...) of the level: there is another kind of game there. color: the kind chosen now, MC_GAME_... */
 // PC 0x0056fb80
 static void McDraw3LRT(int color, int fn)
 {
@@ -558,14 +585,14 @@ static void McDraw3LRT(int color, int fn)
     int x0, x1;
     int y = get_y24_l(3);
 
-    if (color == 0) col = 0x80600000;
-    else if (color == 1) col = 0x80000060;
+    if (color == MC_GAME_NORMAL) col = 0x80600000;
+    else if (color == MC_GAME_ONE_WEAPON) col = 0x80000060;
     else col = 0x80006000;
-    if (fn == 0) x0 = 176;
+    if (fn == SIDE_LEFT) x0 = 176;
     else x0 = 316;
     x1 = x0 + 20;
     pcPrimClear();
-    if (fn == 0) {
+    if (fn == SIDE_LEFT) {
         pcVertexSet(&v[0], x1, y, 1.0f, col);
         pcVertexSet(&v[1], x0, y + 12, 1.0f, col);
         pcVertexSet(&v[2], x1, y + 24, 1.0f, col);
@@ -583,10 +610,10 @@ static void McDraw3LRT(int color, int fn)
 static void McDraw3T(int color)
 {
     if (temp_game_mode) {
-        if (temp_gm_cur == MC_GAME_NORMAL) McDraw3LRT(color, 1);
-        else if (temp_gm_cur == MC_GAME_ALL_WEAPONS) McDraw3LRT(color, 1);
-        if (temp_gm_cur == MC_GAME_ONE_WEAPON) McDraw3LRT(color, 0);
-        else if (temp_gm_cur == MC_GAME_NORMAL && temp_game_mode == 2) McDraw3LRT(color, 0);
+        if (temp_gm_cur == MC_GAME_NORMAL) McDraw3LRT(color, SIDE_RIGHT);
+        else if (temp_gm_cur == MC_GAME_ALL_WEAPONS) McDraw3LRT(color, SIDE_RIGHT);
+        if (temp_gm_cur == MC_GAME_ONE_WEAPON) McDraw3LRT(color, SIDE_LEFT);
+        else if (temp_gm_cur == MC_GAME_NORMAL && temp_game_mode == 2) McDraw3LRT(color, SIDE_LEFT);
     }
 }
 
@@ -598,8 +625,8 @@ static void McDraw3(int cur, int color)
     u8 c = PULSE(32, 2);
     u32 col;
 
-    if (color == 0) col = 0x80000000 | (c << 16);
-    else if (color == 1) col = 0x80000000 | (u8)(c - 32);
+    if (color == MC_GAME_NORMAL) col = 0x80000000 | (c << 16);
+    else if (color == MC_GAME_ONE_WEAPON) col = 0x80000000 | (u8)(c - 32);
     else col = 0x80000000 | ((u8)(c - 32) << 8);
     y = get_y24_l(cur * 2 + 1);
     pcPrimClear();
@@ -806,12 +833,12 @@ static void yn_sub(sfObj *obj)
 {
     mouseShow();
     if (mouseWheelUp() || (sfPadGetTrigger(0) & SF_PAD_LEFT) || ana_xt == -1) {
-        if (yn_cur) sfSeSysCallEx(SE_SELECT);
-        yn_cur = 0;
+        if (yn_cur != ANSWER_YES) sfSeSysCallEx(SE_SELECT);
+        yn_cur = ANSWER_YES;
     }
     if (mouseWheelDown() || (sfPadGetTrigger(0) & SF_PAD_RIGHT) || ana_xt == 1) {
-        if (!yn_cur) sfSeSysCallEx(SE_SELECT);
-        yn_cur = 1;
+        if (yn_cur == ANSWER_YES) sfSeSysCallEx(SE_SELECT);
+        yn_cur = ANSWER_NO;
     }
     if (mouseMoved()) {
         int old = yn_cur;
@@ -827,15 +854,15 @@ static void yn_sub(sfObj *obj)
         if (cur != old) yn_cur = cur;
     }
     if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
-        if (!yn_cur) {
+        if (yn_cur == ANSWER_YES) {
             sfSeSysCallEx(SE_SELECT);
-            yn_cur = 1;
+            yn_cur = ANSWER_NO;
         } else {
             sfSeSysCallEx(SE_CANCEL);
             obj->step = SAVE_STEP_LIST;
         }
     } else if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER)) {
-        if (!yn_cur) {
+        if (yn_cur == ANSWER_YES) {
             sfSeSysCallEx(SE_DECISION);
             obj->step++;
         } else {
@@ -872,26 +899,26 @@ static void McSaveMain(sfObj *obj)
     save_now = 0;
 
     switch (obj->step) {
-    case 0:                                 /* loads the background picture */
+    case SAVE_STEP_PICTURE:
         if (!sfFileLoad(SAVE_BG_FILE)) obj->step++;
         break;
-    case 1:                                 /* nothing, like 4 and 5 */
+    case SAVE_STEP_PICTURE + 1:
         obj->step++;
         break;
-    case 2:                                 /* starts reading the system data: the list and the options */
-        sfMcCheckCommon(0, 0);
+    case SAVE_STEP_READ:
+        sfMcCheckCommon(0, MC_JOB_START);
         obj->step++;
         break;
-    case 3:                                 /* waits until that is done */
-        if (sfMcCheckCommon(0, 1) != 1) obj->step++;
+    case SAVE_STEP_READ + 1:
+        if (sfMcCheckCommon(0, MC_JOB_GO_ON) != MC_JOB_BUSY) obj->step++;
         break;
-    case 4:
+    case SAVE_STEP_READ + 2:
         obj->step++;
         break;
-    case 5:
+    case SAVE_STEP_READ + 3:
         obj->step++;
         break;
-    case 6:                                 /* shows the screen */
+    case SAVE_STEP_SHOW:
         save_draw = 1;
         obj->step++;
         break;
@@ -900,18 +927,18 @@ static void McSaveMain(sfObj *obj)
         selected = FileSelectSub(0, MC_SAVE);
         if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER)) {
             switch (FreeCheck(selected, &lack_num)) {
-            case 4:                         /* no room */
+            case SAVE_PLACE_NO_ROOM:
                 sfSeSysCallEx(SE_DECISION);
-                yn_cur = 1;
+                yn_cur = ANSWER_NO;
                 obj->step = SAVE_STEP_NO_ROOM;
                 break;
-            case 3:                         /* a free place */
+            case SAVE_PLACE_FREE:
                 sfSeSysCallEx(SE_DECISION);
                 obj->step = SAVE_STEP_CREATE;
                 break;
-            case 2:                         /* a game is there already */
+            case SAVE_PLACE_USED:
                 sfSeSysCallEx(SE_DECISION);
-                yn_cur = 1;
+                yn_cur = ANSWER_NO;
                 obj->step = SAVE_STEP_OVERWRITE;
                 break;
             }
@@ -925,7 +952,7 @@ static void McSaveMain(sfObj *obj)
             if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
                 sfSeSysCallEx(SE_CANCEL);
                 if (!save_true) {
-                    yn_cur = 1;
+                    yn_cur = ANSWER_NO;
                     obj->step = SAVE_STEP_ASK_LEAVE;
                 } else {
                     obj->step++;
@@ -939,7 +966,7 @@ static void McSaveMain(sfObj *obj)
             if (saveIsUsed(selected)) {
                 cptr = GetCommonSaveDataAddress(0);
                 if (cptr->list[selected].ver.xx) {
-                    yn_cur = 1;
+                    yn_cur = ANSWER_NO;
                     sfSeSysCallEx(SE_DECISION);
                     obj->step = SAVE_STEP_DELETE;
                 } else {
@@ -993,15 +1020,15 @@ static void McSaveMain(sfObj *obj)
             EventEpilogueSetCostumeChange();
             EventEpilogueSetCynthiaCostumeChange();
         }
-        sfMcSaveCreate(0, 0, selected);
+        sfMcSaveCreate(0, MC_JOB_START, selected);
         timerStart();
         obj->step++;
         break;
     case SAVE_STEP_CREATE + 2:
         save_now = SAVE_NOW_SAVING;
         MessagePutAlign(MES_PACK_COMMON, MES_SAVING, 256, get_y24_l(0), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcSaveCreate(0, 1, selected);
-        if (ret != 1) {
+        ret = sfMcSaveCreate(0, MC_JOB_GO_ON, selected);
+        if (ret != MC_JOB_BUSY) {
             mc_res = ret;
             obj->step = SAVE_STEP_CREATE_HOLD;
         }
@@ -1039,15 +1066,15 @@ static void McSaveMain(sfObj *obj)
             EventEpilogueSetCostumeChange();
             EventEpilogueSetCynthiaCostumeChange();
         }
-        sfMcSaveOverwrite(0, 0, selected);
+        sfMcSaveOverwrite(0, MC_JOB_START, selected);
         timerStart();
         obj->step++;
         break;
     case SAVE_STEP_OVERWRITE + 3:
         save_now = SAVE_NOW_SAVING;
         MessagePutAlign(MES_PACK_COMMON, MES_SAVING, 256, get_y24_l(0), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcSaveOverwrite(0, 1, selected);
-        if (ret != 1) {
+        ret = sfMcSaveOverwrite(0, MC_JOB_GO_ON, selected);
+        if (ret != MC_JOB_BUSY) {
             mc_res = ret;
             obj->step = SAVE_STEP_OVERWRITE_HOLD;
         }
@@ -1086,7 +1113,7 @@ static void McSaveMain(sfObj *obj)
         break;
     case SAVE_STEP_SAVE_FAILED:
         MessagePutAlign(MES_PACK_COMMON, MES_SAVE_FAILED, 256, get_y24_l(3), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        if (sfPadGetTrigger(0) & 0xff) obj->step = SAVE_STEP_LIST;
+        if (sfPadGetTrigger(0) & PAD_ANY) obj->step = SAVE_STEP_LIST;
         break;
 
     case SAVE_STEP_DELETE:
@@ -1095,15 +1122,15 @@ static void McSaveMain(sfObj *obj)
         break;
     case SAVE_STEP_DELETE + 1:
         save_now = SAVE_NOW_DELETING;
-        sfMcDel(0, 0, selected);
+        sfMcDel(0, MC_JOB_START, selected);
         timerStart();
         obj->step++;
         break;
     case SAVE_STEP_DELETE + 2:
         save_now = SAVE_NOW_DELETING;
         MessagePutAlign(MES_PACK_COMMON, MES_DELETING, 256, get_y24_l(0), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcDel(0, 1, selected);
-        if (ret != 1) {
+        ret = sfMcDel(0, MC_JOB_GO_ON, selected);
+        if (ret != MC_JOB_BUSY) {
             mc_res = ret;
             obj->step = SAVE_STEP_DELETE_HOLD;
         }
@@ -1133,7 +1160,7 @@ static void McSaveMain(sfObj *obj)
         break;
     case SAVE_STEP_DELETE_FAILED:
         MessagePutAlign(MES_PACK_COMMON, MES_DELETE_FAILED, 256, get_y24_l(3), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        if (sfPadGetTrigger(0) & 0xff) obj->step = SAVE_STEP_LIST;
+        if (sfPadGetTrigger(0) & PAD_ANY) obj->step = SAVE_STEP_LIST;
         break;
     }
 
@@ -1150,7 +1177,7 @@ void McSaveSet(void)
     sfObjConstruct(optr, McSaveMain);
     AllocateCodedSaveData();
     GameObjConstruct(optr, GAME_OBJ_TYPE_EFFECT);
-    sfObjSetThread(optr, 64);
+    sfObjSetThread(optr, GAME_THREAD_ALWAYS);
     save_mode = 0;
     save_true = 1;
     save_end = 0;
@@ -1184,16 +1211,16 @@ static void disp_yn_24(int cur)
 {
     unsigned int col = get_disp_col();
 
-    if (cur == 0) sfMessageSetColorDirect(col);
+    if (cur == ANSWER_YES) sfMessageSetColorDirect(col);
     MessagePutAlign(MES_PACK_COMMON, MES_YES, 216, get_y24_l(6), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
     sfMessageSetColor(SF_MES_COLOR_WHITE);
-    if (cur != 0) sfMessageSetColorDirect(col);
+    if (cur != ANSWER_YES) sfMessageSetColorDirect(col);
     MessagePutAlign(MES_PACK_COMMON, MES_NO, 296, get_y24_l(6), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
     sfMessageSetColor(SF_MES_COLOR_WHITE);
-    McDrawYN(cur, 1);
+    McDrawYN(cur, BAR_SMALL);
 }
 
-/* Draws the save screen. depth: how far it is faded out, 0 to 0x80. */
+/* Draws the save screen. depth: how far it is faded out, 0 to FADE_MAX. */
 // PC 0x00570830
 void McSaveDraw(int depth)
 {
@@ -1201,9 +1228,9 @@ void McSaveDraw(int depth)
 
     fade_depth = depth;
     if (save_draw && save_step >= SAVE_STEP_LIST) {
-        /* lower: the list is shown. Steps 0x46 to 0x63 and 0x72 exist only on the PS2 */
-        lower = save_step < 0x46 || save_step > 0x63;
-        if (save_step == 0x72) lower = 0;
+        /* lower: the list is shown */
+        lower = save_step < MC_STEP_CARD_FIRST || save_step > MC_STEP_CARD_LAST;
+        if (save_step == SAVE_STEP_FORMAT_FAILED) lower = 0;
         if (save_step == SAVE_STEP_SAVE_FAILED) lower = 0;
         if (save_step == SAVE_STEP_DELETE_FAILED) lower = 0;
         McSetAlpha(0x80);
@@ -1229,7 +1256,7 @@ static void McSaveLevelInit(void)
 {
     CommonSaveData *cptr = GetCommonSaveDataAddress(0);
 
-    temp_gm_cur = 0;
+    temp_gm_cur = MC_GAME_NORMAL;
     temp_game_mode = 0;
     if (cptr->list[last_selected].hi_score >= 100) {
         temp_game_mode = 1;
@@ -1305,27 +1332,27 @@ void McLoadMain(void)
     save_now = 0;
 
     switch (sfStepGet()) {
-    case 0:                                 /* loads the background picture */
-        fade_depth = 0x80;
+    case LOAD_STEP_PICTURE:
+        fade_depth = FADE_MAX;
         if (!sfFileLoad(SAVE_BG_FILE)) {
             AllocateCodedSaveData();
             sfStepUp();
         }
         break;
-    case 1:                                 /* nothing, like 4 and 5 */
+    case LOAD_STEP_PICTURE + 1:
         sfStepUp();
         break;
-    case 2:                                 /* when the picture is there, starts reading the system data: the list and the options */
+    case LOAD_STEP_READ:                    /* as soon as the picture is there */
         if (sfFileWait(1) == 1) {
-            sfMcCheckCommon(0, 0);
+            sfMcCheckCommon(0, MC_JOB_START);
             sfStepUp();
         }
         break;
-    case 3:                                 /* waits until that is done */
-        ret = sfMcCheckCommon(0, 1);
-        if (ret != 1) {
+    case LOAD_STEP_READ + 1:
+        ret = sfMcCheckCommon(0, MC_JOB_GO_ON);
+        if (ret != MC_JOB_BUSY) {
             no_data = 0;
-            if (ret == -2) {
+            if (ret == MC_JOB_FAILED) {
                 sfStepUp();
                 no_data = 1;
             } else {
@@ -1333,13 +1360,13 @@ void McLoadMain(void)
             }
         }
         break;
-    case 4:
+    case LOAD_STEP_READ + 2:
         sfStepUp();
         break;
-    case 5:
+    case LOAD_STEP_READ + 3:
         sfStepUp();
         break;
-    case 6:                                 /* starts at the game chosen last */
+    case LOAD_STEP_CURSOR:
         selected = FileSelectSub_s(0);
         sfStepUp();
         break;
@@ -1368,7 +1395,7 @@ void McLoadMain(void)
         last_selected = selected;
         game_mode_selected = 0;
         if (McIsNewHorror()) {
-            save_new_level = 1;
+            save_new_level = GAME_LEVEL_NORMAL - 1;
             McSetEileenDress(0);
             save_new_cos = 0;
             McSaveLevelInit();
@@ -1379,13 +1406,13 @@ void McLoadMain(void)
         break;
     case LOAD_STEP_LOAD + 1:
         timerStart();
-        sfMcLoad(0, 0, selected);
+        sfMcLoad(0, MC_JOB_START, selected);
         sfStepUp();
         break;
     case LOAD_STEP_LOAD + 2:
         MessagePutAlign(MES_PACK_COMMON, MES_LOADING, 256, get_y24_l(0), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcLoad(0, 1, selected);
-        if (ret != 1) {
+        ret = sfMcLoad(0, MC_JOB_GO_ON, selected);
+        if (ret != MC_JOB_BUSY) {
             load_ret = ret;
             sfStepSet(LOAD_STEP_LOAD_HOLD);
         }
@@ -1435,7 +1462,7 @@ void McLoadMain(void)
         }
 
         /* the three levels; the chosen one is bright and pulses */
-        if (save_new_level != 0) {
+        if (save_new_level != GAME_LEVEL_EASY - 1) {
             McSetAlpha(0x40);
             sfMessageSetColor(SF_MES_COLOR_WHITE);
             if (temp_gm_cur) set_temp_color();
@@ -1443,8 +1470,8 @@ void McLoadMain(void)
             McSetAlpha(0x80);
             sfMessageSetColorDirect(get_disp_col());
         }
-        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + 1, 256, get_y24_l(1), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        if (save_new_level != 1) {
+        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + GAME_LEVEL_EASY, 256, get_y24_l(1), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
+        if (save_new_level != GAME_LEVEL_NORMAL - 1) {
             McSetAlpha(0x40);
             sfMessageSetColor(SF_MES_COLOR_WHITE);
             if (temp_gm_cur) set_temp_color();
@@ -1452,8 +1479,8 @@ void McLoadMain(void)
             McSetAlpha(0x80);
             sfMessageSetColorDirect(get_disp_col());
         }
-        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + 2, 256, get_y24_l(3), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        if (save_new_level != 2) {
+        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + GAME_LEVEL_NORMAL, 256, get_y24_l(3), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
+        if (save_new_level != GAME_LEVEL_HARD - 1) {
             McSetAlpha(0x40);
             sfMessageSetColor(SF_MES_COLOR_WHITE);
             if (temp_gm_cur) set_temp_color();
@@ -1461,7 +1488,7 @@ void McLoadMain(void)
             McSetAlpha(0x80);
             sfMessageSetColorDirect(get_disp_col());
         }
-        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + 3, 256, get_y24_l(5), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
+        MessagePutAlign(MES_PACK_COMMON, MES_LEVEL + GAME_LEVEL_HARD, 256, get_y24_l(5), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
         McSetAlpha(0x80);
         sfMessageSetColor(SF_MES_COLOR_WHITE);
 
@@ -1543,23 +1570,23 @@ void McLoadMain(void)
     case LOAD_STEP_DELETE:
         MessagePutAlign(MES_PACK_COMMON, MES_ASK_DELETE, 256, get_y24_l(1), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
         if (mouseWheelUp() || (sfPadGetTrigger(0) & SF_PAD_LEFT) || ana_xt == -1) {
-            if (yn_cur) sfSeSysCallEx(SE_SELECT);
-            yn_cur = 0;
+            if (yn_cur != ANSWER_YES) sfSeSysCallEx(SE_SELECT);
+            yn_cur = ANSWER_YES;
         }
         if (mouseWheelDown() || (sfPadGetTrigger(0) & SF_PAD_RIGHT) || ana_xt == 1) {
-            if (!yn_cur) sfSeSysCallEx(SE_SELECT);
-            yn_cur = 1;
+            if (yn_cur == ANSWER_YES) sfSeSysCallEx(SE_SELECT);
+            yn_cur = ANSWER_NO;
         }
         if (mouseRightPressed() || GamePadChkTrg(0, KEY_CANCEL)) {
-            if (!yn_cur) {
+            if (yn_cur == ANSWER_YES) {
                 sfSeSysCallEx(SE_SELECT);
-                yn_cur = 1;
+                yn_cur = ANSWER_NO;
             } else {
                 sfSeSysCallEx(SE_CANCEL);
                 sfStepSet(LOAD_STEP_LIST);
             }
         } else if (mouseLeftPressed() || GamePadChkTrg(0, PC_KEY_ENTER)) {
-            if (!yn_cur) {
+            if (yn_cur == ANSWER_YES) {
                 sfSeSysCallEx(SE_DECISION);
                 sfStepUp();
             } else {
@@ -1570,15 +1597,15 @@ void McLoadMain(void)
         break;
     case LOAD_STEP_DELETE + 1:
         save_now = SAVE_NOW_DELETING;
-        sfMcDel(0, 0, selected);
+        sfMcDel(0, MC_JOB_START, selected);
         timerStart();
         sfStepUp();
         break;
     case LOAD_STEP_DELETE + 2:
         save_now = SAVE_NOW_DELETING;
         MessagePutAlign(MES_PACK_COMMON, MES_DELETING, 256, get_y24_l(0), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcDel(0, 1, selected);
-        if (ret != 1) {
+        ret = sfMcDel(0, MC_JOB_GO_ON, selected);
+        if (ret != MC_JOB_BUSY) {
             sfStepSet(LOAD_STEP_DELETE_HOLD);
             load_ret = ret;
         }
@@ -1613,7 +1640,7 @@ void McLoadMain(void)
         break;
     case LOAD_STEP_DELETE_FAILED:
         MessagePutAlign(MES_PACK_COMMON, MES_DELETE_FAILED, 256, get_y24_l(3), SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        if (sfPadGetTrigger(0) & 0xff) sfStepSet(LOAD_STEP_LIST);
+        if (sfPadGetTrigger(0) & PAD_ANY) sfStepSet(LOAD_STEP_LIST);
         break;
     case LOAD_STEP_DELETE_HOLD:
         save_now = SAVE_NOW_DELETING;
@@ -1630,15 +1657,15 @@ void McLoadMain(void)
         break;
 
     case LOAD_STEP_START_GAME:              /* The PS2 version fades out first; here the game starts at once.
-                                               So fade_depth is still below 0x80, and McSetContinueExist is not reached */
+                                               So fade_depth is still below FADE_MAX, and McSetContinueExist is not reached */
         fade_depth += 8;
-        if (fade_depth >= 0x80) McSetContinueExist(!McIsNewHorror());
+        if (fade_depth >= FADE_MAX) McSetContinueExist(!McIsNewHorror());
         gameRestartMemory();
         GameInit();
         sfStepInit();
-        sfStepSetLevel(0, 6);
-        sfStepSetLevel(1, 2);
-        sfStepSetLevel(2, 1);
+        sfStepSetLevel(0, STEP_GAME);
+        sfStepSetLevel(1, STEP_GAME_PLAY);
+        sfStepSetLevel(2, 1);               /* GAME_FUNC_PLAY in game.c */
         sfStepSetLevel(3, 0);
         sfStepPush();
         gamew.load_stage_start = LOAD_START_SAVED;
@@ -1648,25 +1675,25 @@ void McLoadMain(void)
         break;
     case LOAD_STEP_BACK + 1:
         fade_depth += 8;
-        if (fade_depth >= 0x80) flag = 2;
+        if (fade_depth >= FADE_MAX) flag = 2;
         break;
     }
 
     if (sfStepGet() == LOAD_STEP_LIST || sfStepGet() == LOAD_STEP_BACK || sfStepGet() == LOAD_STEP_BACK + 1) stat_disp = 1;
     else stat_disp = 0;
-    if (sfStepGet() > 2) {
+    if (sfStepGet() > LOAD_STEP_READ) {
         McDrawBg();
         if (sfStepGet() == LOAD_STEP_DELETE) disp_yn_24(yn_cur);
         if (sfStepGet() == LOAD_STEP_LEVEL) {
             McDraw3(save_new_level, temp_gm_cur);
             McDraw3T(temp_gm_cur);
         }
-        if (sfStepGet() == LOAD_STEP_DRESS) McDraw3(save_new_cos + 1, 0);
+        if (sfStepGet() == LOAD_STEP_DRESS) McDraw3(save_new_cos + 1, MC_GAME_NORMAL);
     }
 
     /* lower: the list is shown; see McSaveDraw */
     McSetAlpha(0x80);
-    lower = sfStepGet() < 0x46 || sfStepGet() > 0x63;
+    lower = sfStepGet() < MC_STEP_CARD_FIRST || sfStepGet() > MC_STEP_CARD_LAST;
     if (sfStepGet() == LOAD_STEP_FAILED) lower = 0;
     if (sfStepGet() >= LOAD_STEP_LIST) {
         print_load_stat2(0, selected, MC_LOAD, lower);
@@ -1709,7 +1736,7 @@ void McCheckStart(void)
     if (sfStepGet()) McAnalogMain();
     save_timer++;
     switch (sfStepGet()) {
-    case -1:
+    case CHECK_STEP_INIT_NO_BUFFER:
         sfNMcDebugClusterCheck();
         sfFilterAutoFadeSetCurrent(0);
         save_draw = 0;
@@ -1722,7 +1749,7 @@ void McCheckStart(void)
         sfStepUp();
         sfStepUp();
         break;
-    case 0:                                 /* the only step that ever runs on the PC */
+    case CHECK_STEP_INIT:
         AllocateCodedSaveData();
         sfNMcDebugClusterCheck();
         sfFilterAutoFadeSetCurrent(0);
@@ -1735,22 +1762,22 @@ void McCheckStart(void)
         Make1stCommonSaveData(0);
         sfStepUp();
         break;
-    case 1:                                 /* is there a save file, and room for one? */
+    case CHECK_STEP_FIND:
         check_found = CheckMemoryCardExist(&short_count);
-        if (check_found & 2) sfStepUp();
+        if (check_found & SAVE_FOUND_SYSTEM) sfStepUp();
         else if (short_count > 0) sfStepSet(CHECK_STEP_NO_ROOM);
         else sfStepSet(CHECK_STEP_END);
         break;
-    case 2:                                 /* starts reading the options */
-        sfMcCheckCommon(0, 0);
+    case CHECK_STEP_READ:
+        sfMcCheckCommon(0, MC_JOB_START);
         timerStart();
         sfStepUp();
         break;
-    case 3:                                 /* waits until that is done */
+    case CHECK_STEP_READ + 1:
         MessagePutAlign(MES_PACK_COMMON, MES_LOADING_OPTIONS, 256, 165, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        ret = sfMcCheckCommon(0, 1);
-        if (ret != 1) {
-            if (ret == 0) {
+        ret = sfMcCheckCommon(0, MC_JOB_GO_ON);
+        if (ret != MC_JOB_BUSY) {
+            if (ret == MC_JOB_DONE) {
                 cptr = GetCommonSaveDataAddress(0);
                 miscOptionWorkLoad((MiscOption *)cptr->option);
                 miscOptionSettingsToSystem();
@@ -1760,7 +1787,7 @@ void McCheckStart(void)
             sfStepUp();
         }
         break;
-    case 4:                                 /* keeps the message up for three seconds */
+    case CHECK_STEP_READ_HOLD:
         MessagePutAlign(MES_PACK_COMMON, MES_LOADING_OPTIONS, 256, 165, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
         timerGet(&time);
         if (time > 3.0f) {
@@ -1783,7 +1810,7 @@ void McCheckStart(void)
         if (time > 1.0f) sfStepSet(CHECK_STEP_ROOM);
         break;
     case CHECK_STEP_ROOM:
-        if (check_found == 2 && short_count > 0) sfStepSet(CHECK_STEP_NO_ROOM);
+        if (check_found == SAVE_FOUND_SYSTEM && short_count > 0) sfStepSet(CHECK_STEP_NO_ROOM);
         else sfStepSet(CHECK_STEP_END);
         break;
     case CHECK_STEP_NO_ROOM:

@@ -9,6 +9,17 @@
 #define SE_MUSH_BURST 0xeb2e
 #define SE_MUSH_LOOP  0xef17
 
+/* sub steps, after ENEMY_SUB_STEP_BEGIN: of GROW and STAND, */
+#define GROW_GOES_ON  1
+#define STAND_GOES_ON 1
+/* DEAD, */
+#define DEAD_SINK     1                                 /* spurts and sinks to the ground */
+#define DEAD_FADE     2
+#define DEAD_GONE     3                                 /* for 1 to 4 minutes; then WAIT */
+/* WAIT and EVENT_WAIT */
+#define WAIT_TIME     1
+#define EVENT_WAIT_FLAG 1                               /* until EVENT_MUSH_GROW is on, and then up to 3 seconds more */
+
 static const int mush_skeleton[7] = { 0, 1, 2, 3, 4, 5, 6 };        /* the bones of the points in EnemyMushWork.pos; only the first four are moved */
 /* ORDER: nothing uses it, but it stands here in the game's data */
 sgVec4 bone_control_pos = { 0.0f, -30.0f, 0.0f, 0.0f };
@@ -46,7 +57,7 @@ void EnemyMushConstruct(sfObj *obj)
 
     EnemyObjConstruct(obj, ENEMY_KIND_MUSH);
     etype = EnemyManageEntry(obj);
-    if ((EnemyObjFirstStatus(obj) & 0xf) != ENEMY_STATUS_EVENT_1 &&
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) != ENEMY_STATUS_EVENT_1 &&
         (etype == ENEMY_MANAGE_ENTRY_TYPE_ERASED || etype == ENEMY_MANAGE_ENTRY_TYPE_DIFFERENT_LEVEL)) {
         EnemyObjCommitSuicideDirect(obj);
         return;
@@ -69,7 +80,7 @@ void EnemyMushConstruct(sfObj *obj)
     EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
     if (etype == ENEMY_MANAGE_ENTRY_TYPE_ALREADY) {
         EnemyMushDataExtract(obj);
-    } else if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_2 && !event_flag_check()) {
+    } else if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_2 && !event_flag_check()) {
         EnemyObjSetStep(obj, EN_MUSH_STEP_EVENT_WAIT);
     }
 }
@@ -130,7 +141,9 @@ void EnemyMushDestruct(sfObj *obj)
 
     EnemySystemPrepare();
     ew = EnemyObjWork(obj);
-    if ((EnemyObjFirstStatus(obj) & 0xf) != ENEMY_STATUS_EVENT_1 && EnemyObjStep(obj) != EN_MUSH_STEP_EVENT_WAIT) EnemyMushDataPreserve(obj);
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) != ENEMY_STATUS_EVENT_1 && EnemyObjStep(obj) != EN_MUSH_STEP_EVENT_WAIT) {
+        EnemyMushDataPreserve(obj);
+    }
     EnemyBattleAttackEndAll(obj);
     EnemySoundTypeRemoveAll(obj);
     EnemySoundTypeControlDestruct(ew->sound_control);
@@ -173,7 +186,7 @@ void EnemyMushDataExtract(sfObj *obj)
     ew->growth = pe->work[0].f;
     ew->max_growth = pe->work[1].f;
     ew->growth_speed = pe->work[2].f;
-    ew->reset_flag = 1;
+    ew->reset_flag = MUSH_GROWTH_SET;
     EnemyManageDataEraseDirect(pe);
     EnemyObjSetStep(obj, EN_MUSH_STEP_INIT);
 }
@@ -192,20 +205,20 @@ static void EnemyMushControlInit(sfObj *obj)
 
     switch (EnemyObjType(obj)) {
     default:
-        if (ew->reset_flag == 0) {
+        if (ew->reset_flag == MUSH_GROWTH_NEW) {
             ew->growth_speed = (sgMathRandF() + 1.0f) * 5.0f;
             ew->max_growth = sgMathRandF() * 80.0f + 60.0f;
             ew->growth = sgMathRandF() * ew->max_growth * 0.8f;
-            ew->reset_flag = 1;
-        } else if (ew->reset_flag == -1) {
+            ew->reset_flag = MUSH_GROWTH_SET;
+        } else if (ew->reset_flag == MUSH_GROWTH_AGAIN) {
             ew->growth_speed = (sgMathRandF() + 1.0f) * 5.0f;
             ew->max_growth = sgMathRandF() * 80.0f + 60.0f;
             ew->growth = 0.0f;
-            ew->reset_flag = 1;
+            ew->reset_flag = MUSH_GROWTH_SET;
         }
         ew->growth_scale = 6.0f;
         break;
-    case 1:                                             /* small, full-grown from the start */
+    case MUSH_TYPE_SMALL:
         ew->growth_speed = (sgMathRandF() + 1.0f) * 5.0f;
         ew->max_growth = sgMathRandF() * 100.0f + 30.0f;
         ew->growth = (sgMathRandF() * 0.1f + 0.9f) * ew->max_growth;
@@ -232,7 +245,7 @@ static void EnemyMushControlInit(sfObj *obj)
     }
     EnemyAnimeUpdate(obj);
     EnemyMushSkeletonInit(obj);
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {
         ew->growth = ew->max_growth;
         EnemyObjSetStep(obj, EN_MUSH_STEP_EVENT);
     } else if (EnemyObjCondition(obj) != ENEMY_CONDITION_DEAD && (EnemyObjFirstStatus(obj) & ENEMY_PLACE_MASK) != ENEMY_PLACE_WAIT) {
@@ -279,9 +292,9 @@ static void EnemyMushControlGrow(sfObj *obj)
     EnemyMushWork *ew;
     float growth;
 
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemySoundTypeEntry(obj, EN_SOUND_TYPE_MUSH);
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, GROW_GOES_ON);
     }
     ew = EnemyObjWork(obj);
     growth = ew->growth + ew->growth_speed * EnemySecondPerFrame();
@@ -300,10 +313,10 @@ static void EnemyMushControlGrow(sfObj *obj)
 // PC 0x004ac530
 static void EnemyMushControlStand(sfObj *obj)
 {
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemySoundTypeEntry(obj, EN_SOUND_TYPE_MUSH);
         EnemyObjSetMode(obj, EN_MUSH_MODE_OPEN);
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, STAND_GOES_ON);
     }
     check_hit(obj);
 }
@@ -318,7 +331,7 @@ static void EnemyMushControlDead(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemySoundTypeRemove(obj, EN_SOUND_TYPE_MUSH);
         EnemySoundCallT(obj, SE_MUSH_BURST);
@@ -326,7 +339,7 @@ static void EnemyMushControlDead(sfObj *obj)
         ew->timer = 0.0f;
         EnemyObjNextSubStep(obj);
         /* fall through */
-    case 1:
+    case DEAD_SINK:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             sgVec4 vec;
@@ -340,7 +353,7 @@ static void EnemyMushControlDead(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:
+    case DEAD_FADE:
         ew->transparency += dt * 2.0f;
         if (ew->transparency >= 1.0f) {
             ew->transparency = 1.0f;
@@ -348,7 +361,7 @@ static void EnemyMushControlDead(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 3:
+    case DEAD_GONE:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) EnemyObjSetStep(obj, EN_MUSH_STEP_WAIT);
         break;
@@ -365,7 +378,7 @@ static void EnemyMushControlWait(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->transparency = 1.0f;
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemyObjSetMode(obj, EN_MUSH_MODE_CLOSED);
@@ -374,12 +387,12 @@ static void EnemyMushControlWait(sfObj *obj)
         ew->timer = sgMathRandF() * 180.0f + 10.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case WAIT_TIME:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
             EnemyBattleAddHP(obj, EnemyBattleMaxHP(obj));
-            ew->reset_flag = -1;
+            ew->reset_flag = MUSH_GROWTH_AGAIN;
             EnemyObjSetStep(obj, EN_MUSH_STEP_INIT);
         }
         break;
@@ -390,7 +403,7 @@ static void EnemyMushControlWait(sfObj *obj)
 static void EnemyMushControlEvent(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_EVENT);
         EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
         EnemySoundTypeEntry(obj, EN_SOUND_TYPE_MUSH);
@@ -411,7 +424,7 @@ static void EnemyMushControlEventWait(sfObj *obj)
     ew = EnemyObjWork(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         ew->transparency = 1.0f;
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
         EnemyObjSetMode(obj, EN_MUSH_MODE_CLOSED);
@@ -420,11 +433,11 @@ static void EnemyMushControlEventWait(sfObj *obj)
         ew->timer = sgMathRandF() * 3.0f;
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case EVENT_WAIT_FLAG:
         if (event_flag_check() && (ew->timer -= dt) <= 0.0f) {
             EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
             EnemyBattleAddHP(obj, EnemyBattleMaxHP(obj));
-            ew->reset_flag = -1;
+            ew->reset_flag = MUSH_GROWTH_AGAIN;
             EnemyObjSetStep(obj, EN_MUSH_STEP_INIT);
         }
         break;
@@ -526,7 +539,8 @@ static void EnemyMushSetHitPart(sfObj *obj)
         obb.half_w[2] *= 2.0f;
         EnemyClPartSetObbFollowBone(obj, ew->clip_part_num, -1, &obb, EN_CL_TTYPE_THROUGH);
     }
-    if (EnemyBattleAttackStart(obj, 0, BAK_MUSH_DEATH, EnemyParameterAttackPoint(ENEMY_KIND_MUSH, 0, 1), -1.0f, SF_CLD_TYPE_OBB, 0)) {
+    if (EnemyBattleAttackStart(obj, 0, BAK_MUSH_DEATH, EnemyParameterAttackPoint(ENEMY_KIND_MUSH, 0, 1), -1.0f, SF_CLD_TYPE_OBB,
+                               EN_ATTACK_DIR_MOVE)) {
         pp = EnemyBattleAttackGetCld(obj, 0);
         if (pp) {
             pp->local_hit.obb = obb;

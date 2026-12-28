@@ -57,7 +57,7 @@ static void FocusZBufFromView(FocusWork *work)
 static void sfFilterFocusExec(void)
 {
     FocusWork *work = &focus_work;
-    int z_min = sfCameraScreenZMin();
+    int z_min = sfCameraScreenZMin();       /* never read, nor is the next */
     int z_max = sfCameraScreenZMax();
     float intensity = work->intensity;
     int far_level = -work->level;

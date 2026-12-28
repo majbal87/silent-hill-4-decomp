@@ -60,7 +60,7 @@ int PlayableSubtitleCall(void)
     return 0;
 }
 
-/* one frame of the list. 1: over. A text shows only if the player wants subtitles, but for message 40 of pack 6 */
+/* one frame of the list. 1: over. A text shows only if the player wants subtitles, but for message 40 of the forest */
 // PC 0x004d1e70
 static int PlayableSubtitleMessageMain(void)
 {
@@ -79,7 +79,7 @@ static int PlayableSubtitleMessageMain(void)
         break;
     default:
         active_handler.msg_stat = PMSG_STAT_PUT;
-        if (miscOptionGetPtr()->subtitles || (msg_dt->pack_id == 6 && msg_dt->msg_id == 40)) {
+        if (miscOptionGetPtr()->subtitles || (msg_dt->pack_id == MES_PACK_FOREST && msg_dt->msg_id == 40)) {
             MessageSetDemoAlpha(active_handler.msg_alpha);
             MessagePlayableSubtitlesPut(msg_dt->pack_id, msg_dt->msg_id);
         }
@@ -140,7 +140,7 @@ int PlayableSubtitleMessageForceSetByTime(float time)
 {
     int i;
     float wk_time;
-    int ret;
+    int ret;                                    /* not used */
 
     if (!active_handler.msg_dt) return 0;
     if (active_handler.msg_stat == PMSG_STAT_END) return 0;

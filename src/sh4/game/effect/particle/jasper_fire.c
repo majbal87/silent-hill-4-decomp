@@ -6,10 +6,11 @@
 #include "camera_funcs.h"
 
 #define JASPER_CHARA_ID 309                     /* his model in the demo in which he burns, gei_zk in game_demo.c */
+#define BONE_ON_FLOOR (-1)                      /* FireSklPos.BoneNo: on the floor under bone 8; which one that is is not known */
 
 typedef struct {
     float LocalPos[4];                          /* 00 from the bone */
-    short BoneNo;                               /* 10 -1: on the floor under bone 8 */
+    short BoneNo;                               /* 10 the bone's number, or BONE_ON_FLOOR */
     float FireHeight;                           /* 14 */
     float FireWidth;                            /* 18 */
     float ChgColTime;                           /* 1c */
@@ -41,11 +42,11 @@ static FireSklPos SklPosData2[3] = {
     { { -26.0f, 60.0f, 30.0f, 1.0f }, 1, METER(2.0f), METER(0.7f), 0.5f }
 };
 static FireSklPos FloorPosData[5] = {
-    { { 20.0f, 0.0f, 120.0f, 1.0f }, -1, METER(1.6f), METER(0.8f), 0.1f },
-    { { -70.0f, 0.0f, 110.0f, 1.0f }, -1, METER(1.0f), METER(0.6f), 0.1f },
-    { { 60.0f, 0.0f, 100.0f, 1.0f }, -1, METER(0.8f), METER(0.3f), 0.1f },
-    { { -100.0f, 0.0f, 100.0f, 1.0f }, -1, METER(1.2f), METER(0.5f), 0.1f },
-    { { 130.0f, 0.0f, 130.0f, 1.0f }, -1, METER(0.4f), METER(0.2f), 0.1f }
+    { { 20.0f, 0.0f, 120.0f, 1.0f }, BONE_ON_FLOOR, METER(1.6f), METER(0.8f), 0.1f },
+    { { -70.0f, 0.0f, 110.0f, 1.0f }, BONE_ON_FLOOR, METER(1.0f), METER(0.6f), 0.1f },
+    { { 60.0f, 0.0f, 100.0f, 1.0f }, BONE_ON_FLOOR, METER(0.8f), METER(0.3f), 0.1f },
+    { { -100.0f, 0.0f, 100.0f, 1.0f }, BONE_ON_FLOOR, METER(1.2f), METER(0.5f), 0.1f },
+    { { 130.0f, 0.0f, 130.0f, 1.0f }, BONE_ON_FLOOR, METER(0.4f), METER(0.2f), 0.1f }
 };
 
 #define ARRAY_NUM(a) (sizeof(a) / sizeof((a)[0]))
@@ -133,18 +134,18 @@ void JasperFire_FromBody_Renewal(void)
     }
 }
 
-/* Turns a place measured from a bone into one in the world; BoneNo -1: from bone 8, but at the height FloorY. That a place stays as it is without a
-   character is never needed: the callers stop before. */
+/* Turns a place measured from a bone into one in the world; BoneNo BONE_ON_FLOOR: from bone 8, but at the height FloorY. That a place stays as it
+   is without a character is never needed: the callers stop before. */
 static void TransLocal2WldPos_ByCharaBoneData(float *WldPos, float *LclPos, sfCharacter *pChr, int BoneNo, float FloorY)
 {
     if (pChr == 0) {
         sgVectorCopy(WldPos, LclPos);
     } else {
         sgBone *pBone;
-        if (BoneNo == -1) pBone = sfCharacterBone(pChr, 8);
+        if (BoneNo == BONE_ON_FLOOR) pBone = sfCharacterBone(pChr, 8);
         else pBone = sfCharacterBone(pChr, BoneNo);
         sgBoneRotTransVector3(WldPos, pBone, LclPos);
-        if (BoneNo == -1) WldPos[1] = FloorY;
+        if (BoneNo == BONE_ON_FLOOR) WldPos[1] = FloorY;
     }
     WldPos[3] = 1.0f;
 }

@@ -194,7 +194,7 @@ int EilPathSearch(EileenWork *eil, float *target_pos, float *dest_pos)
     int ret, arrive = 0;
 
     EilGetPos(eil, eil_pos);
-    if (eil->path_search_status == 1) {
+    if (eil->path_search_status == EIL_PATH_SEARCH) {
         ret = PathWorkCreateDetail(w, eil_pos, target_pos);
         if (!ret) return -1;
         eil->path_search_status++;
@@ -304,11 +304,11 @@ int EilPathCheckSceneConnection(int stage, int from_scene, int to_scene)
     }
     if (i == n_doors) return 0;
     if (stage == GAME_STAGE_SUBWAY) {
-        if (from_scene == 8 && to_scene == 7) return 0;
-        if (from_scene == 13 || to_scene == 13) return 0;
+        if (from_scene == 8 && to_scene == SCENE_SB07_ESCALATOR_TOP) return 0;
+        if (from_scene == SCENE_SB13_ESCALATOR || to_scene == SCENE_SB13_ESCALATOR) return 0;
     }
     if (stage == GAME_STAGE_FOREST) {
-        if (from_scene == 22 || to_scene == 23) return 0;
+        if (from_scene == 22 || to_scene == SCENE_FR23_BURNT_HOUSE) return 0;
     }
     EilPathSearchInit(0);
     return 1;
@@ -325,29 +325,29 @@ int EilPathSearchGlobal(EileenWork *eil, float *target_pos, float *dest_pos)
 
     EilGetGlobalPos(eil, eil_pos);
     switch (eil->global_target_status) {
-    case 0:
+    case EIL_GLOBAL_NONE:
         return -1;
-    case 1:
-        if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == 2 && eil->scene_no == 3 && eil->global_pos[1] > 5000.0f) {
-            eil->global_target_status = 0;
+    case EIL_GLOBAL_START_SET:
+        if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == 2 && eil->scene_no == SCENE_BD03_SCRATCH && eil->global_pos[1] > 5000.0f) {
+            eil->global_target_status = EIL_GLOBAL_NONE;
             return -1;
         }
         path_result = PathWorkCreateGlobal2(w, eil->first_global_target, eil->scene_no, target_pos, gamew.scene);
         if (!path_result) {
-            eil->global_target_status = 0;
+            eil->global_target_status = EIL_GLOBAL_NONE;
             return -1;
         }
         PathWorkPointHosei(w, eil->first_global_target);
         eil->global_target_status++;
     /* fall through */
-    case 2:
+    case EIL_GLOBAL_TO_START:
         if (!ArriveCheck2(eil_pos, eil->first_global_target)) {
             sgVectorCopy(dest_pos, eil->first_global_target);
             break;
         }
         eil->global_target_status++;
     /* fall through */
-    case 3:
+    case EIL_GLOBAL_ON_PATH:
         PathWorkCurrentPoint(w, current_target);
         if (ArriveCheck2(eil_pos, current_target)) {
             PathWorkTargetPointScene(w, scene);
@@ -359,7 +359,7 @@ int EilPathSearchGlobal(EileenWork *eil, float *target_pos, float *dest_pos)
         }
         PathWorkCurrentPoint(w, dest_pos);
         break;
-    case 4:
+    case EIL_GLOBAL_ARRIVED:
         return 1;
     }
     return 0;
@@ -372,10 +372,10 @@ void EilPathUpdateGlobalPathStart(EileenWork *eil)
     sgVec4 gl_pos, offset;
     int idx;
 
-    eil->global_target_status = 0;
+    eil->global_target_status = EIL_GLOBAL_NONE;
     EilGetGlobalPos(eil, gl_pos);
     gl_pos[1] -= 100.0f;
     GameGetSceneOffset(offset, gamew.stage, gamew.scene);
     idx = sfPathGetNearestStagePoint(eil->first_global_target, gl_pos, offset, gamew.scene);
-    if (idx > 0) eil->global_target_status = 1;
+    if (idx > 0) eil->global_target_status = EIL_GLOBAL_START_SET;
 }

@@ -32,11 +32,11 @@ void GameForestSceneInit(void)
         if (!StageInfoIsLatterHalf()) set_additional_map(ARC(0x0dd, 1), ARC(0x0dd, 0));
         else set_additional_map(ARC(0x0de, 1), ARC(0x0de, 0));
         break;
-    case 16:
+    case 16:                                    /* the child comes in these two */
     case 19:
         GameForestChildInit();
         break;
-    case 23:
+    case SCENE_FR23_BURNT_HOUSE:
         SmokeRising_FromBurntHouse_fr23();
         break;
     }
@@ -55,8 +55,8 @@ void GameForestSceneExec(void)
     static float len = METER(20.0f);
 
     switch (gamew.scene) {
-    case 13:
-    case 23:
+    case SCENE_FR13_LOOP:
+    case SCENE_FR23_BURNT_HOUSE:
         /* While the flag is on, door 14 leads from scene 13 back into scene 13 (ev_forest0_fr17_095b). It is on as long as Henry carries the key. */
         if (!StageInfoIsLatterHalf() && EVENT_FLAG_CHECK(EVENT_FR17_DEMO_OVER) && GameItemPossessionNumberSum(ITEM_RUSTY_BLOODY_KEY)) {
             EVENT_FLAG_ON(EVENT_FOREST_LOOP);
@@ -64,8 +64,8 @@ void GameForestSceneExec(void)
             EVENT_FLAG_OFF(EVENT_FOREST_LOOP);
         }
         break;
-    case 19:
-        if (StageInfoIsLatterHalf()) miscMapDoorSetHistory(GAME_STAGE_FOREST, MAP_MARK_NO_DOOR, DOOR_HISTORY_PASSED);          /* to the stairs */
+    case 19:                                    /* one of its doors leads to the spiral stairs */
+        if (StageInfoIsLatterHalf()) miscMapDoorSetHistory(GAME_STAGE_FOREST, MAP_MARK_NO_DOOR, DOOR_HISTORY_PASSED);
         break;
     }
 

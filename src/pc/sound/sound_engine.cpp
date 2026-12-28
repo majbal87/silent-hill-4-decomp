@@ -26,6 +26,8 @@
 #include "pc_settings.h"            /* cpu_class */
 extern "C" {
 #include "enemy.h"
+#include "en_kabe.h"                /* SE_KABE_... */
+#include "en_killer.h"              /* SE_KILLER_... */
 #include "game_camera.h"
 #include "pc_d3d.h"
 #include "pc_misc.h"
@@ -34,9 +36,34 @@ extern "C" {
 
 /* The effects that get special treatment here have their names in sys_sound.h. */
 
-/* a step of Henry or an enemy, a step of Eileen, or Henry crawling */
-#define IS_STEP(number) \
-    (((number) >= 40010 && (number) <= 40020) || ((number) >= 40104 && (number) <= 40116) || (number) == SE_CRAWL)
+/* Others are told apart here by the range of their numbers. Their own names, given behind each, stand in the file that plays them. */
+#define IS_HENRY_STEP(number)   ((number) >= 40010 && (number) <= 40020)        /* the enemies' too: foot_se (player_sound.c, en_sound.c) */
+#define IS_EILEEN_STEP(number)  ((number) >= 40104 && (number) <= 40116)        /* EIL_SE_STEP_... (eil_sound.c) */
+#define IS_STEP(number)         (IS_HENRY_STEP(number) || IS_EILEEN_STEP(number) || (number) == SE_CRAWL)
+/* player_sound.c: from SE_PANT on his voice, his weapons and what they hit. The second is a part of the first, from SE_HURT_LIGHT on: three cries when
+   he is hurt, his weapons, and SE_FALL. */
+#define IS_HENRY_SOUND(number)  ((number) >= 40021 && (number) <= 40071)
+#define IS_HENRY_HURT_OR_WEAPON(number) ((number) >= 40030 && (number) <= 40053)
+/* the enemies. Only the sounds named behind a group are in it: most enemies make others too */
+#define IS_HYENA_CRY(number)                                                    /* SE_HYENA_DAMAGE to _DAMAGE_L, _DIE */ \
+    (((number) >= 60003 && (number) <= 60005) || (number) == SE_HYENA_STRUGGLE || (number) == 60008)
+#define IS_HYENA_GROWL(number)  ((number) == 61007)                             /* SE_HYENA_GROWL */
+#define IS_JINMEN_HURT_OR_STEP(number) ((number) >= 60103 && (number) <= 60106) /* SE_JIN_DIE, _DAMAGE, _LAND, _FOOT */
+#define IS_BUZZ(number)         ((number) >= 60153 && (number) <= 60156)        /* SE_BUZZ_DAMAGE, _DIE, _DAMAGE_L, _CRASH */
+#define IS_BUZZ_FLYING(number)  ((number) >= 63150 && (number) <= 63152)        /* SE_BUZZ_FLY1 to 3 */
+#define IS_HIL_SINGLE(number)   ((number) >= 60201 && (number) <= 60203)        /* SE_HIL_CRUSH, _FINISH, _LAND */
+#define IS_TWINS_CRY(number)    ((number) == 60501 || (number) == 60504)        /* SE_TWN_DAMAGE, _DIE */
+#define IS_TWINS_FALL(number)   ((number) == 60509)                             /* SE_TWN_FALL */
+#define IS_SCRATCH(number)                                                      /* SE_SCR_WARP to _SMALL, _SEIZE, _PINNED */ \
+    (((number) >= 60550 && (number) <= 60562) || (number) == 61563 || (number) == 61564)
+#define IS_FLAMES_HURT_OR_SEIZE(number)                                         /* SE_FLA_DAMAGE, _SEIZE, _DAMAGE_S */ \
+    ((number) == 60650 || (number) == 61653 || (number) == 60656)
+/* for fadesQuickly */
+#define IS_WEAPON_HIT(number)   ((number) >= 40054 && (number) <= 40071)        /* Henry's weapon on a wall or in flesh: wall_pipe_se ... */
+#define IS_ENEMY_STEP(number)   ((number) == 60002 || (number) == 60106 || (number) == 60502)      /* SE_HYENA_FOOT, SE_JIN_FOOT, SE_TWN_FOOT */
+#define IS_SCRATCH_JERK(number) ((number) >= 60554 && (number) <= 60561)        /* SE_SCR_SCRATCH to _MOVE5 */
+#define IS_NURSE_ATTACK(number) ((number) >= 60754 && (number) <= 60761)        /* SE_NURSE_ATTACK, _BACK_ATTACK; nothing asks for the six before */
+#define IS_BUZZ_HURT(number)    ((number) == 60153)                             /* SE_BUZZ_DAMAGE */
 
 static LARGE_INTEGER no_time;                   /* always 0: "now" for SoundPack::setPosition */
 
@@ -114,7 +141,7 @@ void SoundEngine::start()
     char name[256];
 
     stage = 0;
-    seq_pack = -1;
+    seq_pack = SEQ_PACK_NONE;
     reverb_stage = 0;
     stage_file[0] = 0;
     for (i = 0; i < ADX_TRACKS; i++) {
@@ -147,35 +174,35 @@ int SoundEngine::stageFileBase()
 
     strcpy(name, sfFilePathDemo());
     strcat(name, "bd.sh4");
-    if (strcmp(stage_file, name) == 0) return 20000;
+    if (strcmp(stage_file, name) == 0) return PIECE_BD(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "cm.sh4");
-    if (strcmp(stage_file, name) == 0) return 30000;
+    if (strcmp(stage_file, name) == 0) return PIECE_CM(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "fr.sh4");
-    if (strcmp(stage_file, name) == 0) return 40000;
+    if (strcmp(stage_file, name) == 0) return PIECE_FR(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "gt.sh4");
-    if (strcmp(stage_file, name) == 0) return 50000;
+    if (strcmp(stage_file, name) == 0) return PIECE_GT(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "hs.sh4");
-    if (strcmp(stage_file, name) == 0) return 60000;
+    if (strcmp(stage_file, name) == 0) return PIECE_HS(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "ie.sh4");
-    if (strcmp(stage_file, name) == 0) return 70000;
+    if (strcmp(stage_file, name) == 0) return PIECE_IE(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "ls.sh4");
-    if (strcmp(stage_file, name) == 0) return 80000;
+    if (strcmp(stage_file, name) == 0) return PIECE_LS(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "mz.sh4");
-    if (strcmp(stage_file, name) == 0) return 90000;
+    if (strcmp(stage_file, name) == 0) return PIECE_MZ(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "rl.sh4");
-    if (strcmp(stage_file, name) == 0) return 100000;
+    if (strcmp(stage_file, name) == 0) return PIECE_RL(0);
     strcpy(name, sfFilePathDemo());
     strcat(name, "sb.sh4");
-    if (strcmp(stage_file, name) == 0) return 110000;
-    return 200000;
+    if (strcmp(stage_file, name) == 0) return PIECE_SB(0);
+    return PIECE_OTHER(0);
 }
 
 /* If another file holds the same piece (twin_data), part and file_id are changed to that one: here it is missing. The numbers in twin_data are those of
@@ -345,9 +372,9 @@ int SoundEngine::makeEffect(int number, SoundEffect *effect)
     }
 
     /* Where it is put with 3D sound if the game gives no place. At Henry: steps, 40021 to 40071 his voice, his weapons and what they hit, and the weapons
-       that loop. (40078 and 40102: nothing asks for them; 40137: player_sound.c.) Behind the camera: doors that close behind him. Before the camera:
-       other doors, memos and maps, and things that he uses. */
-    if (IS_STEP(number) || (number >= 40021 && number <= 40071) ||
+       that loop. (40078 and 40102: nothing asks for them; SE_CANDLE_SET: player_sound.c.) Behind the camera: doors that close behind him. Before the
+       camera: other doors, memos and maps, and things that he uses. */
+    if (IS_STEP(number) || IS_HENRY_SOUND(number) ||
         number == SE_CHAINSAW_IDLE || number == SE_CHAINSAW_ATTACK || number == SE_SPRAY || number == 40078 || number == 40102 ||
         number == SE_CANDLE_SET) {
         effect->follows = AT_PLAYER;
@@ -357,7 +384,7 @@ int SoundEngine::makeEffect(int number, SoundEffect *effect)
     } else if ((number >= SE_WOOD_DOOR_OPEN && number <= SE_STEEL_DOOR_LOCKED) || number == SE_LATTICE_DOOR_OPEN || number == SE_BIG_DOOR_OPEN ||
                number == SE_TRAIN_DOOR_OPEN || number == SE_ELEVATOR_DOOR_OPEN || number == SE_ELEVATOR_DOOR_CLOSE ||
                number == 50008 || number == SE_FRIDGE_3LDK_OPEN || number == SE_FRIDGE_3LDK_CLOSE ||
-               number == 50900 ||                               /* this and 50008: ev_3ldk0_text.c */
+               number == 50900 ||                               /* SE_FURNITURE_STRAIGHT (ev_3ldk0_text.c); 50008: SE_WINDOW_TEXT (ev_3ldk0.h) */
                number == SE_ITEMBOX_OPEN || number == SE_ITEMBOX_CLOSE || number == SE_TURNSTILE_COIN || number == SE_TURNSTILE ||
                number == SE_MEMO_OPEN || number == SE_MAP_OPEN || number == SE_MAP_FLOOR || number == SE_LADDER || number == SE_TRAIN_DOOR ||
                number == SE_ELEVATOR_MOVE || number == SE_ELEVATOR_CALLED || number == SE_ELEVATOR_STOP) {
@@ -507,42 +534,43 @@ void SoundEngine::setDistances(SoundEffect *effect)
     effect->distances.rolloff = 1.0f;
     effect->distances.doppler = 1.0f;
 
-    if (stage == GAME_STAGE_LAST && effect->number >= 40030 && effect->number <= 40053) {    /* Henry's weapons */
+    if (stage == GAME_STAGE_LAST && IS_HENRY_HURT_OR_WEAPON(effect->number)) {
         effect->distances.rolloff = 0.16f;
     } else if (stage == GAME_STAGE_LAST && (effect->number == SE_CHAINSAW_IDLE || effect->number == SE_CHAINSAW_ATTACK || effect->number == SE_SPRAY ||
                                             effect->number == 40102 || effect->number == 40078)) {
         effect->distances.rolloff = 0.16f;
     } else if (effect->number == SE_ESCALATOR) {
         effect->distances.rolloff = 1.5f;
-    } else if ((effect->number >= 60003 && effect->number <= 60005) || effect->number == SE_HYENA_STRUGGLE || effect->number == 60008) {    /* en_hyena.c */
+    } else if (IS_HYENA_CRY(effect->number)) {
         effect->distances.max = 650.0f;
-    } else if (effect->number == 61007) {    /* the hyena growls */
+    } else if (IS_HYENA_GROWL(effect->number)) {
         effect->distances.rolloff = 5.0f;
-    } else if (effect->number >= 60103 && effect->number <= 60106) {    /* en_jinmen.c */
+    } else if (IS_JINMEN_HURT_OR_STEP(effect->number)) {
         effect->distances.max = 650.0f;
-    } else if (effect->number >= 60153 && effect->number <= 60156) {    /* en_buzz.c */
+    } else if (IS_BUZZ(effect->number)) {
         effect->distances.max = 950.0f;
-    } else if (effect->number >= 60201 && effect->number <= 60203) {    /* en_hil.c */
+    } else if (IS_HIL_SINGLE(effect->number)) {
         effect->distances.max = 650.0f;
     } else if (effect->number == SE_CURSE) {
         effect->distances.doppler = 0.0f;
-    } else if (effect->number >= 60303 && effect->number <= 60305) {    /* en_kabe.h */
+    } else if (effect->number >= SE_KABE_DAMAGE && effect->number <= SE_KABE_DAMAGE_S) {
         effect->distances.max = 1000.0f;
-    } else if (effect->number >= 60400 && effect->number <= 60405) {    /* Walter (en_killer.h) */
+    } else if (effect->number >= SE_KILLER_DAMAGE && effect->number <= SE_KILLER_DAMAGE_HEAVY) {
         if (stage == GAME_STAGE_LAST) effect->distances.max = 300.0f;
         else effect->distances.max = 700.0f;
-    } else if (stage == GAME_STAGE_LAST && ((effect->number >= 60451 && effect->number <= 60453) || effect->number == 61450)) {    /* the last fight (en_killer.h) */
+    } else if (stage == GAME_STAGE_LAST && ((effect->number >= SE_KILLER_BODY_DAMAGE && effect->number <= SE_KILLER_DIE) ||
+                                            effect->number == SE_KILLER_BODY)) {
         effect->distances.rolloff = 0.16f;
-    } else if (effect->number == 60501 || effect->number == 60504) {    /* en_twins.c */
+    } else if (IS_TWINS_CRY(effect->number)) {
         effect->distances.rolloff = 0.1f;
-    } else if (effect->number == 60509) {
+    } else if (IS_TWINS_FALL(effect->number)) {
         effect->distances.rolloff = 3.0f;
         effect->distances.max = 800.0f;
-    } else if ((effect->number >= 60550 && effect->number <= 60562) || effect->number == 61563 || effect->number == 61564) {     /* en_scratch.c */
+    } else if (IS_SCRATCH(effect->number)) {
         effect->distances.rolloff = 0.5f;
-    } else if (effect->number == 60650 || effect->number == 61653 || effect->number == 60656) {    /* en_flames.c */
+    } else if (IS_FLAMES_HURT_OR_SEIZE(effect->number)) {
         effect->distances.max = 700.0f;
-    } else if (effect->number >= 63150 && effect->number <= 63152) {    /* Buzz flies (en_buzz.c) */
+    } else if (IS_BUZZ_FLYING(effect->number)) {
         effect->distances.rolloff = 0.1f;
     } else if (effect->number == SE_LADDER || effect->number == SE_ELEVATOR_MOVE || effect->number == SE_ELEVATOR_CALLED ||
                effect->number == SE_ELEVATOR_STOP ||
@@ -578,7 +606,7 @@ inline bool fadesSlowly(int number)
 void SoundEngine::startWaiting()
 {
     int i, j, volume, started;
-    HRESULT result;
+    HRESULT result;                     /* never used */
     LARGE_INTEGER zero = { 0, 0 };
 
     for (i = 0; i < n_effects; i++) {
@@ -873,9 +901,12 @@ void SoundEngine::setChannelVolume(int channel, int volume)
     quieter = false;
     if (channel_volume[channel] > volume) quieter = true;
 
-    /* In scene 33 of the water prison, if Henry came from the spiral stairs, the stage's noises get no more than a fifth here, the water that shoots out of
-       the gate (SE_SLUICE) too. quiet_scene keeps it so in the next scene until that water has faded out (exec). Louder they get only with the next call. */
-    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 33 && gamePrevStage() == GAME_STAGE_SPIRAL && gamePrevScene() == 6) quiet_scene = 1;
+    /* At the top of the water prison's tower, if Henry came by the lift from the spiral stairs, the stage's noises get no more than a fifth here, the
+       water that shoots out of the gate (SE_SLUICE) too. quiet_scene keeps it so in the next scene until that water has faded out (exec). Louder they
+       get only with the next call. */
+    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ33_TOWER_TOP && gamePrevStage() == GAME_STAGE_SPIRAL &&
+        gamePrevScene() == SCENE_ST06_LIFT)
+        quiet_scene = 1;
     if (quiet_scene == 1 && channel == CHANNEL_STAGE && volume > 25) volume = 25;
     channel_volume[channel] = volume;
 
@@ -1147,14 +1178,13 @@ void SoundEngine::freeSeq()
 void SoundEngine::turnOff() { pretended[0] = pretended[1] = is_on = 0; }
 
 /* For these an earlier one with the same number fades out when a new one begins (stopSame), and faster than others, in ten frames. They are steps, shots
-   and what comes in quick succession: 40054 to 40071 what Henry's weapons hit; 60002, 60106 and 60502 steps of hyena, jinmen and twins; 60153 Buzz is
-   hurt; 60300 to 60303 kabe; 60554 to 60561 the jerks of scratch, 60760 and 60761 attacks of the nurse (en_scratch.c; nothing asks for the six before). */
+   and what comes in quick succession. */
 // PC 0x00410270
 bool SoundEngine::fadesQuickly(int number)
 {
-    if ((number >= 40010 && number <= 40020) || (number >= 40054 && number <= 40071) || (number >= 40104 && number <= 40116) ||
-        (number >= 60300 && number <= 60303) || (number >= 60554 && number <= 60561) || (number >= 60754 && number <= 60761) || number == SE_SELECT ||
-        number == 60002 || number == 60106 || number == 60502 || number == SE_CRAWL || number == SE_PISTOL || number == SE_REVOLVER || number == 60153 ||
+    if (IS_HENRY_STEP(number) || IS_WEAPON_HIT(number) || IS_EILEEN_STEP(number) ||
+        (number >= SE_KABE_APPEAR && number <= SE_KABE_DAMAGE) || IS_SCRATCH_JERK(number) || IS_NURSE_ATTACK(number) || number == SE_SELECT ||
+        IS_ENEMY_STEP(number) || number == SE_CRAWL || number == SE_PISTOL || number == SE_REVOLVER || IS_BUZZ_HURT(number) ||
         number == SE_EILEEN_GUN)
         return true;
     return false;
@@ -1247,7 +1277,7 @@ void SoundEngine::exec()
     bool over;
     LARGE_INTEGER now;
     float seconds;
-    int runs[ADX_TRACKS];
+    int runs[ADX_TRACKS];               /* 0: no track, 1: it plays, 2: it is paused or has not begun */
 
     /* without sound a track counts as playing for ten seconds (getTrackState) */
     if (!is_on) {
@@ -1304,8 +1334,8 @@ void SoundEngine::exec()
         a = -1;
         b = -1;
         for (i = 0; i < n_tracks; i++) {
-            if (tracks[i].number == PIECE_SE(33)) a = i;
-            else if (tracks[i].number == PIECE_BGM(33)) b = i;
+            if (tracks[i].number == PIECE_FOREST_NOISE) a = i;
+            else if (tracks[i].number == PIECE_FOREST_MUSIC) b = i;
         }
         if (a >= 0 && b >= 0 && a < b) {
             SoundTrack track = tracks[a];
@@ -1475,7 +1505,7 @@ void SoundEngine::startTrack(int adx_track, int part, int file_id, int plays)
 
     /* The cassette in room 302 (SD_CASSETTE in msg_ev_3ldk0.c) silences the radio's noise. But while the radio's event runs, it sets that volume again in
        every frame (ev_radio_sound_exec). */
-    if (track.number == PIECE_SE(110)) {
+    if (track.number == PIECE_CASSETTE) {
         for (i = 0; i < n_effects; i++) {
             if (effects[i].number != SE_RADIO_NOISE) continue;
             if (effects[i].is_3d) setEffectPos(SE_RADIO_NOISE, 0, effects[i].pos);
@@ -1610,7 +1640,7 @@ int SoundEngine::playEffectPos(int number, int channel, int ctl_id, int volume, 
     return PLAY_NEW;
 }
 
-/* The sequence: numbers 43000 to 43006, if the stage's seq?.pac is the right one. It only comes into the list here, silent; its parts begin with
+/* The sequence: SEQ_WATER to SEQ_SUBWAY, if the stage's seq?.pac is the right one. It only comes into the list here, silent; its parts begin with
    setSeqPartVolume. channel is not used. Returns the same as playEffectPos. */
 // PC 0x00412000
 int SoundEngine::playSeq(int number, int channel, int ctl_id, int volume)
@@ -1628,12 +1658,12 @@ int SoundEngine::playSeq(int number, int channel, int ctl_id, int volume)
     }
 
     if (n_effects >= EFFECTS) return PLAY_FAILED;
-    if (number == 43000 && seq_pack == 0) effects[n_effects].n_parts = 6;
-    else if ((number == 43001 || number == 43003) && seq_pack == 1) effects[n_effects].n_parts = 4;
-    else if (number == 43002 && seq_pack == 2) effects[n_effects].n_parts = 5;
-    else if (number == 43004 && seq_pack == 4) effects[n_effects].n_parts = 3;
-    else if (number == 43005 && seq_pack == 5) effects[n_effects].n_parts = 4;
-    else if (number == 43006 && seq_pack == 6) effects[n_effects].n_parts = 6;
+    if (number == SEQ_WATER && seq_pack == SEQ_PACK_WATER) effects[n_effects].n_parts = 6;
+    else if ((number == SEQ_HOME || number == SEQ_PAST_HOME) && seq_pack == SEQ_PACK_HOME) effects[n_effects].n_parts = 4;
+    else if (number == SEQ_HOSPITAL && seq_pack == SEQ_PACK_HOSPITAL) effects[n_effects].n_parts = 5;
+    else if (number == SEQ_FOREST && seq_pack == SEQ_PACK_FOREST) effects[n_effects].n_parts = 3;
+    else if (number == SEQ_BUILDING && seq_pack == SEQ_PACK_BUILDING) effects[n_effects].n_parts = 4;
+    else if (number == SEQ_SUBWAY && seq_pack == SEQ_PACK_SUBWAY) effects[n_effects].n_parts = 6;
     else return PLAY_FAILED;
 
     effects[n_effects].reverb = false;
@@ -1776,29 +1806,29 @@ void SoundEngine::loadSeq()
     bool loaded;
 
     if (stage < GAME_STAGE_SUBWAY || stage > GAME_STAGE_PAST_HOME) return;
-    if (stage == GAME_STAGE_WATER && seq_pack != 0) {
+    if (stage == GAME_STAGE_WATER && seq_pack != SEQ_PACK_WATER) {
         freeSeq();
-        seq_pack = 0;
+        seq_pack = SEQ_PACK_WATER;
         loaded = pack.loadSeq(seq_pack);
-    } else if ((stage == GAME_STAGE_HOME || stage == GAME_STAGE_PAST_HOME) && seq_pack != 1) {
+    } else if ((stage == GAME_STAGE_HOME || stage == GAME_STAGE_PAST_HOME) && seq_pack != SEQ_PACK_HOME) {
         freeSeq();
-        seq_pack = 1;
+        seq_pack = SEQ_PACK_HOME;
         loaded = pack.loadSeq(seq_pack);
-    } else if (stage == GAME_STAGE_HOSPITAL && seq_pack != 2) {
+    } else if (stage == GAME_STAGE_HOSPITAL && seq_pack != SEQ_PACK_HOSPITAL) {
         freeSeq();
-        seq_pack = 2;
+        seq_pack = SEQ_PACK_HOSPITAL;
         loaded = pack.loadSeq(seq_pack);
-    } else if (stage == GAME_STAGE_FOREST && seq_pack != 4) {
+    } else if (stage == GAME_STAGE_FOREST && seq_pack != SEQ_PACK_FOREST) {
         freeSeq();
-        seq_pack = 4;
+        seq_pack = SEQ_PACK_FOREST;
         loaded = pack.loadSeq(seq_pack);
-    } else if (stage == GAME_STAGE_BUILDING && seq_pack != 5) {
+    } else if (stage == GAME_STAGE_BUILDING && seq_pack != SEQ_PACK_BUILDING) {
         freeSeq();
-        seq_pack = 5;
+        seq_pack = SEQ_PACK_BUILDING;
         loaded = pack.loadSeq(seq_pack);
-    } else if (stage == GAME_STAGE_SUBWAY && seq_pack != 6) {
+    } else if (stage == GAME_STAGE_SUBWAY && seq_pack != SEQ_PACK_SUBWAY) {
         freeSeq();
-        seq_pack = 6;
+        seq_pack = SEQ_PACK_SUBWAY;
         loaded = pack.loadSeq(seq_pack);
     } else {
         return;

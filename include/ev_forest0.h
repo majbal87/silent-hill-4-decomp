@@ -11,6 +11,8 @@
 #include "sf_filter.h"
 #include "sys_sound.h"
 
+#define FR20_DOOR 19                            /* the door of scene 20 that opens at EVENT_JASPER_OVER */
+
 /* ---------------------------------------------------------------- the events, file by file. The digits are the event's number, frNN the scene */
 
 /* ev_forest0_demo.c */

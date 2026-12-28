@@ -15,9 +15,6 @@
 #include <d3dx8math.h>
 #include <string.h>
 
-#define VS_SHADOW 0x40000000                  /* the vertex shader for the volume (shaderSetVertex) */
-#define DEMO_WITHOUT_SHADOWS 47               /* the end of the prologue: no character throws a shadow */
-
 /* A mesh of a shadow model. The offsets count from the mesh itself. */
 typedef struct sgSVMesh {
     u32 size;                                 /* 00 */
@@ -38,8 +35,8 @@ typedef struct sgSVVertex { float pos[3]; short bone4; short pad; } sgSVVertex; 
 typedef struct sgSVPolygon { u8 vertex[3]; u8 skip; } sgSVPolygon;                    /* skip: not 0 if it only counts for the sides */
 typedef struct sgSVEdge { u8 vertex[2]; u8 polygon[2]; } sgSVEdge;                    /* the two triangles that meet in the edge */
 
-/* PC only: what SendMeshVU1 gathers of one model for DrawVolume. Nothing checks whether a model fits; the most that one in the game's data
-   brings are 1678 points (both sets) and 896 triangles. MATCH: one structure (docs/evidence.md). */
+/* Not in the PS2 prototype: what SendMeshVU1 gathers of one model for DrawVolume. Nothing checks whether a model fits; the most that one in the
+   game's data brings are 1678 points (both sets) and 896 triangles. MATCH: one structure (docs/evidence.md). */
 typedef struct SVVolume {
     sgVec4 vertices[2048];                    /* 00000  each mesh's points, then the same points pushed away from the light */
     u16 front_indices[0x2000];                /* 08000  the triangles that face the light */
@@ -91,7 +88,7 @@ static void SendMeshVU1(sgSVMesh *mesh)
     int saved_edge[4];
     sgVec4 v;                                 /* how far the points are pushed */
 
-    if (DemoPlayFlag() && GetDemoID() == DEMO_WITHOUT_SHADOWS) return;
+    if (DemoPlayFlag() && GetDemoID() == DEMO_PROLOGUE_GHOST) return;             /* in this demo no character throws a shadow */
 
     /* the points where the bones are, and behind them the same points pushed away from the light: from a point light each in its own direction */
     n_new_vertices = mesh->n_vertices * 2;
@@ -235,7 +232,8 @@ static void SendMeshVU1(sgSVMesh *mesh)
     shadow_volume.n_side_indices += n_side;
 }
 
-/* PC only: puts what SendMeshVU1 has gathered into Direct3D buffers and draws it into the stencil buffer. Nothing of it shows on the screen. */
+/* Not in the PS2 prototype: puts what SendMeshVU1 has gathered into Direct3D buffers and draws it into the stencil buffer. Nothing of it shows on
+   the screen. */
 // PC 0x00425700
 static void DrawVolume(void)
 {

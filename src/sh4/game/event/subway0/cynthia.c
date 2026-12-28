@@ -21,6 +21,24 @@
 
 /* what she can do (EileenWork.action, and sfObj.step): one function each. Named after the functions */
 enum { CYN_ACTION_NONE, CYN_ACTION_FIRST_WALK, CYN_ACTION_WAIT, CYN_ACTION_TURN, CYN_ACTION_FOLLOW, CYN_ACTION_PUSHED, CYN_ACTION_DAMAGE };
+/* sfObj.step_s of each action, after EIL_STEP_BEGIN (eileen.h) */
+#define CYN_FIRST_WALK_GO 1
+#define CYN_WAIT_STAND 1
+#define CYN_WAIT_LONG 2                         /* now and then another animation, once */
+#define CYN_TURN_GO 1
+#define CYN_TURN_END 2
+#define CYN_FOLLOW_GO 1
+#define CYN_PUSHED_BACK_START 1                 /* Henry walks into her from the front; she goes backwards */
+#define CYN_PUSHED_AHEAD_START 2                /* from behind; she goes forwards */
+#define CYN_PUSHED_GO 3
+#define CYN_DAMAGE_REEL 1
+#define CYN_DAMAGE_END 2
+#define CYN_PUSHED_BACK 1                       /* EileenWork.breath_type, which here says which way she is pushed */
+#define CYN_PUSHED_AHEAD 2
+#define CYN_STANDING_BEGIN 0                    /* sfObj.step of CynthiaStanding */
+#define CYN_STANDING_STAY 1
+
+#define CYN_SE_DAMAGE 40131
 
 static sfObj *cynthia_obj;
 static CynthiaWork cyn_work;
@@ -59,7 +77,7 @@ static void StepChange(sfObj *obj, int new_step)
 {
     if (obj->step != new_step) {
         obj->step = new_step;
-        obj->step_s = 0;
+        obj->step_s = EIL_STEP_BEGIN;
         EIL_WORK(obj)->action_mask = 1;
     }
 }
@@ -88,7 +106,7 @@ static void CynthiaInit(EileenWork *eil, CynthiaWork *cyn)
     anime = sfCharacterAnime(&cyn->chara);
     sgAnimeSetPlayData(anime, sfFileArcGetAddress(CYN_ANIME_WAIT));
     sgAnimeUpdateAnimation(anime);
-    EilAnimeInit(eil, sfFileArcGetAddress(CYN_ANIME_WAIT), 1);
+    EilAnimeInit(eil, sfFileArcGetAddress(CYN_ANIME_WAIT), EIL_SKELETON_CYNTHIA);
     EileenSaveDataToWork(eil);
     if (gamew.cynthia_status == CYNTHIA_STATUS_WITH_HENRY) {
         eil->scene_no = gamew.scene;
@@ -139,8 +157,8 @@ static void CynthiaAnalize(EileenWork *eil)
     sgVec4 eil_pos, eil_rot, to_pl;
     float angle, r;
 
-    sgVectorCopy(eil->pl_pos, player_ext_info[0].pos);
-    sgVectorCopy(eil->pl_rot, player_ext_info[0].rot);
+    sgVectorCopy(eil->pl_pos, player_ext_info[PLAYER_HENRY].pos);
+    sgVectorCopy(eil->pl_rot, player_ext_info[PLAYER_HENRY].rot);
     EilGetPos(eil, eil_pos);
     EilGetRot(eil, eil_rot);
     sgVector3Sub(to_pl, eil->pl_pos, eil->local_pos);
@@ -194,9 +212,9 @@ static void CynthiaThink_ToHenry(EileenWork *eil)
     sgVectorCopy(move_dir, eil->pl_dir);
     angle = eil->to_henry_angle_y;
     if (EilCheckHurdle(eil, eil->pl_pos)) {
-        if (!eil->path_search_status) eil->path_search_status = 1;
+        if (!eil->path_search_status) eil->path_search_status = EIL_PATH_SEARCH;
     } else {
-        eil->path_search_status = 0;
+        eil->path_search_status = EIL_PATH_NONE;
     }
     if (eil->path_search_status) {
         path_result = EilPathSearch(eil, eil->pl_pos, move_target);
@@ -224,8 +242,8 @@ static void CynthiaThink_ByScene(EileenWork *eil)
     int scene_no;
 
     scene_no = gamew.scene;
-    if (scene_no == 1) {
-        sgVectorCopy(pl_pos, player_ext_info[0].pos);
+    if (scene_no == SCENE_SB01_ARRIVAL) {
+        sgVectorCopy(pl_pos, player_ext_info[PLAYER_HENRY].pos);
         if (pl_pos[2] < -600.0f) {
             if (eil->next_action == CYN_ACTION_FOLLOW) eil->next_action = CYN_ACTION_WAIT;
         }
@@ -274,7 +292,7 @@ static void CynWait(sfObj *obj)
     sgVec4 v;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         CynAnimeSetDelay(eil, sfFileArcGetAddress(CYN_ANIME_WAIT), 1.0f);
@@ -282,7 +300,7 @@ static void CynWait(sfObj *obj)
         eil->timer = ftoi(60.0f + 1800.0f * sgMathRandF());
         obj->step_s++;
     /* fall through */
-    case 1:
+    case CYN_WAIT_STAND:
         if (!eil->battle_target) {
             EilAnimeSetTurnFace(eil, 1);
             sgVectorCopy(v, eil->pl_pos);
@@ -297,8 +315,8 @@ static void CynWait(sfObj *obj)
             obj->step_s++;
         }
         break;
-    case 2:
-        if (eil->anime_end) obj->step_s = 0;
+    case CYN_WAIT_LONG:
+        if (eil->anime_end) obj->step_s = EIL_STEP_BEGIN;
         break;
     }
 }
@@ -311,7 +329,7 @@ static void CynFirstWalk(sfObj *obj)
     sgVec4 v, q;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
         CynAnimeSetDelay(eil, sfFileArcGetAddress(CYN_ANIME_WALK), 0.3f);
         EilGetRot(eil, q);
@@ -321,7 +339,7 @@ static void CynFirstWalk(sfObj *obj)
         eil->timer = 120;
         obj->step_s++;
     /* fall through */
-    case 1:
+    case CYN_FIRST_WALK_GO:
         EilAnimeSetTurnFace(eil, 0);
         sgVectorCopy(eil->move_dir, eil->body_dir);
         eil->speed = 6.0f;
@@ -349,7 +367,7 @@ static void CynFollow(sfObj *obj)
         EilAnimeSetTurnFaceTarget(eil, eil->battle_target_center);
     }
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 0;
         eil->speed = 0.0f;
         CynAnimeSetMixer(eil, sfFileArcGetAddress(CYN_ANIME_WALK), sfFileArcGetAddress(CYN_ANIME_WAIT));
@@ -357,7 +375,7 @@ static void CynFollow(sfObj *obj)
         eil->speed_ratio = 0.05f;
         obj->step_s++;
     /* fall through */
-    case 1:
+    case CYN_FOLLOW_GO:
         sgVectorCopy(v, eil->target_dir);
         angle = AngleZXFromVertices(eil->move_dir, v);
         if (sgMathAbsF(angle) > 0.05f) {
@@ -427,7 +445,7 @@ static void CynTurn(sfObj *obj)
     v[1] -= FACE_HEIGHT;
     EilAnimeSetTurnFaceTarget(eil, v);
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
         eil->speed = 0.0f;
         turn_angle = AngleZXFromVertices(eil->body_dir, eil->target_dir);
@@ -440,7 +458,7 @@ static void CynTurn(sfObj *obj)
         eil->angle_speed = turn_angle / 30.0f;
         obj->step_s++;
     /* fall through */
-    case 1:
+    case CYN_TURN_GO:
         anm = EilGetAnime(eil);
         if (sgAnimeCurrentFrame(anm) > 15) eil->action_mask = 0;
         if (sgAnimeCurrentFrame(anm) > 30) {
@@ -466,7 +484,7 @@ static void CynTurn(sfObj *obj)
         eil->action_frames -= 1.0f;
         if (eil->action_frames < 1.0f) eil->action_frames = 1.0f;
         break;
-    case 2:
+    case CYN_TURN_END:
         StepChange(obj, CYN_ACTION_WAIT);
         eil->action_mask = 0;
         break;
@@ -491,32 +509,32 @@ static void CynPushed(sfObj *obj)
     if (r < 0.0f) hit_front = 1;
     else hit_front = 0;
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
-        if (hit_front) obj->step_s = 1;
-        else obj->step_s = 2;
+        if (hit_front) obj->step_s = CYN_PUSHED_BACK_START;
+        else obj->step_s = CYN_PUSHED_AHEAD_START;
         eil->timer = 15;
         CynPushed(obj);
         break;
-    case 1:                                     /* backwards */
+    case CYN_PUSHED_BACK_START:
         CynAnimeSetDelay(eil, sfFileArcGetAddress(CYN_ANIME_WALK), 0.3f);
         anm = EilGetAnime(eil);
         sgAnimeSetPlaySpeedRatio(anm, -1.0f);
         sgVector3Scale(eil->move_dir, eil->body_dir, -1.0f);
         eil->accel = 0.2f;
         eil->speed = 4.0f;
-        eil->breath_type = 1;                   /* here: which way she goes */
-        obj->step_s = 3;
+        eil->breath_type = CYN_PUSHED_BACK;
+        obj->step_s = CYN_PUSHED_GO;
         break;
-    case 2:                                     /* forwards */
+    case CYN_PUSHED_AHEAD_START:
         CynAnimeSetDelay(eil, sfFileArcGetAddress(CYN_ANIME_WALK), 0.3f);
         sgVectorCopy(eil->move_dir, eil->body_dir);
         eil->accel = 0.2f;
         eil->speed = 4.0f;
-        eil->breath_type = 2;
+        eil->breath_type = CYN_PUSHED_AHEAD;
         obj->step_s++;
         break;
-    case 3:
+    case CYN_PUSHED_GO:
         EilAnimeSetTurnFace(eil, 1);
         sgVectorCopy(v, eil->pl_pos);
         v[1] -= FACE_HEIGHT;
@@ -524,9 +542,9 @@ static void CynPushed(sfObj *obj)
         sp = sgMathClampF(eil->last_speed + eil->accel, -10.0f, 10.0f);
         eil->speed = sp;
         if (hit_front) {
-            if (eil->breath_type == 2) obj->step_s = 0;
+            if (eil->breath_type == CYN_PUSHED_AHEAD) obj->step_s = EIL_STEP_BEGIN;
         } else {
-            if (eil->breath_type == 1) obj->step_s = 0;
+            if (eil->breath_type == CYN_PUSHED_BACK) obj->step_s = EIL_STEP_BEGIN;
         }
         if (eil->hit_status != EIL_HIT_HENRY_BODY) {
             eil->action_mask = 0;
@@ -550,7 +568,7 @@ static void CynDamage(sfObj *obj)
     sgAnime *anm;
 
     switch (obj->step_s) {
-    case 0:
+    case EIL_STEP_BEGIN:
         eil->action_mask = 1;
         sgVector3Sub(v, eil->hit_origin, eil->local_pos);
         v[1] = 0.0f;
@@ -565,12 +583,12 @@ static void CynDamage(sfObj *obj)
         else sgVectorCopy(eil->move_dir, eil->body_dir);
         eil->angle_speed = 0.0f;
         eil->last_speed = eil->speed = 4.0f;
-        EilSe(eil, 40131);
+        EilSe(eil, CYN_SE_DAMAGE);
         EilAnimeSetTurnFace(eil, 1);
         EilAnimeSetTurnFaceTarget(eil, eil->hit_origin);
         obj->step_s++;
     /* fall through */
-    case 1:
+    case CYN_DAMAGE_REEL:
         anm = EilGetAnime(eil);
         if (sgAnimeCurrentFrame(anm) > sgAnimeEndFrame(anm) / 2) eil->action_mask = 0;
         if (sgAnimeCurrentFrame(anm) > 25) eil->speed = 0.0f;
@@ -585,7 +603,7 @@ static void CynDamage(sfObj *obj)
             obj->step_s++;
         }
         break;
-    case 2:
+    case CYN_DAMAGE_END:
         StepChange(obj, CYN_ACTION_WAIT);
         eil->action_mask = 0;
         break;
@@ -631,7 +649,7 @@ static void Cynthia(sfObj *obj)
         GameObjDestruct(obj);
         return;
     }
-    if (obj->step == 0) {
+    if (obj->step == CYN_ACTION_NONE) {       /* a new object: she is made */
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(EileenWork));
         if (!obj->work_pt0) {
             sfObjDestruct(obj);
@@ -736,7 +754,7 @@ int CynthiaFollowingInit(sfObj *obj)
     eil_save = EileenSaveDataGet();
     eil_save->stay_stage = gamew.stage;
     eil_save->stay_scene = gamew.scene;
-    if (gamew.scene == 1) {
+    if (gamew.scene == SCENE_SB01_ARRIVAL) {
         sgVectorSet(eil_save->position, -1675.0f, 0.0f, 100.0f, 0.0f);
         sgQuatFromAxisAngle(q, sg_vector_unit_y, 1.5f);
         sgVectorCopy(eil_save->rotation, q);
@@ -816,7 +834,7 @@ void CynthiaStanding(sfObj *obj)
         return;
     }
     switch (obj->step) {
-    case 0:
+    case CYN_STANDING_BEGIN:
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(EileenWork));
         sfObjSetDestructor(obj, CynthiaStandingDestruct);
         eil = EIL_WORK(obj);
@@ -832,7 +850,7 @@ void CynthiaStanding(sfObj *obj)
         cynthia_obj = obj;
         obj->step++;
     /* fall through */
-    case 1:
+    case CYN_STANDING_STAY:
         EileenAnime(eil);
         if (EVENT_FLAG_CHECK(EVENT_SB01_DEMO_2_OVER)) GameObjDestruct(obj);
         break;

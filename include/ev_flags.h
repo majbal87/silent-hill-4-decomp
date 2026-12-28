@@ -7,7 +7,9 @@
    Finish tables: what happens to the flags when the event is over: FLAG_ON sets, FLAG_OFF clears.
    An event that is in no table may always begin.
    The tables: event/flags/event_flag_table_*.c, a pair for each stage and a common pair, ..._other. When an event ends, the common one is only used in
-   stages without a table of their own (EventFlagSetFinish). */
+   stages without a table of their own (EventFlagSetFinish).
+   Most flags that stand there as a number are only the event's own: it has been there once, and nobody else asks. Each of the others is set, or asked
+   for, only by events that have no driver any more. */
 #ifndef EV_FLAGS_H
 #define EV_FLAGS_H
 #include "game_event.h"

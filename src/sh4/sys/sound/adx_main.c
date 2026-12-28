@@ -67,7 +67,7 @@ void adxInit(void)
 static int SdAdxVsyncFunc(int cause);
 static void SdAdxErrorFunction(void);
 
-void adxCreateCallback(void) { vsync_callback_id = AddIntcHandler(2, SdAdxVsyncFunc, -1); }
+void adxCreateCallback(void) { vsync_callback_id = AddIntcHandler(INTC_VBLANK_S, SdAdxVsyncFunc, -1); }
 
 // PC 0x00569900
 void adxInitWarm(void)
@@ -125,13 +125,13 @@ void adxDownReloadSector(int flag)
 /* vol in tenths of a decibel, 0 the loudest (dbTable in sf_sound.c) */
 // PC 0x00569860
 void adxSetOutVol(int adx_track, int vol) { pcStreamSetVolume(adx_track, vol); }
-/* pan from -15, left, to 15, right; -128: as recorded. The PC plays the whole track with the pan of channel 0. */
+/* pan from -15, left, to 15, right, or SD_PAN_AS_RECORDED. The PC plays the whole track with the pan of channel 0. */
 // PC 0x00569870
 void adxSetPan(int adx_track, int ch, int pan) { pcStreamSetPan(adx_track, ch, pan); }
 /* part_id: SD_PART_..., the packed file; afs_num: the piece's number in it */
 // PC 0x00569880
 void adxPlay(int adx_track, int part_id, int afs_num) { pcStreamPlay(adx_track, part_id, afs_num); }
-/* CRI's numbers: 0 stopped, 1 and 2 getting ready, 3 plays, 4 runs out, 5 over, 6 error. The PC gives only 0, 3 and 5. */
+/* ADXT_STAT_... The PC gives only ADXT_STAT_STOP, _PLAYING and _PLAYEND. */
 // PC 0x00569890
 int adxGetStat(int adx_track) { return pcStreamGetStat(adx_track); }
 /* the time it has played, in hundredths of a second */

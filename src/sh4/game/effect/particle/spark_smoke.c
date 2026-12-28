@@ -230,7 +230,7 @@ static int Make_Spark_Packet(SparkSmokePtcl *pPtcl, SparkSmokeCmnData *pCmnDt, f
     {                                           /* ORDER: No stands in a block of its own */
         static int No;
 
-        switch (pPtcl->RandVal % 7) {
+        switch (pPtcl->RandVal % 7) {           /* any of seven cases, which share the four pictures */
         case 0: No = 3; break;
         case 1: No = 4; break;
         case 2: No = 5; break;
@@ -329,17 +329,17 @@ static int Make_SmokeAfterSpark_Packet(SparkSmokePtcl *pPtcl, SparkSmokeCmnData 
         default:
             ;                                   /* never reached: VtNo is 0 to 5 */
         /* fall through */
-        case 0:
+        case 0:                                 /* just above Pos */
             vt = t0;
             AddScrY = -0.5f * ScrSparkWidthY;
             AlphaRate = 1.3f * (1.0f - TimerRate);
             break;
-        case 1:
+        case 1:                                 /* below it */
             vt = t0 + 31.0f / 256.0f * (0.9f - 0.8 * TimerRate);
             AddScrY = 1.5f * ScrSparkWidthY;
             AlphaRate = 1.1f * (1.0f - TimerRate);
             break;
-        case 2:
+        case 2:                                 /* just below AfterPos */
             vt = t0 + 31.0f / 256.0f;
             AddScrX += ScrPos2AfterDiffX;
             AddScrY = 0.5f * ScrSparkWidthY + ScrPos2AfterDiffY;

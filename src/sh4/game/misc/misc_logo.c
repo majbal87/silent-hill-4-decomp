@@ -13,6 +13,17 @@
 #define PICT_KONAMI  0
 #define PICT_TYO     2
 #define PICT_WARNING 3                          /* only the background */
+/* the step of KonamiLogoDrawMain behind the three of its table logo_func: all pictures have been shown */
+#define LOGO_END 3
+/* the steps of misc_LogoTexLoad */
+#define LOAD_STEP_START 0
+#define LOAD_STEP_WAIT  1
+/* the steps of misc_LogoDraw; for each picture again from DRAW_STEP_NEXT on */
+#define DRAW_STEP_INIT     0
+#define DRAW_STEP_NEXT     1                    /* the next picture begins */
+#define DRAW_STEP_FADE_IN  2
+#define DRAW_STEP_STAY     3
+#define DRAW_STEP_FADE_OUT 4
 #define LOGO_NUM 3
 #define DEPTH_MAX 128.0f
 /* The time of so many frames at 30 a second. It is given numbers made with sfSysEnvFPS(), which is right only because the PC always runs at 30. */
@@ -32,10 +43,10 @@ int misc_LogoTexLoad(void)
 
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case LOAD_STEP_START:
         if (sfFileLoad(LOGO_TEX) == 0) sfStepUp();
         break;
-    case 1:
+    case LOAD_STEP_WAIT:
         if (sfFileWait(1) == 1) rtv = 1;
         break;
     }
@@ -181,22 +192,22 @@ static int misc_LogoDraw(void)
     static int skip_flag = 0;
     int rtv = 0;
 
-    if (draw_index == 2) skip_flag = 1;
+    if (draw_index == LOGO_NUM - 1) skip_flag = 1;                              /* the warning. IS_SKIP asks for skip_flag */
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case DRAW_STEP_INIT:
         draw_index = 0;
         sfStepUp();
     /* fall through */
-    case 1:                                     /* the next picture begins, black */
+    case DRAW_STEP_NEXT:                        /* the next picture begins, black */
         fade_start(&fade_work, DEPTH_MAX, TIME(sfSysEnvFPS()));
         sfStepUp();
     /* fall through */
-    case 2:                                     /* it fades in: a second */
+    case DRAW_STEP_FADE_IN:                     /* it fades in: a second */
         if (IS_SKIP) fade_set_speed(&fade_work, DEPTH_MAX / (int)TIME(sfSysEnvFPS()) * 3.0f);
         if (fade_in(&fade_work)) sfStepUp();
         break;
-    case 3:                                     /* it stands still: two seconds */
+    case DRAW_STEP_STAY:                        /* it stands still: two seconds */
         if (IS_SKIP) fade_work.cnt = TIME(sfSysEnvFPS() * 2);
         fade_work.cnt++;
         if (fade_work.cnt >= TIME(sfSysEnvFPS() * 2)) {
@@ -204,15 +215,15 @@ static int misc_LogoDraw(void)
             sfStepUp();
         }
         break;
-    case 4:                                     /* it fades out */
+    case DRAW_STEP_FADE_OUT:                    /* it fades out */
         if (IS_SKIP) fade_set_speed(&fade_work, DEPTH_MAX / (int)TIME(sfSysEnvFPS()) * 3.0f);
         if (fade_out(&fade_work)) {
-            if (draw_index >= 2) {
+            if (draw_index >= LOGO_NUM - 1) {
                 gammaSet(gammaGet()); /* the gamma that the player has chosen */
                 rtv = 1;
             } else {
                 draw_index++;
-                sfStepSet(1);
+                sfStepSet(DRAW_STEP_NEXT);
             }
         }
         break;
@@ -233,7 +244,7 @@ void KonamiLogoDrawMain(void)
 
     sfStepPush();
     if (logo_func[sfStepGet()]()) sfStepUp();
-    if (sfStepGet() == 3) flag = 1;
+    if (sfStepGet() == LOGO_END) flag = 1;
     sfStepPop();
     if (flag) sfStepUp();
 }

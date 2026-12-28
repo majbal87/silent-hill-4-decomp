@@ -435,6 +435,8 @@ int ev_mz_axis_end(sfObj *obj)
 
    Once the gate is open the cover stands 30 cm higher. The valve does not change. */
 
+#define GATE_STEP_CLOSED 0                      /* sfObj.step: until EVENT_MZ_GATE_OPEN is set; after it there is nothing more to do */
+
 // PC 0x004eb120
 int ev_mz33_valve_init(sfObj *obj)
 {
@@ -482,7 +484,7 @@ int ev_mz33_cover_exec(sfObj *obj)
     wk = (MzCharaWork *)obj->work_pt0;
     if (wk) {
         switch (obj->step) {
-        case 0:
+        case GATE_STEP_CLOSED:
             if (EVENT_FLAG_CHECK(EVENT_MZ_GATE_OPEN)) {
                 sfCharacterGetTrans(&wk->chara, pos);
                 pos[1] -= 60.0f;
@@ -505,7 +507,7 @@ int ev_mz33_valve_exec(sfObj *obj)
     wk = (MzCharaWork *)obj->work_pt0;
     if (wk) {
         switch (obj->step) {
-        case 0:
+        case GATE_STEP_CLOSED:
             if (EVENT_FLAG_CHECK(EVENT_MZ_GATE_OPEN)) {
                 sfCharacterGetTrans(&wk->chara, pos);
                 sfCharacterSetTrans(&wk->chara, pos);

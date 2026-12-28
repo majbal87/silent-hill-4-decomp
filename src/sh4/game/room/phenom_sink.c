@@ -9,6 +9,9 @@
 #include "game_room.h"
 
 #define SE_SINK 0xcac3
+/* PhenomObj.kind of the sink: which of its two models */
+#define SINK_SILENT             0
+#define SINK_SOUND              1               /* the one with the sound */
 
 /* ---------------------------------------------------------------- the front door */
 
@@ -35,7 +38,7 @@ static void PhenomEntMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         last_pos[1] += 10000.0f;
         break;
     }
@@ -63,8 +66,8 @@ void PhenomEntInit(int n)
     PhenomGTexSet(chara);
 }
 
-/* ---------------------------------------------------------------- the sink. PhenomObj.kind: which of its two models; 1 is the one with the sound. It
-   grows pale earlier than the other, but does not vanish before the end */
+/* ---------------------------------------------------------------- the sink. SINK_SOUND grows pale earlier than the other, but does not vanish before
+   the end */
 
 // PC 0x0054a380
 static void PhenomSinkMain(sfObj *obj)
@@ -82,7 +85,7 @@ static void PhenomSinkMain(sfObj *obj)
         last_pos[1] += 10000.0f;
         break;
     case PHENOM_STAT_ON:
-        if (ppptr->kind == 1) {
+        if (ppptr->kind == SINK_SOUND) {
             PhenomCallLoopSound(ppptr, SE_SINK, 0.0f);
             PhenomChangeLoopSound(ppptr);
             if (level < 3000) {
@@ -100,8 +103,8 @@ static void PhenomSinkMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
-        if (ppptr->kind == 1) PhenomStopLoopSound(ppptr);
+        obj->step = PHENOM_STEP_BEGIN;
+        if (ppptr->kind == SINK_SOUND) PhenomStopLoopSound(ppptr);
         last_pos[1] += 10000.0f;
         break;
     }
@@ -122,7 +125,7 @@ void PhenomSinkInit(int n)
     optr->work_pt0 = (sfWork *)ppptr;
     sgVectorCopy(ppptr->pos0, PhenomNullPos);
     ppptr->n = n;
-    ppptr->kind = 0;
+    ppptr->kind = SINK_SILENT;
     GameObjConstruct(optr, GAME_OBJ_TYPE_EFFECT);
     GameObjSetRenderFunc(optr, PhenomDebugDrawFunc);
     chara = &ppptr->chara;
@@ -136,7 +139,7 @@ void PhenomSinkInit(int n)
     optr->work_pt0 = (sfWork *)ppptr;
     sgVectorCopy(ppptr->pos0, PhenomNullPos);
     ppptr->n = n;
-    ppptr->kind = 1;
+    ppptr->kind = SINK_SOUND;
     GameObjConstruct(optr, GAME_OBJ_TYPE_EFFECT);
     chara = &ppptr->chara;
     PhenomMdlTexSet(optr, chara, PHENOM_FILE(32), PHENOM_FILE(14), ppptr->pos0);

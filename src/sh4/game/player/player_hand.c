@@ -78,10 +78,10 @@ void PlayerHandSetPos(void)
         sgVector3Scale(lwork.current_l, nom_l, rslt);
     }
     if (sgVector3Length(lwork.current_l) > 0.1f || sgVector3Length(lwork.current_r) > 0.1f) {
-        sgIKHandle *h_r = sgAnimeBoneIKHandle(sfCharacterAnime(playerw[0].obj), 0x1d);
-        sgIKHandle *h_l = sgAnimeBoneIKHandle(sfCharacterAnime(playerw[0].obj), 0x1c);
-        sgBone *b_r = sfCharacterBone(playerw[0].obj, 0x1d);
-        sgBone *b_l = sfCharacterBone(playerw[0].obj, 0x1c);
+        sgIKHandle *h_r = sgAnimeBoneIKHandle(sfCharacterAnime(playerw[0].obj), PLAYER_BONE_IK_HAND_R);
+        sgIKHandle *h_l = sgAnimeBoneIKHandle(sfCharacterAnime(playerw[0].obj), PLAYER_BONE_IK_HAND_L);
+        sgBone *b_r = sfCharacterBone(playerw[0].obj, PLAYER_BONE_IK_HAND_R);
+        sgBone *b_l = sfCharacterBone(playerw[0].obj, PLAYER_BONE_IK_HAND_L);
         sgVec4 pos_r, pos_l;
         sgBoneGetAbsTrans(b_r, pos_r);
         sgBoneGetAbsTrans(b_l, pos_l);

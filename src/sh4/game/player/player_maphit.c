@@ -18,7 +18,8 @@ static __inline void make_sphere(sgSphere *sph, float *pos)
     sph->center[1] = pos[1] - 72.0f;
 }
 
-/* pos_r becomes the place on the floor at pos_n, or pos_l if there is none. mode 0: a floor up to 100 higher or lower will do, else 20 */
+/* pos_r becomes the place on the floor at pos_n, or pos_l if there is none. mode is always 0: a floor up to 100 higher or lower will do; with
+   another mode only up to 20 */
 // PC 0x005333c0
 static void move_check(float *pos_l, float *pos_n, float *pos_r, int mode)
 {
@@ -237,7 +238,7 @@ void PlayerMaphitSetPos(float *pos_l, float *pos_n, float *pos_r)
         float len_n = (sph.center[0] - pos_l_bak[0]) * (sph.center[0] - pos_l_bak[0]) + (sph.center[2] - pos_l_bak[2]) * (sph.center[2] - pos_l_bak[2]);
         if (len_n > len_p) hit = 1;
     }
-    if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == 7) hit = 0;
+    if (gamew.stage == GAME_STAGE_BUILDING && gamew.scene == SCENE_BD07_PINNED_GHOST) hit = 0;
     if (!hit) {
         move_check(pos_l_bak, pos_n, pos_r, 0);
         return;
@@ -257,7 +258,7 @@ void PlayerMaphitSetPos(float *pos_l, float *pos_n, float *pos_r)
             float len_p, len_n;
             float mult;
             if (gamew.stage == GAME_STAGE_HOME || gamew.stage == GAME_STAGE_PAST_HOME) {
-                if (gamew.scene == 1) mult = 1.0f;
+                if (gamew.scene == SCENE_IE01_STAIRCASE) mult = 1.0f;           /* the same number in both stages */
                 else mult = 1.2f;
             } else {
                 mult = 1.4f;

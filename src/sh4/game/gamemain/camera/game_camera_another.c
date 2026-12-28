@@ -266,7 +266,7 @@ static void LastStage_SetCameraDataNo(void)
 
 static void set_now_CamUseDataNo(int StageNo, int SceneNo)
 {
-    if (StageNo == GAME_STAGE_LAST && SceneNo == 2) LastStage_SetCameraDataNo();
+    if (StageNo == GAME_STAGE_LAST && SceneNo == SCENE_LS02_CHAMBER) LastStage_SetCameraDataNo();
     else caW.CamUseDataNo = 0;
 }
 

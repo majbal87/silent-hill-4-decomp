@@ -7,6 +7,23 @@
 #include "eileen.h"
 #include "sys_sound.h"
 
+/* her weapons, whether they hit or not; the gun has SE_EILEEN_GUN */
+#define EIL_SE_SWING_HANDBAG    40125
+#define EIL_SE_SWING_CLUB       40127
+#define EIL_SE_SWING_ROD        40126
+#define EIL_SE_SWING_CHAIN      40128
+/* her steps, by the ground (sfMaphitMaterialType) */
+#define EIL_SE_STEP_CONCRETE    40104
+#define EIL_SE_STEP_FLESH       40105
+#define EIL_SE_STEP_IRON        40106
+#define EIL_SE_STEP_GRASS       40107
+#define EIL_SE_STEP_EARTH       40108
+#define EIL_SE_STEP_WATER       40109
+#define EIL_SE_STEP_WOOD        40110
+#define EIL_SE_STEP_CARPET      40111
+#define EIL_SE_STEP_NET         40112
+#define EIL_SE_STEP_GLASS       40113
+#define EIL_SE_STEP_RUBBLE      40114
 
 /* This one is heard the same everywhere. Its only use is her death in the last fight. */
 // PC 0x00442be0
@@ -76,10 +93,10 @@ void EilSeArmsAttack(EileenWork *eil, EileenArmsTypeNo weapon)
     int se_no = 0;
 
     switch (weapon) {
-    case EIL_ARMS_HANDBAG: se_no = 40125; break;
-    case EIL_ARMS_CLUB:    se_no = 40127; break;
-    case EIL_ARMS_ROD:     se_no = 40126; break;
-    case EIL_ARMS_CHAIN:   se_no = 40128; break;
+    case EIL_ARMS_HANDBAG: se_no = EIL_SE_SWING_HANDBAG; break;
+    case EIL_ARMS_CLUB:    se_no = EIL_SE_SWING_CLUB; break;
+    case EIL_ARMS_ROD:     se_no = EIL_SE_SWING_ROD; break;
+    case EIL_ARMS_CHAIN:   se_no = EIL_SE_SWING_CHAIN; break;
     case EIL_ARMS_GUN:     se_no = SE_EILEEN_GUN; break;
     }
 
@@ -91,19 +108,19 @@ void EilSeArmsAttack(EileenWork *eil, EileenArmsTypeNo weapon)
 static int GetFootSE(sfMaphitMaterialType mat)
 {
     switch (mat) {
-    case MH_MATERIAL_CON:    return 40104;      /* concrete */
-    case MH_MATERIAL_TUCHI:  return 40108;      /* earth */
-    case MH_MATERIAL_KUSA:   return 40107;      /* grass */
-    case MH_MATERIAL_TETU:   return 40106;      /* iron */
-    case MH_MATERIAL_MIZU:   return 40109;      /* water */
-    case MH_MATERIAL_TREE:   return 40110;
-    case MH_MATERIAL_JUUTAN: return 40111;      /* carpet */
-    case MH_MATERIAL_AMI:    return 40112;      /* net */
-    case MH_MATERIAL_GARAS:  return 40113;      /* glass */
-    case MH_MATERIAL_NIKU:   return 40105;      /* flesh */
-    case MH_MATERIAL_GAREKI: return 40114;      /* rubble */
+    case MH_MATERIAL_CON:    return EIL_SE_STEP_CONCRETE;
+    case MH_MATERIAL_TUCHI:  return EIL_SE_STEP_EARTH;
+    case MH_MATERIAL_KUSA:   return EIL_SE_STEP_GRASS;
+    case MH_MATERIAL_TETU:   return EIL_SE_STEP_IRON;
+    case MH_MATERIAL_MIZU:   return EIL_SE_STEP_WATER;
+    case MH_MATERIAL_TREE:   return EIL_SE_STEP_WOOD;
+    case MH_MATERIAL_JUUTAN: return EIL_SE_STEP_CARPET;
+    case MH_MATERIAL_AMI:    return EIL_SE_STEP_NET;
+    case MH_MATERIAL_GARAS:  return EIL_SE_STEP_GLASS;
+    case MH_MATERIAL_NIKU:   return EIL_SE_STEP_FLESH;
+    case MH_MATERIAL_GAREKI: return EIL_SE_STEP_RUBBLE;
     }
-    return 40104;                               /* any other ground sounds like concrete */
+    return EIL_SE_STEP_CONCRETE;                /* any other ground sounds like concrete */
 }
 
 /* A step sounds when the foot whose turn it is comes down. When it has left the ground again, it is the other foot's turn. */

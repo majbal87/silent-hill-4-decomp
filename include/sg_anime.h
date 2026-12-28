@@ -13,6 +13,7 @@
 #define SG_ANIME_FRAME 256               /* one frame, of 30 a second */
 #define SG_ANIME_CONSTRUCTED 0x765e      /* sgAnime.construct_check */
 #define SG_ANIME_DESTRUCTED 0x573d
+#define SG_ANIME_CONNECTED 1             /* sgAnime.play_status: the bones have been connected as the file says */
 
 typedef struct sgAnime {
     void *play_data[SG_ANIME_DATA_MAX];  /* 00  sgAnmData; 0 is the main one */
@@ -27,7 +28,7 @@ typedef struct sgAnime {
     int n_vectors;                       /* 30 */
     int current_time;                    /* 34  in 1/256 frames */
     int time_add;                        /* 38  how much time passes in one step */
-    u8 play_status[SG_ANIME_DATA_MAX];   /* 3c  bit 0: the bones have been connected as the file says */
+    u8 play_status[SG_ANIME_DATA_MAX];   /* 3c  SG_ANIME_CONNECTED */
     u16 flag;                            /* 40 */
     u16 construct_check;                 /* 42 */
 } sgAnime;                               /* 0x44 bytes */

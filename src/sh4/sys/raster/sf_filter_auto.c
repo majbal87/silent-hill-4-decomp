@@ -1,4 +1,4 @@
-/* sh4/sys/raster/sf_filter_auto.c: a fade to black that goes on by itself. 0: the picture is clear, 128: black. */
+/* sh4/sys/raster/sf_filter_auto.c: a fade to black that goes on by itself. 0: the picture is clear, FADE_MAX: black. */
 #include "sf_filter.h"
 
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
@@ -35,4 +35,4 @@ int sfFilterAutoFadeCheckEnd(void) { return af_depth == af_target; }
 // PC 0x00565d40
 int sfFilterAutoFadeCheckFadeNone(void) { return af_depth == 0; }
 // PC 0x00565d50
-int sfFilterAutoFadeCheckFadeMax(void) { return af_depth == 128; }
+int sfFilterAutoFadeCheckFadeMax(void) { return af_depth == FADE_MAX; }

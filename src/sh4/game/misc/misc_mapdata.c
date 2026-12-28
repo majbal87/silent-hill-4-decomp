@@ -817,10 +817,10 @@ static int GetMaxStageMap(int stage)
     return map_info[stage].map_num;
 }
 
-/* Which floor a scene is on, from 0; -1: none. One function for each stage. Where a scene has several floors, the height of pos decides;
-   y points down. */
+/* Which floor a scene is on, or MAP_FLOOR_NONE. One function for each stage. Where a scene has several floors, the height of pos decides;
+   y points down. The scenes with a name (SCENE_..., gamemain.h) stand with it where they have a case of their own; the long lists have only numbers. */
 // PC 0x0051eb10
-static int miscMapDataGetFloorNo_dummy(void) { return -1; }
+static int miscMapDataGetFloorNo_dummy(void) { return MAP_FLOOR_NONE; }
 static int miscMapDataGetFloorNo_3ldk(void) { return 0; }       /* but the flat has no map: map_info gives it 0 floors */
 
 // PC 0x0051eb20
@@ -830,20 +830,20 @@ int miscMapDataGetFloorNo_sb(int scene, float *pos)
 
     switch (scene) {
     case 1: case 2: case 3: case 4: case 5: case 19: case 20: case 24: case 25:
-        floor = 3;
+        floor = SB_FLOOR_B0;
         break;
     case 8: case 9: case 10: case 11: case 15: case 16: case 17: case 18: case 21:
-        floor = 1;
+        floor = SB_FLOOR_B2;
         break;
-    case 13:
-        if (pos[1] < -4000.0f) floor = 2;
-        else floor = 0;
+    case SCENE_SB13_ESCALATOR:
+        if (pos[1] < -4000.0f) floor = SB_FLOOR_B1;
+        else floor = SB_FLOOR_B3;
         break;
-    case 7:
-        floor = 2;
+    case SCENE_SB07_ESCALATOR_TOP:
+        floor = SB_FLOOR_B1;
         break;
     default:
-        floor = 0;
+        floor = SB_FLOOR_B3;
         break;
     }
     return floor;
@@ -851,51 +851,51 @@ int miscMapDataGetFloorNo_sb(int scene, float *pos)
 
 static int miscMapDataGetFloorNo_fr(void) { return 0; }
 
-/* 0 is B2, 2 the first floor, 5 the roof. 1 to 4 are also the numbers MZ_FLOOR_B1 to MZ_FLOOR_3F: game_water.c asks here. */
+/* game_water.c asks here too. */
 // PC 0x0051eba0
 int miscMapDataGetFloorNo_mz(int scene, float *pos)
 {
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
 
     switch (scene) {
-    case 31:                                    /* the stairs */
-        if (pos[1] > 200.0f) floor = 2;
-        else if (pos[1] > -1000.0f) floor = 3;
-        else if (pos[1] > -2100.0f) floor = 4;
-        else floor = 5;
+    case SCENE_MZ31_TOWER:                      /* the stairs */
+        if (pos[1] > 200.0f) floor = MZ_FLOOR_1F;
+        else if (pos[1] > -1000.0f) floor = MZ_FLOOR_2F;
+        else if (pos[1] > -2100.0f) floor = MZ_FLOOR_3F;
+        else floor = MZ_FLOOR_RF;
         break;
     case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
-        floor = 3;
+        floor = MZ_FLOOR_2F;
         break;
     case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30:
-        floor = 4;
+        floor = MZ_FLOOR_3F;
         break;
-    case 40:
-        if (pos[1] < -1150.0f) floor = 2;
-        else if (pos[1] < 950.0f) floor = 1;
-        else floor = 0;
+    case SCENE_MZ40_FAT:
+        if (pos[1] < -1150.0f) floor = MZ_FLOOR_1F;
+        else if (pos[1] < 950.0f) floor = MZ_FLOOR_B1;
+        else floor = MZ_FLOOR_B2;
         break;
     case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 34:
-        floor = 2;
+        floor = MZ_FLOOR_1F;
         break;
     case 35: case 36: case 37: case 38: case 39:
-        floor = 1;
+        floor = MZ_FLOOR_B1;
         break;
-    case 32: case 41: case 42:
-        floor = 0;
+    case SCENE_MZ32_WATER_WHEEL: case 41: case 42:
+        floor = MZ_FLOOR_B2;
         break;
-    case 33: case 43:
-        floor = 5;
+    case SCENE_MZ33_TOWER_TOP: case SCENE_MZ43_SECOND_START:
+        floor = MZ_FLOOR_RF;
         break;
     }
     return floor;
 }
 
-/* 0 is bd_b8, 8 is bd_1f, 22 is bd_15f. The heights are those of the whole stage, so the scene's offset is added to local_pos first. */
+/* The heights are those of the whole stage, so the scene's offset is added to local_pos first. */
 // PC 0x0051ec90
 int miscMapDataGetFloorNo_bd(int scene, float *local_pos)
 {
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
     sgVec4 ofs;
     sgVec4 pos;
 
@@ -903,123 +903,123 @@ int miscMapDataGetFloorNo_bd(int scene, float *local_pos)
     sgVectorAdd(pos, ofs, local_pos);
     switch (scene) {
     case 1:
-        if (pos[1] < -1550.0f) floor = 22;
-        else if (pos[1] < -700.0f) floor = 21;
-        else floor = 20;
+        if (pos[1] < -1550.0f) floor = BD_FLOOR_15F;
+        else if (pos[1] < -700.0f) floor = BD_FLOOR_14F;
+        else floor = BD_FLOOR_13F;
         break;
     case 2:
-        if (pos[1] < 1800.0f) floor = 18;
-        else if (pos[1] < 2600.0f) floor = 17;
-        else if (pos[1] < 3300.0f) floor = 16;
-        else floor = 15;
+        if (pos[1] < 1800.0f) floor = BD_FLOOR_11F;
+        else if (pos[1] < 2600.0f) floor = BD_FLOOR_10F;
+        else if (pos[1] < 3300.0f) floor = BD_FLOOR_9F;
+        else floor = BD_FLOOR_8F;
         break;
-    case 3:
-        if (pos[1] < 4100.0f) floor = 15;
-        else floor = 13;
+    case SCENE_BD03_SCRATCH:
+        if (pos[1] < 4100.0f) floor = BD_FLOOR_8F;
+        else floor = BD_FLOOR_6F;
         break;
     case 4:
-        floor = 11;
+        floor = BD_FLOOR_4F;
         break;
     case 5:
-        floor = 11;
+        floor = BD_FLOOR_4F;
         break;
     case 6:
-        if (pos[1] < 8100.0f) floor = 10;
-        else if (pos[1] < 9000.0f) floor = 9;
-        else floor = 8;
+        if (pos[1] < 8100.0f) floor = BD_FLOOR_3F;
+        else if (pos[1] < 9000.0f) floor = BD_FLOOR_2F;
+        else floor = BD_FLOOR_1F;
         break;
-    case 7:
-        floor = 20;
+    case SCENE_BD07_PINNED_GHOST:
+        floor = BD_FLOOR_13F;
         break;
     case 8:
-        floor = 18;
+        floor = BD_FLOOR_11F;
         break;
     case 9:
-        floor = 18;
+        floor = BD_FLOOR_11F;
         break;
     case 10:
-        if (pos[1] < 250.0f) floor = 20;
-        else if (pos[1] < 1000.0f) floor = 19;
-        else floor = 18;
+        if (pos[1] < 250.0f) floor = BD_FLOOR_13F;
+        else if (pos[1] < 1000.0f) floor = BD_FLOOR_12F;
+        else floor = BD_FLOOR_11F;
         break;
     case 11:
-        floor = 11;
+        floor = BD_FLOOR_4F;
         break;
-    case 12:
-        if (pos[1] < 4100.0f) floor = 15;
-        else if (pos[1] < 5000.0f) floor = 14;
-        else if (pos[1] < 5800.0f) floor = 13;
-        else if (pos[1] < 6600.0f) floor = 12;
-        else floor = 11;
+    case SCENE_BD12_LIFTS:
+        if (pos[1] < 4100.0f) floor = BD_FLOOR_8F;
+        else if (pos[1] < 5000.0f) floor = BD_FLOOR_7F;
+        else if (pos[1] < 5800.0f) floor = BD_FLOOR_6F;
+        else if (pos[1] < 6600.0f) floor = BD_FLOOR_5F;
+        else floor = BD_FLOOR_4F;
         break;
     case 13:
-        floor = 15;
+        floor = BD_FLOOR_8F;
         break;
-    case 14:
-        floor = 8;
+    case SCENE_BD14_BAR:
+        floor = BD_FLOOR_1F;
         break;
     case 15:
-        floor = 19;
+        floor = BD_FLOOR_12F;
         break;
     case 16: case 27:
-        if (pos[1] < 1000.0f) floor = 19;
-        else if (pos[1] < 1700.0f) floor = 18;
-        else if (pos[1] < 2500.0f) floor = 17;
-        else if (pos[1] < 3400.0f) floor = 16;
-        else if (pos[1] < 4200.0f) floor = 15;
-        else if (pos[1] < 5000.0f) floor = 14;
-        else if (pos[1] < 5800.0f) floor = 13;
-        else if (pos[1] < 6600.0f) floor = 12;
-        else if (pos[1] < 7400.0f) floor = 11;
-        else if (pos[1] < 8100.0f) floor = 10;
-        else if (pos[1] < 9000.0f) floor = 9;
-        else if (pos[1] < 10000.0f) floor = 8;
-        else if (pos[1] < 10800.0f) floor = 7;
-        else if (pos[1] < 11500.0f) floor = 6;
-        else if (pos[1] < 12500.0f) floor = 5;
-        else if (pos[1] < 13000.0f) floor = 4;
-        else if (pos[1] < 14000.0f) floor = 3;
-        else if (pos[1] < 14700.0f) floor = 2;
-        else if (pos[1] < 15500.0f) floor = 1;
-        else floor = 0;
+        if (pos[1] < 1000.0f) floor = BD_FLOOR_12F;
+        else if (pos[1] < 1700.0f) floor = BD_FLOOR_11F;
+        else if (pos[1] < 2500.0f) floor = BD_FLOOR_10F;
+        else if (pos[1] < 3400.0f) floor = BD_FLOOR_9F;
+        else if (pos[1] < 4200.0f) floor = BD_FLOOR_8F;
+        else if (pos[1] < 5000.0f) floor = BD_FLOOR_7F;
+        else if (pos[1] < 5800.0f) floor = BD_FLOOR_6F;
+        else if (pos[1] < 6600.0f) floor = BD_FLOOR_5F;
+        else if (pos[1] < 7400.0f) floor = BD_FLOOR_4F;
+        else if (pos[1] < 8100.0f) floor = BD_FLOOR_3F;
+        else if (pos[1] < 9000.0f) floor = BD_FLOOR_2F;
+        else if (pos[1] < 10000.0f) floor = BD_FLOOR_1F;
+        else if (pos[1] < 10800.0f) floor = BD_FLOOR_B1;
+        else if (pos[1] < 11500.0f) floor = BD_FLOOR_B2;
+        else if (pos[1] < 12500.0f) floor = BD_FLOOR_B3;
+        else if (pos[1] < 13000.0f) floor = BD_FLOOR_B4;
+        else if (pos[1] < 14000.0f) floor = BD_FLOOR_B5;
+        else if (pos[1] < 14700.0f) floor = BD_FLOOR_B6;
+        else if (pos[1] < 15500.0f) floor = BD_FLOOR_B7;
+        else floor = BD_FLOOR_B8;
         break;
-    case 17:
-        if (pos[1] < 7300.0f) floor = 11;
-        else floor = 10;
+    case SCENE_BD17_WHEELCHAIRS:
+        if (pos[1] < 7300.0f) floor = BD_FLOOR_4F;
+        else floor = BD_FLOOR_3F;
         break;
-    case 18:
-        floor = 22;
+    case SCENE_BD18_ARRIVAL:
+        floor = BD_FLOOR_15F;
         break;
     case 19:
-        if (pos[1] < 1800.0f) floor = 18;
-        else if (pos[1] < 2600.0f) floor = 17;
-        else floor = 16;
+        if (pos[1] < 1800.0f) floor = BD_FLOOR_11F;
+        else if (pos[1] < 2600.0f) floor = BD_FLOOR_10F;
+        else floor = BD_FLOOR_9F;
         break;
     case 20:
-        if (pos[1] < 3400.0f) floor = 16;
-        else floor = 15;
+        if (pos[1] < 3400.0f) floor = BD_FLOOR_9F;
+        else floor = BD_FLOOR_8F;
         break;
     case 21:
-        if (pos[1] < 4200.0f) floor = 15;
-        else if (pos[1] < 5000.0f) floor = 14;
-        else floor = 13;
+        if (pos[1] < 4200.0f) floor = BD_FLOOR_8F;
+        else if (pos[1] < 5000.0f) floor = BD_FLOOR_7F;
+        else floor = BD_FLOOR_6F;
         break;
     case 22:
-        if (pos[1] < 5800.0f) floor = 13;
-        else if (pos[1] < 6600.0f) floor = 12;
-        else floor = 11;
+        if (pos[1] < 5800.0f) floor = BD_FLOOR_6F;
+        else if (pos[1] < 6600.0f) floor = BD_FLOOR_5F;
+        else floor = BD_FLOOR_4F;
         break;
     case 23: case 28:
-        floor = 16;
+        floor = BD_FLOOR_9F;
         break;
     case 24:
-        floor = 15;
+        floor = BD_FLOOR_8F;
         break;
     case 25:
-        floor = 13;
+        floor = BD_FLOOR_6F;
         break;
     case 26:
-        floor = 18;
+        floor = BD_FLOOR_11F;
         break;
     }
     return floor;
@@ -1028,19 +1028,19 @@ int miscMapDataGetFloorNo_bd(int scene, float *local_pos)
 // PC 0x0051f180
 int miscMapDataGetFloorNo_ie(int scene, float *pos)
 {
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
     float py = pos[1];
 
-    if (scene == 1) {                           /* the stairs */
-        if (py < -1500.0f) floor = 2;
-        else if (py < -500.0f) floor = 1;
-        else floor = 0;
+    if (scene == SCENE_IE01_STAIRCASE) {
+        if (py < -1500.0f) floor = IE_FLOOR_3F;
+        else if (py < -500.0f) floor = IE_FLOOR_2F;
+        else floor = IE_FLOOR_1F;
     } else if (scene >= 2 && scene <= 10) {
-        floor = 0;
+        floor = IE_FLOOR_1F;
     } else if (scene >= 11 && scene <= 19) {
-        floor = 1;
+        floor = IE_FLOOR_2F;
     } else if (scene >= 20 && scene <= 24) {
-        floor = 2;
+        floor = IE_FLOOR_3F;
     }
     return floor;
 }
@@ -1051,18 +1051,18 @@ int miscMapDataGetFloorNo_hs(int scene, float *pos)
     int floor;
 
     if (scene == 34) {
-        if (pos[1] < 110.0f) floor = 1;
-        else floor = 0;
+        if (pos[1] < 110.0f) floor = HS_FLOOR_1F;
+        else floor = HS_FLOOR_B1;
     } else if (scene == 8) {
-        if (pos[1] < -500.0f) floor = 2;
-        else floor = 1;
+        if (pos[1] < -500.0f) floor = HS_FLOOR_2F;
+        else floor = HS_FLOOR_1F;
     } else if (scene == 33) {
-        if (pos[1] < 0.0f) floor = 2;
-        else floor = 1;
+        if (pos[1] < 0.0f) floor = HS_FLOOR_2F;
+        else floor = HS_FLOOR_1F;
     } else if (scene >= 1 && scene <= 9) {
-        floor = 1;
+        floor = HS_FLOOR_1F;
     } else {
-        floor = 2;
+        floor = HS_FLOOR_2F;
     }
     return floor;
 }
@@ -1070,32 +1070,32 @@ int miscMapDataGetFloorNo_hs(int scene, float *pos)
 // PC 0x0051f260
 int miscMapDataGetFloorNo_cm(int scene, float *pos)
 {
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
     float py = pos[1];
 
-    if (scene == 1) {
-        if (py < -1500.0f) floor = 2;
-        else if (py < -500.0f) floor = 1;
-        else floor = 0;
+    if (scene == SCENE_CM01_SKETCHBOOK) {       /* the stairs, as SCENE_IE01_STAIRCASE */
+        if (py < -1500.0f) floor = CM_FLOOR_3F;
+        else if (py < -500.0f) floor = CM_FLOOR_2F;
+        else floor = CM_FLOOR_1F;
     } else if (scene >= 2 && scene <= 10) {
-        floor = 0;
+        floor = CM_FLOOR_1F;
     } else if (scene >= 11 && scene <= 19) {
         if (scene == 15) {
-            if (py < -440.0f) floor = 2;
-            else floor = 1;
+            if (py < -440.0f) floor = CM_FLOOR_3F;
+            else floor = CM_FLOOR_2F;
         } else {
-            floor = 1;
+            floor = CM_FLOOR_2F;
         }
     } else if (scene >= 20 && scene <= 25) {
-        floor = 2;
+        floor = CM_FLOOR_3F;
     }
     return floor;
 }
 
-static int miscMapDataGetFloorNo_last(void) { return -1; }
-static int miscMapDataGetFloorNo_gt(void) { return -1; }
-static int miscMapDataGetFloorNo_sp(void) { return -1; }
-static int miscMapDataGetFloorNo_test(void) { return -1; }
+static int miscMapDataGetFloorNo_last(void) { return MAP_FLOOR_NONE; }
+static int miscMapDataGetFloorNo_gt(void) { return MAP_FLOOR_NONE; }
+static int miscMapDataGetFloorNo_sp(void) { return MAP_FLOOR_NONE; }
+static int miscMapDataGetFloorNo_test(void) { return MAP_FLOOR_NONE; }
 
 int miscMapDataSceneToFloor(int stage, int scene, float *pos)
 {
@@ -1104,7 +1104,7 @@ int miscMapDataSceneToFloor(int stage, int scene, float *pos)
         miscMapDataGetFloorNo_bd, miscMapDataGetFloorNo_ie, miscMapDataGetFloorNo_hs, miscMapDataGetFloorNo_cm, miscMapDataGetFloorNo_last,
         miscMapDataGetFloorNo_gt, miscMapDataGetFloorNo_sp, miscMapDataGetFloorNo_test,
     };
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
     if (stage >= 0 && stage <= GAME_STAGE_TEST) floor = get_floor_no[stage](scene, pos);
     return floor;
 }
@@ -1333,7 +1333,7 @@ const MapNameSet *miscMapDataGetNameMarkInfo(MapId m_id)
 // PC 0x0051f790
 int miscMapDataMapIDToFloor(MapId m_id)
 {
-    int floor = -1;
+    int floor = MAP_FLOOR_NONE;
 
     switch (m_id) {
     case MAP_ID_SB_B3: case MAP_ID_SB_B2: case MAP_ID_SB_B1: case MAP_ID_SB_B0:

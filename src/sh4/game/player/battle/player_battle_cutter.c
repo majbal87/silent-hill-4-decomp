@@ -86,8 +86,8 @@ static void add_time(void)
 // PC 0x0053ade0
 float PlayerBattleCutterGetTime(void) { return lwork.time; }
 
-/* Returns how the two motions are mixed: 0 is only the low one, 1 only the high one. The higher the target, the more. mode 0 is for the normal
-   motions, 1 for the strong ones. Without a target the angle of the last frame counts. */
+/* Returns how the two motions are mixed: 0 is only the low one, 1 only the high one. The higher the target, the more. mode: WEAPON_MODE_NORMAL for
+   the normal motions, WEAPON_MODE_STRONG for the strong ones. Without a target the angle of the last frame counts. */
 // PC 0x0053adf0
 static float get_blend_ratio(int mode)
 {
@@ -122,7 +122,7 @@ static float get_blend_ratio(int mode)
         angl = lwork.angl;
     }
 
-    if (mode == 0) {                            /* 0 at 67.5 degrees down, 1 at 22.5 degrees up */
+    if (mode == WEAPON_MODE_NORMAL) {           /* 0 at 67.5 degrees down, 1 at 22.5 degrees up */
         float r = 2.0f * angl / 3.1415927f;
         ratio = 0.75f + r;
         if (ratio > 1.0f) ratio = 1.0f;
@@ -145,7 +145,7 @@ int PlayerBattleCutterNormalAttack(void)
     int num;
 
     if (playerw[0].anime_process != PLAYER_ANIME_ATTACK && playerw[0].anime_process != PLAYER_ANIME_ATTACK_LOW) clear_lwork();
-    ratio = get_blend_ratio(0);
+    ratio = get_blend_ratio(WEAPON_MODE_NORMAL);
     PlayerAnimeSetNextLinkMode(&playerw[0], PLAYER_ANIME_ATTACK_LOW, PLAYER_ANIME_ATTACK, ratio);
     if (player_battle_work.cancel_count == 1) playerw[0].anim_speed = 0.9f;
     else if (player_battle_work.cancel_count == 2) playerw[0].anim_speed = 0.75f;
@@ -199,7 +199,7 @@ int PlayerBattleCutterStrongAttack(void)
 
     if (playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG && playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG_CUTTER_LOW
         && playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG_CUTTER) clear_lwork();
-    ratio = get_blend_ratio(1);
+    ratio = get_blend_ratio(WEAPON_MODE_STRONG);
     PlayerAnimeSetNextLinkMode(&playerw[0], PLAYER_ANIME_ATTACK_STRONG_CUTTER_LOW, PLAYER_ANIME_ATTACK_STRONG_CUTTER, sgMathAbsF(ratio));
     if (lwork.time > PlayerWeaponGetEndTime(p->weapon_kind, ATTACK_STRONG)) PlayerStopGotmode();
     else PlayerSetGotmode();
@@ -237,7 +237,7 @@ int PlayerBattleBrokenBottleAttack(void)
     if (playerw[0].anime_process != PLAYER_ANIME_ATTACK && playerw[0].anime_process != PLAYER_ANIME_ATTACK_LOW
         && playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG && playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG_CUTTER_LOW
         && playerw[0].anime_process != PLAYER_ANIME_ATTACK_STRONG_CUTTER) clear_lwork();
-    ratio = get_blend_ratio(1);
+    ratio = get_blend_ratio(WEAPON_MODE_STRONG);
     PlayerAnimeSetNextLinkMode(&playerw[0], PLAYER_ANIME_ATTACK_STRONG_CUTTER_LOW, PLAYER_ANIME_ATTACK_STRONG_CUTTER, sgMathAbsF(ratio));
 
     /* There is no combo. These three branches are never reached: the cancel time is 1.5, and at 1.399 the attack is over. */

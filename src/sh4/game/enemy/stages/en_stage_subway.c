@@ -32,11 +32,11 @@ int EnemyStageSubwayGetPartitionInScene(float *pos, int scene)
     int r = 0;
 
     switch (scene) {
-    case 7:
+    case SCENE_SB07_ESCALATOR_TOP:
         if (pos[2] < 3700.0f) r = 0;
         else r = 1;
         break;
-    case 13:
+    case SCENE_SB13_ESCALATOR:
         if (pos[2] < 0.0f) r = 0;
         else r = 1;
         break;
@@ -50,7 +50,7 @@ float EnemyStageSubwayGetBottomHeightInScene(int scene)
     float h = 0.0f;
 
     switch (scene) {
-    case 7:
+    case SCENE_SB07_ESCALATOR_TOP:
         h = 933.0f;
         break;
     }
@@ -62,7 +62,7 @@ float EnemyStageSubwayGetAbyssHeightInScene(int scene)
     float h = 0.0f;
 
     switch (scene) {
-    case 7:
+    case SCENE_SB07_ESCALATOR_TOP:
         h = 933.0f;
         break;
     }
@@ -77,15 +77,15 @@ EnemyAreaBox *EnemyStageSubwayDoNotEnterArea(int scene, int index)
     EnemyAreaBox *pa = 0;
 
     switch (scene) {
-    case 7:
+    case SCENE_SB07_ESCALATOR_TOP:
         if (index == 0) pa = &do_not_enter_sb07;
         break;
-    case 14:
-    case 22:
+    case SCENE_SB14_TRAIN:
+    case SCENE_SB22_TRAIN_MOVED:
         if (index == 0) pa = &do_not_enter_sb14;
         break;
     case 9:
-    case 21:
+    case SCENE_SB21_TRAIN_OPEN:
         if (index == 0) pa = &do_not_enter_sb09;
         else if (index == 1) pa = &do_not_enter_sb09b;
         break;
@@ -131,8 +131,8 @@ int EnemyStageSubwayCheckUseTexInScene(int texid, int scene)
     case EN_TEX_ID_EARTHWORM4:
         switch (scene) {
         case 5:
-        case 14:
-        case 22:
+        case SCENE_SB14_TRAIN:
+        case SCENE_SB22_TRAIN_MOVED:
             r = 1;
             break;
         }

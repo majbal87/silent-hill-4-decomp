@@ -64,7 +64,7 @@ typedef struct {
     int FlowNum;                                /* c */
 } AirData;
 
-extern unsigned char particle_fog_order;        /* PC only. 1: a new effect is drawn together with the fog, last of all */
+extern unsigned char particle_fog_order;        /* not in the PS2 prototype. 1: a new effect is drawn together with the fog, last of all */
 
 PtclOrgData *SupportParticle_OrgData(sfObj *pObj);
 void *SupportParticle_CmnData(sfObj *pObj);
@@ -153,9 +153,16 @@ void Fire_GenerateInit(FireWork *pW, float AboutFireHeight, unsigned int DemoFla
     }
 
 /* game_tex_fog.c: fog made of big flat pictures that drift through a box around the camera. ForDemoFlag: 0 the game's fog, 1 a demo's */
+/* TexFogParam.OnCamCoordinateXYZFlag, sums of bits: on which axes the box follows the camera */
+#define TEXFOG_ON_CAM_NONE 0
+#define TEXFOG_ON_CAM_X    1
+#define TEXFOG_ON_CAM_Y    2
+#define TEXFOG_ON_CAM_Z    4
+#define TEXFOG_ON_CAM_XZ   5
+#define TEXFOG_ON_CAM_XYZ  7
 typedef struct {
     int UsePtclNum;                             /* 00 up to TEXFOG_PTCL_NUM are drawn */
-    unsigned int OnCamCoordinateXYZFlag;        /* 04 bits 1, 2, 4: the box follows the camera's x, y, z */
+    unsigned int OnCamCoordinateXYZFlag;        /* 04 TEXFOG_ON_CAM_...: the box follows the camera on these axes */
     float PtclAlphaVal;                         /* 08 0: no fog */
     unsigned char AroundRGB[4];                 /* 0c the color at the edge of a picture; in the middle it is the scene's fog color */
     unsigned char NearFogRGBA[4];               /* 10 fog over the whole picture; alpha 0: none. On the PC it cannot be seen (game_tex_fog.c) */

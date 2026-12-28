@@ -11,10 +11,15 @@
 #include "player_battle.h"
 #include "sys_storage.h"
 
+/* his model */
+#define HENRY_MODEL   PLAYER_FILE(0xaa)
+#define HENRY_TEXTURE PLAYER_FILE(0xab)
+#define HENRY_SHADOW  PLAYER_FILE(0xac)
+
 static void *c_anim = 0;                        /* ORDER: not used (docs/evidence.md) */
 
 /* Turns him where the stick points and gives the place where he wants to be: 13 further in a frame, 1.95 m in a second, twice as far when he runs.
-   gamew.control is always 1 here, 0 only in room 302 and the tunnel (game_stage.c).
+   gamew.control is always CONTROL_ANOTHER_WORLD here (game_stage.c).
    The same 13 stands in PlayerUISet (player_another_ui.c), which tells the camera how fast he is to go (PlayerUIWork.speed): change both. */
 // PC 0x00534590
 static void move_normal(PlayerUIWork *ui_work, float *pos)
@@ -22,7 +27,7 @@ static void move_normal(PlayerUIWork *ui_work, float *pos)
     _PLAYER_WORK *p = PLAYER_NOW;
     float move;
 
-    if (gamew.control == 0) p->rot[1] += ui_work->rot / 30.0f;
+    if (gamew.control == CONTROL_FLAT) p->rot[1] += ui_work->rot / 30.0f;
     else p->rot[1] = ui_work->rot;
     move = 13.0f * ui_work->move * (1.0f + ui_work->run);
     pos[0] = p->pos[0] + move * sgMathSinF(p->rot[1]);
@@ -38,7 +43,7 @@ static void move_battle(PlayerUIWork *ui_work, float *pos)
     _PLAYER_WORK *p = PLAYER_NOW;
 
     if (ui_work->move > 0.9f) {                 /* the stick is pushed all the way */
-        if (gamew.control == 0) p->rot[1] += ui_work->rot / 30.0f;
+        if (gamew.control == CONTROL_FLAT) p->rot[1] += ui_work->rot / 30.0f;
         else p->rot[1] = ui_work->rot;
         pos[0] = p->pos[0] + 13.0f * 0.7f * sgMathSinF(p->rot[1]);
         pos[2] = p->pos[2] + 13.0f * 0.7f * sgMathCosF(p->rot[1]);
@@ -61,8 +66,8 @@ void PlayerAnotherWorldNormalObjConstruct(sfObj *obj)
     /* one object for his body, one for his weapon */
     p->ch_obj = sfObjAllocate();
     sfObjConstruct(p->ch_obj, sfObjFuncDummy);
-    sfCharacterConstruct(p->obj, sfFileArcGetAddress(PLAYER_FILE(0xaa)), sfFileArcGetAddress(PLAYER_FILE(0xab)));
-    sfCharacterSetShadowModel(p->obj, sfFileArcGetAddress(PLAYER_FILE(0xac)));
+    sfCharacterConstruct(p->obj, sfFileArcGetAddress(HENRY_MODEL), sfFileArcGetAddress(HENRY_TEXTURE));
+    sfCharacterSetShadowModel(p->obj, sfFileArcGetAddress(HENRY_SHADOW));
     GameObjConstruct(p->ch_obj, GAME_OBJ_TYPE_PLAYER);
     GameObjEntryCharacter(p->ch_obj, p->obj);
     p->wp_obj = sfObjAllocate();
@@ -84,7 +89,7 @@ void PlayerAnotherWorldNormalObjConstruct(sfObj *obj)
         }
     }
     if (p->weapon_kind == ITEM_EMPTY) {
-        PlayerEquipHandModelSet(PLAYER_HENRY, 0);
+        PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_EMPTY);
         p->wp_last = ITEM_EMPTY;
     }
 
@@ -116,7 +121,7 @@ void PlayerAnotherWorldNormalObjConstruct(sfObj *obj)
     PlayerNeckInit();
     p->speed = 0.0f;
     PlayerSwordSetScene();
-    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == 2) PlayerSpearInit();
+    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == SCENE_LS02_CHAMBER) PlayerSpearInit();
     PlayerBattleHolySetScene();
     PlayerStickSetScene();
 
@@ -174,7 +179,7 @@ void PlayerAnotherWorldNormalObjConstruct(sfObj *obj)
     sfCldObjectConstruct(&p->cld_obj);
     sfCharacterCldObjectCreate(p->obj, &p->cld_obj);
     sfCldEntryObject(&p->cld_obj);
-    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == 1) p->life = p->life_max;
+    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == SCENE_LS01_ARRIVAL) p->life = p->life_max;
     obj->step = 0;
     PlayerUIAnalogCut(2);
 }
@@ -206,7 +211,7 @@ void PlayerAnotherWorldNormalObj(sfObj *obj)
 
     /* what the player asks for */
     PlayerUISetPushCurrent();
-    if (gamew.control == 0) ui_work = PlayerAnotherGetUI(0);    /* never, see move_normal */
+    if (gamew.control == CONTROL_FLAT) ui_work = PlayerAnotherGetUI(0);    /* never, see move_normal */
     else ui_work = PlayerUISet();
     sgVectorCopy(p->prev_pos, p->pos);
     if (p->target && GameObjGetType(p->target) != GAME_OBJ_TYPE_ENEMY) p->target = 0;
@@ -253,7 +258,8 @@ void PlayerAnotherWorldNormalObj(sfObj *obj)
     p->v_pos[3] = p->pos[3];
     if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == 8) {
         p->v_pos[1] = p->v_pos[1] * 0.6f + p->pos[1] * 0.4f;   /* this scene has a rule of its own; why is not known */
-    } else if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == 13 && p->damage) {    /* hit on the long escalator he rolls down fast */
+    } else if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == SCENE_SB13_ESCALATOR && p->damage) {
+        /* hit on the long escalator he rolls down fast */
         float vl;
         if (p->battle_stat == PB_STAT_STEP) vl = METER(4.5f) * sfSysEnvSPF();
         else vl = METER(3.0f) * sfSysEnvSPF();
@@ -426,7 +432,7 @@ void PlayerAnotherWorldNormalObjDestruct(sfObj *obj)
         player_battle_work.spray = 0;
         PlayerSplay_Stop(0);
     }
-    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == 2) PlayerSpearSceneEnd();
+    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == SCENE_LS02_CHAMBER) PlayerSpearSceneEnd();
     PlayerSEStopDamageLoop();
     PlayerSEStopBattleLoop();
     PlayerSEStopAttackLoop();

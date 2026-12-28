@@ -4,8 +4,8 @@
    Never reached on the PC: sdMergeGetAdxNoFromBgmNo is only called when the data come from the disc, and there DataPathType always says "hard disk"
    (pc/main.c). The PC finds its streams with sfSeGetAdxInfo.
 
-   All functions: *id becomes the place in the packed file, *pt which file that is: 1 the stage's own, 5 the common one (otr). They return 1 if
-   they know the number. */
+   All functions: *id becomes the place in the packed file, *pt which file that is: SD_PART_STAGE or SD_PART_OTR. They return 1 if they
+   know the number. Most streams have no name in the source, so the numbers stand here as they are. */
 #include "sys_sound.h"
 #include "pc_settings.h"
 
@@ -36,7 +36,7 @@ static int sdMergeRL(int *pt, int *id, int no)
     case 10050: afs_id = 3; break;  case 10051: afs_id = 4; break;  case 10052: afs_id = 5; break;
     case 10053: afs_id = 6; break;  case 10057: afs_id = 10; break;  case 10060: afs_id = 11; break;
     case 10054: afs_id = 7; break;  case 10061: afs_id = 12; break;  case 10055: afs_id = 8; break;
-    case 10056: afs_id = 9; break;  case 20078: afs_id = 13; break;  case 20092: afs_id = 16; break;
+    case 10056: afs_id = 9; break;  case SD_STREET: afs_id = 13; break;  case 20092: afs_id = 16; break;
     case 20096: afs_id = 17; break;  case 20097: afs_id = 18; break;  case 20099: afs_id = 19; break;
     case 20100: afs_id = 20; break;  case 20090: afs_id = 14; break;  case 20091: afs_id = 15; break;
     case 20110: afs_id = 21; break;  case 20216: afs_id = 22; break;  case 20217: afs_id = 23; break;
@@ -45,7 +45,7 @@ static int sdMergeRL(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -69,7 +69,7 @@ static int sdMergeSB(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -105,7 +105,7 @@ static int sdMergeFR(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -131,7 +131,7 @@ static int sdMergeMZ(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -159,7 +159,7 @@ static int sdMergeBD(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -182,7 +182,7 @@ static int sdMergeCM(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -204,7 +204,7 @@ static int sdMergeHS(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -222,7 +222,7 @@ static int sdMergeIE(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -237,7 +237,7 @@ static int sdMergeLS(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -252,7 +252,7 @@ static int sdMergeGT(int *pt, int *id, int no)
     default: afs_id = -1; break;
     }
     *id = afs_id;
-    *pt = 1;
+    *pt = SD_PART_STAGE;
     return afs_id != -1;
 }
 
@@ -285,7 +285,7 @@ static int sdMergeST(int *pt, int *id, int no)
     case 30111: afs_id = sdMergeGetFileInfo(0xf000f2a0); break;
     default: afs_id = -1; break;
     }
-    if (afs_id != -1) *pt = 5;
+    if (afs_id != -1) *pt = SD_PART_OTR;
     *id = afs_id;
     return afs_id != -1;
 }
@@ -321,7 +321,7 @@ static int sdMergeCommon(int *pt, int *id, int no)
     case 30189: afs_id = sdMergeGetFileInfo(0xf000f2c8); break;
     default: afs_id = -1; break;
     }
-    if (afs_id != -1) *pt = 5;
+    if (afs_id != -1) *pt = SD_PART_OTR;
     *id = afs_id;
     return 1;
 }

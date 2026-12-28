@@ -6,8 +6,9 @@
    also calls the others (GATHER). One attack keeps all within 10 m from planning another for three seconds (EnemyJinmenCanAttack). In the building
    world, one that is far above or below the player and not on the screen comes down again beside him (DESCENT).
 
-   EnemyObjType 0 and 1 are two bodies; type 1 is faster and steals from Henry. 2 and 3 are the same bodies, but stay where they were put (GUARD).
-   EnemyObjType2, if it is 1 to 5, gives it a golf club of its own.
+   EnemyObjType 0 and 1 (EN_JIN_TYPE_NORMAL, ..._THIEF) are two bodies; type 1 is faster and steals from Henry. With EN_JIN_TYPE_GUARD added, types 2
+   and 3, the same bodies stay where they were put (GUARD), and neither steals. EnemyObjType2, if it is one of JIN_CLUB_..., gives it a golf club of
+   its own.
 
    EnemyJinmenHandle is called in every frame and runs one step from jinmen_jump_table (EnemyJinmenStep in en_jinmen.h). What ends a step is mostly
    registered with en_eventdrive.c: "when the animation is nearly over, go to that step". */
@@ -43,7 +44,78 @@ enum { JIN_BONE_WAIST = 8, JIN_BONE_CHEST = 9, JIN_BONE_HEAD = 0xb, JIN_BONE_HEA
 #define EVENT_CLUB_PITCHING_WEDGE 68
 #define EVENT_CLUB_SAND_WEDGE     69
 
-/* sub steps of DAMAGE and DOWN, and those that begin DESCENT and DOWN in another way */
+/* EnemyObjType2: its own golf club */
+#define JIN_CLUB_MID_MASHY      1
+#define JIN_CLUB_MASHY_NIBLICK  2
+#define JIN_CLUB_PITCHER        3
+#define JIN_CLUB_PITCHING_WEDGE 4
+#define JIN_CLUB_SAND_WEDGE     5
+
+/* wp_type in ATTACK and ATTACK4: the attack, counted from BAK_JIN_SCRATCH */
+#define JIN_ATTACK_SCRATCH   0                          /* with the empty hand */
+#define JIN_ATTACK_STRIKE    1                          /* with what is not one of JIN_LONG_WEAPONS. These two have the same animation */
+#define JIN_ATTACK_STAB      2                          /* these two: with JIN_LONG_WEAPONS */
+#define JIN_ATTACK_BRINGDOWN 3
+
+/* EnemyJinmenCheckDescent: where the player is */
+#define JIN_PLAYER_BELOW 1
+#define JIN_PLAYER_ABOVE 2
+
+/* The sub steps (EnemyObjSubStep), named after the step they belong to. Each step begins with ENEMY_SUB_STEP_BEGIN; DESCENT can also begin with
+   DESCENT_FOLLOW. ..._ON_FOURS: goes down on all fours; ..._GET_UP: gets up from there, or from the ground (DOWN) */
+#define DESCENT_WAIT         1                          /* still hidden */
+#define DESCENT_FALL         2
+#define DESCENT_LANDED       3                          /* these three: until the animation is nearly over; then CAUTION4 ... */
+#define DESCENT_LANDED_GUARD 4                          /* ... GUARD ... */
+#define DESCENT_LANDED_LEAP  5                          /* ... or LEAP */
+#define DESCENT_FOLLOW  99                              /* the player is above it */
+#define WANDER_PICK     1                               /* a new place to go to */
+#define WANDER_WALK     2
+#define WANDER_ON_FOURS 3
+#define WANDER_LOOK     4
+#define CAUTION_COME_NEAR   1
+#define CAUTION_CHOOSE      2
+#define CAUTION_ROUND_RIGHT 3
+#define CAUTION_ROUND_LEFT  4
+#define CAUTION_ON_FOURS    5
+#define CAUTION_SEARCH_WAY  6
+#define ANGRY_THREATEN  1
+#define ANGRY_CHOOSE    2
+#define APPROACH_WALK   1
+#define ATTACK_GUARD    3                               /* EN_JIN_TYPE_GUARD: goes back to GUARD after it; the others (default) to AWAY */
+#define AWAY_WALK       1
+#define AWAY_WALK_LONGER 2
+#define AWAY_TO_KABADDI 3                               /* these two: goes down on all fours for that step */
+#define AWAY_TO_AWAY4   4
+#define WILD_PICK       1
+#define WILD_RUN        2
+#define WILD_GET_UP     3
+#define CAUTION4_WAIT      1
+#define CAUTION4_LEAP_BACK 2
+#define CAUTION4_GET_UP    3
+#define KABADDI_LEAP    1
+#define KABADDI_CHOOSE  2
+#define KABADDI_RUN     3
+#define KABADDI_GET_UP  4
+#define SEARCH_WAIT     1
+#define SEARCH_GET_UP   2
+#define SEARCH_CHOOSE   3                               /* looks round, or screams? */
+#define SEARCH_LOOK     4                               /* until that animation is over; then WANDER */
+#define GATHER_ON_FOURS 1
+#define GATHER_START    2
+#define GATHER_RUN      3
+#define APPROACH4_RUN   1
+#define AWAY4_LEAP      1
+#define AWAY4_LEAP_LONGER 2                             /* the same; EnemyEDJinmenBackStepEnd has set a new time once */
+#define AWAY4_REST_START 3
+#define AWAY4_REST      4
+#define AWAY4_RUN_ATTACK 5
+#define AWAY4_RUN       6
+#define AWAY4_GET_UP       7                            /* then CAUTION ... */
+#define AWAY4_GET_UP_GUARD 8                            /* ... or GUARD */
+#define LEAP_START      1
+#define LEAP_ON_FOURS   2
+#define LEAP_RUN        3
 #define DAMAGE_STAGGER  1
 #define DAMAGE_FALL     2
 #define DAMAGE_CHAINSAW 3
@@ -55,8 +127,16 @@ enum { JIN_BONE_WAIST = 8, JIN_BONE_CHEST = 9, JIN_BONE_HEAD = 0xb, JIN_BONE_HEA
 #define DOWN_GET_UP     3
 #define DOWN_DIE        4
 #define DOWN_SLIDE      5                               /* down a staircase */
-#define DOWN_SLID       99                              /* ... and has come to its end */
-#define DESCENT_FOLLOW  99                              /* the player is above it */
+#define DOWN_SLID       99                              /* ... and has come to its end: DOWN begins again */
+#define GUARD_CHOOSE    1
+#define GUARD_LOOK      2                               /* looks round, or gets up from all fours */
+#define GUARD_GO_BACK   3
+#define GUARD_STAND     4
+#define GUARD_TOUCHED   5
+#define GUARD_ON_FOURS  6
+#define WAIT_HIDDEN     1
+#define JUMP_WAIT       1
+#define DEAD_DONE       1
 
 /* what is to be done when the player is noticed, or lost: a function for EnemyEventSet, or the number of a step. */
 typedef void (*EnemyJinmenNext)(void *, int);
@@ -142,7 +222,7 @@ static void EnemyEDJinmenGather(void *obj, int result);
 static void EnemyEDJinmenExciteSoundCall(void *obj, int result);
 
 /* ---------------------------------------------------------------- the animations: how far they carry it (rw_ by its feet, fm_ per frame) and
-   when a foot comes down (fs_) */
+   when a foot comes down (fs_; the last number is its bone: 4 the right foot, 7 the left) */
 static const EnemyRwMotion rw_wlk = { JIN_BONE_FOOT_R, JIN_BONE_FOOT_L, 1.2f, { { 18, EN_RW_LEFT_FOOT }, { 0x7fff, EN_RW_RIGHT_FOOT } } };
 static const EnemyRwMotion rw_wlkarm = { JIN_BONE_FOOT_R, JIN_BONE_FOOT_L, 1.2f, { { 7, EN_RW_RIGHT_FOOT }, { 25, EN_RW_LEFT_FOOT },
     { 0x7fff, EN_RW_RIGHT_FOOT } } };
@@ -217,10 +297,10 @@ void EnemyJinmenConstruct(sfObj *obj)
         return;
     }
     type = EnemyObjType(obj);
-    if (type >= 2) type -= 2;
+    if (type >= EN_JIN_TYPE_GUARD) type -= EN_JIN_TYPE_GUARD;
     sf = 0;
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1) {
-        type = 2;                           /* those that jump by (EN_JIN_STEP_JUMP) have a model of their own */
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {
+        type = EN_JIN_MODEL_JUMP;           /* those that jump by (EN_JIN_STEP_JUMP) have a model of their own */
         sf = 1;
     }
     EnemyObjCharaConstruct(obj, type, type);
@@ -265,11 +345,11 @@ void EnemyJinmenConstruct(sfObj *obj)
         EnemyJinmenDataExtract(obj);
     } else {
         switch (EnemyObjType2(obj)) {       /* a golf club, unless it has been dropped already */
-        case 1: if (!EVENT_FLAG_CHECK(EVENT_CLUB_MID_MASHY)) ew->first_item = ITEM_MID_MASHY; break;
-        case 2: if (!EVENT_FLAG_CHECK(EVENT_CLUB_MASHY_NIBLICK)) ew->first_item = ITEM_MASHY_NIBLICK; break;
-        case 3: if (!EVENT_FLAG_CHECK(EVENT_CLUB_PITCHER)) ew->first_item = ITEM_PITCHER; break;
-        case 4: if (!EVENT_FLAG_CHECK(EVENT_CLUB_PITCHING_WEDGE)) ew->first_item = ITEM_PITCHING_WEDGE; break;
-        case 5: if (!EVENT_FLAG_CHECK(EVENT_CLUB_SAND_WEDGE)) ew->first_item = ITEM_SAND_WEDGE; break;
+        case JIN_CLUB_MID_MASHY: if (!EVENT_FLAG_CHECK(EVENT_CLUB_MID_MASHY)) ew->first_item = ITEM_MID_MASHY; break;
+        case JIN_CLUB_MASHY_NIBLICK: if (!EVENT_FLAG_CHECK(EVENT_CLUB_MASHY_NIBLICK)) ew->first_item = ITEM_MASHY_NIBLICK; break;
+        case JIN_CLUB_PITCHER: if (!EVENT_FLAG_CHECK(EVENT_CLUB_PITCHER)) ew->first_item = ITEM_PITCHER; break;
+        case JIN_CLUB_PITCHING_WEDGE: if (!EVENT_FLAG_CHECK(EVENT_CLUB_PITCHING_WEDGE)) ew->first_item = ITEM_PITCHING_WEDGE; break;
+        case JIN_CLUB_SAND_WEDGE: if (!EVENT_FLAG_CHECK(EVENT_CLUB_SAND_WEDGE)) ew->first_item = ITEM_SAND_WEDGE; break;
         }
     }
 
@@ -392,7 +472,7 @@ void EnemyJinmenDataPreserve(sfObj *obj)
     sfWork iu;
 
     if (EnemyObjCondition(obj) == ENEMY_CONDITION_ERASE) return;
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_EVENT_1 || EnemyObjCondition(obj) == ENEMY_CONDITION_FLAGWAIT) return;
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1 || EnemyObjCondition(obj) == ENEMY_CONDITION_FLAGWAIT) return;
     ew = EnemyObjWork(obj);
     pe = EnemyManageDataEntry();
     EnemyManageDataPreserveCommon(obj, pe);
@@ -522,11 +602,11 @@ static void EnemyJinmenControlInit(sfObj *obj)
     sgVectorClear(ew->hitback);
     EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
     fs = EnemyObjFirstStatus(obj);
-    if ((fs & 0xf) == ENEMY_STATUS_EVENT_1) {
+    if ((fs & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_1) {
         EnemyObjSetStep(obj, EN_JIN_STEP_JUMP);
         return;
     }
-    if ((fs & 0xf) == ENEMY_STATUS_EVENT_2) {
+    if ((fs & ENEMY_STATUS_MASK) == ENEMY_STATUS_EVENT_2) {
         EnemyObjSetStep(obj, EN_JIN_STEP_NOMOVE);
         return;
     }
@@ -542,7 +622,7 @@ static void EnemyJinmenControlInit(sfObj *obj)
     pos = EnemyObjCharaPos(obj);
     rot = EnemyObjCharaRot(obj);
     if (EnemyClCheckHitUnder(0, pos, rot, 60.0f)) {
-        if (EnemyObjType(obj) < 2) EnemyObjSetStep(obj, EN_JIN_STEP_WILD);
+        if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD) EnemyObjSetStep(obj, EN_JIN_STEP_WILD);
         else EnemyObjSetStep(obj, EN_JIN_STEP_GUARD);
     } else {
         EnemyObjSetStep(obj, EN_JIN_STEP_FALL);
@@ -570,9 +650,9 @@ static void EnemyJinmenControlDescent(sfObj *obj)
     pos = EnemyObjCharaPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
-    f = EnemyObjType(obj) >= 2;
+    f = EnemyObjType(obj) >= EN_JIN_TYPE_GUARD;
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DESCENT_FOLLOW:
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_NOTHING);
         EnemyJinmenSoundStop(obj);
@@ -595,9 +675,9 @@ static void EnemyJinmenControlDescent(sfObj *obj)
         } else {
             ew->timer = sgMathRandF() * 3.0f;
         }
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, DESCENT_WAIT);
     /* fall through */
-    case 1:                                 /* still hidden */
+    case DESCENT_WAIT:                      /* still hidden */
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
@@ -606,7 +686,7 @@ static void EnemyJinmenControlDescent(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 2:                                 /* falls, at 10 to 60 m a second */
+    case DESCENT_FALL:                      /* falls, at 10 to 60 m a second */
         sgVectorClear(vec);
         vec[1] = dt * ew->move_speed * 1960.0f;
         sgVector3Add(tpos, pos, vec);
@@ -622,8 +702,8 @@ static void EnemyJinmenControlDescent(sfObj *obj)
             EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_LAND);
             EnemySoundCallT(obj, SE_JIN_LAND);
-            if (f) EnemyObjSetSubStep(obj, 4);
-            else if (EnemyJinmenCheckLeap(obj)) EnemyObjSetSubStep(obj, 5);
+            if (f) EnemyObjSetSubStep(obj, DESCENT_LANDED_GUARD);
+            else if (EnemyJinmenCheckLeap(obj)) EnemyObjSetSubStep(obj, DESCENT_LANDED_LEAP);
             else EnemyObjNextSubStep(obj);
         }
         if (EnemyObjStep(obj) == EN_JIN_STEP_DESCENT) {
@@ -643,13 +723,13 @@ static void EnemyJinmenControlDescent(sfObj *obj)
             }
         }
         break;
-    case 3:                                 /* has landed */
+    case DESCENT_LANDED:                    /* has landed */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_CAUTION4);
         break;
-    case 4:
+    case DESCENT_LANDED_GUARD:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_GUARD);
         break;
-    case 5:
+    case DESCENT_LANDED_LEAP:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_LEAP);
         break;
     }
@@ -671,7 +751,7 @@ static void EnemyJinmenControlWander(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyJinmenChangeAnimeSpeed(obj);
@@ -682,13 +762,13 @@ static void EnemyJinmenControlWander(sfObj *obj)
         ew->view_target_obj = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* picks a new place, 2 m ahead, or to the side if there is a wall */
+    case WANDER_PICK:                       /* picks a new place, 2 m ahead, or to the side if there is a wall */
         sgQuatFromAxisAngle(quat, sg_vector_unit_y, sgMathNoise1fSub(RAD(60), RAD(1)));
         sgQuatMul(quat, rot, quat);
         EnemyClSetTargetEvadeWall(ew->target_pos, pos, quat, METER(2.0f));
         EnemyObjNextSubStep(obj);
         break;
-    case 2:                                 /* walks there */
+    case WANDER_WALK:                       /* walks there */
         if (EnemyJinmenCheckDescent(obj)) return;
         if (EnemyMeasureTargetDistSq(ew->target_pos, pos) < 200.0f * 200.0f || EnemyClCheckLastCollideChara(obj)) {
             EnemyObjPrevSubStep(obj);
@@ -697,16 +777,16 @@ static void EnemyJinmenControlWander(sfObj *obj)
         d = sgMathRandF();
         if (d < 0.0001f && !EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, WANDER_ON_FOURS);
         } else if (d < 0.0005f) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_LOOK);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, WANDER_LOOK);
         }
         break;
-    case 3:                                 /* goes down on all fours */
+    case WANDER_ON_FOURS:                   /* goes down on all fours */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_WILD);
         return;
-    case 4:                                 /* looks round */
+    case WANDER_LOOK:                       /* looks round */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_WANDER);
         break;
     }
@@ -742,7 +822,7 @@ static void EnemyJinmenControlCaution(sfObj *obj)
     ppos = EnemyGetPlayerPos(ew->target_player);
     sgVectorCopy(tpos, ppos);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
@@ -753,28 +833,28 @@ static void EnemyJinmenControlCaution(sfObj *obj)
         ew->timer = 3.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* comes nearer */
+    case CAUTION_COME_NEAR:                 /* comes nearer */
         if (EnemyClCheckHitOnlyWallPlus(0, EnemyObjCharaPos(obj), ppos, METER(0.2f)) && EnemyJinmenSearchPath(obj, tpos, ppos)) {
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, CAUTION_SEARCH_WAY);
             break;
         }
         ew->timer -= dt;
         if (!EnemyIsPlayerFighting(ew->target_player, obj) && ew->timer <= 0.0f && sgMathRandF() < 0.01f &&
             !EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, CAUTION_ON_FOURS);
             return;
         }
         if (EnemyPlayerDistance(obj, ew->target_player) < METER(3.0f)) EnemyObjNextSubStep(obj);
         break;
-    case 2:                                 /* attacks, or chooses a side for the next one to three seconds */
+    case CAUTION_CHOOSE:                    /* attacks, or chooses a side for the next one to three seconds */
         if (EnemyIsPlayerFighting(ew->target_player, obj) && EnemyIsPlayerCharging(ew->target_player) && sgMathRandF() < 0.1f) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ANGRY);
             return;
         }
         if (EnemyClCheckHitOnlyWallPlus(0, EnemyObjCharaPos(obj), ppos, METER(0.2f)) && EnemyJinmenSearchPath(obj, tpos, ppos)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_WLK);
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, CAUTION_SEARCH_WAY);
             break;
         }
         /* lr is mostly 0, by a mistake in that function. So the side is chosen at random, and if it may attack, it does so three times out of four */
@@ -790,30 +870,30 @@ static void EnemyJinmenControlCaution(sfObj *obj)
         }
         if (lr > 0) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_WLKR);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, CAUTION_ROUND_RIGHT);
         } else {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_WLKL);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, CAUTION_ROUND_LEFT);
         }
         ew->timer = sgMathRandF() * 2.0f + 1.0f;
         break;
-    case 3:                                 /* walks round him to the right */
+    case CAUTION_ROUND_RIGHT:               /* walks round him to the right */
         sgVector3Sub(vec, ppos, pos);
         vec[1] = 0.0f;
         sgQuatMulVector(vec, (float *)en_quat_rot_y_330, vec);
         sgVector3Add(tpos, pos, vec);
         break;
-    case 4:                                 /* ... to the left */
+    case CAUTION_ROUND_LEFT:                /* ... to the left */
         sgVector3Sub(vec, ppos, pos);
         vec[1] = 0.0f;
         sgQuatMulVector(vec, (float *)en_quat_rot_y_30, vec);
         sgVector3Add(tpos, pos, vec);
         break;
-    case 5:                                 /* goes down on all fours */
+    case CAUTION_ON_FOURS:                  /* goes down on all fours */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_CAUTION4);
         return;
-    case 6:                                 /* a wall is between them: takes the way to him */
-        if (!EnemyJinmenSearchPath(obj, tpos, ppos)) EnemyObjSetSubStep(obj, 2);
+    case CAUTION_SEARCH_WAY:                /* a wall is between them: takes the way to him */
+        if (!EnemyJinmenSearchPath(obj, tpos, ppos)) EnemyObjSetSubStep(obj, CAUTION_CHOOSE);
         if (!EnemyClCheckHitOnlyWallPlus(0, EnemyObjCharaPos(obj), ppos, METER(0.2f))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_APPROACH);
             return;
@@ -821,13 +901,13 @@ static void EnemyJinmenControlCaution(sfObj *obj)
         break;
     }
 
-    if (EnemyObjSubStep(obj) >= 3) {
+    if (EnemyObjSubStep(obj) >= CAUTION_ROUND_RIGHT) {
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             sgVector3Sub(vec, ppos, pos);
             vec[1] = 0.0f;
             if (EnemyJinmenCanAttack(obj) && EnemyCalcDirDiff(vec, rot) >= COS30) EnemyObjSetStep(obj, EN_JIN_STEP_APPROACH);
-            else EnemyObjSetSubStep(obj, 2);
+            else EnemyObjSetSubStep(obj, CAUTION_CHOOSE);
         }
     }
     EnemyTurnToTargetHorizontalLimitAngle(rot, pos, tpos, dt * RAD(60));
@@ -849,7 +929,7 @@ static void EnemyJinmenControlAngry(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
@@ -865,10 +945,10 @@ static void EnemyJinmenControlAngry(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:
+    case ANGRY_THREATEN:
         EnemyEventSetNextSubStep(EnemyEDAnimeIsEnd, obj, obj);
         break;
-    case 2:                                 /* three times out of ten the same again, without the scream */
+    case ANGRY_CHOOSE:                      /* three times out of ten the same again, without the scream */
         if (EnemyClCheckLastCollidePlayer(obj) &&
             EnemySenseSightOfPlayer(&sres, ew->target_player, EnemyObjTargetPos(obj), EnemyObjCharaRot(obj), METER(1.5f), RAD(75))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
@@ -877,7 +957,7 @@ static void EnemyJinmenControlAngry(sfObj *obj)
         if (sgMathRandF() < 0.3f) {
             EnemyAnimeSetFrame(obj, 0);
             EnemyObjPrevSubStep(obj);
-        } else if (EnemyObjType(obj) >= 2) {
+        } else if (EnemyObjType(obj) >= EN_JIN_TYPE_GUARD) {
             EnemyObjSetStep(obj, EN_JIN_STEP_GUARD);
         } else if (EnemyIsPlayerInAction(ew->target_player) &&
                    (EnemyIsPlayerCharging(ew->target_player) || !EnemyIsPlayerFighting(ew->target_player, obj))) {
@@ -910,7 +990,7 @@ static void EnemyJinmenControlApproach(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
@@ -920,7 +1000,7 @@ static void EnemyJinmenControlApproach(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case APPROACH_WALK:
         if (EnemyPlayerDistance(obj, ew->target_player) < METER(1.5f)) EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
         break;
     }
@@ -952,7 +1032,7 @@ static void EnemyJinmenControlAttack(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyJinmenSetGatherA(obj);
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
@@ -962,27 +1042,27 @@ static void EnemyJinmenControlAttack(sfObj *obj)
         wp_kind = EnemyMyItem(obj);
         switch (wp_kind) {
         JIN_LONG_WEAPONS
-            wp_type = sgMathRandF() < 0.5f ? 2 : 3;
+            wp_type = sgMathRandF() < 0.5f ? JIN_ATTACK_STAB : JIN_ATTACK_BRINGDOWN;
             break;
         case ITEM_EMPTY:
-            wp_type = 0;
+            wp_type = JIN_ATTACK_SCRATCH;
             break;
         default:
-            wp_type = 1;
+            wp_type = JIN_ATTACK_STRIKE;
             break;
         }
-        ew->attack_kind = wp_type + BAK_JIN_SCRATCH;            /* SCRATCH, STRIKE, STAB, BRINGDOWN */
-        if (wp_type > 0) wp_type--;
+        ew->attack_kind = wp_type + BAK_JIN_SCRATCH;
+        if (wp_type > JIN_ATTACK_SCRATCH) wp_type--;
         EnemyJinmenAnimeSet(obj, wp_type + EN_JIN_ANM_ATT1);
         EnemySoundCallT(obj, SE_JIN_ATTACK);
-        if (EnemyObjType(obj) < 2) EnemyObjNextSubStep(obj);
-        else EnemyObjSetSubStep(obj, 3);
+        if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD) EnemyObjNextSubStep(obj);
+        else EnemyObjSetSubStep(obj, ATTACK_GUARD);
         break;
     default:
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDJinmenExciteSoundCall, obj);
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_JIN_STEP_AWAY);
         break;
-    case 3:                                 /* those that guard */
+    case ATTACK_GUARD:                      /* those that guard */
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDJinmenExciteSoundCall, obj);
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_JIN_STEP_GUARD);
         break;
@@ -1015,7 +1095,7 @@ static void EnemyJinmenControlAway(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     ppos = EnemyGetPlayerPos(ew->target_player);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
@@ -1023,7 +1103,7 @@ static void EnemyJinmenControlAway(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         if ((sgMathRandF() < 0.3f || (EnemyMyItem(obj) != ITEM_EMPTY && sgMathRandF() < 0.3f)) && !EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, AWAY_TO_AWAY4);
             break;
         }
         EnemyJinmenChangeAnimeSpeed(obj);
@@ -1031,8 +1111,8 @@ static void EnemyJinmenControlAway(sfObj *obj)
         ew->timer = sgMathRandF() + 2.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
-    case 2:                                 /* the time has been made longer once */
+    case AWAY_WALK:
+    case AWAY_WALK_LONGER:                  /* the time has been made longer once */
         d = EnemyPlayerDistance(obj, ew->target_player);
         if (d < METER(1.0f)) {
             EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION);
@@ -1045,14 +1125,14 @@ static void EnemyJinmenControlAway(sfObj *obj)
                 if (EnemySenseSightOfPlayer(&ew->player_check->result, ENEMY_PLAYER_TYPE_PLAYER, pos, rot, METER(4.0f), RAD(60))) {
                     if (!EnemyIsPlayerCharging(ew->target_player) && sgMathRandF() < 0.5f && !EnemyJinmenCheckNarrowPassage(obj)) {
                         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-                        EnemyObjSetSubStep(obj, 3);
+                        EnemyObjSetSubStep(obj, AWAY_TO_KABADDI);
                     } else {
                         EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION);
                     }
                 } else {
                     EnemyObjSetStep(obj, EN_JIN_STEP_WANDER);
                 }
-            } else if (EnemyObjSubStep(obj) == 2) {
+            } else if (EnemyObjSubStep(obj) == AWAY_WALK_LONGER) {
                 EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION);
             } else {
                 ew->timer = sgMathRandF() * 3.0f;
@@ -1060,10 +1140,10 @@ static void EnemyJinmenControlAway(sfObj *obj)
             }
         }
         break;
-    case 3:                                 /* these two: goes down on all fours */
+    case AWAY_TO_KABADDI:                   /* these two: goes down on all fours */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_KABADDI);
         return;
-    case 4:
+    case AWAY_TO_AWAY4:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_AWAY4);
         return;
     }
@@ -1095,7 +1175,7 @@ static void EnemyJinmenControlWild(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
         EnemyJinmenChangeAnimeSpeed(obj);
@@ -1106,13 +1186,13 @@ static void EnemyJinmenControlWild(sfObj *obj)
         ew->view_target_obj = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* picks a new place, 3 m ahead */
+    case WILD_PICK:                         /* picks a new place, 3 m ahead */
         sgQuatFromAxisAngle(quat, sg_vector_unit_y, sgMathNoise1fSub(RAD(60), RAD(1)));
         sgQuatMul(quat, rot, quat);
         EnemyClSetTargetEvadeWall(ew->target_pos, pos, quat, METER(3.0f));
         EnemyObjNextSubStep(obj);
         break;
-    case 2:                                 /* runs there */
+    case WILD_RUN:                          /* runs there */
         if (EnemyJinmenCheckDescent(obj)) return;
         if (EnemyClCheckLastCollidePlayer(obj)) {
             EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION4);
@@ -1124,11 +1204,11 @@ static void EnemyJinmenControlWild(sfObj *obj)
             d = sgMathRandF();
             if (d < 0.0001f || EnemyJinmenCheckNarrowPassage(obj)) {
                 EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-                EnemyObjSetSubStep(obj, 3);
+                EnemyObjSetSubStep(obj, WILD_GET_UP);
             }
         }
         break;
-    case 3:                                 /* gets up */
+    case WILD_GET_UP:                       /* gets up */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_WANDER);
         return;
     }
@@ -1159,7 +1239,7 @@ static void EnemyJinmenControlCaution4(sfObj *obj)
     EnemyObjGetCharaRot(obj, rot);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_PLAYER);
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
@@ -1171,10 +1251,10 @@ static void EnemyJinmenControlCaution4(sfObj *obj)
         if (EnemyJinmenCheckLeap(obj)) EnemyObjSetStep(obj, EN_JIN_STEP_LEAP);
         else EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* waits */
+    case CAUTION4_WAIT:                     /* waits */
         if (EnemyClCheckLastCollidePlayer(obj) || EnemyIsPlayerCharging(ew->target_player) || EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, CAUTION4_GET_UP);
             break;
         }
         ew->timer -= dt;
@@ -1183,7 +1263,7 @@ static void EnemyJinmenControlCaution4(sfObj *obj)
             else EnemyObjSetStep(obj, EN_JIN_STEP_KABADDI);
             break;
         }
-        if (EnemyIsPlayerAttacking(ew->target_player, obj) == 1) {
+        if (EnemyIsPlayerAttacking(ew->target_player, obj) == EN_FIGHT_THIS) {
             sgVector3Sub(vec, EnemyGetPlayerPos(ew->target_player), pos);
             if (EnemyCalcDirDiff(vec, rot) > 0.0f) {
                 EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUNB);
@@ -1191,10 +1271,10 @@ static void EnemyJinmenControlCaution4(sfObj *obj)
             }
         }
         break;
-    case 2:                                 /* he attacked from in front: it has leapt back */
+    case CAUTION4_LEAP_BACK:                /* he attacked from in front: it has leapt back */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEnd, obj, obj, EN_JIN_STEP_SEARCH);
         break;
-    case 3:                                 /* gets up */
+    case CAUTION4_GET_UP:                   /* gets up */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_CAUTION);
         break;
     }
@@ -1222,7 +1302,7 @@ static void EnemyJinmenControlKabaddi(sfObj *obj)
     pd = EnemyPlayerDistance(obj, ew->target_player);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         if (!EnemyJinmenCheckGather(obj)) EnemyJinmenSetGather(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_PLAYER);
@@ -1239,14 +1319,14 @@ static void EnemyJinmenControlKabaddi(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         EnemyObjNextSubStep(obj);
         break;
-    case 1:                                 /* one leap */
+    case KABADDI_LEAP:                      /* one leap */
         EnemyEventSetNextSubStep(EnemyEDAnimeIsEnd, obj, obj);
         break;
-    case 2:                                 /* what next? */
+    case KABADDI_CHOOSE:                    /* what next? */
         if (EnemyJinmenCheckDescent(obj)) return;
         if ((EnemyIsPlayerFighting(ew->target_player, obj) && sgMathRandF() < 0.25f) || EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, KABADDI_GET_UP);
             break;
         }
         if (EnemyJinmenCanAttack(obj)) {
@@ -1279,7 +1359,7 @@ static void EnemyJinmenControlKabaddi(sfObj *obj)
         else EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUNR);
         EnemyObjPrevSubStep(obj);
         break;
-    case 3:                                 /* he looks away, or by chance: runs at him for up to two seconds */
+    case KABADDI_RUN:                       /* he looks away, or by chance: runs at him for up to two seconds */
         if (EnemyJinmenCheckDescent(obj)) return;
         ew->timer -= dt;
         if (ew->timer <= 0.0f || !EnemyJinmenCanAttack(obj)) {
@@ -1290,7 +1370,7 @@ static void EnemyJinmenControlKabaddi(sfObj *obj)
         EnemyObjTurnToPlayerHorizontalLimitAngle(obj, ew->target_player, pos, dt * RAD(60));
         if (pd < METER(3.0f)) EnemyEventSetChangeStep(EnemyEDAnimeIsOver, obj, obj, EN_JIN_STEP_ATTACK4);
         return;
-    case 4:                                 /* gets up */
+    case KABADDI_GET_UP:                    /* gets up */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_CAUTION);
         return;
     }
@@ -1325,7 +1405,7 @@ static void EnemyJinmenControlSearch(sfObj *obj)
     if (ew->target_player == ENEMY_PLAYER_TYPE_NOTHING) ew->target_player = EnemySearchNearestPlayer(pos);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_PLAYER);
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
@@ -1334,19 +1414,19 @@ static void EnemyJinmenControlSearch(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         if (EnemyPlayerDistance(obj, ew->target_player) > METER(3.0f) || EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, SEARCH_GET_UP);
         } else {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT);
             ew->timer = sgMathRandF() * 3.0f;
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 1:                                 /* waits for up to three seconds */
+    case SEARCH_WAIT:                       /* waits for up to three seconds */
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             if (sgMathRandF() < 0.5f) {
                 EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-                EnemyObjSetSubStep(obj, 2);
+                EnemyObjSetSubStep(obj, SEARCH_GET_UP);
             } else {
                 EnemyObjSetStep(obj, EN_JIN_STEP_WILD);
             }
@@ -1354,10 +1434,10 @@ static void EnemyJinmenControlSearch(sfObj *obj)
             EnemyJinmenFindPlayerAttack(obj, NEXT_STEP(EN_JIN_STEP_APPROACH4));
         }
         break;
-    case 2:                                 /* gets up */
+    case SEARCH_GET_UP:                     /* gets up */
         EnemyEventSetNextSubStep(EnemyEDAnimeIsEndSoon, obj, obj);
         break;
-    case 3:                                 /* looks round; the weaker it is, the more often it screams instead */
+    case SEARCH_CHOOSE:                     /* looks round; the weaker it is, the more often it screams instead */
         EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         if (EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
@@ -1371,7 +1451,7 @@ static void EnemyJinmenControlSearch(sfObj *obj)
         }
         EnemyObjNextSubStep(obj);
         break;
-    case 4:                                 /* then wanders on */
+    case SEARCH_LOOK:                       /* then wanders on */
         if (EnemyClCheckLastCollidePlayer(obj) &&
             EnemySenseSightOfPlayer(&sres, ew->target_player, pos, EnemyObjCharaRot(obj), METER(1.5f), RAD(75))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
@@ -1404,7 +1484,7 @@ static void EnemyJinmenControlGather(sfObj *obj)
     ppos = EnemyGetPlayerPos(ew->target_player);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         id = EnemyJinmenCheckGather(obj);
         if (!id) {
             EnemyObjSetStep(obj, EN_JIN_STEP_WILD);
@@ -1415,7 +1495,7 @@ static void EnemyJinmenControlGather(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         ew->view_target_obj = EnemyCommunicationGetObj(id);
         if (EnemyObjMode(obj) == EN_JIN_MODE_FOUR) {
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, GATHER_START);
             break;
         }
         if (EnemyPlayerDistance(obj, ew->target_player) < METER(5.0f)) {
@@ -1429,10 +1509,10 @@ static void EnemyJinmenControlGather(sfObj *obj)
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
         EnemyObjNextSubStep(obj);
         return;
-    case 1:                                 /* goes down on all fours */
+    case GATHER_ON_FOURS:                   /* goes down on all fours */
         EnemyEventSetNextSubStep(EnemyEDAnimeIsEndSoon, obj, obj);
         return;
-    case 2:
+    case GATHER_START:
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUN);
@@ -1440,7 +1520,7 @@ static void EnemyJinmenControlGather(sfObj *obj)
         ew->timer = (sgMathRandF() + 1.0f) * 5.0f;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 3:                                 /* runs there */
+    case GATHER_RUN:                        /* runs there */
         if (EnemyJinmenCheckDescent(obj)) return;
         target = EnemyObjTargetPos(ew->view_target_obj);
         if (EnemyMeasureTargetDistXZSq(target, pos) < 600.0f * 600.0f && EnemyPlayerDistance(obj, ew->target_player) < METER(3.0f)) {
@@ -1485,7 +1565,7 @@ static void EnemyJinmenControlApproach4(sfObj *obj)
         return;
     }
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CHASE);
@@ -1495,7 +1575,7 @@ static void EnemyJinmenControlApproach4(sfObj *obj)
         EnemyJinmenSoundStart(obj);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case APPROACH4_RUN:
         if (EnemyAnimeIsOver(obj) && EnemyPlayerDistance(obj, ew->target_player) < METER(3.0f)) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK4);
             return;
@@ -1526,7 +1606,7 @@ static void EnemyJinmenControlAttack4(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyJinmenSetGatherA(obj);
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
@@ -1536,17 +1616,17 @@ static void EnemyJinmenControlAttack4(sfObj *obj)
         wp_kind = EnemyMyItem(obj);
         switch (wp_kind) {
         JIN_LONG_WEAPONS
-            wp_type = sgMathRandF() < 0.5f ? 2 : 3;
+            wp_type = sgMathRandF() < 0.5f ? JIN_ATTACK_STAB : JIN_ATTACK_BRINGDOWN;
             break;
         case ITEM_EMPTY:
-            wp_type = 0;
+            wp_type = JIN_ATTACK_SCRATCH;
             break;
         default:
-            wp_type = 1;
+            wp_type = JIN_ATTACK_STRIKE;
             break;
         }
         ew->attack_kind = wp_type + BAK_JIN_SCRATCH;
-        if (wp_type > 0) wp_type--;
+        if (wp_type > JIN_ATTACK_SCRATCH) wp_type--;
         EnemyJinmenAnimeSet(obj, wp_type + EN_JIN_ANM_RATT1);
         EnemySoundCallT(obj, SE_JIN_ATTACK);
         EnemyObjNextSubStep(obj);
@@ -1575,15 +1655,15 @@ static void EnemyJinmenControlAway4(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     EnemyObjGetCharaRot(obj, rot);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetMode(obj, EN_JIN_MODE_FOUR);
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_ESCAPE);
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_PLAYER);
-        if (EnemyObjType(obj) < 2 && sgMathRandF() < 0.1f) {
+        if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD && sgMathRandF() < 0.1f) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUN);
             ew->timer = (sgMathRandF() + 1.0f) * 3.0f;
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, AWAY4_RUN);
             break;
         }
         EnemyJinmenChangeAnimeSpeed(obj);
@@ -1593,16 +1673,16 @@ static void EnemyJinmenControlAway4(sfObj *obj)
         ew->b_count = 0;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* leaps back */
-    case 2:
+    case AWAY4_LEAP:                        /* leaps back */
+    case AWAY4_LEAP_LONGER:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) ew->timer = 0.0f;
         EnemyEventSet(EnemyEDAnimeIsEnd, obj, EnemyEDJinmenBackStepEnd, obj);
         break;
-    case 3:                                 /* rests for one to two seconds, then runs on */
+    case AWAY4_REST_START:                  /* rests for one to two seconds, then runs on */
         if (EnemyJinmenCheckNarrowPassage(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 7);
+            EnemyObjSetSubStep(obj, AWAY4_GET_UP);
             break;
         }
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT);
@@ -1610,7 +1690,7 @@ static void EnemyJinmenControlAway4(sfObj *obj)
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_NOTHING);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 4:
+    case AWAY4_REST:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUN);
@@ -1619,12 +1699,12 @@ static void EnemyJinmenControlAway4(sfObj *obj)
             EnemyObjNextSubStep(obj);
         }
         break;
-    case 5:                                 /* runs, and attacks if he is in front of it */
+    case AWAY4_RUN_ATTACK:                  /* runs, and attacks if he is in front of it */
         if (!EnemyIsPlayerCharging(ew->target_player) && EnemyJinmenCanAttack(obj)) {
             EnemyJinmenFindPlayerAttack(obj, NEXT_STEP(EN_JIN_STEP_ATTACK4));
         }
     /* fall through */
-    case 6:                                 /* runs. Begun at once (sub step 0), it first heads for the last place it was going to */
+    case AWAY4_RUN:                         /* runs. Begun at once (from ENEMY_SUB_STEP_BEGIN), it first heads for the last place it was going to */
         ew->timer -= dt;
         if (ew->timer <= 0.0f || EnemyPlayerDistance(obj, ew->target_player) > METER(10.0f)) {
             EnemyObjSetStep(obj, EN_JIN_STEP_WILD);
@@ -1635,10 +1715,10 @@ static void EnemyJinmenControlAway4(sfObj *obj)
         EnemyTurnToTargetHorizontalLimitAngle(rot, pos, ew->target_pos, dt * RAD(60));
         EnemyObjSetCharaRot(obj, rot);
         break;
-    case 7:                                 /* these two: gets up */
+    case AWAY4_GET_UP:                      /* these two: gets up */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_CAUTION);
         break;
-    case 8:
+    case AWAY4_GET_UP_GUARD:
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_GUARD);
         break;
     }
@@ -1661,26 +1741,26 @@ static void EnemyJinmenControlLeap(sfObj *obj)
     else EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_NOTHING);
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyJinmenChangeAnimeSpeed(obj);
         EnemyJinmenSoundStart(obj);
         if (EnemyObjMode(obj) == EN_JIN_MODE_STAND) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, LEAP_ON_FOURS);
             break;
         }
         EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case LEAP_START:
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUN);
-        EnemyObjSetSubStep(obj, 3);
+        EnemyObjSetSubStep(obj, LEAP_RUN);
         break;
-    case 2:                                 /* goes down on all fours */
+    case LEAP_ON_FOURS:                     /* goes down on all fours */
         EnemyEventSetPrevSubStep(EnemyEDAnimeIsEndSoon, obj, obj);
         break;
-    case 3:                                 /* runs */
+    case LEAP_RUN:                          /* runs */
         if (EnemyJinmenCheckDescent(obj)) return;
         if (EnemyAnimeIsOver(obj)) EnemyJinmenFindPlayer(obj, NEXT_STEP(EN_JIN_STEP_KABADDI));
         break;
@@ -1703,7 +1783,7 @@ static void EnemyJinmenControlDamage(sfObj *obj)
     dt = EnemySecondPerFrame();
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_DAMAGE);
         EnemyJinmenSoundStop(obj);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DAMAGE);
@@ -1722,14 +1802,14 @@ static void EnemyJinmenControlDamage(sfObj *obj)
             EnemyObjSetMode(obj, EN_JIN_MODE_LIE);
             if (s) nextstep = DAMAGE_STAIRS;
         }
-        if (!EnemyBattleDamageSoundType(bd.kind)) EnemySoundCallTR(obj, SE_JIN_DAMAGE_S, 1.0f);
+        if (EnemyBattleDamageSoundType(bd.kind) == EN_DAMAGE_SOUND_QUIET) EnemySoundCallTR(obj, SE_JIN_DAMAGE_S, 1.0f);
         else if (EnemyBattleHP(obj) > 0.0f) EnemySoundCallT(obj, SE_JIN_DAMAGE);
         else EnemySoundCallFinishT(obj, SE_JIN_DIE);
         EnemyObjSetSubStep(obj, nextstep);
         break;
     case DAMAGE_STAGGER:
     case DAMAGE_RECOVER:
-        if (EnemyObjType(obj) >= 2) {
+        if (EnemyObjType(obj) >= EN_JIN_TYPE_GUARD) {
             nextstep = EN_JIN_STEP_GUARD;
         } else if (EnemyObjMode(obj) == EN_JIN_MODE_STAND) {
             if (EnemyBattleDiceHP(obj, 0.0f, 100.0f)) {
@@ -1798,14 +1878,14 @@ static void EnemyJinmenControlDown(sfObj *obj)
             sgVec4 tpos;
             EnemyObjGetTargetPos(obj, tpos);
             sgVector3Scale(vec, sg_vector_unit_y, dt * 1960.0f);         /* 9.8 m a second: gravity, taken as a speed */
-            EnemyClCheckRepelWall(tpos, METER(0.8f), vec, 0);
+            EnemyClCheckRepelWall(tpos, METER(0.8f), vec, EN_CL_POLY_ANY);
             sgVector3Sub(vec, tpos, EnemyObjTargetPos(obj));
             EnemyClAddMoveDirect(obj, vec);
             if (sgVector3Length(vec) < 1.0f) {
                 EnemyObjGetCharaPos(obj, tpos);
                 tpos[1] -= METER(0.8f);
                 sgVector3Scale(vec, sg_vector_unit_y, dt * 1960.0f + METER(0.8f));
-                EnemyClCheckRepelWall(tpos, 60.0f, vec, 0);
+                EnemyClCheckRepelWall(tpos, 60.0f, vec, EN_CL_POLY_ANY);
                 sgVector3Sub(vec, tpos, EnemyObjTargetPos(obj));
                 vec[0] = vec[1] = 0.0f;                 /* BUG (original), it seems: vec[2] must have been meant, for only the height matters
                                                    here. Reached only after a fall by the chain saw; EnemyClLanding puts the height right */
@@ -1826,7 +1906,7 @@ static void EnemyJinmenControlDown(sfObj *obj)
     }
 
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
     case DOWN_SLID:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_DYING);
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_DAMAGE);
@@ -1858,7 +1938,7 @@ static void EnemyJinmenControlDown(sfObj *obj)
         break;
     case DOWN_LIE:
         ew->timer -= dt;
-        if (ew->timer <= 0.0f && EnemyIsPlayerAttacking(ew->target_player, obj) != 1) {
+        if (ew->timer <= 0.0f && EnemyIsPlayerAttacking(ew->target_player, obj) != EN_FIGHT_THIS) {
             EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
             EnemyJinmenAnimeSet(obj, ew->falling_direction + EN_JIN_ANM_UP1);
@@ -1872,7 +1952,7 @@ static void EnemyJinmenControlDown(sfObj *obj)
     case DOWN_STRUGGLE:
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
-            if (sgMathRandF() < 0.9f && EnemyIsPlayerAttacking(ew->target_player, obj) != 1) {
+            if (sgMathRandF() < 0.9f && EnemyIsPlayerAttacking(ew->target_player, obj) != EN_FIGHT_THIS) {
                 EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
                 EnemyObjSetCondition(obj, ENEMY_CONDITION_RISE);
                 EnemyJinmenAnimeSet(obj, ew->falling_direction + EN_JIN_ANM_UP1);
@@ -1892,7 +1972,7 @@ static void EnemyJinmenControlDown(sfObj *obj)
         if (ew->timer <= 0.0f || ew->finish_count >= 2) {
             EnemyObjFlagReset(obj, ENEMY_FLAG_BLOOD_ENABLE);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_DEAD);
-            EnemyObjSetSubStep(obj, 0);
+            EnemyObjSetSubStep(obj, ENEMY_SUB_STEP_BEGIN);
             EnemyBattleKilledCountUpByLastHitKind(obj);
         }
         break;
@@ -1920,7 +2000,7 @@ static void EnemyJinmenControlGuard(sfObj *obj)
 {
     EnemyJinmenWork *ew;
     float *pos;
-    float *ppos;
+    float *ppos;                            /* set, but never read */
     float *rot;
     sgVec4 tpos;
     sgVec4 vec;
@@ -1942,7 +2022,7 @@ static void EnemyJinmenControlGuard(sfObj *obj)
     EnemyObjGetDefaultPos(obj, tpos);       /* its place */
     dt = EnemySecondPerFrame();
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_CAUTION);
         EnemyClSetPriority(obj, EN_CL_PRIO_HEAVY);
         EnemyJinmenChangeAnimeSpeed(obj);
@@ -1950,7 +2030,7 @@ static void EnemyJinmenControlGuard(sfObj *obj)
         if (EnemyObjMode(obj) == EN_JIN_MODE_FOUR) {
             EnemyObjTargetPosIsMovePart(obj, FOUR_HEIGHT);
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, GUARD_LOOK);
             break;
         }
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
@@ -1958,24 +2038,24 @@ static void EnemyJinmenControlGuard(sfObj *obj)
         EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* what next? The weaker it is, the more often it threatens him (ANGRY) */
+    case GUARD_CHOOSE:                      /* what next? The weaker it is, the more often it threatens him (ANGRY) */
         if (EnemyClCheckLastCollidePlayer(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, GUARD_TOUCHED);
         } else if (EnemyMeasureTargetDistXZSq(tpos, pos) > 40.0f * 40.0f) {
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, GUARD_GO_BACK);
         } else if (!EnemyBattleDiceHP(obj, -100.0f, 100.0f)) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ANGRY);
         } else if (sgMathRandF() < 0.3f) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_LOOK);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, GUARD_LOOK);
         } else {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
             ew->timer = sgMathRandF();
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, GUARD_STAND);
         }
         break;
-    case 2:                                 /* looks round, or gets up from all fours */
+    case GUARD_LOOK:                        /* looks round, or gets up from all fours */
         if ((EnemyClCheckLastCollidePlayer(obj) || EnemyJinmenCanAttack(obj)) &&
             EnemySenseSightOfPlayer(&sres, ew->target_player, pos, rot, METER(1.8f), RAD(60))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
@@ -1986,22 +2066,22 @@ static void EnemyJinmenControlGuard(sfObj *obj)
             if (EnemyObjAnimeNum(obj) != EN_JIN_ANM_RNT_NT && EnemyJinmenCanAttack(obj) &&
                 EnemySenseSightOfPlayer(&sres, ew->target_player, pos, rot, METER(3.0f), RAD(30))) {
                 EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT_RNT);
-                EnemyObjSetSubStep(obj, 6);
+                EnemyObjSetSubStep(obj, GUARD_ON_FOURS);
             } else {
                 EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
                 EnemyObjSetMode(obj, EN_JIN_MODE_STAND);
                 EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
-                EnemyObjSetSubStep(obj, 1);
+                EnemyObjSetSubStep(obj, GUARD_CHOOSE);
             }
         }
         break;
-    case 3:                                 /* back to its place, whichever way that is: forwards, backwards or sideways */
+    case GUARD_GO_BACK:                     /* back to its place, whichever way that is: forwards, backwards or sideways */
         if (EnemyClCheckLastCollidePlayer(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, GUARD_TOUCHED);
         } else if (EnemyMeasureTargetDistXZSq(tpos, pos) < 800.0f) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, GUARD_CHOOSE);
         } else if (EnemyObjAnimeNum(obj) < EN_JIN_ANM_WLK || EnemyObjAnimeNum(obj) > EN_JIN_ANM_WLKLARM || (ew->timer -= dt) <= 0.0f) {
             d = EnemyQuatToAngle(rot);
             sgVector3Sub(vec, tpos, pos);
@@ -2017,32 +2097,32 @@ static void EnemyJinmenControlGuard(sfObj *obj)
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
         }
         break;
-    case 4:                                 /* stands for up to a second. Here it attacks without EnemyJinmenCanAttack */
+    case GUARD_STAND:                       /* stands for up to a second. Here it attacks without EnemyJinmenCanAttack */
         if (EnemyClCheckLastCollidePlayer(obj)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, GUARD_TOUCHED);
             break;
         }
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, GUARD_CHOOSE);
         } else if (EnemySenseSightOfPlayer(&sres, ew->target_player, pos, rot, METER(1.8f), RAD(60))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
         }
         break;
-    case 5:                                 /* he has touched it */
+    case GUARD_TOUCHED:                     /* he has touched it */
         if (!EnemyIsPlayerExistence(ew->target_player)) {
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, GUARD_CHOOSE);
             break;
         }
         if ((EnemyClCheckLastCollidePlayer(obj) || EnemyJinmenCanAttack(obj)) &&
             EnemySenseSightOfPlayer(&sres, ew->target_player, pos, rot, METER(1.8f), RAD(60))) {
             EnemyObjSetStep(obj, EN_JIN_STEP_ATTACK);
         } else if (EnemyMeasureTargetDistXZSq(tpos, pos) > 40.0f * 40.0f) {
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, GUARD_GO_BACK);
         }
         break;
-    case 6:                                 /* goes down on all fours to leap */
+    case GUARD_ON_FOURS:                    /* goes down on all fours to leap */
         EnemyEventSetChangeStep(EnemyEDAnimeIsEndSoon, obj, obj, EN_JIN_STEP_ATTACK4);
         break;
     }
@@ -2058,7 +2138,7 @@ static void EnemyJinmenControlWait(sfObj *obj)
 
     ew = EnemyObjWork(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyJinmenChangeViewType(obj, EN_JIN_VIEW_NOTHING);
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyObjSetMode(obj, EN_JIN_MODE_NONE);
@@ -2068,7 +2148,7 @@ static void EnemyJinmenControlWait(sfObj *obj)
         ew->waiting = 1;
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:
+    case WAIT_HIDDEN:
         if (EnemyPlayerDistance(obj, ENEMY_PLAYER_TYPE_PLAYER) < METER(5.0f) && EnemyJinmenSetDescentPos(obj)) {
             EnemyClPartChangeType(obj, 0, EN_CL_TTYPE_ENEMY_TARGET);
             EnemyObjSetStep(obj, EN_JIN_STEP_DESCENT);
@@ -2082,7 +2162,7 @@ static void EnemyJinmenControlWait(sfObj *obj)
 static void EnemyJinmenControlNoMove(sfObj *obj)
 {
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyJinmenSoundStart(obj);
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_NT);
@@ -2127,7 +2207,7 @@ static void EnemyJinmenControlJump(sfObj *obj)
     }
     rot = EnemyObjCharaRot(obj);
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_JUMP1);
         EnemyObjSetMode(obj, EN_JIN_MODE_FLY);
@@ -2136,7 +2216,7 @@ static void EnemyJinmenControlJump(sfObj *obj)
         ew->timer = sgMathRandF();
         EnemyObjNextSubStep(obj);
     /* fall through */
-    case 1:                                 /* waits for its turn */
+    case JUMP_WAIT:                         /* waits for its turn */
         ew->timer -= dt;
         if (ew->timer <= 0.0f) {
             if (sgMathRandF() > traffic_rate) {
@@ -2171,7 +2251,7 @@ static void EnemyJinmenControlJump(sfObj *obj)
             EnemyJinmenHeadInit(obj);
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
             ew->timer = sgMathRandF() * 1.5f;
-            EnemyObjSetSubStep(obj, 1);
+            EnemyObjSetSubStep(obj, JUMP_WAIT);
         }
         EnemyQuatToVectorZ(vec, rot);
         sgVector3Scale(vec, vec, dt * ew->move_speed * METER(8.0f));
@@ -2191,9 +2271,9 @@ static void EnemyJinmenControlFlagWait(sfObj *obj)
 
 static void EnemyJinmenControlDead(sfObj *obj)
 {
-    if (EnemyObjSubStep(obj) == 0) {
+    if (EnemyObjSubStep(obj) == ENEMY_SUB_STEP_BEGIN) {
         EnemyClDestruct(obj);
-        EnemyObjSetSubStep(obj, 1);
+        EnemyObjSetSubStep(obj, DEAD_DONE);
     }
 }
 
@@ -2225,29 +2305,29 @@ static int EnemyJinmenCheckDescent(sfObj *obj)
     EnemyJinmenWork *ew;
     float *pos;
     float *ppos;
-    int f;                                  /* 1: he is below, 2: above. Then it loses what it has stolen */
+    int f;                                  /* JIN_PLAYER_BELOW, or JIN_PLAYER_ABOVE: then it loses what it has stolen */
 
     if (EnemyNowStage() != GAME_STAGE_BUILDING) return 0;
     ew = EnemyObjWork(obj);
     pos = EnemyObjCharaPos(obj);
     ppos = EnemyGetPlayerPos(ew->target_player);
     if (ppos[1] > pos[1] + METER(2.0f)) {
-        f = 1;
+        f = JIN_PLAYER_BELOW;
     } else if (ppos[1] < pos[1] - METER(3.0f)) {
         if (ew->first_item != ITEM_EMPTY) return 0;
-        f = 2;
+        f = JIN_PLAYER_ABOVE;
     } else {
         return 0;
     }
     if (f && EnemyCheckCharaClip(obj) && EnemyJinmenSetDescentPos(obj)) {
-        if (f == 2 && ew->weapon_obj) {
+        if (f == JIN_PLAYER_ABOVE && ew->weapon_obj) {
             EnemyItemObjDestruct(ew->weapon_obj);
             ew->weapon_obj = 0;
             EnemyLostItemSet(EnemyMyItem(obj));
             EnemyMyItemVanish(obj);
         }
         EnemyObjSetStep(obj, EN_JIN_STEP_DESCENT);
-        if (f == 2) EnemyObjSetSubStep(obj, DESCENT_FOLLOW);
+        if (f == JIN_PLAYER_ABOVE) EnemyObjSetSubStep(obj, DESCENT_FOLLOW);
         return 1;
     }
     return 0;
@@ -2274,7 +2354,7 @@ static int EnemyJinmenSetDescentPos(sfObj *obj)
     if (EnemyCheckDoNotEnterAreaInScene(ppos)) return 0;
     sgVectorCopy(pos, ppos);
     pos[1] -= METER(0.8f);
-    if (EnemyObjType(obj) < 2 && EnemyObjStep(obj) != EN_JIN_STEP_WAIT) {
+    if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD && EnemyObjStep(obj) != EN_JIN_STEP_WAIT) {
         /* the way the camera looks, turned by up to 90 degrees */
         EnemyGetCameraDir(vec);
         sgQuatFromAxisAngle(rot, sg_vector_unit_y, sgMathNoise1fSub(RAD(-90), RAD(5)));
@@ -2296,14 +2376,14 @@ static int EnemyJinmenSetDescentPos(sfObj *obj)
     r = EnemyCheckCharaClipPos(obj, tpos);
     if (r) {
         if (EnemyMeasureFloor(&mres, tpos) && EnemyMapPolygonIsExistence(mres.poly) && sgMathAbsF(mres.pos[1] - ppos[1]) < METER(2.0f)) {
-            if (EnemyObjType(obj) < 2) {    /* away from the walls, and the floor must be flat */
+            if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD) {    /* away from the walls, and the floor must be flat */
                 sgVectorCopy(sphere.center, tpos);
                 sphere.center[1] = pos[1];
                 sphere.radius = 60.0f;
                 sfMaphitSphereSlipOffFromLastPosition(&sphere, pos);
                 sgVectorCopy(pos, sphere.center);
                 pos[1] = mres.pos[1];
-                if (EnemyClCheckTargetSpace(pos, mres.normal, 60.0f, 1.0f) > 0) {
+                if (EnemyClCheckTargetSpace(pos, mres.normal, 60.0f, 1.0f) > EN_CL_SPACE_NOT_FLAT) {
                     tpos[0] = sphere.center[0];
                     tpos[2] = sphere.center[2];
                 } else {
@@ -2339,7 +2419,7 @@ static int EnemyJinmenCheckLeap(sfObj *obj)
     pos = EnemyObjTargetPos(obj);
     if (ew->target_player == ENEMY_PLAYER_TYPE_NOTHING || EnemyGetPlayerPos(ew->target_player)[1] < pos[1] + 480.0f) return 0;
     if (!EnemyMeasureMyFloor(&mres, obj)) return 0;
-    if (EnemyClCheckTargetSpace(pos, mres.normal, 20.0f, 1.0f) == 2) return 0;
+    if (EnemyClCheckTargetSpace(pos, mres.normal, 20.0f, 1.0f) == EN_CL_SPACE_CAN_CATCH) return 0;
     return !EnemyClCheckStairs(pos, 0);
 }
 
@@ -2357,8 +2437,8 @@ static int EnemyJinmenCheckNarrowPassage(sfObj *obj)
 static void EnemyJinmenHeadInit(sfObj *obj)
 {
     EnemyJinmenWork *ew = EnemyObjWork(obj);
-    ew->head_mode = 0;
-    ew->head2_mode = 0;
+    ew->head_mode = JIN_HEAD_ANIME;
+    ew->head2_mode = JIN_HEAD2_ANIME;
     ew->view_type = EN_JIN_VIEW_NOTHING;
 }
 
@@ -2370,7 +2450,7 @@ static void EnemyJinmenChangeHeadMode(sfObj *obj, int mode)
     ew = EnemyObjWork(obj);
     if (ew->head_mode == mode) return;
     switch (mode) {
-    case 1:
+    case JIN_HEAD_LOOK:
         bone = EnemyObjGetCharaBone(obj, JIN_BONE_HEAD);
         sgBoneGetAbsRot(bone, ew->head_rot);
         break;
@@ -2386,11 +2466,11 @@ static void EnemyJinmenChangeHead2Mode(sfObj *obj, int mode)
     ew = EnemyObjWork(obj);
     if (ew->head2_mode == mode) return;
     switch (mode) {
-    case 0:
-        if (ew->head2_mode != 0) mode = 2;
+    case JIN_HEAD2_ANIME:
+        if (ew->head2_mode != JIN_HEAD2_ANIME) mode = JIN_HEAD2_RETURN;
         break;
-    case 1:
-        if (ew->head2_mode == 0) {
+    case JIN_HEAD2_SWING:
+        if (ew->head2_mode == JIN_HEAD2_ANIME) {
             bone = EnemyObjGetCharaBone(obj, JIN_BONE_HEAD2);
             sgBoneCalcLocalCoordinate(bone);
             sgBoneGetLocalRot(bone, ew->head2_rot);
@@ -2416,10 +2496,10 @@ static void EnemyJinmenChangeViewType(sfObj *obj, EnemyJinmenViewType type)
     case EN_JIN_VIEW_OBJ:
     case EN_JIN_VIEW_ENEMY:
     case EN_JIN_VIEW_TARGET:
-        EnemyJinmenChangeHeadMode(obj, 1);
+        EnemyJinmenChangeHeadMode(obj, JIN_HEAD_LOOK);
         break;
     case EN_JIN_VIEW_DAMAGE:
-        EnemyJinmenChangeHeadMode(obj, 0);
+        EnemyJinmenChangeHeadMode(obj, JIN_HEAD_ANIME);
         break;
     }
     ew->view_type = type;
@@ -2459,7 +2539,7 @@ static void EnemyJinmenAnimeUpdateHook(sfObj *obj)
     sfCldPart *pcp;
 
     ew = EnemyObjWork(obj);
-    if (ew->head_mode) {
+    if (ew->head_mode != JIN_HEAD_ANIME) {
         bone = EnemyObjGetCharaBone(obj, JIN_BONE_HEAD);
         pbone = sgBoneParent(bone);
         prot = sgBoneAbsRot(pbone);
@@ -2467,7 +2547,7 @@ static void EnemyJinmenAnimeUpdateHook(sfObj *obj)
         sgQuatMul(trot, rrot, ew->head_rot);
         sgBoneSetLocalRot(bone, trot);
     }
-    if (ew->head2_mode) {
+    if (ew->head2_mode != JIN_HEAD2_ANIME) {
         bone = EnemyObjGetCharaBone(obj, JIN_BONE_HEAD2);
         sgBoneSetLocalRot(bone, ew->head2_rot);
     }
@@ -2502,7 +2582,7 @@ static void EnemyJinmenHeadControl(sfObj *obj)
         break;
     }
 
-    if (!ew->head_mode) return;
+    if (ew->head_mode == JIN_HEAD_ANIME) return;
     rot = EnemyObjCharaRot(obj);
     bone = EnemyObjGetTargetCharaBone(obj, JIN_BONE_HEAD);
     bpos = sgBoneAbsTrans(bone);
@@ -2530,7 +2610,7 @@ static void EnemyJinmenHeadControl(sfObj *obj)
     EnemyCalcRotFrontVector(nrot, vec);
     EnemyQuatLerpLimitAngle(nrot, rot, nrot, RAD(60));
     r = EnemyQuatLerpLimitAngle(ew->head_rot, ew->head_rot, nrot, EnemySecondPerFrame() * RAD(90));
-    if (!r && ew->view_type == EN_JIN_VIEW_NOTHING) EnemyJinmenChangeHead2Mode(obj, 0);
+    if (!r && ew->view_type == EN_JIN_VIEW_NOTHING) EnemyJinmenChangeHead2Mode(obj, JIN_HEAD2_ANIME);
 }
 
 /* The second head stands on its bone, lags behind when that moves, and swings as if on a spring. The farther it leans to a side, 20 cm at most, the
@@ -2556,10 +2636,10 @@ static void EnemyJinmenHead2Control(sfObj *obj)
     bone = EnemyObjGetTargetCharaBone(obj, JIN_BONE_HEAD2);
     pbone = sgBoneParent(bone);
     switch (ew->head2_mode) {
-    case 0:
+    case JIN_HEAD2_ANIME:
         return;
-    case 2:
-        if (!EnemyQuatLerpLimitAngle(ew->head2_rot, ew->head2_rot, sg_vector_unit_w, dt * RAD(90))) ew->head2_mode = 0;
+    case JIN_HEAD2_RETURN:
+        if (!EnemyQuatLerpLimitAngle(ew->head2_rot, ew->head2_rot, sg_vector_unit_w, dt * RAD(90))) ew->head2_mode = JIN_HEAD2_ANIME;
         return;
     }
 
@@ -2684,10 +2764,10 @@ static void EnemyJinmenAnimeSet(sfObj *obj, int anime)
         case EN_JIN_ANM_RXXS2: case EN_JIN_ANM_RXXG1: case EN_JIN_ANM_RXXG2: case EN_JIN_ANM_RXXC1: case EN_JIN_ANM_RXXC2: case EN_JIN_ANM_RDMC_2:
         case EN_JIN_ANM_STAND: case EN_JIN_ANM_STAND2: case EN_JIN_ANM_LOOK: case EN_JIN_ANM_FALL: case EN_JIN_ANM_LAND:
         case EN_JIN_ANM_JUMP1: case EN_JIN_ANM_JUMP2: case EN_JIN_ANM_JUMP3:
-            EnemyJinmenChangeHead2Mode(obj, 0);
+            EnemyJinmenChangeHead2Mode(obj, JIN_HEAD2_ANIME);
             break;
         default:
-            EnemyJinmenChangeHead2Mode(obj, 1);
+            EnemyJinmenChangeHead2Mode(obj, JIN_HEAD2_SWING);
             break;
         }
 
@@ -2816,9 +2896,9 @@ static void EnemyJinmenAttackSet(sfObj *obj)
     }
 
     if (EnemyAnimeNowFrame(obj) >= fr && ew->attack_kind) {
-        switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, 0)) {
-        case 1:
-        case 2:
+        switch (EnemyBattleAttackStart(obj, 0, ew->attack_kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_MOVE)) {
+        case EN_ATTACK_START_NEW:
+        case EN_ATTACK_START_GOES_ON:
             pcp = EnemyBattleAttackGetCld(obj, 0);
             sfCldPartSetParent(pcp, EnemyObjGetCharaBone(obj, JIN_BONE_HAND));
             psp = &sfCldPartLocalBody(pcp)->sphere;
@@ -2840,7 +2920,7 @@ static void EnemyJinmenAttackSet(sfObj *obj)
 
             switch (EnemyBattleAttackResult(obj, 0)) {
             case GB_HIT_RES_PLAYER_HIT:
-                if (ew->target_player == ENEMY_PLAYER_TYPE_PLAYER && EnemyMyItem(obj) == ITEM_EMPTY && EnemyObjType(obj) == 1) {
+                if (ew->target_player == ENEMY_PLAYER_TYPE_PLAYER && EnemyMyItem(obj) == ITEM_EMPTY && EnemyObjType(obj) == EN_JIN_TYPE_THIEF) {
                     item = EnemyRobItem(obj);
                     if (item != ITEM_EMPTY && EnemyIsItemWithModel(item)) {
                         ew->weapon_obj = EnemyItemObjConstruct(item);
@@ -3055,7 +3135,7 @@ static void EnemyJinmenSetEventDamageCheck(sfObj *obj)
     case EN_JIN_STEP_NOMOVE:
         break;
     case EN_JIN_STEP_DESCENT:
-        if (EnemyObjSubStep(obj) < 2) {
+        if (EnemyObjSubStep(obj) < DESCENT_FALL) {
             EnemyEventSet(EnemyEDBattleDamageCheck, obj, EnemyEDBattleDamageRefrect, obj);
             break;
         }
@@ -3253,7 +3333,7 @@ static void EnemyEDJinmenAdditionalDamage(void *obj, int result)
     EnemyBattleDamageSynthesize(&bd, obj);
     EnemyBattleReduceHP(obj, bd.damage);
     if (!BattleAttackIsContinuiously(bd.kind)) {
-        if (!EnemyBattleDamageSoundType(bd.kind)) EnemySoundCallTR(obj, SE_JIN_DAMAGE_S, 1.0f);
+        if (EnemyBattleDamageSoundType(bd.kind) == EN_DAMAGE_SOUND_QUIET) EnemySoundCallTR(obj, SE_JIN_DAMAGE_S, 1.0f);
         else if (EnemyBattleHP(obj) > 0.0f) EnemySoundCallT(obj, SE_JIN_DAMAGE);
         else EnemySoundCallFinishT(obj, SE_JIN_DIE);
     } else {
@@ -3323,7 +3403,7 @@ static void EnemyEDJinmenRevival(void *obj, int result)
     EnemyBattleAddHP(obj, 10.0f);
     EnemyObjSetCenterHeight(obj, STAND_HEIGHT);
     EnemyObjTargetPosIsMovePart(obj, STAND_HEIGHT);
-    if (EnemyObjType(obj) < 2) EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION);
+    if (EnemyObjType(obj) < EN_JIN_TYPE_GUARD) EnemyObjSetStep(obj, EN_JIN_STEP_CAUTION);
     else EnemyObjSetStep(obj, EN_JIN_STEP_GUARD);
 }
 
@@ -3343,15 +3423,15 @@ static void EnemyEDJinmenBackStepEnd(void *obj, int result)
         EnemyObjSetStep(obj, EN_JIN_STEP_LEAP);
         return;
     }
-    if (EnemyObjType(obj) >= 2) {
+    if (EnemyObjType(obj) >= EN_JIN_TYPE_GUARD) {
         EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-        EnemyObjSetSubStep(obj, 8);
+        EnemyObjSetSubStep(obj, AWAY4_GET_UP_GUARD);
         return;
     }
     if (++ew->b_count >= 3) {
         if (EnemyPlayerDistance(obj, ew->target_player) < METER(3.0f)) {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 7);
+            EnemyObjSetSubStep(obj, AWAY4_GET_UP);
         } else {
             EnemyObjSetStep(obj, EN_JIN_STEP_KABADDI);
         }
@@ -3365,7 +3445,7 @@ static void EnemyEDJinmenBackStepEnd(void *obj, int result)
             EnemyObjNextSubStep(obj);
         } else {
             EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RNT_NT);
-            EnemyObjSetSubStep(obj, 7);
+            EnemyObjSetSubStep(obj, AWAY4_GET_UP);
         }
         return;
     }
@@ -3373,7 +3453,7 @@ static void EnemyEDJinmenBackStepEnd(void *obj, int result)
     sgVector3Scale(vec, vec, METER(1.0f));
     sgVector3Sub(tpos, pos, vec);
     if (EnemyClCheckHitOnlyWall(0, pos, tpos)) {
-        EnemyObjSetSubStep(obj, 3);
+        EnemyObjSetSubStep(obj, AWAY4_REST_START);
         return;
     }
     EnemyJinmenAnimeSet(obj, EN_JIN_ANM_RUNB);

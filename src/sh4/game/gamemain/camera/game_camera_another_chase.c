@@ -114,7 +114,7 @@ void ChaseAdjustCamTgtMoveFunc(float *CamTgtMvVec, float *PreMvCamTgtPos, float 
 void GameCameraChase_Main(CamDriveArea *pArea)
 {
     PlayerExtInfo *pPlayerIF;
-    float dt;
+    float dt;                                   /* never read */
     sgVec4 NowCamPos;
     sgVec4 NowCamTgtPos;
     sgVec4 SetCamTgtPos;
@@ -267,7 +267,7 @@ static void Chase_makeCamTgtPosByControlCircle(float *RenewalCamTgtPos, float *N
         return;
     }
     {
-        float CamMaxSpd;
+        float CamMaxSpd;                        /* never read */
         sgVec4 NowCamSpd;
         sgVec4 CntpetleCirclePos;
         sgVec4 CntfugalCirclePos;
@@ -314,7 +314,7 @@ static void Chase_makeWatchTgtPos(float *RenewalWatchTgtPos, float *NowCamPos, f
             sgVec4 PlayerWatchPos;
             sgVec4 TgtEnPos;
             sgVec4 P2TgtEnVec;
-            float TgtEnDist;
+            float TgtEnDist;                    /* never read */
             sgVec4 Vec;
             float P2ERate;
             sgVectorCopy(PlayerWatchPos, PlayerPos);

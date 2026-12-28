@@ -31,7 +31,7 @@ typedef struct {                                /* WEAPON_FILE(...); _b: the bro
 
 typedef struct {
     float charge_time;                          /* seconds to charge a strong attack; 0: it has none */
-    int left, right;                            /* which of the model's hands are shown while the weapon is lowered */
+    int left, right;                            /* which of the model's hands are shown while the weapon is lowered: HAND_... */
     int left_b, right_b;                        /* and while it is raised (here _b does not mean broken) */
     float anim_speed;                           /* of the attack motions. Only player_battle_pipe.c asks for it */
 } WeaponParam;
@@ -96,44 +96,44 @@ static WeaponFiles wp_table[WEAPON_MAX] = {
     { 0, WEAPON_FILE(0x08), 0, WEAPON_FILE(0x58), WEAPON_FILE(0x09), 0 },     /* CHAIN_SAW */
 };
 static WeaponParam wp_param[WEAPON_MAX] = {
-    { 0.0f, 6, 4, 6, 4, 1.0f },     /* HANDGUN */
-    { 0.0f, 6, 4, 6, 4, 1.0f },     /* REVOLVER */
-    { 1.75f, 6, 2, 5, 2, 1.0f },     /* IRON_PIPE */
-    { 0.42f, 6, 2, 6, 2, 1.0f },     /* CUTTER_KNIFE */
-    { 4.0f, 6, 2, 5, 2, 0.8f },     /* METAL_BAT */
-    { 2.8f, 6, 2, 5, 2, 0.88f },     /* DRIVER */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* DRIVER_BROKEN */
-    { 2.6f, 6, 2, 5, 2, 0.9f },     /* SPOON */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* SPOON_BROKEN */
-    { 2.45f, 6, 2, 5, 2, 0.92f },     /* MID_MASHY */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* MID_MASHY_BROKEN */
-    { 2.3f, 6, 2, 5, 2, 0.94f },     /* MASHY_IRON */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* MASHY_IRON_BROKEN */
-    { 2.15f, 6, 2, 5, 2, 0.96f },     /* MASHY */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* MASHY_BROKEN */
-    { 2.0f, 6, 2, 5, 2, 0.98f },     /* SPADE_MASHY */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* SPADE_MASHY_BROKEN */
-    { 1.85f, 6, 2, 5, 2, 1.0f },     /* MASHY_NIBLICK */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* MASHY_NIBLICK_BROKEN */
-    { 1.7f, 6, 2, 5, 2, 1.02f },     /* PITCHER */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* PITCHER_BROKEN */
-    { 1.55f, 6, 2, 5, 2, 1.04f },     /* NIBLICK */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* NIBLICK_BROKEN */
-    { 1.4f, 6, 2, 5, 2, 1.06f },     /* PITCHING_WEDGE */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* PITCHING_WEDGE_BROKEN */
-    { 1.25f, 6, 2, 5, 2, 1.08f },     /* SAND_WEDGE */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* SAND_WEDGE_BROKEN */
-    { 1.1f, 6, 2, 5, 2, 1.1f },     /* PUTTER */
-    { 0.0f, 6, 2, 5, 2, 1.0f },     /* PUTTER_BROKEN */
-    { 0.0f, 6, 2, 6, 2, 0.95f },     /* WINE_BOTTLE */
-    { 0.0f, 6, 2, 6, 2, 0.8f },     /* WINE_BOTTLE_BROKEN */
-    { 2.4f, 5, 2, 5, 2, 1.0f },     /* SCOOP */
-    { 3.0f, 6, 2, 6, 2, 1.0f },     /* RUSTY_HATCHET */
-    { 6.0f, 5, 2, 5, 2, 1.0f },     /* PICK_OF_DESPAIR */
-    { 0.0f, 6, 2, 6, 2, 1.0f },     /* STUN_GUN */
-    { 0.0f, 6, 2, 6, 2, 1.0f },     /* SPRAY */
-    { 0.0f, 6, 2, 5, 2, 0.9f },     /* CLUB */
-    { 3.5f, 5, 3, 5, 3, 1.0f },     /* CHAIN_SAW */
+    { 0.0f, HAND_L_EMPTY, HAND_R_GUN, HAND_L_EMPTY, HAND_R_GUN, 1.0f },     /* HANDGUN */
+    { 0.0f, HAND_L_EMPTY, HAND_R_GUN, HAND_L_EMPTY, HAND_R_GUN, 1.0f },     /* REVOLVER */
+    { 1.75f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* IRON_PIPE */
+    { 0.42f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 1.0f },     /* CUTTER_KNIFE */
+    { 4.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.8f },     /* METAL_BAT */
+    { 2.8f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.88f },     /* DRIVER */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* DRIVER_BROKEN */
+    { 2.6f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.9f },     /* SPOON */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* SPOON_BROKEN */
+    { 2.45f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.92f },     /* MID_MASHY */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* MID_MASHY_BROKEN */
+    { 2.3f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.94f },     /* MASHY_IRON */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* MASHY_IRON_BROKEN */
+    { 2.15f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.96f },     /* MASHY */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* MASHY_BROKEN */
+    { 2.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.98f },     /* SPADE_MASHY */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* SPADE_MASHY_BROKEN */
+    { 1.85f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* MASHY_NIBLICK */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* MASHY_NIBLICK_BROKEN */
+    { 1.7f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.02f },     /* PITCHER */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* PITCHER_BROKEN */
+    { 1.55f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.04f },     /* NIBLICK */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* NIBLICK_BROKEN */
+    { 1.4f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.06f },     /* PITCHING_WEDGE */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* PITCHING_WEDGE_BROKEN */
+    { 1.25f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.08f },     /* SAND_WEDGE */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* SAND_WEDGE_BROKEN */
+    { 1.1f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.1f },     /* PUTTER */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* PUTTER_BROKEN */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 0.95f },     /* WINE_BOTTLE */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 0.8f },     /* WINE_BOTTLE_BROKEN */
+    { 2.4f, HAND_L_WEAPON, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* SCOOP */
+    { 3.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 1.0f },     /* RUSTY_HATCHET */
+    { 6.0f, HAND_L_WEAPON, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 1.0f },     /* PICK_OF_DESPAIR */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 1.0f },     /* STUN_GUN */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_EMPTY, HAND_R_WEAPON, 1.0f },     /* SPRAY */
+    { 0.0f, HAND_L_EMPTY, HAND_R_WEAPON, HAND_L_WEAPON, HAND_R_WEAPON, 0.9f },     /* CLUB */
+    { 3.5f, HAND_L_WEAPON, HAND_R_CHAINSAW, HAND_L_WEAPON, HAND_R_CHAINSAW, 1.0f },     /* CHAIN_SAW */
 };
 static WeaponAttackKind attack_tbl[WEAPON_MAX] = {
     { BAK_PLAYER_HAND_GUN, BAK_PLAYER_HAND_GUN },     /* HANDGUN */
@@ -184,9 +184,9 @@ static WeaponSidestep sidestep_anim[WEAPON_MAX] = {
 };
 
 /* "Damn, it's broken..." and, for the bottle, "It's broken..." */
-static sfWork break_msg[6] = { { MCD_FUNC_PACK }, { 1 }, { MCD_MSG_SUBTITLES }, { 62 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork break_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_ITEM }, { MCD_MSG_SUBTITLES }, { 62 }, { MCD_GO_END }, { MCD_LIST_END } };
 static _EventDriver break_event = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)break_msg } };
-static sfWork bottle_msg[6] = { { MCD_FUNC_PACK }, { 1 }, { MCD_MSG_SUBTITLES }, { 148 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork bottle_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_ITEM }, { MCD_MSG_SUBTITLES }, { 148 }, { MCD_GO_END }, { MCD_LIST_END } };
 static _EventDriver bottle_event = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)bottle_msg } };
 
 static BattleHit *wp_hit;                       /* &weapon_hit while the weapon can hit, or 0 */
@@ -324,23 +324,23 @@ static __inline float get_sestart_time(int weapon, int num)
     return 0.0f;
 }
 
-/* Returns the motion for a jump to a side with this weapon. num 0: left, else right. */
+/* Returns the motion for a jump to a side with this weapon. num: SIDESTEP_... */
 // PC 0x00543c50
 int PlayerWeaponGetSidestepAnim(int num)
 {
     int wp_num = WEAPON_NUM(playerw[0].weapon_kind);
-    if (num == 0) return sidestep_anim[wp_num].left;
+    if (num == SIDESTEP_LEFT) return sidestep_anim[wp_num].left;
     return sidestep_anim[wp_num].right;
 }
 
 static __inline BattleAttackKind get_battle_attack_kind(int mode)
 {
     int wp_num = WEAPON_NUM(playerw[0].weapon_kind);
-    if (mode) return attack_tbl[wp_num].strong;
+    if (mode != WEAPON_MODE_NORMAL) return attack_tbl[wp_num].strong;
     return attack_tbl[wp_num].normal;
 }
 
-/* From now on the weapon can hit. cld: the shape it hits with; mode 1: a strong attack. The hit pushes the enemy in the direction from a point 50 cm
+/* From now on the weapon can hit. cld: the shape it hits with; mode: WEAPON_MODE_... The hit pushes the enemy in the direction from a point 50 cm
    behind his feet and 1 m above them to the hand with the weapon. */
 // PC 0x00543c70
 static void PlayerWeaponHitEntry(int mode, sfCldObject *cld)
@@ -451,7 +451,7 @@ static void weapon_set(int player_type, int weapon)
 
     p->weapon_kind = weapon;
     if (weapon == ITEM_EMPTY) {
-        PlayerEquipHandModelSet(PLAYER_HENRY, 0);
+        PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_EMPTY);
         return;
     }
 
@@ -476,7 +476,7 @@ static void weapon_set(int player_type, int weapon)
     sfCldObjectConstruct(p->wp_cld);
     sfCharacterCldObjectCreate(p->wp_chr, p->wp_cld);
     if (p->weapon_kind >= ITEM_IRON_PIPE && p->weapon_kind != ITEM_SPRAY && p->weapon_kind != ITEM_STUN_GUN) PlWeaponAdjustHit(p->wp_cld, weapon);
-    if (GameGetGameLevel() <= 1) {              /* in an easy game half as big again */
+    if (GameGetGameLevel() <= ACTION_LEVEL_EASY) {      /* in an easy game half as big again */
         if ((weapon >= ITEM_IRON_PIPE && weapon <= ITEM_PICK_OF_DESPAIR) || weapon == ITEM_CLUB || weapon == ITEM_CHAIN_SAW) {
             if (p->wp_cld->n_parts) {
                 sfCldPart *cld_part = sfCldObjectPart(p->wp_cld, 0);
@@ -525,7 +525,7 @@ static void weapon_set(int player_type, int weapon)
         }
     }
 
-    PlayerEquipHandModelSet(PLAYER_HENRY, 1);
+    PlayerEquipHandModelSet(PLAYER_HENRY, HAND_MODEL_WEAPON);
     p->wp_last = weapon;
 }
 
@@ -579,26 +579,32 @@ void PlayerWeaponHitClear(void)
     attack_type = 0;
 }
 
+/* which weapons slow down alike. The hatchet, the stun gun, the spray and the two guns do not slow down */
+#define REDUCE_NONE     0
+#define REDUCE_SWUNG    1
+#define REDUCE_CHAINSAW 2
+#define REDUCE_PICK     3
+
 /* The weapon has hit an enemy: the motion slows down for a few frames, as if it met resistance. */
 // PC 0x00544190
 static void set_hit_reduce(void)
 {
     if (wp_hit) {
-        int f = 0;
+        int f = REDUCE_NONE;
 
-        if (playerw[0].weapon_kind == ITEM_IRON_PIPE) f = 1;
-        else if (playerw[0].weapon_kind >= ITEM_METAL_BAT && playerw[0].weapon_kind <= ITEM_SCOOP) f = 1;
-        else if (playerw[0].weapon_kind == ITEM_CLUB) f = 1;
-        else if (playerw[0].weapon_kind == ITEM_CUTTER_KNIFE) f = 1;
-        else if (playerw[0].weapon_kind == ITEM_CHAIN_SAW) f = 2;
-        else if (playerw[0].weapon_kind == ITEM_PICK_OF_DESPAIR) f = 3;
+        if (playerw[0].weapon_kind == ITEM_IRON_PIPE) f = REDUCE_SWUNG;
+        else if (playerw[0].weapon_kind >= ITEM_METAL_BAT && playerw[0].weapon_kind <= ITEM_SCOOP) f = REDUCE_SWUNG;
+        else if (playerw[0].weapon_kind == ITEM_CLUB) f = REDUCE_SWUNG;
+        else if (playerw[0].weapon_kind == ITEM_CUTTER_KNIFE) f = REDUCE_SWUNG;
+        else if (playerw[0].weapon_kind == ITEM_CHAIN_SAW) f = REDUCE_CHAINSAW;
+        else if (playerw[0].weapon_kind == ITEM_PICK_OF_DESPAIR) f = REDUCE_PICK;
 
-        if (f == 1) {
+        if (f == REDUCE_SWUNG) {
             if (playerw[0].battle_stat == PB_STAT_STRONG_ATTACK) playerw[0].hit_reduce = 4.0f;
             else playerw[0].hit_reduce = 3.0f;
-        } else if (f == 2) {
+        } else if (f == REDUCE_CHAINSAW) {
             playerw[0].hit_reduce = 6.0f;
-        } else if (f == 3) {
+        } else if (f == REDUCE_PICK) {
             if (playerw[0].battle_stat == PB_STAT_STRONG_ATTACK) playerw[0].hit_reduce = 10.0f;
             else playerw[0].hit_reduce = 3.0f;
         }
@@ -649,14 +655,14 @@ static float *obb_vertex(sgOBB *obb, float *pos)
 
         sgVector3Sub(nom, max_vec, pos);
         len = sgVector3NormalizeLen(nom, nom);
-        if (GameGetGameLevel() <= 1) sgVector3Scale(nom, nom, 0.4f * len);
+        if (GameGetGameLevel() <= ACTION_LEVEL_EASY) sgVector3Scale(nom, nom, 0.4f * len);
         else sgVector3Scale(nom, nom, 0.6f * len);
         sgVector3Add(max_vec, pos, nom);
     }
     return max_vec;
 }
 
-/* One frame of an attack with any weapon but a gun. mode 0: normal, or low if target_mode says so; 1: strong.
+/* One frame of an attack with any weapon but a gun. mode: WEAPON_MODE_...
 
    With most weapons a normal attack hurts nobody any more once it has hit an enemy. A strong attack goes on and can hit others, and so can any
    attack with the pick, the chainsaw, the spray or the stun gun. The chainsaw hits again every 0.2 seconds.
@@ -707,7 +713,7 @@ int PlayerWeaponAttack(int player_type, int mode)
     } else {
         ftime = sgAnimeCurrentFloatFrame(p->anim_frame) * sfSysEnvSPF();
     }
-    if (mode == 0) {
+    if (mode == WEAPON_MODE_NORMAL) {
         switch (p->target_mode) {
         case TARGET_MODE_HIGH:
         default:
@@ -786,7 +792,7 @@ int PlayerWeaponAttack(int player_type, int mode)
     }
 
     /* it has hit an enemy already */
-    if (mode == 0) {
+    if (mode == WEAPON_MODE_NORMAL) {
         if (p->weapon_kind != ITEM_CHAIN_SAW && p->weapon_kind != ITEM_SPRAY && p->weapon_kind != ITEM_STUN_GUN
             && p->weapon_kind != ITEM_PICK_OF_DESPAIR) {
             if (last_attack == attack_id) {
@@ -824,7 +830,7 @@ int PlayerWeaponAttack(int player_type, int mode)
         bone = sfCharacterBone(p->obj, PLAYER_BONE_WEAPON);
         body = sfCldPartWorldBody(sfCldObjectPart(sp_cld, 0));
         sgBoneGetAbsTrans(bone, body->sphere.center);
-        if (GameGetGameLevel() <= 1) mult = 1.5f;
+        if (GameGetGameLevel() <= ACTION_LEVEL_EASY) mult = 1.5f;
         else mult = 1.0f;
         if (p->weapon_kind == ITEM_SPRAY) {
             sgVec4 rot;
@@ -844,7 +850,7 @@ int PlayerWeaponAttack(int player_type, int mode)
         }
         if (!p->cld_entry) {
             p->cld_entry = 1;
-            PlayerWeaponHitEntry(0, sp_cld);
+            PlayerWeaponHitEntry(WEAPON_MODE_NORMAL, sp_cld);
         }
         sfCldObjectUpdate(sp_cld);
         PlayerWeaponHitEntryUpdate();
@@ -852,8 +858,8 @@ int PlayerWeaponAttack(int player_type, int mode)
     } else {
         if (!p->cld_entry) {
             p->cld_entry = 1;
-            if (p->battle_stat == PB_STAT_STRONG_ATTACK) PlayerWeaponHitEntry(1, p->wp_cld);
-            else PlayerWeaponHitEntry(0, p->wp_cld);
+            if (p->battle_stat == PB_STAT_STRONG_ATTACK) PlayerWeaponHitEntry(WEAPON_MODE_STRONG, p->wp_cld);
+            else PlayerWeaponHitEntry(WEAPON_MODE_NORMAL, p->wp_cld);
         }
         PlayerWeaponHitEntryUpdate();
         hit = sfCldTestObjectByKindAND(p->wp_cld, CLD_KIND_ENEMY_TARGET);
@@ -936,7 +942,7 @@ int PlayerWeaponAttackGun(int player_type)
         gun_fire_stat++;
     }
 
-    if (gamew.stage != GAME_STAGE_SPIRAL || gamew.scene != 7) {
+    if (gamew.stage != GAME_STAGE_SPIRAL || gamew.scene != SCENE_ST07_WALL_MEN) {
         __declspec(align(16)) sgLine tline;
 
         sfMaphitCutLineWithSpec(&tline, &line, 0.6f);
@@ -952,7 +958,7 @@ int PlayerWeaponAttackGun(int player_type)
     }
     if (!p->cld_entry) {
         p->cld_entry = 1;
-        PlayerWeaponHitEntry(0, sp_cld);
+        PlayerWeaponHitEntry(WEAPON_MODE_NORMAL, sp_cld);
     }
     sfCldObjectUpdate(sp_cld);
     PlayerWeaponHitEntryUpdate();
@@ -1081,10 +1087,10 @@ void PlayerWeaponGetEquipNum(int player_type, int *equip)
         equip[2] = wp_param[wp_num].left_b;
         equip[3] = wp_param[wp_num].right_b;
     } else {
-        equip[0] = 6;
-        equip[1] = 1;
-        equip[2] = 6;
-        equip[3] = 1;
+        equip[0] = HAND_L_EMPTY;
+        equip[1] = HAND_R_EMPTY;
+        equip[2] = HAND_L_EMPTY;
+        equip[3] = HAND_R_EMPTY;
     }
 }
 

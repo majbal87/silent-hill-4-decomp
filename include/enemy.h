@@ -65,7 +65,7 @@ typedef enum {
     ENEMY_KIND_TWINS,                       /* 08 two heads on one body that walks on its hands. Players: Twin Victim */
     ENEMY_KIND_HIL,                         /* 09 a leech (Japanese hiru). Players: Tremer */
     ENEMY_KIND_HYENA,                       /* 0a a dog. Players: Sniffer Dog */
-    ENEMY_KIND_MULTI,                       /* 0b the ordinary ghosts, four of them (EnemyObjType). Whose ghosts the next four are: en_ghost.h */
+    ENEMY_KIND_MULTI,                       /* 0b the ordinary ghosts: seven, with four models (en_multi.h). Whose the next four are: en_ghost.h */
     ENEMY_KIND_PICKGIRL,                    /* 0c a woman's ghost; type 0, Cynthia Velasquez, has the long hair */
     ENEMY_KIND_FLAMES,                      /* 0d a ghost that burns: type 0, Jasper Gein; type 1 has no fire */
     ENEMY_KIND_FAT,                         /* 0e the fat ghost that sings: Andrew DeSalvo */
@@ -93,6 +93,7 @@ typedef enum {
     ENEMY_STATUS_EVENT_2,
     ENEMY_STATUS_BOSS                       /* 8 the boss fights of WALLMAN and KILLER */
 } EnemyFirstStatus;
+#define ENEMY_STATUS_MASK    0xf            /* EnemyObjFirstStatus gives all four numbers: this leaves the EnemyFirstStatus */
 /* where it begins; 0: nothing special. FLOOR to CEILING are for the kinds that can sit anywhere, BUZZ, CELL and HIL */
 #define ENEMY_PLACE_MASK     0xf0
 #define ENEMY_PLACE_FLOOR    0x10
@@ -216,6 +217,7 @@ int EnemyObjFlagCheckData(sfObj *obj);
 int EnemyObjFlagOffCheckData(sfObj *obj);
 int EnemyObjStep(sfObj *obj);
 void EnemyObjSetStep(sfObj *obj, int step);
+#define ENEMY_SUB_STEP_BEGIN 0                  /* EnemyObjSetStep sets the sub step to it: a step begins with it, unless EnemyObjSetSubStep follows */
 int EnemyObjSubStep(sfObj *obj);
 void EnemyObjSetSubStep(sfObj *obj, int sub_step);
 void EnemyObjNextSubStep(sfObj *obj);
@@ -318,7 +320,7 @@ void *EnemySubObjWorkListNext(EnemySubObjWorkList *psl, void *pwl);
 void EnemySubObjWorkListFree(EnemySubObjWorkList *psl, void *pwl);
 void EnemySubObjWorkListAllDestruct(EnemySubObjWorkList *psl);
 sfObj *EnemyMakeNewObj(u32 id, int serial, float *pos, float rot, int ini, void (*exec_func)(sfObj *), void (*cnst_func)(sfObj *),
-                       void (*dest_func)(sfObj *), void (*rend_func)(sfObj *));     /* id 0: a new one. serial: PC only, not used */
+                       void (*dest_func)(sfObj *), void (*rend_func)(sfObj *));     /* id 0: a new one. serial: not in the PS2 prototype, not used */
 void EnemyDeleteObj(sfObj *obj);
 float *EnemyObjCharaPos(sfObj *obj);
 void EnemyObjGetCharaPos(sfObj *obj, float *pos);
@@ -430,7 +432,7 @@ int EnemyAnimeNowFrame(sfObj *obj);
 float EnemyAnimeNowFrameF(sfObj *obj);
 int EnemyAnimeEndFrame(sfObj *obj);
 float EnemyAnimeFrameRatio(sfObj *obj);                             /* 0 to 1 */
-void EnemyAnimeSetFrame(sfObj *obj, int frame);
+void EnemyAnimeSetFrame(sfObj *obj, int frame);                     /* a frame below 0 counts from the end: -1 is the one before it */
 void EnemyAnimeSkip(sfObj *obj, float second);
 int EnemyEDAnimeIsEnd(void *obj);                                   /* ED: tests for EnemyEventSet */
 int EnemyEDAnimeIsOver(void *obj);
@@ -446,8 +448,11 @@ void EnemyAnimeCheckBonesPost(void);
 typedef struct {                            /* an attack of an enemy: a shape that hurts */
     sfCldObject cld_obj;                    /* 00 */
     BattleHit battle_hit;                   /* 50 */
-    int reset;                              /* 90  dir_type + 1. 1: its direction is not known yet; 0: it is the way it moves; 2: it is never set */
+    int reset;                              /* 90  EN_ATTACK_RESET_..., at first dir_type + 1. So with EN_ATTACK_DIR_NONE it is 2, and a ball never
+                                                   gets a direction */
 } EnemyBattleAttack;                        /* 0xa0 bytes */
+#define EN_ATTACK_RESET_NO    0             /* a ball's direction is the way it has come since the last call, a line's is the line's */
+#define EN_ATTACK_RESET_FIRST 1             /* it has no place yet, so there is no direction either; then NO */
 typedef struct {                            /* an enemy has been hit */
     sgVec4 pos;                             /* 00 where it was hit */
     sgVec4 dir;                             /* 10 the direction of the attack */
@@ -523,8 +528,13 @@ float EnemyBattleAddHP(sfObj *obj, float heal);
 float EnemyBattleAddHPDT(sfObj *obj, float heal);
 float EnemyBattleAddEndurance(sfObj *obj, float heal);
 float EnemyBattleAutoRecover(sfObj *obj);
-/* 0: failed, 1: the attack begins, 2: it is under way already. damage, shock below 0: the values of attack_kind (battle_weapon_table.c).
-   dir_type 0: its direction is the way it moves, 1: it has none. More in en_battle.c */
+/* Returns an EN_ATTACK_START_... damage, shock below 0: the values of attack_kind (battle_weapon_table.c). More in en_battle.c */
+#define EN_ATTACK_START_FAILED  0
+#define EN_ATTACK_START_NEW     1           /* the attack begins */
+#define EN_ATTACK_START_GOES_ON 2           /* it is under way already */
+/* dir_type: the attack's direction */
+#define EN_ATTACK_DIR_MOVE 0                /* the way it moves */
+#define EN_ATTACK_DIR_NONE 1                /* it has none: who is hit takes the direction from the attack's place to himself */
 int EnemyBattleAttackStart(sfObj *obj, int attack_id, BattleAttackKind attack_kind, float damage, float shock, sfCldType type, int dir_type);
 void EnemyBattleAttackEnd(sfObj *obj, int attack_id);
 void EnemyBattleAttackEndAll(sfObj *obj);
@@ -550,12 +560,22 @@ EnemyBattleDamageAnimeNumber EnemyBattleDamageAnime(BattleDamageType type, float
 int EnemyBattleAnimeIsDown(EnemyBattleDamageAnimeNumber anime);
 int EnemyBattleDamageStrength(BattleDamageType type);
 int EnemyBattleDamageIsExorcism(BattleAttackKind kind);
+/* what EnemyBattleDamageSoundType returns: which sound of pain goes with a hit */
+#define EN_DAMAGE_SOUND_QUIET  0            /* none, or a quiet one */
+#define EN_DAMAGE_SOUND_STRIKE 1
+#define EN_DAMAGE_SOUND_SHOT   2
+#define EN_DAMAGE_SOUND_FINISH 3            /* the finishing attack, but not the one with shovel, pickaxe or chain saw, nor Eileen's: those are STRIKE */
 int EnemyBattleDamageSoundType(BattleAttackKind kind);
 void EnemyBattleSetHitSplashSize(sfObj *obj, float size);
 BattleAttackKind EnemyBattleLastHitKind(sfObj *obj);
 void EnemyBattleSetLastHitKind(sfObj *obj, BattleAttackKind kind);
 void EnemyBattleKilledCountUpByLastHitKind(sfObj *obj);
 void EnemyBattleIgnoreLastDamageID(sfObj *obj);
+/* what EnemyBattleAttackSoundType returns: how the weapon sounds in flesh */
+#define EN_FLESH_SOUND_NONE    0
+#define EN_FLESH_SOUND_STRIKE  1            /* everything else, bullets too */
+#define EN_FLESH_SOUND_CUTTER  2
+#define EN_FLESH_SOUND_PICK    3
 int EnemyBattleAttackSoundType(BattleAttackKind kind);
 /* a weapon hits flesh (the places for MH_MATERIAL_NIKU in player_sound.c's tables) */
 enum { SE_FLESH_PIPE = 0x9c7a, SE_FLESH_PICK = 0x9c80, SE_FLESH_KNIFE = 0x9c86 };
@@ -576,7 +596,9 @@ typedef enum {                              /* who gives way to whom */
 typedef enum {                              /* what a part is for. ENEMY: others bump into it (CLD_KIND_ENEMY_BODY), ENEMY_TARGET: it can be hurt */
     EN_CL_TTYPE_THROUGH, EN_CL_TTYPE_ENEMY, EN_CL_TTYPE_ENEMY_TARGET, EN_CL_TTYPE_BOTH
 } EnemyClTargetType;
-/* which polygons of the map count: one of the first three with one of the last two or none. Only EXISTENCE and FLOOR are ever asked for */
+/* which polygons of the map count: ANY, or one of the next three, alone or with one of the last two. Only ANY, EXISTENCE and FLOOR are ever asked
+   for */
+#define EN_CL_POLY_ANY        0             /* all of them */
 #define EN_CL_POLY_EXISTENCE  1
 #define EN_CL_POLY_CAN_CATCH  2
 #define EN_CL_POLY_NO_THROUGH 3
@@ -707,7 +729,17 @@ int EnemyClWhichRotRightOrLeft(float *pos, float *rot, float limit);
 int EnemyClWhichRoundRightOrLeft(float *pos, float *tpos, float limit);
 void EnemyClSetTargetEvadeWall(float *target, float *pos, float *rot, float range);
 float EnemyClGetTargetSpace(float *pos, float *normal, float width, float range);
+/* what EnemyClCheckTargetSpace returns: is the wall or the floor flat there? */
+#define EN_CL_SPACE_NO_WALL   (-1)
+#define EN_CL_SPACE_NOT_FLAT  0
+#define EN_CL_SPACE_FLAT      1                                     /* but nothing that one can hold on to */
+#define EN_CL_SPACE_CAN_CATCH 2                                     /* flat, and one can (EnemyMapPolygonCanCatch) */
 int EnemyClCheckTargetSpace(float *pos, float *normal, float width, float range);
+/* what EnemyClCheckRepelWall returns: what was in the way */
+#define EN_CL_REPEL_NOTHING 0
+#define EN_CL_REPEL_WALL    1
+#define EN_CL_REPEL_FLOOR   2
+#define EN_CL_REPEL_STUCK   3                                       /* pushed five times in a row, then given up; pos stays as it was */
 int EnemyClCheckRepelWall(float *pos, float radius, float *move, int mode);     /* mode: EN_CL_POLY_... */
 int EnemyClCheckRepelWallLine(float *pos, float *old_pos, int mode);
 void EnemyGetRandomPointInPassage(float *pos, float range);
@@ -983,7 +1015,7 @@ typedef struct {
 void EnemySetDeltaFrame(int fpi);
 float EnemyFramePerSecond(void);
 float EnemySecondPerFrame(void);
-float EnemyReverseDT(void);
+float EnemyReverseDT(void);                 /* 1 / (1 + seconds per frame), so 30/31 at 30 frames a second: a factor that lets a speed or a push fade */
 
 /* ---------------------------------------------------------------- en_communication.c: messages between enemies */
 typedef enum {
@@ -1117,7 +1149,10 @@ void EnemyManageSceneInit(void);
 void EnemyManageSceneSet(void);
 void EnemyManageSceneEnd(void);
 int EnemyManageInMainStep(void);                                    /* 1: between SceneInit and SceneEnd */
-int EnemyManageInPause(void);
+#define EN_PAUSE_NO   0
+#define EN_PAUSE_NOW  1                                             /* the game is paused */
+#define EN_PAUSE_NEXT 2                                             /* a pause has been asked for and has not begun yet: it will within two frames */
+int EnemyManageInPause(void);                                       /* an EN_PAUSE_... */
 float EnemyManageStayTime(void);                                    /* seconds since the scene began */
 float EnemyManageHilSize(void);                                     /* 1 to 2 */
 void EnemyManageHilExpand(void);
@@ -1143,7 +1178,10 @@ void EnemyManageExecute(void);
 void EnemyManageLeaveExec(EnemyManageDataOne *pe);
 int EnemyManageMayAppearGhost(EnemyManageDataOne *pe, int scene);   /* 1: it may go to that scene, or be there if it is its own */
 int EnemyCheckAppearFat(void);
-int EnemyGhostFinish(sfObj *obj);
+#define EN_GHOST_FINISH_NO   0
+#define EN_GHOST_FINISH_YES  1                                      /* the sword will pin it down */
+#define EN_GHOST_FINISH_LATE 2                                      /* it is getting up already; never given */
+int EnemyGhostFinish(sfObj *obj);                                   /* an EN_GHOST_FINISH_... */
 void EnemyGhostRemoveSword(sfObj *obj);
 int EnemyGhostCheckFinish(sfObj *obj);
 int EnemyGhostCheckRemoveSword(sfObj *obj);
@@ -1363,7 +1401,11 @@ float EnemyGetPlayerHPRate(EnemyPlayerType type);
 float *EnemyGetPlayersWeaponPos(EnemyPlayerType type);
 float *EnemyGetPlayerCompelMove(EnemyPlayerType type);
 int EnemyIsPlayerExistence(EnemyPlayerType type);
-int EnemyIsPlayerFighting(EnemyPlayerType type, sfObj *obj);        /* 1: with obj, 2: with something else */
+/* what the next three return */
+#define EN_FIGHT_NO    0
+#define EN_FIGHT_THIS  1                                            /* yes, and obj is his target */
+#define EN_FIGHT_OTHER 2                                            /* yes, but his target is another, or he has none */
+int EnemyIsPlayerFighting(EnemyPlayerType type, sfObj *obj);        /* he holds his weapon up, or attacks */
 int EnemyIsPlayerAttacking(EnemyPlayerType type, sfObj *obj);
 int EnemyIsPlayerStrengthAttacking(EnemyPlayerType type, sfObj *obj);
 int EnemyIsPlayerInvincible(EnemyPlayerType type);
@@ -1434,8 +1476,8 @@ typedef struct EnemySoundTypeControl {      /* a sound that many enemies of a ki
 void EnemySoundWorkInit(void);
 void EnemySoundWorkAllDestruct(void);
 int EnemySoundCall(int call_no, float vol, float *pos);             /* these give the slot, or -1 */
-int EnemySoundCallT(sfObj *obj, int call_no);
-int EnemySoundCallTX(sfObj *obj, int call_no);
+int EnemySoundCallT(sfObj *obj, int call_no);                       /* stops the enemy's last sound first, and remembers this one as its last */
+int EnemySoundCallTX(sfObj *obj, int call_no);                      /* only plays it: the last one goes on and stays the one that is remembered */
 int EnemySoundCallTR(sfObj *obj, int call_no, float time);          /* not again within `time` seconds */
 int EnemySoundCallFixT(sfObj *obj, int call_no);
 int EnemySoundCallFixTX(sfObj *obj, int call_no);
@@ -1495,7 +1537,9 @@ void EnemyDoorClose(int num);
 int EnemyIsDoorOpen(int num);
 int EnemyIsDoorClose(int num);
 float EnemyGetPlayerAppearDoorPosAndRot(float *pos);                /* gives the direction */
-int EnemyGetPlayerAppearDoorSound(int type);
+#define EN_DOOR_SOUND_OPEN  0
+#define EN_DOOR_SOUND_CLOSE 1
+int EnemyGetPlayerAppearDoorSound(int type);                        /* type: EN_DOOR_SOUND_... */
 int EnemyGetLostItemPosNum(void);
 void EnemyGetLostItemPos(int num, float *pos);
 void EnemyTransToGlobalPos(float *global_pos, float *local_pos);

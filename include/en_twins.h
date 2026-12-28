@@ -6,6 +6,11 @@
 #include "player.h"
 #include "enemy.h"
 
+/* EnemyObjType: the model (en_modeldata.c) */
+#define EN_TWN_TYPE_NORMAL 0
+#define EN_TWN_TYPE_STRONG 1                /* has more health (enemy_parameter.c); only in the past home */
+#define EN_TWN_TYPE_SMALL  2                /* added to one of the two: the same at three quarters of the size */
+
 typedef enum {                              /* EnemyObjStep: which EnemyTwinsControl... function runs. Named after the functions */
     EN_TWN_STEP_INIT, EN_TWN_STEP_WANDER, EN_TWN_STEP_POSE, EN_TWN_STEP_DASH, EN_TWN_STEP_CAUTION, EN_TWN_STEP_INTERVAL,
     EN_TWN_STEP_APPROACH, EN_TWN_STEP_ATTACK, EN_TWN_STEP_JUMP_ATTACK, EN_TWN_STEP_BACK_ATTACK, EN_TWN_STEP_ESCAPE, EN_TWN_STEP_DAMAGE,
@@ -39,7 +44,7 @@ typedef struct {                            /* EnemyObjCommonWork.work */
     BattleAttackKind attack_kind;           /* 3c the attack under way, until it has hit or run out; else BAK_NOTHING */
     int target_player;                      /* 40 an EnemyPlayerType: whom it hunts */
     int first_pose;                         /* 44 1: it has not noticed anybody yet */
-    sfObj *tmp_obj;                         /* 48 */
+    sfObj *tmp_obj;                         /* 48 nothing sets it. EnemyTwinsDestruct would delete it for a twin of an event (ENEMY_STATUS_EVENT_1) */
 } EnemyTwinsWork;                           /* 0x50 bytes */
 typedef char EnemyTwinsWork_size_check[sizeof(EnemyTwinsWork) == 0x50 ? 1 : -1];
 

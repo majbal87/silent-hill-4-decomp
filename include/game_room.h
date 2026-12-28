@@ -23,6 +23,18 @@ enum {                                          /* named after the files */
     PHENOM_SHADOW, PHENOM_SHOE, PHENOM_CLOCK, PHENOM_FRIGE, PHENOM_SINK, PHENOM_MAX
 };
 enum { PHENOM_STAT_NONE, PHENOM_STAT_ON, PHENOM_STAT_END };     /* not yet, now, over */
+#define PHENOM_STEP_BEGIN 0                     /* sfObj.step of a phenomenon's object: the first; it is set again when the phenomenon is over.
+                                                   If a file does anything in the steps after it, it names them; step++ goes from one to the next */
+/* PhenomData.room_no: the rooms that can have it */
+#define PHENOM_IN_LIVING_ROOM (1 << SCENE_RL00_LIVING_ROOM)
+#define PHENOM_IN_BEDROOM     (1 << SCENE_RL01_BEDROOM)
+#define PHENOM_IN_BATHROOM    (1 << SCENE_RL02_BATHROOM)
+#define PHENOM_IN_STORE_ROOM  (1 << SCENE_RL03_STORE_ROOM)
+/* PhenomData.timing: how far the story must be (PhenomUpdate) */
+#define PHENOM_FROM_BEGINNING 1                 /* as soon as the flat is haunted */
+#define PHENOM_FROM_FOREST    2                 /* EVENT_FR_SECOND_VISIT */
+#define PHENOM_AFTER_FOREST   3                 /* EVENT_FR_LEFT_WITH_EILEEN */
+#define PHENOM_NEVER          99                /* the right window: it comes with the left one */
 #define PHENOM_FILE(n) (0xf000f040 + ((n) << 16))      /* file n of the phenomena's archives, for sfFileArcGetAddress */
 #define PHENOM_FILE2(n) (0xf000f041 + ((n) << 16))
 #define PHENOM_LEVEL_MAX 10000.0f
@@ -43,7 +55,7 @@ typedef struct {                                /* behind work_pt0 of its object
     float power;                                /* 010 */
     float rot_y;                                /* 014 */
     int n;                                      /* 018 PHENOM_...; of a doll of phenom_doll.c: its place in sptr */
-    int kind;                                   /* 01c which part, where a phenomenon has several; of a window: 0 a long jump, 1 a short one */
+    int kind;                                   /* 01c which part, where a phenomenon has several (named in its file); of a window: how it jumps */
     int timer;                                  /* 020 */
     int id;                                     /* 024 of phenom_crack.c: the number of its effect */
     int alpha;                                  /* 028 128: solid. For PhenomSetAlpha */
@@ -60,8 +72,8 @@ typedef struct {
     int para0;                                  /* 30 model file, read for the windows only */
     int para1;                                  /* 34 texture file, the same */
     int rad;                                    /* 38 how far its curse reaches */
-    int room_no;                                /* 3c the scenes of the flat that show it, one bit each */
-    int timing;                                 /* 40 how far the story must be: see PhenomUpdate */
+    int room_no;                                /* 3c PHENOM_IN_..., one bit for each scene of the flat that shows it */
+    int timing;                                 /* 40 how far the story must be: PHENOM_FROM_BEGINNING to PHENOM_NEVER */
     char *name;                                 /* 44 */
 } PhenomData;                                   /* 0x50 bytes */
 

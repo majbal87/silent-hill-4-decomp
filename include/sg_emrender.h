@@ -119,6 +119,9 @@ typedef struct sgEMRenderWork {
     int z_buffer_offset;                      /* 464 */
 } sgEMRenderWork;                             /* 0x470 bytes */
 extern sgEMRenderWork em_render_work;
+#define EM_SKIP_NONE 0                        /* pc_em_block_to_skip: a block that sgEMRenderBlockVU1Draw leaves out */
+#define EM_SKIP_4TH  1
+#define EM_SKIP_17TH 2
 extern u8 pc_em_block_to_skip;                /* PC, see sgEMRenderDrawVU1Part */
 
 /* the point lights that reach the block being drawn */

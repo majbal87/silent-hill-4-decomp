@@ -5,14 +5,20 @@ For a programmer who wants these sources to run somewhere else, for example on a
 
 **Where the numbers come from.** `python3 -I tools/porting_places.py` counts and lists the places (`-v`: each with file and line). Its part `doors` reads the object files
 of `python3 -I tools/match.py` and stays empty until that has run once. Sizes and casts are Apple's clang's answer:
-it reads all 634 files for 32-bit Windows with three complaints, in resource_cache.cpp and ev_3ldk0_etc.c, and then again for 64-bit. Numbers about the game's files are from a
+it reads 633 of the 634 files for 32-bit Windows without an error, its warnings switched off, and then all of them again for 64-bit. The other one, `src/pc/resource_cache.cpp`, stops in
+Microsoft's own header, line 1286 of `xstring`, where one word (`typename`) is missing; with that word it passes too. Numbers about the game's files are from a
 scan of `data/` of the GOG version.
 
 **What was tried on a 64-bit Mac** (Apple's chip): the four programs of `tools/tests/` were built with clang and passed, and 497 of the 634 source files passed the compiler
 (`-fsyntax-only`). That took a copy with the assembly of `sh4.h` and `sg_math.h` written as C, the size checks taken out, a `windows.h` of eleven types with `CALLBACK`, `__cdecl` and `__stdcall` empty, `-fms-extensions`, and
 function pointers of another type allowed; the tests also want stand-ins for names they do not use. What stops the other 137: 74 ask for headers of Windows and Direct3D that a Mac does not have; 55 hold
 addresses as numbers; five use functions or constants of Windows itself (`save_data.cpp`, `timer.c`, `game_common.c`, `adx_file.c`, `sf_filepath.c`); three have inline assembly of their own (`libvu0.c`,
-`sg_math_custom.c`, `sf_animecontrol.c`). Nothing more has run. Sentences marked *(not tried)* are knowledge about the systems, not a test.
+`sg_math_custom.c`, `sf_animecontrol.c`). Sentences marked *(not tried)* are knowledge about the systems, not a test.
+
+**A second trial on the same kind of Mac went further.** 623 of the 634 files were compiled and linked to a 64-bit program, and it ran; the other 11 are Windows' side in `src/pc`. That took a copy again, with changes
+in 124 files that the sources here do not have: among others the addresses taken out of the tables of numbers by script, all memory kept in one window of 4 GB, and the assembly written as C. The headers of
+Windows and Direct3D were stand-ins, and so was Direct3D itself. A scene of the subway ran for 1,500 frames, as many as were asked for. Of the 353 starts in single scenes 348 ran as long and five crashed.
+It is a trial and no port: there was no picture, no sound, no gamepad or keyboard, no film and no saving; the program skipped the title and began in the scene; and nobody compared its play with the original's.
 
 ## 1. What depends on 32 bits
 
@@ -58,7 +64,7 @@ So nothing in a file or a save needs an address: put a 32-bit number there. For 
 
 ## 3. Direct3D 8
 
-**55 different methods, 750 places: 226 in `src/pc`, 524 in 21 files of `src/sglib` and `src/sh4`.** (`Direct3DCreate8` and D3DX are in the 750.) So the seam is not `src/pc`,
+**61 different calls, 750 places: 226 in `src/pc`, 524 in 21 files of `src/sglib` and `src/sh4`.** (The 61: 55 methods, one of which, Release, stands for four kinds of object, `Direct3DCreate8` and two functions of D3DX.) So the seam is not `src/pc`,
 but Direct3D's interface itself. What a layer beneath these calls has to do:
 
 | Task | Calls (places) | What of it the game uses |
@@ -116,13 +122,14 @@ Outside `src/pc` only five files call Windows itself: `adx_file.c`, `sf_filepath
 
 ## 5. The compiler
 
-- **The lists of the scenes need the linker of 2002.** They are 26,000 static variables that nobody names, and only their order in memory makes them a list. clang leaves such
-  variables out: of `scene_obj_data_tunnel.c`'s list 8 bytes remain of 1,196, without a warning. The macros of `scene_obj_data.h` must write an array. Three more tables are
-  read past their ends: `labelTable`, `forest_words`, `test_kinds` ([changing-the-game.md](changing-the-game.md), "What can break").
-- **Inline assembly** in ten files. In the headers: `ftoi`, `sgSqrt`, `floatExp` (`sh4.h`), sine, cosine, tangent and arc tangent (`sg_math.h`); `ftoi` alone is used in 64
+- **The lists of the scenes are 26,000 static variables that nobody names,** and only their order in memory makes them a list. clang by itself leaves such
+  variables out: of the 259,856 bytes in the twelve files `scene_obj_data*.c` 152 remain, without a warning. So `scene_obj_data.h` marks them `__attribute__((used))` for clang,
+  and then Apple's clang gives, for 32-bit Windows, the same bytes in the same order as the compiler of 2002. Another compiler needs a mark of its own, or macros that write an
+  array *(not tried)*. Three more tables are read past their ends: `labelTable`, `forest_words`, `test_kinds` ([changing-the-game.md](changing-the-game.md), "What can break").
+- **Inline assembly** in nine files. In the headers: `ftoi`, `sgSqrt`, `floatExp` (`sh4.h`), sine, cosine, tangent and arc tangent (`sg_math.h`); `ftoi` alone is used in 64
   files, the sine in 56. `libvu0.c` has each function in C beside it, and `sceVu0InitPointers` chooses; its head tells where the two differ. The others: `mem_copy.c`,
-  `sg_utility.c` (copying), `sound_stream.cpp` (decoding; the formula stands above it), `sg_math_custom.c`, `sf_animecontrol.c`, `player_battle_curse.c`, `main.c` (cpuid).
-- **Rounding.** `ftoi(x)` is x - 0.49 to the **nearest** number, so nearly the next lower one (203 uses); `RoundF` the nearest; a cast cuts off. A cast of a number below 0 to
+  `sg_utility.c` (copying), `sound_stream.cpp` (decoding; the formula stands above it), `sg_math_custom.c`, `sf_animecontrol.c`, `main.c` (cpuid).
+- **Rounding.** `ftoi(x)` is x - 0.49 to the **nearest** number, so nearly the next lower one (204 uses); `RoundF` the nearest; a cast cuts off. A cast of a number below 0 to
   `unsigned` or of one too large is not defined in C, and ARM answers otherwise than x86 *(not tried, not counted)*.
 - **x87.** The game calculates on the old floating point unit and keeps intermediate results in its registers. By Microsoft's documentation Direct3D 8 sets that unit to single
   precision unless asked not to, and `d3dStart` does not ask (`D3DCREATE_FPU_PRESERVE`) *(not measured)*. So SSE or ARM come close, but the last digits differ, also in sine
@@ -178,7 +185,7 @@ Each step can be tested before the next one begins.
   refused (`saveFileReadGame`); fields that have moved inside it are noticed by nobody but the player.
 - **The game's files:** the counts of step 2, and every offset inside its file.
 - **The calls of Direct3D.** The same frame in both programs should give the same list of calls, states and constants. There is no recorder here yet, and the old program needs
-  Windows (or Wine, not tried). GOG's own `d3d8.dll` stands between the game and Windows (it holds the names of Direct3D 9): record
+  Windows (or Wine: it runs there, on a Mac about two starts in three). GOG's own `d3d8.dll` stands between the game and Windows (it holds the names of Direct3D 9): record
   in front of it, for behind it other calls come.
 - **The same input played twice.** `rand()` starts the same each time, so the game is repeatable as long as every frame draws the same number of random numbers. How long a
   file takes to load can change that.

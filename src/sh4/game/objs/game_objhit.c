@@ -117,7 +117,7 @@ static int check_player_front_xz(float dir_rad, float front_rad)
 // PC 0x0052bd80
 static int check_player_front_xz_focus(float *trgpos, float dir_rad, float front_rad)
 {
-    _PLAYER_WORK *p = PlayerGetCurrentWork();
+    _PLAYER_WORK *p = PlayerGetCurrentWork();   /* never read */
     sgVec4 trgdir;
     float dot;
     sgVec4 ppos;

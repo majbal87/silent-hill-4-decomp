@@ -15,6 +15,11 @@ typedef enum {                              /* EnemyObjStep; named after the fun
     EN_CELL_STEP_ESCAPE                                         /* 4 not used */
 } EnemyCellStep;
 
+/* EnemyObjType */
+#define CELL_TYPE_STRIP  0                  /* a small strip that bends like a leech (en_hil.c); the only type in the scenes */
+#define CELL_TYPE_SQUARE 1                  /* a small square */
+#define CELL_TYPE_BIG    2                  /* a strip ten times as big, and faint */
+
 typedef struct {                            /* EnemyObjCommonWork.work */
     sgVec4 wall_normal;                     /* 00 of the surface it sits on */
     sgVec4 bpos[4];                         /* 10 the points of its body behind the front one */

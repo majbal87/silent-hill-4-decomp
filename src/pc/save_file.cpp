@@ -59,7 +59,7 @@ int SaveFile::read(SaveFileData *data)
     n = 0;
     if (ReadFile(handle, data, size, &n, NULL)) {
         close();
-        if (data->version == 0x7ffff003 || data->version == 0x7ffff004) return 1;
+        if (data->version == SAVE_FILE_VERSION_OLD || data->version == SAVE_FILE_VERSION_OLD2) return 1;
         if (data->version == SAVE_FILE_VERSION) {
             MD5 md5;
             char sum[16] = "";

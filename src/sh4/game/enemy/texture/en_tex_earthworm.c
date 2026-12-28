@@ -4,7 +4,7 @@
    points whose transparency flickers. EnemyTexEarthwormMove moves all that, EnemyTexEarthwormLoad draws it. In the PC version the vessels
    cannot be seen, by a mistake in draw_tex.
 
-   A scene can have several worms, but there is only one such picture, which they all wear: the worm with EnemyObjType 0 moves and draws it.
+   A scene can have several worms, but there is only one such picture, which they all wear: the worm of MM_TYPE_SKIN (en_mm.h) moves and draws it.
 
    On the PS2 the drawing was one packet for its graphics chip, built once and filled in each frame. The PC version draws the same three layers with
    Direct3D vertex and index buffers: Construct, Destruct and draw_tex are the PC's own code. */
@@ -20,7 +20,14 @@
 #define BV_SIZE 16                              /* the vessels' grid */
 #define FLESH_SPEED 0.3f                        /* the speeds the columns keep to, in pixels of their picture per 1/60 second */
 #define SKIN_SPEED 0.15f
-#define WORM_TEX_FILE 0xf001f069                /* part 1 of enemy_mm.bin: four pictures */
+#define WORM_TEX_FILE 0xf001f069                /* part 1 of enemy_mm.bin, with these pictures: */
+#define WORM_PICTURE_SKIN    0
+#define WORM_PICTURE_VESSELS 1
+#define WORM_PICTURE_FLESH   2
+#define WORM_PICTURE_MOUTH   3                  /* not a layer: the model wears it as it is */
+/* the numbers of the textures in the worm's model */
+#define MODEL_TEX_MADE  0
+#define MODEL_TEX_MOUTH 1
 
 typedef struct EarthwormTexParameter {
     float flesh_speed[FLESH_COLUMNS];           /* 000 these two trembling at random, see sgMathNoise1f */
@@ -64,7 +71,7 @@ typedef struct EarthwormTexVertex {
 } EarthwormTexVertex;                           /* 0x1c bytes */
 #define EARTHWORM_TEX_FVF (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
 
-/* PC only: how many points and indices each layer has. A layer is one strip of triangles. */
+/* Not in the PS2 prototype: how many points and indices each layer has. A layer is one strip of triangles. */
 static int flesh_vertices = (FLESH_COLUMNS + 2) * 2;
 static int flesh_indices = (FLESH_COLUMNS + 2) * 2;
 static int bv_vertices = (BV_SIZE + 3) * (BV_SIZE + 1) * 2;     /* 646: 19 rows of 17 pairs */
@@ -161,38 +168,37 @@ void EnemyTexEarthwormDestruct(void)
     earthworm_tex_constructed = 0;
 }
 
-/* the flesh, the skin, the vessels, and an ordinary picture, that with the worm's mouth */
 // PC 0x004c2070
-void *EnemyTexEarthwormTexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, 2); }
+void *EnemyTexEarthwormTexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, WORM_PICTURE_FLESH); }
 // PC 0x004c2080
-void *EnemyTexEarthwormClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, 2); }
+void *EnemyTexEarthwormClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, WORM_PICTURE_FLESH); }
 // PC 0x004c2090
-void *EnemyTexEarthworm2TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, 0); }
+void *EnemyTexEarthworm2TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, WORM_PICTURE_SKIN); }
 // PC 0x004c20a0
-void *EnemyTexEarthworm2ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, 0); }
+void *EnemyTexEarthworm2ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, WORM_PICTURE_SKIN); }
 // PC 0x004c20b0
-void *EnemyTexEarthworm3TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, 1); }
+void *EnemyTexEarthworm3TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, WORM_PICTURE_VESSELS); }
 // PC 0x004c20c0
-void *EnemyTexEarthworm3ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, 1); }
+void *EnemyTexEarthworm3ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, WORM_PICTURE_VESSELS); }
 // PC 0x004c20d0
-void *EnemyTexEarthworm4TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, 3); }
+void *EnemyTexEarthworm4TexData(void) { return EnemyTexDataAddress(WORM_TEX_FILE, WORM_PICTURE_MOUTH); }
 // PC 0x004c20e0
-void *EnemyTexEarthworm4ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, 3); }
+void *EnemyTexEarthworm4ClutData(void) { return EnemyTexClutDataAddress(WORM_TEX_FILE, WORM_PICTURE_MOUTH); }
 
-/* The worm's model asks for its textures here: number 0 is the made one, number 1 the picture with the mouth. */
+/* The worm's model asks for its textures here. */
 // PC 0x004c20f0
 static void texture_load(sgTEModelTexReg *param_, int texture_no, int clut_no, float *crop)
 {
     Model3TextPosParam *param = (Model3TextPosParam *)param_;
 
     switch (texture_no) {
-    case 0:
+    case MODEL_TEX_MADE:
         param->tex0 = EnemyTexMadeTEX0(EN_TEX_MADE_PAGE_EARTHWORM);
         param->clamp = 0;
         param->clut = 0;
         param->texture = EnemyTexMadePcTexture(EN_TEX_MADE_PAGE_EARTHWORM);
         break;
-    case 1:
+    case MODEL_TEX_MOUTH:
         EnemyTexLoad(EN_TEX_ID_EARTHWORM4);
         param->tex0 = EnemyTexTEX0(EN_TEX_ID_EARTHWORM4);
         param->clamp = 5;
@@ -555,8 +561,9 @@ static void draw_tex(void)
     }
     d3dBufferUnlock(flesh_vbuffer);
 
-    /* BUG (original), only on the PC: s and t count whole pictures already, and here they are divided by 256 once more. So the layer shows nothing but
-       the left upper corner of the picture, two pixels wide, and that is transparent: the vessels cannot be seen. */
+    /* BUG (original), in the Xbox version too, not in the PS2 prototype: s and t count whole pictures already, and here they are divided by 256 once
+       more. So the layer shows nothing but the left upper corner of the picture, two pixels wide, and that is transparent: the vessels cannot be
+       seen. */
     d3dBufferLock(bv_vb, 0, 0, (BYTE **)&dadr, 0);
     fbu = 2.0f * pp->flesh_base_u;
     n = 0;

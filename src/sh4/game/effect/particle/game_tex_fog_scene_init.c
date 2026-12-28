@@ -55,8 +55,8 @@ void TexFog_SceneInit_And_SetParam(void)
     for (ForDemoFlag = 0; ForDemoFlag <= 1; ForDemoFlag++) {
         switch (StgNo) {
         case GAME_STAGE_WATER:
-            if (ScnNo == 31) water_Mz31_init_particle(ForDemoFlag);
-            else if (ScnNo == 33) water_Mz33_init_particle(ForDemoFlag);
+            if (ScnNo == SCENE_MZ31_TOWER) water_Mz31_init_particle(ForDemoFlag);
+            else if (ScnNo == SCENE_MZ33_TOWER_TOP) water_Mz33_init_particle(ForDemoFlag);
             break;
         case GAME_STAGE_FOREST:
             forest_init_particle(ForDemoFlag, ScnNo);
@@ -78,9 +78,9 @@ static void water_Mz31_init_particle(int ForDemoFlag)
 {
     TexFogParam *pFog;
     static TexFogParam Mz31FogPrm[2] = {
-        { 80, 7, 25.0f, { 0x1e, 0x00, 0x32, 0x00 }, { 0xa0, 0xa0, 0xaa, 0x37 }, { METER(5.0f), 0.0f, 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_XYZ, 25.0f, { 0x1e, 0x00, 0x32, 0x00 }, { 0xa0, 0xa0, 0xaa, 0x37 }, { METER(5.0f), 0.0f, 0.0f, 0.0f },
           { METER(-12.0f), METER(-6.0f), METER(-12.0f), 0.0f }, { METER(12.0f), METER(8.0f), METER(12.0f), 0.0f }, METER(5.0f), 0.6f, RAD(20.0f), 1.0f },
-        { 80, 7, 7.0f, { 0x1e, 0x1e, 0x3c, 0x00 }, { 0x46, 0x46, 0x5a, 0x5f }, { METER(7.0f), 0.0f, 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_XYZ, 7.0f, { 0x1e, 0x1e, 0x3c, 0x00 }, { 0x46, 0x46, 0x5a, 0x5f }, { METER(7.0f), 0.0f, 0.0f, 0.0f },
           { METER(-12.0f), METER(-6.0f), METER(-12.0f), 0.0f }, { METER(12.0f), METER(8.0f), METER(12.0f), 0.0f }, METER(8.0f), 0.6f, RAD(20.0f), 2.0f }
     };
 
@@ -95,15 +95,15 @@ static void water_Mz33_init_particle(int ForDemoFlag)
 {
     TexFogParam FogPrm;
     static TexFogParam Mz33FogPrm[2] = {
-        { 80, 0, 35.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x87, 0x87, 0x8c, 0x37 }, { METER(3.0f), METER(1.0f), 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_NONE, 35.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x87, 0x87, 0x8c, 0x37 }, { METER(3.0f), METER(1.0f), 0.0f, 0.0f },
           { METER(-9.0f), METER(-5.0f), METER(-16.0f), 0.0f }, { METER(8.5f), METER(-3.0f), METER(1.5f), 0.0f }, METER(4.0f), 0.6f, RAD(20.0f), 1.0f },
-        { 80, 0, 35.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x5a, 0x5a, 0x64, 0x55 }, { METER(8.0f), METER(3.0f), 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_NONE, 35.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x5a, 0x5a, 0x64, 0x55 }, { METER(8.0f), METER(3.0f), 0.0f, 0.0f },
           { METER(-9.0f), METER(-6.5f), METER(-16.0f), 0.0f }, { METER(8.5f), METER(-4.0f), METER(1.5f), 0.0f }, METER(7.0f), 0.5f, RAD(25.0f), 2.0f }
     };
     static TexFogParam Mz33FogPrmDemo[2] = {
-        { 80, 0, 25.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x87, 0x87, 0x8c, 0x28 }, { METER(3.0f), METER(1.0f), 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_NONE, 25.0f, { 0x64, 0x50, 0x96, 0x00 }, { 0x87, 0x87, 0x8c, 0x28 }, { METER(3.0f), METER(1.0f), 0.0f, 0.0f },
           { METER(-9.0f), METER(-5.0f), METER(-16.0f), 0.0f }, { METER(8.5f), METER(-3.0f), METER(1.5f), 0.0f }, METER(7.0f), 0.6f, RAD(20.0f), 1.0f },
-        { 80, 7, 25.0f, { 0x14, 0x14, 0x1e, 0x00 }, { 0x46, 0x3c, 0x50, 0x55 }, { METER(3.3f), 0.0f, 0.0f, 0.0f },
+        { 80, TEXFOG_ON_CAM_XYZ, 25.0f, { 0x14, 0x14, 0x1e, 0x00 }, { 0x46, 0x3c, 0x50, 0x55 }, { METER(3.3f), 0.0f, 0.0f, 0.0f },
           { METER(-8.0f), METER(-7.0f), METER(-8.0f), 0.0f }, { METER(8.0f), METER(15.0f), METER(8.0f), 0.0f }, METER(6.5f), 0.7f, RAD(25.0f), 1.0f }
     };
 
@@ -115,7 +115,7 @@ static void water_Mz33_init_particle(int ForDemoFlag)
 
 /* for scene 13 in the first half of the game, if Henry has the rusty bloody key */
 static TexFogParam ForestLoop13_FogPrm = {
-    40, 7, 25.0f, { 0x32, 0x32, 0x3a, 0x00 }, { 0x23, 0x20, 0x25, 0x14 }, { METER(4.0f), METER(3.0f), 0.0f, 0.0f },
+    40, TEXFOG_ON_CAM_XYZ, 25.0f, { 0x32, 0x32, 0x3a, 0x00 }, { 0x23, 0x20, 0x25, 0x14 }, { METER(4.0f), METER(3.0f), 0.0f, 0.0f },
     { METER(-12.0f), METER(-4.0f), METER(-12.0f), 0.0f }, { METER(12.0f), METER(3.0f), METER(12.0f), 0.0f }, METER(7.0f), 0.8f, RAD(20.0f), 2.0f
 };
 /* one line for each scene, for the second half of the game */
@@ -155,7 +155,7 @@ static void set_TexFogParam_from_SceneParamData(TexFogParam *pFogPrm, SceneParam
 
     sfSceneGetFogColor(FogCol);
     pFogPrm->UsePtclNum = pDt->PtclNum;
-    pFogPrm->OnCamCoordinateXYZFlag = 7;
+    pFogPrm->OnCamCoordinateXYZFlag = TEXFOG_ON_CAM_XYZ;
     pFogPrm->PtclAlphaVal = pDt->PtclAlphaVal;
     pFogPrm->AroundRGB[0] = AroundR;
     pFogPrm->AroundRGB[1] = AroundG;
@@ -189,7 +189,7 @@ static void forest_init_particle(int ForDemoFlag, int ScnNo)
     pDt = &ForestData[ScnNo];
     if (pDt->PtclNum == 0) return;
     if (!EVENT_FLAG_CHECK(EVENT_LATTER_HALF)) {
-        if (ScnNo == 13 && GameItemPossessionNumberSum(ITEM_RUSTY_BLOODY_KEY)) FogPrm = ForestLoop13_FogPrm;
+        if (ScnNo == SCENE_FR13_LOOP && GameItemPossessionNumberSum(ITEM_RUSTY_BLOODY_KEY)) FogPrm = ForestLoop13_FogPrm;
         else return;
     } else {
         set_TexFogParam_from_SceneParamData(&FogPrm, pDt, 0x28, 0x25, 0x2a, 0x23, 0x20, 0x25);
@@ -207,11 +207,11 @@ static void building_init_particle(int ForDemoFlag, int ScnNo)
     float SpdY;
     float TexS_SpdRate;
     static TexFogParam FogPrm = {               /* the wind and the texture's speed are filled in below */
-        40, 7, 35.0f, { 0x0c, 0x0c, 0x0c, 0x00 }, { 0x1c, 0x1a, 0x1a, 0x5a }, { 0.0f, 0.0f, 0.0f, 0.0f },
+        40, TEXFOG_ON_CAM_XYZ, 35.0f, { 0x0c, 0x0c, 0x0c, 0x00 }, { 0x1c, 0x1a, 0x1a, 0x5a }, { 0.0f, 0.0f, 0.0f, 0.0f },
         { METER(-10.0f), METER(-3.0f), METER(-10.0f), 0.0f }, { METER(10.0f), METER(5.0f), METER(10.0f), 0.0f }, METER(7.0f), 0.6f, RAD(30.0f), 1.3f
     };
     static TexFogParam Scn4_DemoFogPrm = {
-        15, 2, 55.0f, { 0x22, 0x22, 0x25, 0x00 }, { 0x1e, 0x22, 0x26, 0x28 }, { METER(3.5f), METER(1.5f), METER(-4.3f), 0.0f },
+        15, TEXFOG_ON_CAM_Y, 55.0f, { 0x22, 0x22, 0x25, 0x00 }, { 0x1e, 0x22, 0x26, 0x28 }, { METER(3.5f), METER(1.5f), METER(-4.3f), 0.0f },
         { METER(-2.0f), METER(-3.0f), METER(-4.0f), 0.0f }, { METER(8.5f), METER(3.0f), METER(8.0f), 0.0f }, METER(6.0f), 0.6f, RAD(40.0f), 1.8f
     };
 
@@ -219,10 +219,10 @@ static void building_init_particle(int ForDemoFlag, int ScnNo)
     switch (ScnNo) {
     case 1: SpdAng = RAD(120.0f); SpdY = 0.0f; TexS_SpdRate = 1.3f; break;
     case 2: SpdAng = RAD(160.0f); SpdY = METER(7.5f); TexS_SpdRate = 1.3f; break;
-    case 3: SpdAng = RAD(135.0f); SpdY = METER(2.5f); TexS_SpdRate = 1.3f; break;
+    case SCENE_BD03_SCRATCH: SpdAng = RAD(135.0f); SpdY = METER(2.5f); TexS_SpdRate = 1.3f; break;
     case 4: SpdAng = RAD(160.0f); SpdY = METER(5.0f); TexS_SpdRate = 1.3f; break;
     case 5: SpdAng = RAD(140.0f); SpdY = METER(2.0f); TexS_SpdRate = 1.3f; break;
-    case 18: SpdAng = RAD(-120.0f); SpdY = METER(0.5f); TexS_SpdRate = 0.3f; break;
+    case SCENE_BD18_ARRIVAL: SpdAng = RAD(-120.0f); SpdY = METER(0.5f); TexS_SpdRate = 0.3f; break;
     default: return;
     }
     FogPrm.PtclWldSpd[0] = METER(5.0f) * sgMathSinF(SpdAng);
@@ -232,7 +232,7 @@ static void building_init_particle(int ForDemoFlag, int ScnNo)
     TexFog_SceneInit(ForDemoFlag, 0);
     if (ScnNo == 4 && ForDemoFlag) {
         TexFog_InitParticle(ForDemoFlag, &Scn4_DemoFogPrm);
-    } else if (ScnNo == 3 && !ForDemoFlag && !EVENT_FLAG_CHECK(EVENT_BD03_FILM_OVER)) {
+    } else if (ScnNo == SCENE_BD03_SCRATCH && !ForDemoFlag && !EVENT_FLAG_CHECK(EVENT_BD03_FILM_OVER)) {
         TexFogParam Scn3_1stFogPrm;             /* no fog at first; it comes after 2 seconds, within 3 */
 
         Scn3_1stFogPrm = FogPrm;
@@ -248,11 +248,11 @@ static void building_init_particle(int ForDemoFlag, int ScnNo)
 static void last_init_particle(int ForDemoFlag, int ScnNo)
 {
     static TexFogParam Last02_FogPrm = {
-        40, 5, 0.0f, { 0x3c, 0x2d, 0x28, 0x00 }, { 0x22, 0x1d, 0x1a, 0x00 }, { 0.0f, METER(0.7f), METER(2.0f), 0.0f },
+        40, TEXFOG_ON_CAM_XZ, 0.0f, { 0x3c, 0x2d, 0x28, 0x00 }, { 0x22, 0x1d, 0x1a, 0x00 }, { 0.0f, METER(0.7f), METER(2.0f), 0.0f },
         { METER(-10.0f), METER(-6.0f), METER(-10.0f), 0.0f }, { METER(10.0f), METER(-1.5f), METER(10.0f), 0.0f }, METER(6.0f), 0.75f, RAD(5.0f), 0.7f
     };
 
-    if (ScnNo != 2) return;
+    if (ScnNo != SCENE_LS02_CHAMBER) return;
     TexFog_SceneInit(ForDemoFlag, Last02_ContFogPrm_For_Demo_And_Playable);
     TexFog_InitParticle(ForDemoFlag, &Last02_FogPrm);
 }
@@ -278,7 +278,7 @@ static void Last02_ContFogPrm_For_Demo_And_Playable(void)
         break;
     case LAST02_FOG_START:
         pDt->ChgFogStep = LAST02_FOG_DEMO;
-        last_init_particle(1, 2);
+        last_init_particle(1, SCENE_LS02_CHAMBER);
         TexFog_GetFogParam(&FogPrm, 1);
         FogPrm.PtclAlphaVal = 85.0f;
         FogPrm.NearFogRGBA[3] = 70;

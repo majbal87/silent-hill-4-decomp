@@ -14,8 +14,6 @@
 
 #define VERTEX_SIZE 24                        /* bytes per point: place, color, place in the texture */
 #define VERTEX2_SIZE 12                       /* the second set of data for the same points, their normals; used only when lit */
-#define VS_ROOM_NO_LIGHT 0x20001000           /* the vertex shaders of this file; the lit ones are 0x20000000 with bits for the lights */
-#define VS_ROOM 0x20000000
 
 /* how to draw: the PS2's packet, still filled in, then read back for Direct3D. */
 typedef struct EMVu1GsEnv {
@@ -87,16 +85,16 @@ static void UpdateVUEnv(void)
 
 static __inline void UpdateTexture(sgEMDrawBlock *block) { vu1_gs_env.tex0 = sgEMRenderTextureSetup(block); }
 
-/* The registers for one block. prim: 8 shaded, 0x20 fog, 0x40 blended with what is behind. */
+/* The registers for one block. prim: PRIM_... (sf_2d.h). */
 // PC 0x004241b0
 static void UpdateGSEnv(sgEMDrawBlock *block)
 {
     EMVu1GsEnv *ptr = &vu1_gs_env;
     sgEMDrawBlockParams *params = (sgEMDrawBlockParams *)((char *)block + block->params_offset);
-    u32 prim = 8;
+    u32 prim = PRIM_GOURAUD;
 
-    if (em_render_work.fog_enable) prim |= 0x20;
-    if (em_render_work.gs_alpha_alter) prim |= 0x40;
+    if (em_render_work.fog_enable) prim |= PRIM_FGE;
+    if (em_render_work.gs_alpha_alter) prim |= PRIM_BLEND;
     ptr->prim = params->prim | prim;
     ptr->clamp = params->clamp;
     if (em_render_work.gs_alpha_alter == 0) ptr->alpha = params->alpha;
@@ -179,10 +177,10 @@ static void SendPartsVU1_Default(sgEMDrawBlock *block)
     IDirect3DDevice8_SetTextureStageState(d3d_device, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
     if (block->backclip) IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_CULLMODE, D3DCULL_CCW);
     else IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_CULLMODE, D3DCULL_NONE);
-    /* PC only: in scenes 1 and 2 of room 302 surfaces are drawn from both sides, whatever the block says */
+    /* PC only: in two rooms of the flat surfaces are drawn from both sides, whatever the block says */
     stage = gamew.stage;
     scene = gamew.scene;
-    if (stage == GAME_STAGE_3LDK && (scene == 1 || scene == 2))
+    if (stage == GAME_STAGE_3LDK && (scene == SCENE_RL00_LIVING_ROOM || scene == SCENE_RL01_BEDROOM))
         IDirect3DDevice8_SetRenderState(d3d_device, D3DRS_CULLMODE, D3DCULL_NONE);
     d3dSetStreamSource(d3d_device, 0, vb, VERTEX_SIZE);
     d3dSetIndices(d3d_device, ib, 0);
@@ -259,7 +257,7 @@ void sgEMRenderBlockVU1Draw(sgEMDrawBlock *block_)
 
     while (block) {
         n++;
-        if ((n == 4 && pc_em_block_to_skip == 1) || (n == 17 && pc_em_block_to_skip == 2)) goto next;
+        if ((n == 4 && pc_em_block_to_skip == EM_SKIP_4TH) || (n == 17 && pc_em_block_to_skip == EM_SKIP_17TH)) goto next;
         if (block->bounding_box_offset) {
             bbox = (sgEMDrawBlockBBox *)((char *)block + block->bounding_box_offset);
             if (sgEMRenderViewClipAABB(bbox->bmin, bbox->bmax)) goto next;

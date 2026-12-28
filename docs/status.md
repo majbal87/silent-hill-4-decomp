@@ -1,6 +1,21 @@
-# Where it stands (Dec 23, 2026)
+# Where it stands (Dec 27, 2026)
 
-## The three measures
+**In short**
+| | Functions of the game's own code | The whole file | How much of the file comes from the game's source |
+|---|---|---|---|
+| **PC** (`src/`) | all 7,937 match, four of them only with a number of declarations that nobody knows any more | equal in all 2,793,472 bytes | 87.2% |
+| **Xbox** (`xbox/`) | all 7,853 match | equal in all 3,334,144 bytes | 67.8% (63.1% without the graphics chip's programs, which a script wrote out of the file) |
+
+**Microsoft's library code** in both programs, decompiled and kept in the second repository (`libs/`; [README.md](../README.md#build-it-with-the-library-source) says how to get it): in the Xbox program all 1,820 functions match, in the PC program 1,067 of 1,142 are proven by their bytes, and the other 75 are written and proven by behaviour.
+- 167 of the 1,067 are not decompiled: they are Microsoft's own published source of the C runtime, compiled from the files in which it was published.
+- The 75 are all in eight files of D3DX that Microsoft built with Intel's compilers: its fast mathematics for processors with SSE (four files) and SSE2 (four). Microsoft's compiler gives other bytes for such code. So they are written as C that does the same (`libs/pc-by-behaviour/`), 56 whole functions, which the judge counts as 75 entries;
+  each was called with the same inputs as Microsoft's, 200,000 of them (the two that only fill a table: once). 54 of the 56 gave the same in every bit. The two versions of `D3DXQuaternionRotationMatrix` (`sse_` and `sse2_`) differ in the bits of a NaN, in 29 and in 26 of the 200,000 inputs, and in nothing else. They are in the PC program and are chosen while it runs: the first time D3DX's mathematics is
+  used it asks for the processor, and takes them on one that has SSE2 or SSE and no 3DNow! (`libs/pc/D3DX8/math/cpudetect.cpp`). Plain versions of most of them match by their bytes (`libs/pc/D3DX8/math/d3dxmath.cpp`), because D3DX has those too, for all other processors.
+- With this source in place of Microsoft's files, both programs come out equal as well (the PC's with the bytes of the 75 from Microsoft's library file): 98.37% of the PC file and 85.63% of the Xbox file came from source in the runs of Dec 27, 2026 (`tools/link/complete.py`, `tools/xbox/link/complete.py`).
+
+The rest of this page is about the PC version. The Xbox version's own page: [xbox/README.md](../xbox/README.md).
+
+## The three measures of the PC version
 What each command does and how to run it: [README.md](../README.md#the-three-checks), "The three checks".
 1. **Functions** (`tools/match.py`): all 7,937 functions in the sources that have an address in the program have its bytes, with every call and address right. Among them four **ties**, functions whose bytes depend on how many declarations the headers in front of them hold, not on their own text. The
    ties count as open even when they come out right ([docs/open-functions.md](open-functions.md)). Today's numbers, in functions and bytes: [docs/progress.md](progress.md).
@@ -29,8 +44,9 @@ linker kept one of them, so the program shows only that one of them is called; w
   `unused_<address>` placeholders.
 - In the shared headers every name stands once, in the header of its file ([docs/how-to-do-a-file.md](how-to-do-a-file.md#structures-and-headers), "Structures and headers"). Small open
   questions: [docs/to-settle.md](to-settle.md).
-- Many flags, steps and sounds have no name yet and stand as plain numbers: at least 73 flags in the code and the scenes' lists (the tables of the event flags not counted), steps in 124 of the 153 `switch` statements
-  over a step, and about 30 sounds.
+- Some numbers that stand for a thing have no name yet (counted on Dec 27, 2026, in both versions the same but for a few): 7 event flags in the code and the scenes' lists (the tables of the event flags not counted); 21 of about 2,500 `case` labels in 8 of the
+  about 570 `switch` statements over a step; 3 sounds in calls. Of the 7,459 `case` labels of the PC source 803 are plain numbers; 313 of these are the numbers of streams in `sd_merge.c`, which the PC never reaches, and
+  78 are scenes in `misc_mapdata.c`.
 - Functions that the linker removed and nobody has. What they left is listed: numbers and texts in `tools/link/removed.tsv`, names they asked the libraries for in
   `REMOVED` of `tools/link/libs.py`. Whoever finds one of them (another version of the game, another prototype) can take its line out.
 

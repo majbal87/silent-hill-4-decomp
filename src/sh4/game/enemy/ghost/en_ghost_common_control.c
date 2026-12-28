@@ -10,6 +10,32 @@ typedef struct {                            /* EnemyObjCommonWork.work of a ghos
     int falling_direction;                  /* c */
 } EnemyGhostCommonAnotherWork;
 
+/* EnemyObjSubStep while EnemyGhostCommonThroughWall runs, after ENEMY_SUB_STEP_BEGIN */
+#define WT_TO_WALL         1                /* goes to a place in front of a thick wall ... */
+#define WT_TO_THIN_WALL    2                /* ... or of a thin one */
+#define WT_APPROACH        3                /* the stain is there: it goes on to the wall itself */
+#define WT_APPROACH_THIN   4
+#define WT_ENTER           5                /* enter_anime runs: into the thick wall */
+#define WT_ENTER_DEEPER    6                /* from the surface on inwards */
+#define WT_THIN_ENTER      7                /* enter_anime runs: into the thin wall */
+#define WT_THIN_LEAVE      8                /* it has passed the ghost point, and goes on until the animation is over */
+/* ... while EnemyGhostCommonInWall runs */
+#define IW_PREMOVE         1                /* follows the player slowly, until it finds a place to come out */
+#define IW_TO_WALL         2                /* goes to it: a thick wall */
+#define IW_TO_THIN_WALL    3
+#define IW_APPEAR_AT_THIN  4                /* there it becomes solid (in_wall_appear) */
+#define IW_TO_ROOM         5                /* a place in the room. This and the next never: no scene has such points */
+#define IW_APPEAR_IN_ROOM  6
+/* ... while EnemyGhostCommonAppearFromWall runs */
+#define AW_READY           1                /* goes to its place behind the surface, not seen */
+#define AW_READY2          2                /* the stain appears: it goes on to the surface */
+#define AW_APPEAR          3                /* comes out, GHOST_ANIME_COMES_OUT ... */
+#define AW_APPEAR_FLOAT    4                /* ... and from float_start_frame on it floats freely */
+#define AW_APPEAR2         5                /* comes out, GHOST_ANIME_IN_PLACE */
+#define AW_AFTER           6                /* it is out, and floats before the wall */
+
+#define TARGET_IN_ROOM     3                /* choice_target returns this or a GHOST_WALL_... */
+
 static EnemyGhostWallThroughParameter *wt_param;        /* 0xfd0f30: these three hold the parameter of the function that is running */
 static EnemyGhostInWallParameter *iw_param;             /* 0xfd0f2c */
 static EnemyGhostAppearFromWallParameter *aw_param;     /* 0xfd0f28 */
@@ -41,39 +67,41 @@ static void appear_move(sfObj *obj);
 static void EnemyGhostCommonAnotherControl(sfObj *obj);
 static void EnemyGhostCommonAnotherShiftToNormal(sfObj *obj);
 
-/* ---------------------------------------------------------------- through a wall. Sub steps 1, 3, 5, 6: into a thick one, 2, 4, 7, 8: through a thin
-   one */
+/* ---------------------------------------------------------------- through a wall. The way into a thick one: WT_TO_WALL, APPROACH, ENTER,
+   ENTER_DEEPER; through a thin one: WT_TO_THIN_WALL, APPROACH_THIN, THIN_ENTER, THIN_LEAVE */
 // PC 0x00485e60
 int EnemyGhostCommonThroughWall(sfObj *obj, EnemyGhostWallThroughParameter *pwp)
 {
     int r = 0;
 
+    /* through_wall_to_wall and through_wall_approach_wall return a GHOST_PATH_...: GHOST_PATH_NONE is handed on as GHOST_THROUGH_NO_WAY, the same
+       number */
     wt_param = pwp;
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         r = through_wall_init(obj);
-        if (r != 1) break;
+        if (r != GHOST_THROUGH_ON_WAY) break;
         /* fall through */
-    case 1:
-    case 2:
+    case WT_TO_WALL:
+    case WT_TO_THIN_WALL:
         r = through_wall_to_wall(obj);
-        if (r != -1) r = 1;
+        if (r != GHOST_THROUGH_NO_WAY) r = GHOST_THROUGH_ON_WAY;
         break;
-    case 3:
-    case 4:
+    case WT_APPROACH:
+    case WT_APPROACH_THIN:
         r = through_wall_approach_wall(obj);
-        if (r != -1) r = 0;
+        if (r != GHOST_THROUGH_NO_WAY) r = 0;
         break;
-    case 5:
+    case WT_ENTER:
         through_wall_enter1(obj);
         break;
-    case 6:
+    case WT_ENTER_DEEPER:
         r = through_wall_enter2(obj);
         break;
-    case 7:
+    case WT_THIN_ENTER:
         through_wall_through1(obj);
         break;
-    case 8:
+    case WT_THIN_LEAVE:
         r = through_wall_through2(obj);
         break;
     }
@@ -89,13 +117,13 @@ static int through_wall_init(sfObj *obj)
 
     pos = EnemyObjCharaCenterPos(obj);
     switch (EnemyGhostCommonSearchEnterPoint(obj, epos, pos)) {
-    case 0:
-        return -1;
-    case 1:
-        EnemyObjSetSubStep(obj, 1);
+    case GHOST_WALL_NONE:
+        return GHOST_THROUGH_NO_WAY;
+    case GHOST_WALL_THICK:
+        EnemyObjSetSubStep(obj, WT_TO_WALL);
         break;
-    case 2:
-        EnemyObjSetSubStep(obj, 2);
+    case GHOST_WALL_THIN:
+        EnemyObjSetSubStep(obj, WT_TO_THIN_WALL);
         break;
     }
     EnemySearchPathReset(EnemyGhostCommonSearchWork(obj));
@@ -104,8 +132,8 @@ static int through_wall_init(sfObj *obj)
     if (nom[1] < -0.70710677f) EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_INTOFLOOR);
     else if (nom[1] > 0.70710677f) EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_INTOCEILING);
     else EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_STAY);
-    EnemyGhostCommonResetMoveMode(obj, 0);
-    return 1;
+    EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
+    return GHOST_THROUGH_ON_WAY;
 }
 
 /* to a place 200 in front of the wall */
@@ -123,13 +151,13 @@ static int through_wall_to_wall(sfObj *obj)
     sgVector3Add(vec, epos, vec);
     if (EnemyMeasureTargetDistSq(epos, pos) < wt_param->stain_appear_range * wt_param->stain_appear_range) {
         switch (EnemyObjSubStep(obj)) {
-        case 1:
-            EnemyGhostCommonStainAppear(obj, 0);
-            EnemyObjSetSubStep(obj, 3);
+        case WT_TO_WALL:
+            EnemyGhostCommonStainAppear(obj, EN_STAIN_TYPE_NO_SPOTS);
+            EnemyObjSetSubStep(obj, WT_APPROACH);
             break;
-        case 2:
-            EnemyGhostCommonStainAppear(obj, 2);
-            EnemyObjSetSubStep(obj, 4);
+        case WT_TO_THIN_WALL:
+            EnemyGhostCommonStainAppear(obj, EN_STAIN_TYPE_THIN_WALL);
+            EnemyObjSetSubStep(obj, WT_APPROACH_THIN);
             break;
         }
         EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
@@ -155,11 +183,11 @@ static int through_wall_approach_wall(sfObj *obj)
         EnemyAnimeSet(obj, wt_param->enter_anime);
         EnemyGhostCommonWallSoundCall(obj, wt_param->enter_sound);
         switch (EnemyObjSubStep(obj)) {
-        case 3:
-            EnemyObjSetSubStep(obj, 5);
+        case WT_APPROACH:
+            EnemyObjSetSubStep(obj, WT_ENTER);
             break;
-        case 4:
-            EnemyObjSetSubStep(obj, 7);
+        case WT_APPROACH_THIN:
+            EnemyObjSetSubStep(obj, WT_THIN_ENTER);
             break;
         }
         EnemyGhostCommonResetHideTime(obj);
@@ -206,7 +234,7 @@ static int through_wall_enter2(sfObj *obj)
         EnemyGhostCommonHideTime(obj) > 1.0f) {
         EnemyGhostCommonSoundStop(obj);
         EnemyGhostCommonEnterPointUnlock(obj);
-        return 2;
+        return GHOST_THROUGH_INSIDE;
     }
     return 0;
 }
@@ -239,7 +267,7 @@ static int through_wall_through2(sfObj *obj)
     if (EnemyAnimeIsEnd(obj) || (EnemyAnimeIsLoop(obj) && EnemyAnimeIsOver(obj))) {
         EnemyGhostCommonSoundStop(obj);
         EnemyGhostCommonEnterPointUnlock(obj);
-        return 3;
+        return GHOST_THROUGH_BEHIND;
     }
     return 0;
 }
@@ -305,8 +333,7 @@ static void move_and_rot3(sfObj *obj)
     EnemyClAddMove(obj, vec);
 }
 
-/* ---------------------------------------------------------------- in a wall. Sub steps 1: waiting, 2: to a thick wall,
-   3: to a thin one, 5: to a place in the room, 4, 6: becoming visible there */
+/* ---------------------------------------------------------------- in a wall. The sub steps: IW_... */
 // PC 0x00485f20
 int EnemyGhostCommonInWall(sfObj *obj, EnemyGhostInWallParameter *pip)
 {
@@ -314,19 +341,19 @@ int EnemyGhostCommonInWall(sfObj *obj, EnemyGhostInWallParameter *pip)
 
     iw_param = pip;
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         in_wall_init(obj);
         /* fall through */
-    case 1:
+    case IW_PREMOVE:
         in_wall_premove(obj);
         break;
-    case 2:
-    case 3:
-    case 5:
+    case IW_TO_WALL:
+    case IW_TO_THIN_WALL:
+    case IW_TO_ROOM:
         r = in_wall_to_target(obj);
         break;
-    case 4:
-    case 6:
+    case IW_APPEAR_AT_THIN:
+    case IW_APPEAR_IN_ROOM:
         r = in_wall_appear(obj);
         break;
     }
@@ -341,8 +368,8 @@ static void in_wall_init(sfObj *obj)
     EnemyClSetType(obj, EN_CL_TYPE_THROUGH_ALL);
     EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_FIX);
     EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NORMAL);
-    EnemyGhostCommonResetMoveMode(obj, 0);
-    EnemyObjSetSubStep(obj, 1);
+    EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
+    EnemyObjSetSubStep(obj, IW_PREMOVE);
 }
 
 /* follows the player slowly, until it finds a place to come out */
@@ -365,26 +392,27 @@ static void in_wall_premove(sfObj *obj)
     EnemyClAddMove(obj, vec);
     if (sgMathRandF() < iw_param->awake_rate || d < iw_param->target_range) {
         switch (choice_target(obj)) {
-        case 1:
+        case GHOST_WALL_THICK:
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
-            EnemyObjSetSubStep(obj, 2);
+            EnemyObjSetSubStep(obj, IW_TO_WALL);
             break;
-        case 2:
+        case GHOST_WALL_THIN:
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, IW_TO_THIN_WALL);
             break;
-        case 3:
+        case TARGET_IN_ROOM:
             EnemyObjSetCondition(obj, ENEMY_CONDITION_HIDDEN);
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, IW_TO_ROOM);
             break;
-        case 0:
+        case GHOST_WALL_NONE:
             EnemyObjSetCondition(obj, ENEMY_CONDITION_FULLHIDDEN);
             break;
         }
     }
 }
 
-/* where to come out: before the player, where he looks. Gives 0: nowhere, 1: a wall, 2: a thin one, 3: in the room */
+/* Where to come out: before the player, where he looks. Returns GHOST_WALL_NONE if there is no place, GHOST_WALL_THICK or GHOST_WALL_THIN for a place
+   in a wall, TARGET_IN_ROOM for one in the room. */
 // PC 0x00484a00
 static int choice_target(sfObj *obj)
 {
@@ -405,15 +433,15 @@ static int choice_target(sfObj *obj)
     EnemyGhostCommonGetEnterPos(obj, epos);
     r = EnemyGhostCommonSearchAppearPoint(tpos, vec, iw_param->warp_rate, epos);
     switch (r) {
-    case 1:
+    case GHOST_POINT_IN_WALL:
         r = EnemyGhostCommonSetEnterPoint(obj, tpos);
         switch (r) {
-        case 2:
+        case GHOST_WALL_THIN:
             sgVector3Sub(vec, ppos, tpos);
             /* BUG (original): nom is not set yet; and with the normal in it, `< 0` would be right (as in EnemyGhostCommonSearchEnterPoint) */
             if (sgVector3Dot(vec, nom) > 0.0f) EnemyGhostCommonReverseWallNormal(obj);
             /* fall through */
-        case 1:
+        case GHOST_WALL_THICK:
             EnemyGhostCommonGetWallNormal(obj, nom);
             sgVector3Scale(vec, nom, iw_param->stain_appear_range);
             sgVector3Sub(target, tpos, vec);
@@ -423,10 +451,10 @@ static int choice_target(sfObj *obj)
             break;
         }
         break;
-    case 2:
+    case GHOST_POINT_IN_ROOM:
         sgVectorCopy(target, tpos);
         EnemyGhostCommonWarpPointLock(obj, tpos);
-        r = 3;
+        r = TARGET_IN_ROOM;
         break;
     }
     return r;
@@ -471,7 +499,7 @@ static int in_wall_to_target(sfObj *obj)
     ppos = EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER);
     target = EnemyGhostCommonTargetPos(obj);
     dt = EnemySecondPerFrame();
-    if (check_trap(obj)) return 1;
+    if (check_trap(obj)) return GHOST_IN_WALL_READY;
     sgVector3Sub(vec, target, pos);
     d = sgVector3Length(vec);
     d2 = iw_param->move_speed * dt;
@@ -481,21 +509,21 @@ static int in_wall_to_target(sfObj *obj)
     d = iw_param->appear_range;
     if (d2 < d * d) {
         switch (EnemyObjSubStep(obj)) {
-        case 2:
-            return 1;
-        case 3:
+        case IW_TO_WALL:
+            return GHOST_IN_WALL_READY;
+        case IW_TO_THIN_WALL:
             sgVector3Sub(vec, target, pos);
             EnemyClAddMove(obj, vec);
-            EnemyObjSetSubStep(obj, 4);
+            EnemyObjSetSubStep(obj, IW_APPEAR_AT_THIN);
             break;
-        case 5:
+        case IW_TO_ROOM:
             sgVector3Sub(vec, ppos, pos);
             vec[1] = 0.0f;
             EnemyCalcRotFrontVector(rot, vec);
             EnemyObjSetCharaRot(obj, rot);
             sgVector3Sub(vec, target, pos);
             EnemyClAddMove(obj, vec);
-            EnemyObjSetSubStep(obj, 6);
+            EnemyObjSetSubStep(obj, IW_APPEAR_IN_ROOM);
             break;
         }
     }
@@ -514,18 +542,17 @@ static int in_wall_appear(sfObj *obj)
     EnemyGhostCommonSetTransparency(obj, t);
     if (t <= 0.0f) {
         switch (EnemyObjSubStep(obj)) {
-        case 4:                             /* BUG (original): the point stays locked, so through_wall_init does not find it and takes another */
-            return 2;
-        case 6:
+        case IW_APPEAR_AT_THIN:             /* BUG (original): the point stays locked, so through_wall_init does not find it and takes another */
+            return GHOST_IN_WALL_THIN;
+        case IW_APPEAR_IN_ROOM:
             EnemyGhostCommonEnterPointUnlock(obj);
-            return 3;
+            return GHOST_IN_WALL_ROOM;
         }
     }
     return 0;
 }
 
-/* ---------------------------------------------------------------- out of a wall. Sub steps 1, 2: still inside, 3, 4 or 5: coming out, 6: floats
-   before it */
+/* ---------------------------------------------------------------- out of a wall. The sub steps: AW_... */
 // PC 0x00485f90
 int EnemyGhostCommonAppearFromWall(sfObj *obj, EnemyGhostAppearFromWallParameter *paw)
 {
@@ -533,29 +560,29 @@ int EnemyGhostCommonAppearFromWall(sfObj *obj, EnemyGhostAppearFromWallParameter
 
     aw_param = paw;
     switch (EnemyObjSubStep(obj)) {
-    case 0:
+    case ENEMY_SUB_STEP_BEGIN:
         appear_init(obj);
         /* fall through */
-    case 1:
+    case AW_READY:
         appear_ready(obj);
         break;
-    case 2:
+    case AW_READY2:
         appear_ready2(obj);
-        r = 1;
+        r = GHOST_APPEAR_COMING;
         break;
-    case 3:
+    case AW_APPEAR:
         appear_appear(obj);
-        r = 1;
+        r = GHOST_APPEAR_COMING;
         break;
-    case 4:
+    case AW_APPEAR_FLOAT:
         appear_float(obj);
-        r = 2;
+        r = GHOST_APPEAR_OUT;
         break;
-    case 5:
+    case AW_APPEAR2:
         appear_appear2(obj);
-        r = 1;
+        r = GHOST_APPEAR_COMING;
         break;
-    case 6:
+    case AW_AFTER:
         r = appear_after(obj);
         break;
     }
@@ -574,11 +601,11 @@ static void appear_init(sfObj *obj)
     EnemyGhostCommonGetWallNormal(obj, nom);
     EnemyGhostCommonSetFloatMode(obj, ENEMY_GHOST_FLOAT_NOMOVE);
     EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_FIX);
-    EnemyGhostCommonResetMoveMode(obj, 0);
+    EnemyGhostCommonResetMoveMode(obj, GHOST_MOVE_ANY);
     sgVector3Scale(nom, nom, aw_param->stain_appear_range);
     sgVector3Sub(tpos, tpos, nom);
     sgVectorCopy(EnemyGhostCommonTargetPos(obj), tpos);
-    EnemyObjSetSubStep(obj, 1);
+    EnemyObjSetSubStep(obj, AW_READY);
 }
 
 // PC 0x00485ab0
@@ -602,10 +629,10 @@ static void appear_ready(sfObj *obj)
     }
     if (EnemyMeasureTargetDistXZSq(target, pos) < 20.0f * 20.0f) {
         sgVectorCopy(target, epos);
-        EnemyGhostCommonStainAppear(obj, 1);
+        EnemyGhostCommonStainAppear(obj, EN_STAIN_TYPE_SPOTS);
         EnemyCalcRotFrontVector(rot, nom);
         EnemyObjSetCharaRot(obj, rot);
-        EnemyObjSetSubStep(obj, 2);
+        EnemyObjSetSubStep(obj, AW_READY2);
     }
     appear_move(obj);
 }
@@ -624,15 +651,15 @@ static void appear_ready2(sfObj *obj)
         EnemyObjSetCondition(obj, ENEMY_CONDITION_NORMAL);
         EnemyGhostCommonSetTransparency(obj, 0.0f);
         EnemyGhostCommonGetEnterPos(obj, tpos);
-        if (aw_param->anime_type == 0) {
+        if (aw_param->anime_type == GHOST_ANIME_COMES_OUT) {
             EnemyGhostCommonGetWallNormal(obj, nom);
             sgVector3Scale(nom, nom, aw_param->move_range);
             sgVector3Add(tpos, tpos, nom);
             EnemyObjSetCharaCenterPos(obj, tpos);
             EnemyClResetPos(obj);
-            EnemyObjSetSubStep(obj, 3);
+            EnemyObjSetSubStep(obj, AW_APPEAR);
         } else {
-            EnemyObjSetSubStep(obj, 5);
+            EnemyObjSetSubStep(obj, AW_APPEAR2);
         }
         if (EnemyNowStage() == GAME_STAGE_FOREST && EnemyObjKind(obj) != ENEMY_KIND_MULTI) EnemyAnimeSetInterWithTime(obj, aw_param->appear_anime, 1.0f);
         else EnemyAnimeSetForce(obj, aw_param->appear_anime);
@@ -654,7 +681,7 @@ static void appear_appear(sfObj *obj)
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_ONLY_FLOOR);
         EnemyGhostCommonResetHeight(obj, aw_param->normal_height);
         EnemyGhostCommonSoundStop(obj);
-        EnemyObjSetSubStep(obj, 4);
+        EnemyObjSetSubStep(obj, AW_APPEAR_FLOAT);
     }
     appear_float(obj);
 }
@@ -666,7 +693,7 @@ static void appear_float(sfObj *obj)
         EnemyAnimeSetForce(obj, aw_param->neutral_anime + sgMathRandI() % aw_param->neutral_anime_valiation);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyClResetPos(obj);
-        EnemyObjSetSubStep(obj, 6);
+        EnemyObjSetSubStep(obj, AW_AFTER);
     }
 }
 
@@ -685,7 +712,7 @@ static void appear_appear2(sfObj *obj)
         EnemyAnimeSetForce(obj, aw_param->neutral_anime + sgMathRandI() % aw_param->neutral_anime_valiation);
         EnemyClSetType(obj, EN_CL_TYPE_NORMAL_H);
         EnemyClResetPos(obj);
-        EnemyObjSetSubStep(obj, 6);
+        EnemyObjSetSubStep(obj, AW_AFTER);
     }
     EnemyGhostCommonGetWallNormal(obj, vec);
     sgVector3Scale(vec, vec, aw_param->move_range * dt);
@@ -700,9 +727,9 @@ static int appear_after(sfObj *obj)
         EnemyGhostCommonFeetSetMode(obj, ENEMY_FEET_MODE_NORMAL);
         EnemyGhostCommonStainDisappear(obj);
         EnemyGhostCommonEnterPointUnlock(obj);
-        return 3;
+        return GHOST_APPEAR_FINISHED;
     }
-    return 2;
+    return GHOST_APPEAR_OUT;
 }
 
 // PC 0x004851b0
@@ -720,7 +747,7 @@ static void appear_move(sfObj *obj)
 }
 
 // PC 0x00485230
-int EnemyGhostCommonCheckAppearFinish(sfObj *obj) { return EnemyObjSubStep(obj) >= 6; }
+int EnemyGhostCommonCheckAppearFinish(sfObj *obj) { return EnemyObjSubStep(obj) >= AW_AFTER; }
 
 /* ---------------------------------------------------------------- ghosts in another scene */
 static void EnemyGhostCommonAnotherHandle(sfObj *obj);

@@ -287,17 +287,28 @@ typedef struct sfSqtAnime {
 } sfSqtAnime;                                   /* 0xe4 bytes */
 typedef char sfSqtAnime_size_check[sizeof(sfSqtAnime) == 0xe4 ? 1 : -1];
 
+/* sfSqtCamera.params, params_s; the focus: sf_filter.h */
+#define SQT_CAMERA_VIEW_ANGLE      0
+#define SQT_CAMERA_FOCUS_DEPTH     1            /* its distance */
+#define SQT_CAMERA_FOCUS_RANGE     2
+#define SQT_CAMERA_FOCUS_INTENSITY 3
+#define SQT_CAMERA_S_FOCUS_TYPE    0            /* GRADATE_... */
+#define SQT_CAMERA_S_FOCUS_LEVEL   1
 typedef struct sfSqtCamera {
     sgBone bone;                                /* 00 where it stands */
-    float params[4];                            /* 70 0: the view angle; the focus (sf_filter.h): 1 its distance, 2 its range, 3 its intensity */
-    short params_s[2];                          /* 80 the focus: 0 its type (GRADATE_...), 1 its level */
+    float params[4];                            /* 70 SQT_CAMERA_... */
+    short params_s[2];                          /* 80 SQT_CAMERA_S_... */
 } sfSqtCamera;                                  /* 0x90 bytes, rounded up */
+/* sfSqtLight.params; the other three are not used */
+#define SQT_LIGHT_REACH          0              /* 1 is 40 m */
+#define SQT_LIGHT_SPREAD         3              /* these two: the angles of a spot light */
+#define SQT_LIGHT_SPREAD_FALLOFF 4
 typedef struct sfSqtLight {
     sgBone bone;                                /* 00 */
     sgLight sg_light;                           /* 70 */
     float color[4];                             /* c0 */
     int kind;                                   /* d0 sgLightType */
-    float params[6];                            /* d4 0: how far it reaches, in 40 m; 3, 4: the two angles of a spot light; the others are not used */
+    float params[6];                            /* d4 SQT_LIGHT_... */
     int id;                                     /* ec */
     int light_id;                               /* f0 from sfLightAdd, or sfLightAddForShadow for a shadow light; -1: not added yet */
     int is_shadow_light;                        /* f4 */

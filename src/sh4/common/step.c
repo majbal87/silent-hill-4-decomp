@@ -12,6 +12,32 @@
 
 #define OPTION_TEX2 0xf000f1e9
 
+/* The steps of each step, one level deeper. The last ones hand over to the next step of the program. STEP_GAME's: gamemain.h */
+#define STEP_INIT_START 0
+#define STEP_INIT_END   1
+#define STEP_KONAMI_LOGO_INIT  0
+#define STEP_KONAMI_LOGO_SHOW  1
+#define STEP_KONAMI_LOGO_CHECK 2                /* the PC checks nothing */
+#define STEP_KONAMI_LOGO_END   3
+#define STEP_MOVIE_DEMO_INIT 0
+#define STEP_MOVIE_DEMO_PLAY 1
+#define STEP_MOVIE_DEMO_END  2
+#define STEP_TITLE_INIT      0
+#define STEP_TITLE_LOAD_WAIT 1                  /* until the title's sounds are loaded */
+#define STEP_TITLE_SHOW      2
+#define STEP_TITLE_END       3
+#define STEP_MEM_LOAD_CHECK 0                   /* McCheckStart, once in a run of the program */
+#define STEP_MEM_LOAD_INIT  1
+#define STEP_MEM_LOAD_SHOW  2
+#define STEP_MEM_LOAD_END   3                   /* on to the game. Never reached on the PC: there McLoadMain sets the steps of the game itself */
+#define STEP_MEM_LOAD_BACK  4                   /* the player has left the screen: back to the title */
+#define STEP_OPTION_CHECK     0                 /* as STEP_MEM_LOAD_CHECK */
+#define STEP_OPTION_INIT      1
+#define STEP_OPTION_LOAD      2
+#define STEP_OPTION_LOAD_WAIT 3
+#define STEP_OPTION_SHOW      4
+#define STEP_OPTION_END       5
+
 static void StepInit(void), StepKonamiLogo(void), StepMovieDemo(void), StepTitle(void), StepMemLoad(void), StepOption(void), StepGame(void);
 void StepQuit(void);
 
@@ -37,12 +63,12 @@ static void StepInit(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_INIT_START:
         step_counter = 0;
         stack_memery_addr = 0;
         sfStepUp();
         break;
-    case 1:
+    case STEP_INIT_END:
         sfStepPop();
         if (!gamew.logo_displayed) {
             sfStepSet(STEP_KONAMI_LOGO);
@@ -61,17 +87,17 @@ void StepKonamiLogo(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_KONAMI_LOGO_INIT:
         StepMemoeryMark();
         sfStepUp();
     /* fall through */
-    case 1:
+    case STEP_KONAMI_LOGO_SHOW:
         KonamiLogoDrawMain();
         break;
-    case 2:
+    case STEP_KONAMI_LOGO_CHECK:
         sfStepUp();
         break;
-    case 3:
+    case STEP_KONAMI_LOGO_END:
         StepMemoeryFree();
         sfStepPop();
         if (sfNMcGetOptionFlag()) {
@@ -90,14 +116,14 @@ void StepMovieDemo(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_MOVIE_DEMO_INIT:
         StepMemoeryMark();
         sfStepUp();
     /* fall through */
-    case 1:
+    case STEP_MOVIE_DEMO_PLAY:
         MovieDemoDrawMain();
         break;
-    case 2:
+    case STEP_MOVIE_DEMO_END:
         StepMemoeryFree();
         sfStepPop();
         sfStepSet(STEP_TITLE);
@@ -116,24 +142,24 @@ void StepTitle(void)
     waitScreenForbid();
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_TITLE_INIT:
         StepMemoeryMark();
         SoftResetDisable();
         sfSoundDataLoadSet(0);
         y = miscOptionGetPtr()->screen_pos[1];
         sfSysEnvSetScreenAdjust(miscOptionGetPtr()->screen_pos[0], y);
-        placeMarkSet(1);
+        placeMarkSet(PLACE_MARK_TITLE);
         sfStepUp();
     /* fall through */
-    case 1:
+    case STEP_TITLE_LOAD_WAIT:
         if (!sfSoundDataLoadSetEndCheck()) break;
         sfStepUp();
     /* fall through */
-    case 2:
+    case STEP_TITLE_SHOW:
         from_title_step = TitleDrawMain();
         if (from_title_step) sfStepUp();
         break;
-    case 3:
+    case STEP_TITLE_END:
         StepMemoeryFree();
         sfSysEnvSetBlurRatio(0.0f);
         sfStepPop();
@@ -148,25 +174,25 @@ void StepMemLoad(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_MEM_LOAD_CHECK:
         waitScreenAllow();
         if (McCheckIsNeeded()) McCheckStart();
         else sfStepUp();
         break;
-    case 1:
+    case STEP_MEM_LOAD_INIT:
         StepMemoeryMark();
         SoftResetDisable();
         sfStepUp();
     /* fall through */
-    case 2:
+    case STEP_MEM_LOAD_SHOW:
         McLoadMain();
         break;
-    case 3:
+    case STEP_MEM_LOAD_END:
         StepMemoeryFree();
         sfStepPop();
         sfStepSet(STEP_GAME);
         return;
-    case 4:
+    case STEP_MEM_LOAD_BACK:
         if (step_restore) {
             step_restore = 0;
             sfStepRestore();
@@ -187,29 +213,29 @@ void StepOption(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_OPTION_CHECK:
         waitScreenAllow();
         if (McCheckIsNeeded()) McCheckStart();
         else sfStepUp();
         break;
-    case 1:
+    case STEP_OPTION_INIT:
         StepMemoeryMark();
         miscOptionStepInit();
         sfStepUp();
     /* fall through */
-    case 2:
+    case STEP_OPTION_LOAD:
         sfFileLoad(OPTION_TEX);
         sfFileLoad(OPTION_TEX2);
         sfStepUp();
         break;
-    case 3:
+    case STEP_OPTION_LOAD_WAIT:
         if (sfFileWait(1) == 1) sfStepUp();
         break;
-    case 4:
-        if (miscOptionMain(0)) sfStepUp();
+    case STEP_OPTION_SHOW:
+        if (miscOptionMain(OPTION_FROM_TITLE)) sfStepUp();
         GamePadVibeDrive();
         break;
-    case 5:
+    case STEP_OPTION_END:
         StepMemoeryFree();
         sfStepPop();
         sfStepSet(STEP_TITLE);
@@ -224,19 +250,19 @@ void StepGame(void)
 {
     sfStepPush();
     switch (sfStepGet()) {
-    case 0:
+    case STEP_GAME_CHECK:
         waitScreenAllow();
         if (McCheckIsNeeded()) McCheckStart();
         else sfStepUp();
         break;
-    case 1:
+    case STEP_GAME_INIT:
         StepMemoeryMark();
         sfStepUp();
     /* fall through */
-    case 2:
+    case STEP_GAME_PLAY:
         GameMain();
         break;
-    case 3:
+    case STEP_GAME_END:
         StepMemoeryFree();
         sfStepPop();
         sfStepSet(STEP_TITLE);

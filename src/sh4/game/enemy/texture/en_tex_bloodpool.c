@@ -5,11 +5,11 @@
 // PC 0x004c1ec0
 void *EnemyTexBloodPoolTexData(void)
 {
-    return EnemyTexDataAddress(0xf002f020, 0);
+    return EnemyTexDataAddress(BLOOD_POOL_TEX_FILE, 0);
 }
 
 // PC 0x004c1ed0
 void *EnemyTexBloodPoolClutData(void)
 {
-    return EnemyTexClutDataAddress(0xf002f020, 0);
+    return EnemyTexClutDataAddress(BLOOD_POOL_TEX_FILE, 0);
 }

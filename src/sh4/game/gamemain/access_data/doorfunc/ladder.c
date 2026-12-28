@@ -25,6 +25,17 @@ typedef struct {
 #define LADDER_STEP_MOVE_DOWN 3
 #define LADDER_STEP_END       100
 
+/* the steps of ladder_move (sfObj.step_s) */
+#define LADDER_MOVE_DARKEN    0
+#define LADDER_MOVE_DARK      1                 /* until it is dark; then Henry is put there */
+#define LADDER_MOVE_BRIGHTEN  2
+#define LADDER_MOVE_BRIGHT    3
+
+/* the answers at a ladder that leads both ways (MsgCommon_LadderUpDown) */
+#define LADDER_ANSWER_UP      0
+#define LADDER_ANSWER_NEITHER 1
+#define LADDER_ANSWER_DOWN    2
+
 static int LadderConstruct(sfObj *obj);
 static int LadderUpExec(sfObj *obj);
 static int LadderDownExec(sfObj *obj);
@@ -45,25 +56,25 @@ static _EventDriver ladder_updown = { 0, 0, LadderConstruct, ev_cmn_exec_mcd, 0,
 
 /* scene, door, then where the ladder leads: scene and door above, scene and door below. One table for each stage */
 static const LadderData ladder_sb[5] = {                       /* subway */
-    { 10, 31, NO_WAY, NO_WAY, 12, 31 },
-    { 11, 33, NO_WAY, NO_WAY, 12, 33 },
-    { 12, 31, 10, 31, NO_WAY, NO_WAY },
-    { 12, 33, 11, 33, NO_WAY, NO_WAY },
+    { SCENE_SB10_LADDER, 31, NO_WAY, NO_WAY, SCENE_SB12_UNDER_LADDERS, 31 },
+    { SCENE_SB11_LADDER, 33, NO_WAY, NO_WAY, SCENE_SB12_UNDER_LADDERS, 33 },
+    { SCENE_SB12_UNDER_LADDERS, 31, SCENE_SB10_LADDER, 31, NO_WAY, NO_WAY },
+    { SCENE_SB12_UNDER_LADDERS, 33, SCENE_SB11_LADDER, 33, NO_WAY, NO_WAY },
     { 0, 0, NO_WAY, NO_WAY, NO_WAY, NO_WAY },
 };
 static const LadderData ladder_fr[1] = { { 0, 0, NO_WAY, NO_WAY, NO_WAY, NO_WAY } };
 static const LadderData ladder_mz[5] = {                       /* water prison */
-    { 35, 23, 3, 23, NO_WAY, NO_WAY },
-    { 3, 23, 13, 41, 35, 23 },
-    { 13, 41, 23, 24, 3, 23 },
-    { 23, 24, NO_WAY, NO_WAY, 13, 41 },
+    { SCENE_MZ35_CELLAR_MIDDLE, 23, SCENE_MZ03_MIDDLE_1F, 23, NO_WAY, NO_WAY },
+    { SCENE_MZ03_MIDDLE_1F, 23, SCENE_MZ13_MIDDLE_2F, 41, SCENE_MZ35_CELLAR_MIDDLE, 23 },
+    { SCENE_MZ13_MIDDLE_2F, 41, SCENE_MZ23_MIDDLE_3F, 24, SCENE_MZ03_MIDDLE_1F, 23 },
+    { SCENE_MZ23_MIDDLE_3F, 24, NO_WAY, NO_WAY, SCENE_MZ13_MIDDLE_2F, 41 },
     { 0, 0, NO_WAY, NO_WAY, NO_WAY, NO_WAY },
 };
 static const LadderData ladder_bd[7] = {                       /* building */
-    { 11, 22, 12, 22, NO_WAY, NO_WAY },
-    { 11, 26, 12, 26, NO_WAY, NO_WAY },
-    { 12, 22, NO_WAY, NO_WAY, 11, 22 },
-    { 12, 26, NO_WAY, NO_WAY, 11, 26 },
+    { 11, 22, SCENE_BD12_LIFTS, 22, NO_WAY, NO_WAY },
+    { 11, 26, SCENE_BD12_LIFTS, 26, NO_WAY, NO_WAY },
+    { SCENE_BD12_LIFTS, 22, NO_WAY, NO_WAY, 11, 22 },
+    { SCENE_BD12_LIFTS, 26, NO_WAY, NO_WAY, 11, 26 },
     { 11, 27, 4, 27, NO_WAY, NO_WAY },
     { 4, 27, NO_WAY, NO_WAY, 11, 27 },
     { 0, 0, NO_WAY, NO_WAY, NO_WAY, NO_WAY },
@@ -108,17 +119,17 @@ static int LadderConstruct(sfObj *obj)
     return 1;
 }
 
-/* the answer at a ladder that leads both ways: 0 up, 2 down, 1 neither. Eileen does not follow him on a ladder */
+/* The answer at a ladder that leads both ways. Eileen does not follow him on a ladder. */
 // PC 0x004fd0f0
 static int LadderUpDownDestruct(sfObj *obj)
 {
     LadderData *wk = (LadderData *)obj->work_pt0;
     int result = MessageCtrlDtSelectedAtLast();
 
-    if (result == 0) {
+    if (result == LADDER_ANSWER_UP) {
         GameSetNextSceneDoor(wk->upstairs_scene, wk->upstairs_door_no);
         EileenSetAlone();
-    } else if (result == 2) {
+    } else if (result == LADDER_ANSWER_DOWN) {
         GameSetNextSceneDoor(wk->downstairs_scene, wk->downstairs_door_no);
         EileenSetAlone();
     }
@@ -164,13 +175,13 @@ static int is_eileen_near(void) { return EileenIsWithHenry(); }
    of the game, and only if she is within 4 m of him. */
 static int IsEv046AtSb10Door31(int scene_no)
 {
-    return StageInfoIsLatterHalf() && scene_no == 10 && !EVENT_FLAG_CHECK(EVENT_SB10_LADDER_DEMO_OVER)
+    return StageInfoIsLatterHalf() && scene_no == SCENE_SB10_LADDER && !EVENT_FLAG_CHECK(EVENT_SB10_LADDER_DEMO_OVER)
         && !EVENT_FLAG_CHECK(EVENT_SB11_LADDER_DEMO_OVER) && is_eileen_near();
 }
 
 static int IsEv046AtSb11Door33(int scene_no)
 {
-    return StageInfoIsLatterHalf() && scene_no == 11 && !EVENT_FLAG_CHECK(EVENT_SB10_LADDER_DEMO_OVER)
+    return StageInfoIsLatterHalf() && scene_no == SCENE_SB11_LADDER && !EVENT_FLAG_CHECK(EVENT_SB10_LADDER_DEMO_OVER)
         && !EVENT_FLAG_CHECK(EVENT_SB11_LADDER_DEMO_OVER) && is_eileen_near();
 }
 
@@ -181,7 +192,7 @@ static int sb10door31_down_end(sfObj *obj)
     int rtv = 0;
     LadderData *lwk;
 
-    if (MessageCtrlDtSelectedAtLast() == 0) {
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
         lwk = (LadderData *)obj->work_pt0;
         if (IsEv046AtSb10Door31(lwk->scene_no)) {
             EventDriverWakeUpEvent(&ev_subway0_sb10_046, 0);
@@ -201,7 +212,7 @@ static int sb11door33_down_end(sfObj *obj)
     int rtv = 0;
     LadderData *lwk;
 
-    if (MessageCtrlDtSelectedAtLast() == 0) {
+    if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
         lwk = (LadderData *)obj->work_pt0;
         if (IsEv046AtSb11Door33(lwk->scene_no)) {
             EventDriverWakeUpEvent(&ev_subway0_sb11_046, 0);
@@ -320,21 +331,21 @@ static int ladder_move(sfObj *obj, const float *dst, float rot)
     _PLAYER_WORK *pwk = PlayerGetCurrentWork();
 
     switch (obj->step_s) {
-    case 0:
-        sfFilterAutoFadeSetTarget(0x80, 4);
+    case LADDER_MOVE_DARKEN:
+        sfFilterAutoFadeSetTarget(FADE_MAX, 4);
         obj->step_s++;
         /* fall through */
-    case 1:
+    case LADDER_MOVE_DARK:
         if (sfFilterAutoFadeCheckEnd()) {
             sgVectorCopy(pwk->pos, dst);
             obj->step_s++;
         }
         break;
-    case 2:
+    case LADDER_MOVE_BRIGHTEN:
         sfFilterAutoFadeSetTarget(0, 4);
         obj->step_s++;
         /* fall through */
-    case 3:
+    case LADDER_MOVE_BRIGHT:
         if (sfFilterAutoFadeCheckEnd()) rtv = 1;
         break;
     }
@@ -351,7 +362,7 @@ static int ev_mz_ladder_exec(sfObj *obj, const float *dst, float rot)
         if (ev_cmn_exec_mcd(obj)) obj->step++;
         break;
     case LADDER_STEP_ANSWER:
-        if (MessageCtrlDtSelectedAtLast() == 0) {
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
             ladder_ui_init();
             obj->step++;
         } else {
@@ -395,13 +406,13 @@ static int ev_mz31_ladder_updown_exec(sfObj *obj)
         break;
     case LADDER_STEP_ANSWER:
         last = MessageCtrlDtSelectedAtLast();
-        if (last == 1) {                        /* neither */
+        if (last == LADDER_ANSWER_NEITHER) {
             obj->step = LADDER_STEP_END;
             break;
         }
         ladder_ui_init();
-        if (last == 0) obj->step = LADDER_STEP_MOVE;
-        else if (last == 2) obj->step = LADDER_STEP_MOVE_DOWN;
+        if (last == LADDER_ANSWER_UP) obj->step = LADDER_STEP_MOVE;
+        else if (last == LADDER_ANSWER_DOWN) obj->step = LADDER_STEP_MOVE_DOWN;
         break;
     case LADDER_STEP_MOVE:
         if (ladder_move(obj, mz31_updown_dst[0], 0.0f)) obj->step = LADDER_STEP_END;
@@ -445,7 +456,7 @@ static int LadderUpExec(sfObj *obj)
 
     if (ev_cmn_exec_mcd(obj)) {
         wk = (LadderData *)obj->work_pt0;
-        if (MessageCtrlDtSelectedAtLast() == 0) {
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
             GameSetNextSceneDoor(wk->upstairs_scene, wk->upstairs_door_no);
             EileenSetAlone();
         }
@@ -461,7 +472,7 @@ static int LadderDownExec(sfObj *obj)
 
     if (ev_cmn_exec_mcd(obj)) {
         wk = (LadderData *)obj->work_pt0;
-        if (MessageCtrlDtSelectedAtLast() == 0) {
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) {
             GameSetNextSceneDoor(wk->downstairs_scene, wk->downstairs_door_no);
             EileenSetAlone();
         }

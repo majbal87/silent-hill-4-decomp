@@ -1,8 +1,8 @@
 /* sh4/game/enemy/stages/en_stage_water.c: the water prison in answer to the questions of en_stage.c. What each question means stands there;
    `scene` is the number in a scene's name, 31 for mz31.
 
-   Each of the prison's three floors is a round of eight cells with two rooms inside it: a large one onto which the cells open (scenes 1, 11, 21), and
-   in the middle of that the one with the peepholes (3, 13, 23).
+   Each of the prison's three floors is a round of eight cells. Their doors lead to the round corridor outside (SCENE_MZ01_CORRIDOR_1F and the like),
+   and in the middle is the room with the peepholes (SCENE_MZ03_MIDDLE_1F).
 
    The only ghost of the prison is the FAT, in the second half, and it stays in the scenes of floor 2. So some answers here are never used: the
    floors of the first half, the times to wait for a ghost, the round rooms, and how high something can float in scene 33. */
@@ -23,15 +23,15 @@ int EnemyStageWaterGetFloorNumber(int scene)
     if (!StageInfoIsLatterHalf()) return water_floor_number[scene];
     r = GHOST_FLOOR_NONE;
     switch (scene) {
-    case 31:
-    case 33:
+    case SCENE_MZ31_TOWER:
+    case SCENE_MZ33_TOWER_TOP:
         r = 1;
         break;
-    case 32:
-    case 36:
-    case 37:
-    case 38:
-    case 40:
+    case SCENE_MZ32_WATER_WHEEL:
+    case SCENE_MZ36_CELLAR:
+    case SCENE_MZ37_CELLAR:
+    case SCENE_MZ38_CELLAR_LOCK:
+    case SCENE_MZ40_FAT:
         r = 2;
         break;
     }
@@ -44,8 +44,8 @@ float EnemyStageWaterGetBottomHeightInScene(int scene)
     float r = 0.0f;
 
     switch (scene) {
-    case 31:
-    case 40:
+    case SCENE_MZ31_TOWER:
+    case SCENE_MZ40_FAT:
         r = 1240.0f;
         break;
     }
@@ -58,13 +58,13 @@ float EnemyStageWaterGetAbyssHeightInScene(int scene)
     float r = 0.0f;
 
     switch (scene) {
-    case 31:
+    case SCENE_MZ31_TOWER:
         r = 2000.0f;
         break;
-    case 32:
+    case SCENE_MZ32_WATER_WHEEL:
         r = 1760.0f;
         break;
-    case 40:
+    case SCENE_MZ40_FAT:
         r = 1240.0f;
         break;
     }
@@ -79,7 +79,7 @@ int EnemyStageWaterMayBalloon(float *pos, float *height, int scene)
     int r = -1;                                         /* not known: EnemyMayBalloon finds it out */
 
     switch (scene) {
-    case 33:
+    case SCENE_MZ33_TOWER_TOP:
         *height = -800.0f;
         r = 1;
         break;
@@ -93,9 +93,9 @@ int EnemyStageWaterMayShowShadowInScene(int scene, EnemyKind kind)
     int r = 1;
 
     switch (scene) {
-    case 1:
-    case 11:
-    case 21:
+    case SCENE_MZ01_CORRIDOR_1F:
+    case SCENE_MZ11_CORRIDOR_2F:
+    case SCENE_MZ21_CORRIDOR_3F:
     case 34:
         if (kind == ENEMY_KIND_HIL) r = 0;
         break;
@@ -111,10 +111,10 @@ float EnemyStageWaterGetGhostWaitTime(int scene)
     float r = 0.0f;
 
     switch (scene) {
-    case 3:
-    case 13:
-    case 23:
-        if (EnemyActionLevelNow() < 2) r = -1.0f;       /* on the easy level (1): never */
+    case SCENE_MZ03_MIDDLE_1F:
+    case SCENE_MZ13_MIDDLE_2F:
+    case SCENE_MZ23_MIDDLE_3F:
+        if (EnemyActionLevelNow() < ACTION_LEVEL_NORMAL) r = -1.0f;     /* on the easy level: never */
         break;
     }
     return r;
@@ -147,14 +147,14 @@ int EnemyStageWaterGetCylinderCenterPos(float *pos, int scene)
 
     sgVectorClear(pos);
     switch (scene) {
-    case 21:
+    case SCENE_MZ21_CORRIDOR_3F:
         r = 1;
         break;
-    case 31:
+    case SCENE_MZ31_TOWER:
         pos[2] = -2320.0f;
         r = 1;
         break;
-    case 33:
+    case SCENE_MZ33_TOWER_TOP:
         pos[2] = -1440.0f;
         r = 1;
         break;
@@ -178,7 +178,7 @@ int EnemyStageWaterCheckUseTexInScene(int texid, int scene)
     case EN_TEX_ID_EARTHWORM2:
     case EN_TEX_ID_EARTHWORM3:
     case EN_TEX_ID_EARTHWORM4:
-        if (scene == 32) r = 1;
+        if (scene == SCENE_MZ32_WATER_WHEEL) r = 1;
         break;
     }
     return r;

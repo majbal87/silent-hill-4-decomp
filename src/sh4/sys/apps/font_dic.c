@@ -132,12 +132,12 @@ unsigned short dicTransCode(unsigned short code)
     unsigned char cl = code;
 
     switch (ch) {
-    case 0x00: return dicCodeAsc(cl);
-    case 0x81: return dicCode81(cl);
-    case 0x82: return dicCode82(cl);
-    case 0x83: return dicCode83(cl);
-    case 0x84: return dicCode84(cl);
-    case 0x87: return dicCode87(cl);
+    case 0x00: return dicCodeAsc(cl);        /* an ASCII character */
+    case 0x81: return dicCode81(cl);         /* punctuation and signs */
+    case 0x82: return dicCode82(cl);         /* wide digits and Latin letters, hiragana */
+    case 0x83: return dicCode83(cl);         /* katakana, Greek letters */
+    case 0x84: return dicCode84(cl);         /* Cyrillic letters, lines for tables */
+    case 0x87: return dicCode87(cl);         /* NEC's special characters: circled numbers and others */
     }
     if (cl < 0x40 || cl == 0x7f || cl > 0xfc) return CODE_NONE;
     if (code >= 0x889f && code <= 0x9872) KANJI(0x88, 0x2a0)

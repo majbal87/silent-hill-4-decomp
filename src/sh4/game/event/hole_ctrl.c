@@ -5,8 +5,8 @@
    bedroom. Back (HoleToAnother, called by ev_3ldk0_text.c): from the hole in the flat through the tunnel to the hole that was remembered, or to a
    new stage. The crawling itself is ev_tunnel0_demo.c.
 
-   The tunnel has a scene for each stage: 1 subway, 2 forest, 3 water prison, 4 building, 5 apartments; in the second half of the game 6 hospital,
-   7 subway, 8 forest, 9 water prison, 10 building, 11 past home. The spiral stairs' scenes 1 to 5 share 6 to 10. */
+   The tunnel has a scene for each stage, SCENE_GT..., and others for the second half of the game. The spiral stairs' scenes 1 to 5 share the scenes
+   6 to 10. */
 #include "game_event.h"
 
 typedef struct {
@@ -19,32 +19,32 @@ typedef struct {
 } _HoleData;                                    /* 0x30 bytes */
 
 static _HoleData holedata[] = {
-    { GAME_STAGE_SUBWAY, 3, 9, 38, { 395.0f, 0.0f, -432.0f, 0.0f }, -1.57f },
-    { GAME_STAGE_SUBWAY, 14, 22, 51, { 10532.0f, 0.0f, 160.0f, 0.0f }, -1.57f },
-    { GAME_STAGE_SUBWAY, 22, 23, 52, { 10532.0f, 0.0f, 160.0f, 0.0f }, -1.57f },
-    { GAME_STAGE_SUBWAY, 10, 24, 53, { 62.0f, 0.0f, -207.0f, 0.0f }, -1.57f },
+    { GAME_STAGE_SUBWAY, SCENE_SB03_TOILETS, 9, 38, { 395.0f, 0.0f, -432.0f, 0.0f }, -1.57f },
+    { GAME_STAGE_SUBWAY, SCENE_SB14_TRAIN, 22, 51, { 10532.0f, 0.0f, 160.0f, 0.0f }, -1.57f },
+    { GAME_STAGE_SUBWAY, SCENE_SB22_TRAIN_MOVED, 23, 52, { 10532.0f, 0.0f, 160.0f, 0.0f }, -1.57f },
+    { GAME_STAGE_SUBWAY, SCENE_SB10_LADDER, 24, 53, { 62.0f, 0.0f, -207.0f, 0.0f }, -1.57f },
     { GAME_STAGE_FOREST, 2, 10, 39, { 4230.0f, 580.0f, 716.0f, 0.0f }, -1.57f },
     { GAME_STAGE_FOREST, 9, 11, 40, { 420.7f, 0.0f, -978.0f, 0.0f }, 0.0f },
-    { GAME_STAGE_FOREST, 23, 12, 41, { 420.7f, 0.0f, -978.0f, 0.0f }, 0.0f },
+    { GAME_STAGE_FOREST, SCENE_FR23_BURNT_HOUSE, 12, 41, { 420.7f, 0.0f, -978.0f, 0.0f }, 0.0f },
     { GAME_STAGE_FOREST, 18, 13, 42, { -1860.0f, -241.0f, 814.0f, 0.0f }, 1.57f },
     { GAME_STAGE_FOREST, 15, 27, 56, { 5409.0f, -637.0f, 1307.0f, 0.0f }, 3.1415927f },
     { GAME_STAGE_FOREST, 16, 28, 57, { -186.0f, 1.0f, 1995.0f, 0.0f }, 1.57f },
     { GAME_STAGE_WATER, 34, 14, 43, { 0.0f, 0.0f, 657.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_WATER, 32, 25, 54, { -702.0f, 0.0f, 3293.0f, 0.0f }, 2.793f },
-    { GAME_STAGE_WATER, 43, 30, 59, { 0.0f, 0.0f, -340.0f, 0.0f }, 0.0f },
-    { GAME_STAGE_BUILDING, 14, 15, 44, { 658.0f, 0.0f, -264.0f, 0.0f }, -1.57f },
-    { GAME_STAGE_BUILDING, 18, 16, 45, { -6985.0f, 0.0f, 60.0f, 0.0f }, 0.0f },
+    { GAME_STAGE_WATER, SCENE_MZ32_WATER_WHEEL, 25, 54, { -702.0f, 0.0f, 3293.0f, 0.0f }, 2.793f },
+    { GAME_STAGE_WATER, SCENE_MZ43_SECOND_START, 30, 59, { 0.0f, 0.0f, -340.0f, 0.0f }, 0.0f },
+    { GAME_STAGE_BUILDING, SCENE_BD14_BAR, 15, 44, { 658.0f, 0.0f, -264.0f, 0.0f }, -1.57f },
+    { GAME_STAGE_BUILDING, SCENE_BD18_ARRIVAL, 16, 45, { -6985.0f, 0.0f, 60.0f, 0.0f }, 0.0f },
     { GAME_STAGE_BUILDING, 8, 17, 46, { 137.0f, 0.0f, 340.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_BUILDING, 3, 29, 58, { -2257.0f, 1600.0f, 1046.0f, 0.0f }, 1.57f },
+    { GAME_STAGE_BUILDING, SCENE_BD03_SCRATCH, 29, 58, { -2257.0f, 1600.0f, 1046.0f, 0.0f }, 1.57f },
     { GAME_STAGE_HOME, 22, 18, 47, { -98.0f, 0.0f, 1347.0f, 0.0f }, 1.57f },
-    { GAME_STAGE_HOME, 1, 26, 55, { -818.0f, 0.0f, -114.0f, 0.0f }, 1.57f },
+    { GAME_STAGE_HOME, SCENE_IE01_STAIRCASE, 26, 55, { -818.0f, 0.0f, -114.0f, 0.0f }, 1.57f },
     { GAME_STAGE_HOSPITAL, 6, 19, 48, { -180.0f, 0.0f, -40.0f, 0.0f }, 1.57f },
-    { GAME_STAGE_PAST_HOME, 21, 20, 49, { 674.0f, -42.0f, 1218.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_SPIRAL, 1, 31, 60, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_SPIRAL, 2, 32, 61, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_SPIRAL, 3, 33, 62, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_SPIRAL, 4, 34, 63, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
-    { GAME_STAGE_SPIRAL, 5, 35, 64, { -1122.0f, 5010.0f, -240.0f, 0.0f }, 3.1415927f }
+    { GAME_STAGE_PAST_HOME, SCENE_CM21_OLD_ROOM_302, 20, 49, { 674.0f, -42.0f, 1218.0f, 0.0f }, 3.1415927f },
+    { GAME_STAGE_SPIRAL, SCENE_ST01_UNDER_HOSPITAL, 31, 60, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
+    { GAME_STAGE_SPIRAL, SCENE_ST02_UNDER_SUBWAY, 32, 61, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
+    { GAME_STAGE_SPIRAL, SCENE_ST03_UNDER_FOREST, 33, 62, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
+    { GAME_STAGE_SPIRAL, SCENE_ST04_UNDER_WATER, 34, 63, { -1122.0f, 2390.0f, -240.0f, 0.0f }, 3.1415927f },
+    { GAME_STAGE_SPIRAL, SCENE_ST05_UNDER_BUILDING, 35, 64, { -1122.0f, 5010.0f, -240.0f, 0.0f }, 3.1415927f }
 };
 #define HOLE_MAX (sizeof(holedata) / sizeof(holedata[0]))
 #define FLAG_FIRST_HOLE 9                       /* holedata[0].flag */
@@ -164,28 +164,31 @@ int HoleHalfLatterTunnelScene(void)
         if (EVENT_FLAG_CHECK(holedata[i].flag)) {
             switch (holedata[i].stage) {
             case GAME_STAGE_SUBWAY:
-                sn = 7;
+                sn = SCENE_GT07_TO_SUBWAY_LATE;
                 break;
             case GAME_STAGE_FOREST:
-                sn = 8;
+                sn = SCENE_GT08_TO_FOREST_LATE;
                 break;
             case GAME_STAGE_WATER:
-                sn = 9;
+                sn = SCENE_GT09_TO_WATER_LATE;
                 break;
             case GAME_STAGE_BUILDING:
-                sn = 10;
+                sn = SCENE_GT10_TO_BUILDING_LATE;
                 break;
             case GAME_STAGE_HOSPITAL:
-                sn = 6;
+                sn = SCENE_GT06_TO_HOSPITAL;
                 break;
             case GAME_STAGE_PAST_HOME:
-                sn = 11;
+                sn = SCENE_GT11_TO_PAST_HOME;
                 break;
             case GAME_STAGE_SPIRAL: {
-                short room_to_spiral_tunnel[] = { 0, 6, 7, 8, 9, 10 };          /* by the stairs' scene */
+                short room_to_spiral_tunnel[] = {                               /* by the stairs' scene */
+                    0, SCENE_GT06_TO_HOSPITAL, SCENE_GT07_TO_SUBWAY_LATE, SCENE_GT08_TO_FOREST_LATE, SCENE_GT09_TO_WATER_LATE,
+                    SCENE_GT10_TO_BUILDING_LATE
+                };
                 short st_sn;
                 st_sn = HoleAnotherScene();
-                if (st_sn < 1 || st_sn > 5) st_sn = 1;
+                if (st_sn < SCENE_ST01_UNDER_HOSPITAL || st_sn > SCENE_ST05_UNDER_BUILDING) st_sn = SCENE_ST01_UNDER_HOSPITAL;
                 sn = room_to_spiral_tunnel[st_sn];
                 break;
             }
@@ -193,41 +196,41 @@ int HoleHalfLatterTunnelScene(void)
             return sn;
         }
     }
-    return 1;
+    return SCENE_GT01_TO_SUBWAY;
 }
 
-/* How large the hole in the bathroom is, 0 (there is none) to 6: each size has its own map of the room, and the story decides which one is shown
-   (cross_tbl_rl02 in game_mapset.c). */
+/* How large the hole in the bathroom is, HOLE_LEVEL_NONE to HOLE_LEVEL_CLOSED: each size has its own map of the room, and the story decides which one
+   is shown (cross_tbl_rl02 in game_mapset.c). */
 // PC 0x004d1840
 int HoleBathroomHoleLevel(void)
 {
     int bath_scene;
-    int level = 0;
+    int level = HOLE_LEVEL_NONE;
 
-    bath_scene = GameMapsetGet3ldkScene(3);
+    bath_scene = GameMapsetGet3ldkScene(SCENE_RL02_BATHROOM);
     switch (bath_scene) {
-    case 3: level = 0; break;
-    case 10: level = 1; break;
-    case 17:
-    case 28: level = 2; break;                  /* 28 is not in that table */
-    case 21: level = 3; break;
-    case 23: level = 4; break;
-    case 25: level = 5; break;
-    case 27: level = 6; break;
+    case RL_MAP_BATHROOM: level = HOLE_LEVEL_NONE; break;
+    case RL_MAP_BATHROOM_TO_SUBWAY: level = HOLE_LEVEL_SUBWAY; break;
+    case RL_MAP_BATHROOM_TO_FOREST:
+    case 28: level = HOLE_LEVEL_FOREST; break;  /* 28 is not in that table */
+    case RL_MAP_BATHROOM_TO_WATER: level = HOLE_LEVEL_WATER; break;
+    case RL_MAP_BATHROOM_TO_BUILDING: level = HOLE_LEVEL_BUILDING; break;
+    case RL_MAP_BATHROOM_TO_HOME: level = HOLE_LEVEL_HOME; break;
+    case RL_MAP_BATHROOM_NIGHT: level = HOLE_LEVEL_CLOSED; break;
     }
     return level;
 }
 
 static int tunnle_scene(void);
 
-/* Henry goes into the hole of this scene: through the tunnel to the bedroom (scene 2), where he wakes up. Eileen stays behind. Chance decides whether
+/* Henry goes into the hole of this scene: through the tunnel to the bedroom, where he wakes up. Eileen stays behind. Chance decides whether
    the rabbit balloon can be seen outside the window this time (room_outside_etc.c). */
 // PC 0x004d1b60
 void HoleAnotherToHole(void)
 {
     GameSetNextStage(GAME_STAGE_TUNNEL, tunnle_scene());
     HoleMemorize(gamew.stage, gamew.scene);
-    HoleSetThroughAfterStageScene(GAME_STAGE_3LDK, 2);
+    HoleSetThroughAfterStageScene(GAME_STAGE_3LDK, SCENE_RL01_BEDROOM);
     EileenSetAlone();
     WakuupDemoSetEnable();
     RoomOutSideUsaBallSetRand();
@@ -249,40 +252,42 @@ static int tunnle_scene(void)
 
     switch (gamew.stage) {
     case GAME_STAGE_SUBWAY:
-        if (StageInfoIsLatterHalf()) sn = 7;
-        else sn = 1;
+        if (StageInfoIsLatterHalf()) sn = SCENE_GT07_TO_SUBWAY_LATE;
+        else sn = SCENE_GT01_TO_SUBWAY;
         break;
     case GAME_STAGE_FOREST:
-        if (StageInfoIsLatterHalf()) sn = 8;
-        else sn = 2;
+        if (StageInfoIsLatterHalf()) sn = SCENE_GT08_TO_FOREST_LATE;
+        else sn = SCENE_GT02_TO_FOREST;
         break;
     case GAME_STAGE_WATER:
-        if (StageInfoIsLatterHalf()) sn = 9;
-        else sn = 3;
+        if (StageInfoIsLatterHalf()) sn = SCENE_GT09_TO_WATER_LATE;
+        else sn = SCENE_GT03_TO_WATER;
         break;
     case GAME_STAGE_BUILDING:
-        if (StageInfoIsLatterHalf()) sn = 10;
-        else sn = 4;
+        if (StageInfoIsLatterHalf()) sn = SCENE_GT10_TO_BUILDING_LATE;
+        else sn = SCENE_GT04_TO_BUILDING;
         break;
     case GAME_STAGE_HOME:
-        sn = 5;
+        sn = SCENE_GT05_TO_HOME;
         break;
     case GAME_STAGE_HOSPITAL:
-        sn = 6;
+        sn = SCENE_GT06_TO_HOSPITAL;
         break;
     case GAME_STAGE_PAST_HOME:
-        sn = 11;
+        sn = SCENE_GT11_TO_PAST_HOME;
         break;
     case GAME_STAGE_SPIRAL: {
-        short spiral_to_tunnel[] = { 0, 6, 7, 8, 9, 10 };
+        short spiral_to_tunnel[] = {
+            0, SCENE_GT06_TO_HOSPITAL, SCENE_GT07_TO_SUBWAY_LATE, SCENE_GT08_TO_FOREST_LATE, SCENE_GT09_TO_WATER_LATE, SCENE_GT10_TO_BUILDING_LATE
+        };
         short st_sn;
         st_sn = gamew.scene;
-        if (st_sn < 1 || st_sn > 5) st_sn = 1;
+        if (st_sn < SCENE_ST01_UNDER_HOSPITAL || st_sn > SCENE_ST05_UNDER_BUILDING) st_sn = SCENE_ST01_UNDER_HOSPITAL;
         sn = spiral_to_tunnel[st_sn];
         break;
     }
     default:
-        sn = 1;
+        sn = SCENE_GT01_TO_SUBWAY;
         break;
     }
     return sn;
@@ -295,7 +300,7 @@ int ev_hole_allpurpose_exec(sfObj *obj)
     int ret = 0;
 
     if (MessageCtrlDtMain()) {
-        if (!MessageCtrlDtSelectedAtLast()) HoleAnotherToHole();        /* yes */
+        if (MessageCtrlDtSelectedAtLast() == MES_ANSWER_YES) HoleAnotherToHole();
         ret = 1;
     }
     return ret;

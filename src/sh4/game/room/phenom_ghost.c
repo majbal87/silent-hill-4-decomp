@@ -27,7 +27,7 @@ static void PhenomGhostMain(sfObj *obj)
     switch (pptr->stat) {
     case PHENOM_STAT_ON:
         switch (obj->step) {
-        case 0:
+        case PHENOM_STEP_BEGIN:
             ghost_app_flag = 1;
             room_no = gamew.scene - 1;
             EnemyWallGhostConstruct();
@@ -44,7 +44,7 @@ static void PhenomGhostMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = PHENOM_STEP_BEGIN;
         if (ghost_app_flag) {
             EnemyWallGhostDisappear();
             ghost_app_flag = 0;

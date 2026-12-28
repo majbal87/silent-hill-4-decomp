@@ -113,6 +113,16 @@ enum { DEMO_STEP_OPEN, DEMO_STEP_READ, DEMO_STEP_START, DEMO_STEP_PLAY, DEMO_STE
 #define DEMO_FADE_PLAY 2
 #define DEMO_FADE_SKIP 3                        /* it is skipped, and the darkness has begun */
 
+/* what the file of a demo moves: DemoCharaKind */
+#define DEMO_KIND_CAMERA    0
+#define DEMO_KIND_LIGHT     1
+#define DEMO_KIND_CHARACTER 2
+
+/* what PlayDemo returns */
+#define PLAY_DEMO_GOES_ON 0
+#define PLAY_DEMO_OVER    1
+#define PLAY_DEMO_NEXT    2                     /* another one follows it (DemoSetLoop) and has been set */
+
 #define DEMO_READ_SECTORS 160                   /* a piece of the file */
 #define DEMO_READ_SIZE (DEMO_READ_SECTORS * 2048)
 #define SHADOW_DENSITY_DEFAULT 48
@@ -306,7 +316,7 @@ static int DemoWorkID(void)
     return demo->demo_id;
 }
 
-/* PC only: for the renderer and the filters, which do some things differently in single demos. It never returns -1. */
+/* For the renderer and the filters, which do some things differently in single demos. It never returns -1. */
 // PC 0x004f14f0
 int GetDemoID(void)
 {
@@ -1021,12 +1031,12 @@ static int LoadDemoData(DemoWork *demo, int *buffer)
 
 static int WaitDemoData(void) { return adxDemoFileSyncCheck() != 0; }
 
-/* Returns what a number in the file means: 0 a camera, 1 a light, 2 a character. */
+/* Returns what a number in the file means: DEMO_KIND_... */
 static __inline int DemoCharaKind(unsigned int chara_id)
 {
-    if (chara_id < 200) return 0;
-    if (chara_id < 300) return 1;
-    return 2;
+    if (chara_id < 200) return DEMO_KIND_CAMERA;
+    if (chara_id < 300) return DEMO_KIND_LIGHT;
+    return DEMO_KIND_CHARACTER;
 }
 
 /* Makes all that the demo's file moves, and tells the animation where it is. */
@@ -1045,11 +1055,11 @@ static void DemoCharacterAdd(DemoWork *demo)
         chara_id = ((sfSqtCharacterHead *)((char *)data_ctrl.header_buffer + demo->sqt_anime_data->offset_to_characters))[i].character_id;
         kind = DemoCharaKind(chara_id);
         switch (kind) {
-        case 0:                                 /* the camera */
+        case DEMO_KIND_CAMERA:
             sfSqtCameraConstruct(&demo->camera);
             sfSqtAnimeEntryCamera(&demo->sqt_anime, &demo->camera, chara_id);
             break;
-        case 1:                                 /* a light */
+        case DEMO_KIND_LIGHT:
             if (DemoLightUsePlayableLight()) break;
             sfSqtLightConstruct(&demo->light[demo->n_light]);
             demo->light[demo->n_light].id = chara_id;
@@ -1064,7 +1074,8 @@ static void DemoCharacterAdd(DemoWork *demo)
                 demo->n_light++;
             }
             break;
-        case 2:                                 /* a character. Of a half demo, or if the demo before has left them, they are there already */
+        case DEMO_KIND_CHARACTER:
+            /* of a half demo, or if the demo before has left them, they are there already */
             if (DemoHalfDemo() || demo->demo_loop_after_first) break;
             file_info = DemoGetCharacterFileInfo(chara_id);
             demo->obj[demo->n_chara] = sfObjAllocate();
@@ -1120,7 +1131,7 @@ void DemoCharacterAddHalfDemo(sfCharacter *chara, int chara_id)
 static int PrePlay(DemoWork *demo, sfSqtAnimeDataControl *data_ctrl_)
 {
     sfSqtHeader *head;
-    static int load_time = 0;
+    static int load_time = 0;                   /* never read */
 
     if (!DemoWithoutBGM()) StreamPlay();
     if (sfSqtAnimeDataControlNeedNext(data_ctrl_)) {
@@ -1154,7 +1165,7 @@ static void PostPlay(sfSqtAnimeDataControl *data_ctrl_, sfSqtAnime *sqt_anime)
     }
 }
 
-/* Plays one frame. Returns 1 if the demo is over, 2 if another one follows it (DemoSetLoop) and has been set, else 0. */
+/* Plays one frame. Returns PLAY_DEMO_... */
 // PC 0x004f2bb0
 static int PlayDemo(void)
 {
@@ -1167,13 +1178,13 @@ static int PlayDemo(void)
     DemoChara *demo_chara;
     sfSqtFrame *frame;
 
-    if (PrePlay(demo, &data_ctrl)) return 0;
+    if (PrePlay(demo, &data_ctrl)) return PLAY_DEMO_GOES_ON;
 
     /* this was the last frame */
     if (sfSqtAnimeCurrentBaseFrame(&demo->sqt_anime) + 1.0f >= data_ctrl.header_buffer->end_frame) {
         if (DemoGetEndless()) {
             demo->demo_finish_flag = 1;
-            return 0;
+            return PLAY_DEMO_GOES_ON;
         } else if (DemoGetLoop()) {             /* the characters and the camera are kept while demowork is cleared */
             n_chara = demo->n_chara;
             for (i = 0; i < n_chara; i++) obj[i] = demo->obj[i];
@@ -1192,10 +1203,10 @@ static int PlayDemo(void)
                 demo->obj[i] = obj[i];
             }
             memcpy(&demo->framecamera, &demo_camera, sizeof(DemoCamera));
-            return 2;
+            return PLAY_DEMO_NEXT;
         } else {
             DemoDestruct();
-            return 1;
+            return PLAY_DEMO_OVER;
         }
     }
 
@@ -1212,7 +1223,7 @@ static int PlayDemo(void)
 
     sfSqtAnimeProcess(&demo->sqt_anime);
     PostPlay(&data_ctrl, &demo->sqt_anime);
-    return 0;
+    return PLAY_DEMO_GOES_ON;
 }
 
 #define IS_NEAR(a, b) (sgMathAbsF((a) - (b)) < 2.0f)
@@ -1231,20 +1242,20 @@ static void DemoCameraUpdate(void)
     if (demo_camera.view_angle > 0.0f) sfCameraSetViewAngle(demo_camera.view_angle);
     sgMatrixCopy(gamew.current_camera_mtx, gamew.next_camera_mtx);
 
-    if (DemoWorkID() == 42) {
+    if (DemoWorkID() == 42) {                   /* event 44: Eileen is found */
         if (gamew.current_camera_mtx[3][2] > 285.0f) gamew.current_camera_mtx[3][2] = 285.0f;
         if (IS_NEAR(gamew.current_camera_mtx[3][0], -59.5f) && IS_NEAR(gamew.current_camera_mtx[3][1], -148.8f)
             && IS_NEAR(gamew.current_camera_mtx[3][2], 218.5f)) gamew.current_camera_mtx[3][0] = -40.0f;
         if (IS_NEAR(gamew.current_camera_mtx[3][0], -243.5f) && IS_NEAR(gamew.current_camera_mtx[3][1], -222.8f)) {
             gamew.current_camera_mtx[3][2] = 270.0f;
         }
-    } else if (DemoWorkID() == 18) {
+    } else if (DemoWorkID() == 18) {            /* event 47: Henry talks to the child at the lake */
         if (gamew.current_camera_mtx[3][1] > -1.0f) gamew.current_camera_mtx[3][1] = -1.0f;
-    } else if (DemoWorkID() == 28) {
+    } else if (DemoWorkID() == 28) {            /* event 57: the past home's first demo, in its form for EIL_CM_DEMO_SERIOUS */
         if (gamew.current_camera_mtx[3][2] > 1480.0f) gamew.current_camera_mtx[3][2] = 1480.0f;
-    } else if (DemoWorkID() == 50) {
+    } else if (DemoWorkID() == DEMO_DOOR_TEXT) {
         if (gamew.current_camera_mtx[3][2] > 780.0f && gamew.current_camera_mtx[3][0] > 610.0f) gamew.current_camera_mtx[3][0] = 610.0f;
-    } else if (DemoWorkID() == 40) {
+    } else if (DemoWorkID() == 40) {            /* event 155: the arrival in the hospital */
         if (gamew.current_camera_mtx[3][1] < -610.0f) gamew.current_camera_mtx[3][1] = -610.0f;
     }
 
@@ -1266,12 +1277,12 @@ static void DemoCameraExec(sfSqtCamera *sqt_camera)
     short focus_level;
 
     sfSqtCameraGetViewWorldMatrix(sqt_camera, vwm);
-    sfSqtCameraGetParams(sqt_camera, 0, &view_angle);
-    sfSqtCameraGetParams(sqt_camera, 1, &focus_depth);
-    sfSqtCameraGetParams(sqt_camera, 2, &focus_range);
-    sfSqtCameraGetParams(sqt_camera, 3, &focus_intensity);
-    sfSqtCameraGetParams_s(sqt_camera, 0, &focus_type);
-    sfSqtCameraGetParams_s(sqt_camera, 1, &focus_level);
+    sfSqtCameraGetParams(sqt_camera, SQT_CAMERA_VIEW_ANGLE, &view_angle);
+    sfSqtCameraGetParams(sqt_camera, SQT_CAMERA_FOCUS_DEPTH, &focus_depth);
+    sfSqtCameraGetParams(sqt_camera, SQT_CAMERA_FOCUS_RANGE, &focus_range);
+    sfSqtCameraGetParams(sqt_camera, SQT_CAMERA_FOCUS_INTENSITY, &focus_intensity);
+    sfSqtCameraGetParams_s(sqt_camera, SQT_CAMERA_S_FOCUS_TYPE, &focus_type);
+    sfSqtCameraGetParams_s(sqt_camera, SQT_CAMERA_S_FOCUS_LEVEL, &focus_level);
 
     if (!DemoGetJackCamera()) {
         memcpy(demo->framecamera.view_world, vwm, sizeof(vwm));
@@ -1290,7 +1301,7 @@ float DemoCameraViewAngle(void)
 {
     DemoWork *demo = GetDemoWork();
     float angle = 0.0f;
-    sfSqtCameraGetParams(&demo->camera, 0, &angle);
+    sfSqtCameraGetParams(&demo->camera, SQT_CAMERA_VIEW_ANGLE, &angle);
     return angle * (180.0f / 3.1415927f);
 }
 
@@ -1353,11 +1364,11 @@ static void DemoLightUpdate(void)
         }
         sgLightSetColor(sglight_p, color);
         for (j = 0; j < 6; j++) sfSqtLightGetParams(sqt_light, j, &param[j]);
-        end = param[0] * METER(40.0f);
+        end = param[SQT_LIGHT_REACH] * METER(40.0f);
         sgLightSetFalloff(sglight_p, end * 0.5f, end);
         if (kind == SG_LIGHT_SPOT) {
-            sgLightSetSpreadAngle(sglight_p, param[3]);
-            sgLightSetSpreadFalloffAngle(sglight_p, param[4]);
+            sgLightSetSpreadAngle(sglight_p, param[SQT_LIGHT_SPREAD]);
+            sgLightSetSpreadFalloffAngle(sglight_p, param[SQT_LIGHT_SPREAD_FALLOFF]);
         }
 
         if (sqt_light->light_id == -1) {
@@ -1483,7 +1494,7 @@ int DemoMain(void)
     if (demo_id == 0) return 1;
 
     /* dark until it begins */
-    if (demo->demostep < DEMO_STEP_PLAY && !DemoHalfDemo() && !demo->demo_loop_after_first) sfFilterAutoFadeSetCurrent(0x80);
+    if (demo->demostep < DEMO_STEP_PLAY && !DemoHalfDemo() && !demo->demo_loop_after_first) sfFilterAutoFadeSetCurrent(FADE_MAX);
     gamew.game_in_action = 1;                   /* the play time goes on */
 
     switch (demo->demostep) {
@@ -1525,14 +1536,14 @@ int DemoMain(void)
         /* over: the game's own fog, near clipping and view angle come back */
         if (!DemoGetDuringEndless()) {
             playdemo = PlayDemo();
-            if (playdemo == 1) {
+            if (playdemo == PLAY_DEMO_OVER) {
                 if (DemoHalfDemo()) return 1;
                 if (!DemoLightUsePlayableLight()) DemoReturnFogParam();
                 DemoReturnClip();
                 DemoReturnAngle();
                 demo->demostep++;
                 return 0;
-            } else if (playdemo == 2) {
+            } else if (playdemo == PLAY_DEMO_NEXT) {
                 return 0;
             }
         }
@@ -1580,7 +1591,8 @@ void DemoDraw(void)
     if (DemoPlayFlag()) {
         sgDmaDrawPathWait();
         sfFrameSetFlag(1);
-        if (demo_camera.focus_type >= 1 && demo_camera.focus_type <= 3 && demo_camera.focus_level >= 1 && demo_camera.focus_level <= 2) {
+        if (demo_camera.focus_type >= GRADATE_NEAR && demo_camera.focus_type <= GRADATE_BOTH && demo_camera.focus_level >= 1
+            && demo_camera.focus_level <= 2) {
             sfFilterFocusSetType(demo_camera.focus_type);
             sfFilterFocusSetLevel(demo_camera.focus_level);
             sfFilterFocusSetFocusRange(demo_camera.focus_range);

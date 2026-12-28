@@ -3,6 +3,12 @@
 #include "game_room.h"
 #include "sys_sound.h"
 
+#define TV_ANIME_USUAL          PHENOM_FILE(38)
+/* the steps of PhenomTvMain */
+#define TV_STEP_USUAL           PHENOM_STEP_BEGIN /* the usual animation, until chance ends it */
+#define TV_STEP_CHOOSE          1               /* one of four others */
+#define TV_STEP_PLAY            2               /* until that ends */
+
 // PC 0x0054a930
 static void PhenomTvMain(sfObj *obj)
 {
@@ -25,11 +31,11 @@ static void PhenomTvMain(sfObj *obj)
         PhenomCallLoopSound(ppptr, SE_TV, 0.0f);
         PhenomChangeLoopSound(ppptr);
         switch (obj->step) {
-        case 0:
-            if (sgAnimeCurrentFloatFrame(anm) >= sgAnimeEndFrame(anm)) PhenomAnimeSet(chara, PHENOM_FILE(38));
+        case TV_STEP_USUAL:
+            if (sgAnimeCurrentFloatFrame(anm) >= sgAnimeEndFrame(anm)) PhenomAnimeSet(chara, TV_ANIME_USUAL);
             if ((sgMathRandI() & 0xff) == 0) obj->step++;
             break;
-        case 1:
+        case TV_STEP_CHOOSE:
             switch (sgMathRandI() % 4) {
             case 0: PhenomAnimeSet(chara, PHENOM_FILE(39)); break;
             case 1: PhenomAnimeSet(chara, PHENOM_FILE(40)); break;
@@ -38,11 +44,11 @@ static void PhenomTvMain(sfObj *obj)
             }
             obj->step++;
             break;
-        case 2:
+        case TV_STEP_PLAY:
             f = sgAnimeCurrentFloatFrame(anm);
             if (f >= sgAnimeEndFrame(anm)) {
-                PhenomAnimeSet(chara, PHENOM_FILE(38));
-                obj->step = 0;
+                PhenomAnimeSet(chara, TV_ANIME_USUAL);
+                obj->step = TV_STEP_USUAL;
             }
             break;
         }
@@ -51,7 +57,7 @@ static void PhenomTvMain(sfObj *obj)
         }
         break;
     case PHENOM_STAT_END:
-        obj->step = 0;
+        obj->step = TV_STEP_USUAL;
         PhenomStopLoopSound(ppptr);
         last_pos[1] += 10000.0f;
         break;
@@ -78,5 +84,5 @@ void PhenomTvInit(int n)
     chara = &ppptr->chara;
     PhenomMdlTexSet(optr, chara, PHENOM_FILE(33), PHENOM_FILE(16), PhenomNullPos);
     GameObjEntryCharacter(optr, chara);
-    PhenomAnimeSet(chara, PHENOM_FILE(38));
+    PhenomAnimeSet(chara, TV_ANIME_USUAL);
 }

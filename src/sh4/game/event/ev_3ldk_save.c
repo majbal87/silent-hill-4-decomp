@@ -21,9 +21,14 @@ typedef struct {
     float fade_depth;                           /* 78 0 to 128: how red */
     char disp_flag;                             /* 7c 1: the menu is shown */
     unsigned char step;                         /* 7d EVSAVE_STEP_... */
-    unsigned char step_s;                       /* 7e */
+    unsigned char step_s;                       /* 7e set to 0 and never read */
     unsigned char is_save_func_end;             /* 7f */
 } EvSaveWork;                                   /* 0x80 bytes */
+#define EVSAVE_EXEC_BEGIN 0                     /* sfObj.step of the event: the menu itself runs in pausefunc_save_exec */
+#define EVSAVE_EXEC_WAIT  1
+#define EVSAVE_ENDING_LOAD  0                   /* sfStepGet() in ev3ldkSaveExecEnding */
+#define EVSAVE_ENDING_WAIT  1                   /* until the files are there */
+#define EVSAVE_ENDING_MENU  2
 static EvSaveWork ev_save_work;
 static sfObj *save_fade_obj = 0;
 
@@ -187,13 +192,13 @@ static int ev_save_point_exec(sfObj *obj)
     EvSaveWork *wk = &ev_save_work;
 
     switch (obj->step) {
-    case 0:
+    case EVSAVE_EXEC_BEGIN:
         obj->step++;
         SoftResetDisable();
         EventPauseSet();
         EventPauseFuncSet(pausefunc_save_exec);
         break;
-    case 1:
+    case EVSAVE_EXEC_WAIT:
         if (wk->is_save_func_end) {
             wk->fade_depth = 0.0f;
             SoftResetEnable();
@@ -230,17 +235,17 @@ int ev3ldkSaveExecEnding(void)
     sfStepPush();
     if (wk) {
         switch (sfStepGet()) {
-        case 0:
+        case EVSAVE_ENDING_LOAD:
             sfStepUp();
             sfFileLoad(SAVE_BG_FILE);
             sfFileLoad(EVSAVE_MENU_FILE);
             pausefunc_save_init();
             SoftResetDisable();
             break;
-        case 1:
+        case EVSAVE_ENDING_WAIT:
             if (sfFileWait(1) == 1) sfStepUp();
             break;
-        case 2:
+        case EVSAVE_ENDING_MENU:
             pausefunc_save_exec();
             if (wk->is_save_func_end) {
                 wk->fade_depth = 0.0f;

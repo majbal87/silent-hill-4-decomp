@@ -92,8 +92,25 @@ void shaderInitPixel(void);                     /* 0x404ac0 */
 void shaderSetPixel(int no);                    /* 0x404b80  PIXEL_SHADER_... */
 void shaderFreeVertex(void);                    /* 0x404c60 */
 void shaderSetScreen(float w, float h);         /* 0x404d80 */
-int shaderSetVertex(DWORD id);                  /* 0x404ea0 */
+int shaderSetVertex(DWORD id);                  /* 0x404ea0  VS_... or SKIN_SHADER */
 void shaderInitVertex(void);                    /* 0x4050d0 */
+/* The numbers of the vertex shaders; the highest digit is the family. Flat drawing, in the order of PC_SPACE_... in sf_2d.h: */
+#define VS_2D            0x10000000             /* the PS2's coordinates */
+#define VS_2D_RAW        0x10000001             /* pixels of the 640 x 480 screen */
+#define VS_2D_W          0x10000002             /* the PS2's coordinates, texture in perspective */
+#define VS_2D_CONST      0x10000003             /* x, y, z times constant 40, plus constant 41 */
+#define VS_ROOM          0x20000000             /* rooms with light; the lower digits say how (sg_emrender_vu1.c) */
+#define VS_ROOM_NO_LIGHT 0x20001000
+#define VS_SKIN          0x30000000             /* models, made by SKIN_SHADER */
+#define VS_SHADOW        0x40000000             /* the volume of a shadow (sg_svrender_vd_vu1.c) */
+/* The number of a vertex shader for models. kind: SHADING_... or SKIN_EILEEN_CURSE, bones per point 1 to 4, point lights 0 to 4 */
+#define SKIN_SHADER(kind, bones, lights) (((0x300000 | (kind)) << 4 | (bones)) << 4 | (lights))
+/* what kind of surface a part of a model has, Part.shading_type less one (model3_vu1.c) */
+#define SHADING_NONE        0                   /* no light: the texture as it is */
+#define SHADING_LIT         1
+#define SHADING_PHONG       2                   /* lit, with a highlight (phong_param_a and _b: how strong, and what is added everywhere) */
+#define SHADING_BLINN       3                   /* lit, with a highlight from specular_texture (blinn_param: how small it is) */
+#define SKIN_EILEEN_CURSE   4                   /* only a family of shaders: SHADING_PHONG with a second texture */
 
 /* ---------------------------------------------------------------- d3d_wrap.c: Direct3D's calls as functions */
 HRESULT d3dSetIndices(IDirect3DDevice8 *dev, IDirect3DIndexBuffer8 *ib, UINT base);                             /* 0x415e10 */

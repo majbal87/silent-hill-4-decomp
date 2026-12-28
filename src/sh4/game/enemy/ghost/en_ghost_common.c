@@ -10,6 +10,8 @@
 #include "sg_utility.h"
 #include "player_battle.h"
 
+#define SORT_LAST 0x7fff0000                /* EnemyGhostCommonSearchAppearPoint: the distance of a point that cannot be taken: behind all others */
+
 static void EnemyGhostCommonAnimeChangeHook(sfObj *obj);
 static void EnemyGhostCommonAnimeUpdateHook(sfObj *obj);
 
@@ -43,14 +45,14 @@ int EnemyGhostCommonWorkConstruct(sfObj *obj, int center_bone_name)
     gcw->animeupdate_hook = EnemyObjHookWorkAllocate(obj2);
     EnemyObjEntryAnimeChangeHook(obj, gcw->animechange_hook, EnemyGhostCommonAnimeChangeHook);
     EnemyObjEntryAnimeUpdateHook(obj, gcw->animeupdate_hook, EnemyGhostCommonAnimeUpdateHook);
-    gcw->sticky_mode = 0;
+    gcw->sticky_mode = GHOST_STICKY_NONE;
     gcw->float_parameter = 0;
-    gcw->move_mode = 0;
+    gcw->move_mode = GHOST_MOVE_ANY;
     gcw->transparency = 0.0f;
     gcw->hide_time = 0.0f;
     gcw->down_timer = 0.0f;
     EnemySearchPointDataReset((sfWork *)&gcw->enter_pos[3]);
-    gcw->sound_type = 0;
+    gcw->sound_type = GHOST_SOUND_NONE;
     gcw->sound_no = 0;
     gcw->sound_slot = -1;
     pd = &gcw->player_dirdiff;
@@ -132,10 +134,10 @@ void EnemyGhostCommonCheckEnterStage(sfObj *obj)
     if (!pe) return;
     if (pe->condition == ENEMY_CONDITION_DEAD) return;
     if (pe->stage == EnemyNowStage()) {
-        if ((EnemyObjFirstStatus(obj) & 0xf) != ENEMY_STATUS_NORMAL || sgMathRandF() < 0.5f) return;
+        if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) != ENEMY_STATUS_NORMAL || sgMathRandF() < 0.5f) return;
         if (pe->work[0].f > 0.0f) return;   /* the seconds until it gets up */
     }
-    if ((EnemyObjFirstStatus(obj) & 0xf) == ENEMY_STATUS_NORMAL) {
+    if ((EnemyObjFirstStatus(obj) & ENEMY_STATUS_MASK) == ENEMY_STATUS_NORMAL) {
         EnemyManageDataEraseDirect(pe);
         return;
     }
@@ -253,7 +255,7 @@ void EnemyGhostCommonSoundCall(sfObj *obj, int sound)
         if (gcw->sound_no) EnemySoundStop(gcw->sound_no, gcw->sound_slot);
         gcw->sound_slot = EnemySoundCallTX(obj, sound);
         gcw->sound_no = sound;
-        gcw->sound_type = 1;
+        gcw->sound_type = GHOST_SOUND_AT_GHOST;
     }
 }
 
@@ -263,11 +265,11 @@ void EnemyGhostCommonWallSoundCall(sfObj *obj, int sound)
 {
     EnemyGhostCommonWork *gcw = EnemyObjGhostCommonWork(obj);
 
-    if (gcw && gcw->sound_type != 2) {
+    if (gcw && gcw->sound_type != GHOST_SOUND_AT_WALL) {
         if (gcw->sound_no) EnemySoundStop(gcw->sound_no, gcw->sound_slot);
         gcw->sound_slot = EnemySoundCall(sound, 1.0f, gcw->enter_pos);
         gcw->sound_no = sound;
-        gcw->sound_type = 2;
+        gcw->sound_type = GHOST_SOUND_AT_WALL;
     }
 }
 
@@ -280,7 +282,7 @@ void EnemyGhostCommonSoundStop(sfObj *obj)
         EnemySoundStop(gcw->sound_no, gcw->sound_slot);
         gcw->sound_slot = -1;
         gcw->sound_no = 0;
-        gcw->sound_type = 0;
+        gcw->sound_type = GHOST_SOUND_NONE;
     }
 }
 
@@ -339,8 +341,8 @@ void EnemyGhostCommonStainAppear(sfObj *obj, int splash)
     sgVectorCopy(pos, gcw->enter_pos);
     if ((EnemyNowStage() == GAME_STAGE_HOME || EnemyNowStage() == GAME_STAGE_PAST_HOME) && pos[2] > -2033.0f && pos[2] < -1970.0f)
         pos[2] = -2047.0f;
-    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == 7 && pos[0] > 470.0f && pos[0] < 488.0f) pos[0] = 488.0f;
-    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == 32 && pos[2] < -940.0f) pos[2] = -940.0f;
+    if (EnemyNowStage() == GAME_STAGE_SUBWAY && EnemyNowScene() == SCENE_SB07_ESCALATOR_TOP && pos[0] > 470.0f && pos[0] < 488.0f) pos[0] = 488.0f;
+    if (EnemyNowStage() == GAME_STAGE_WATER && EnemyNowScene() == SCENE_MZ32_WATER_WHEEL && pos[2] < -940.0f) pos[2] = -940.0f;
     gcw->stain_work = EnemyGhostStainConstruct(pos, gcw->wall_normal, splash, gcw->wall_thickness, gcw->gs_parameter);
 }
 
@@ -359,7 +361,7 @@ void EnemyGhostCommonStickyAppear(sfObj *obj)
 {
     EnemyGhostCommonWork *gcw = EnemyObjGhostCommonWork(obj);
     EnemyEffectStickyStart(gcw->sticky_work, gcw->enter_pos, gcw->wall_normal);
-    gcw->sticky_mode = 1;
+    gcw->sticky_mode = GHOST_STICKY_HOLD;
 }
 
 // PC 0x00482cf0
@@ -368,7 +370,7 @@ void EnemyGhostCommonStickyCut(sfObj *obj)
     EnemyGhostCommonWork *gcw = EnemyObjGhostCommonWork(obj);
     if (gcw->sticky_mode) {
         EnemyEffectStickyCut(gcw->sticky_work);
-        gcw->sticky_mode = 2;
+        gcw->sticky_mode = GHOST_STICKY_CUT;
     }
 }
 
@@ -399,14 +401,14 @@ void EnemyGhostCommonHandle(sfObj *obj)
     if (gcw->block_hit_work) EnemyGhostCommonBlockHitControl(obj);         /* never: see set_block_hit */
 
     switch (gcw->sticky_mode) {
-    case 1:
+    case GHOST_STICKY_HOLD:
         EnemyEffectStickyControl(gcw->sticky_work);
         break;
-    case 2:
+    case GHOST_STICKY_CUT:
         EnemyEffectStickyControl(gcw->sticky_work);
         if (EnemyEffectStickyCheckDisappear(gcw->sticky_work)) {
             EnemyEffectStickyDestruct(gcw->sticky_work);
-            gcw->sticky_mode = 0;
+            gcw->sticky_mode = GHOST_STICKY_NONE;
         }
         break;
     }
@@ -415,10 +417,10 @@ void EnemyGhostCommonHandle(sfObj *obj)
     pd = &gcw->player_dirdiff;
     pd->pos = EnemyObjCharaCenterPos(obj);
     switch (gcw->move_mode) {
-    case 1:
+    case GHOST_MOVE_SLOW:
         EnemyEventSet(EnemyEDPlayerDirOtherSide, pd, (void (*)(void *, int))EnemyEDGhostCommonSetHighSpeedMode, obj);
         break;
-    case 2:
+    case GHOST_MOVE_FAST:
         EnemyEventSet(EnemyEDPlayerDirThisSide, pd, (void (*)(void *, int))EnemyEDGhostCommonSetLowSpeedMode, obj);
         break;
     }
@@ -431,10 +433,10 @@ void EnemyGhostCommonHandle(sfObj *obj)
     }
 
     switch (gcw->sound_type) {
-    case 1:
+    case GHOST_SOUND_AT_GHOST:
         EnemySoundCallChangeT(obj, gcw->sound_no, gcw->sound_slot);
         break;
-    case 2:
+    case GHOST_SOUND_AT_WALL:
         EnemySoundCallChange(gcw->sound_no, gcw->sound_slot, 1.0f, gcw->enter_pos);
         break;
     }
@@ -493,7 +495,7 @@ int EnemyGhostCommonCheckPath(sfObj *obj, float *target, float *pos)
 }
 
 /* Looks for a way from pos to target, also through a wall if one divides the scene (EnemyGetPartitionInScene). dst gets the place to go to next.
-   Returns 0 for "just go there", -1 if there is no way, 1 if dst is the wall to go through and it is near (broad_range), 2 if it is still far.
+   Returns a GHOST_PATH_...: a wall to go through counts as near within broad_range.
    hit_range is how much room the ghost needs to each side. */
 // PC 0x00482e90
 int EnemyGhostCommonSearchPath(sfObj *obj, float *dst, float *target, float *pos, float hit_range, float broad_range)
@@ -504,10 +506,10 @@ int EnemyGhostCommonSearchPath(sfObj *obj, float *dst, float *target, float *pos
 
     gcw = EnemyObjGhostCommonWork(obj);
     sgVectorCopy(dst, target);
-    if (!gcw->search_d) return -1;
+    if (!gcw->search_d) return GHOST_PATH_NONE;
     esp = EnemySearchPointTmpAllocate();
     if (!gcw->search_mode) {                /* a wall in between: go to a ghost point near the way */
-        if (!EnemySearchPath(gcw->search_d, esp, pos, target)) return -1;
+        if (!EnemySearchPath(gcw->search_d, esp, pos, target)) return GHOST_PATH_NONE;
         if (EnemyGetPartitionInScene(pos) != EnemyGetPartitionInScene(target)) {
             EnemySearchPathGetLastPos(gcw->search_d, tpos);
             if (EnemySearchAppearPointNearLine(esp, tpos, pos, broad_range)) {
@@ -517,19 +519,19 @@ int EnemyGhostCommonSearchPath(sfObj *obj, float *dst, float *target, float *pos
             }
         }
     } else {                                /* on its way to that point, as long as the wall is still in between */
-        if (!EnemySearchPath(gcw->search_d, esp, pos, gcw->enter_pos)) return -1;
+        if (!EnemySearchPath(gcw->search_d, esp, pos, gcw->enter_pos)) return GHOST_PATH_NONE;
         if (EnemyGetPartitionInScene(pos) == EnemyGetPartitionInScene(target)) gcw->search_mode = 0;
     }
-    if (!EnemySearchPathGetTargetPoint(gcw->search_d, esp, pos, hit_range, broad_range)) return -1;
+    if (!EnemySearchPathGetTargetPoint(gcw->search_d, esp, pos, hit_range, broad_range)) return GHOST_PATH_NONE;
     EnemySearchPointGetPos(esp, dst);
     if (gcw->search_mode && EnemySearchPointIsGoal(esp)) {
-        if (EnemyMeasureTargetDistSq(dst, pos) < broad_range * broad_range) return 1;
-        return 2;
+        if (EnemyMeasureTargetDistSq(dst, pos) < broad_range * broad_range) return GHOST_PATH_WALL_NEAR;
+        return GHOST_PATH_WALL_FAR;
     }
-    return 0;
+    return GHOST_PATH_GO;
 }
 
-/* The same, but never through a wall. Returns 0, or -1 if there is no way. */
+/* The same, but never through a wall. Returns GHOST_PATH_GO or GHOST_PATH_NONE. */
 // PC 0x00483020
 int EnemyGhostCommonSearchPathDirect(sfObj *obj, float *dst, float *target, float *pos, float hit_range, float broad_range)
 {
@@ -538,20 +540,20 @@ int EnemyGhostCommonSearchPathDirect(sfObj *obj, float *dst, float *target, floa
 
     gcw = EnemyObjGhostCommonWork(obj);
     sgVectorCopy(dst, target);
-    if (!gcw->search_d) return -1;
+    if (!gcw->search_d) return GHOST_PATH_NONE;
     esp = EnemySearchPointTmpAllocate();
-    if (!EnemySearchPath(gcw->search_d, esp, pos, target)) return -1;
-    if (!EnemySearchPathGetTargetPoint(gcw->search_d, esp, pos, hit_range, broad_range)) return -1;
+    if (!EnemySearchPath(gcw->search_d, esp, pos, target)) return GHOST_PATH_NONE;
+    if (!EnemySearchPathGetTargetPoint(gcw->search_d, esp, pos, hit_range, broad_range)) return GHOST_PATH_NONE;
     EnemySearchPointGetPos(esp, dst);
-    return 0;
+    return GHOST_PATH_GO;
 }
 
 /* Chooses at random, but rather near pos, a free point where a ghost can appear, and copies it to dst. Points in walls count only if they are more
-   than 2 m from ignore_pos (may be 0). warp_prob, 0 to 1, is how much points in the room are preferred to points in walls. Returns 0 if there is
-   none, 1 for a point in a wall, 2 for one in the room.
+   than 2 m from ignore_pos (may be 0). warp_prob, 0 to 1, is how much points in the room are preferred to points in walls. Returns a
+   GHOST_POINT_....
 
    Points in the room ("warp points") are supported everywhere, but no scene has any: the last column of the tables in game_dataset.c is always 0. So
-   wn is always 0, warp_prob becomes 0, and the result is never 2. */
+   wn is always 0, warp_prob becomes 0, and the result is never GHOST_POINT_IN_ROOM. */
 // PC 0x004830c0
 int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, float *ignore_pos)
 {
@@ -570,7 +572,7 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
 
     an = EnemySearchAppearPointNumber();
     wn = EnemySearchWarpPointNumber();
-    if (an + wn == 0) return 0;
+    if (an + wn == 0) return GHOST_POINT_NONE;
     if (an == 0) warp_prob = 1.0f;
     if (wn == 0) warp_prob = 0.0f;
 
@@ -588,7 +590,7 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
        as its data is 0; that hardly ever matters */
     for (i = 0; i < an; i++, ptpos += 4) {
         if (EnemySearchPointIsLockG(i)) {
-            qs_base[i].value = 0x7fff0000;
+            qs_base[i].value = SORT_LAST;
             qs_base[i].data = 0;
             ptpos[3] = 0.0f;
             continue;
@@ -596,7 +598,7 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
         EnemySearchAppearPointGet(esp, i);
         EnemySearchPointGetPos(esp, ptpos);
         if (ignore_pos && EnemyMeasureTargetDistSq(ignore_pos, ptpos) < METER(2.0f) * METER(2.0f)) {
-            qs_base[i].value = 0x7fff0000;
+            qs_base[i].value = SORT_LAST;
             qs_base[i].data = 0;
             ptpos[3] = 0.0f;
             continue;
@@ -616,7 +618,7 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
     for (i = 0; i < wn; i++) {
         n = i + an;
         if (EnemySearchPointIsLockW(i)) {
-            qs_base[n].value = 0x7fff0000;
+            qs_base[n].value = SORT_LAST;
             qs_base[n].data = 0;
             ptpos[3] = 0.0f;
             continue;
@@ -636,7 +638,7 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
     if (mn < 0) {
         sgFree(0, tpos);
         sgFree(0, qs_base);
-        return 0;
+        return GHOST_POINT_NONE;
     }
 
     /* from the nearest to the farthest: each is taken with half its chance; then once more, each with its full chance; if none is, the nearest */
@@ -659,10 +661,10 @@ int EnemyGhostCommonSearchAppearPoint(float *dst, float *pos, float warp_prob, f
     sgVectorCopy(dst, tpos + n * 4);
     sgFree(0, tpos);
     sgFree(0, qs_base);
-    return n >= an ? 2 : 1;
+    return n >= an ? GHOST_POINT_IN_ROOM : GHOST_POINT_IN_WALL;
 }
 
-/* Takes the wall at the free ghost point nearest to pos; dst gets the place. Returns what EnemyGhostCommonSetEnterPoint returns. For a thin wall (2)
+/* Takes the wall at the free ghost point nearest to pos; dst gets the place. Returns what EnemyGhostCommonSetEnterPoint returns. For a thin wall
    wall_normal then points the way the ghost goes, away from pos; otherwise it points out of the wall. */
 // PC 0x004845b0
 int EnemyGhostCommonSearchEnterPoint(sfObj *obj, float *dst, float *pos)
@@ -674,15 +676,15 @@ int EnemyGhostCommonSearchEnterPoint(sfObj *obj, float *dst, float *pos)
 
     gcw = EnemyObjGhostCommonWork(obj);
     esp = EnemySearchPointTmpAllocate();
-    if (!EnemySearchNearestGhostPoint(esp, pos, 0)) return 0;
+    if (!EnemySearchNearestGhostPoint(esp, pos, 0)) return GHOST_WALL_NONE;
     EnemySearchPointGetPos(esp, dst);
     r = EnemyGhostCommonSetEnterPoint(obj, dst);
     switch (r) {
-    case 2:
+    case GHOST_WALL_THIN:
         sgVector3Sub(vec, gcw->enter_pos, pos);
         if (sgVector3Dot(vec, gcw->wall_normal) < 0.0f) vector_reverse(gcw->wall_normal, gcw->wall_normal);
         /* fall through */
-    case 1:
+    case GHOST_WALL_THICK:
         sgVectorCopy(dst, gcw->enter_pos);
         break;
     }
@@ -690,8 +692,7 @@ int EnemyGhostCommonSearchEnterPoint(sfObj *obj, float *dst, float *pos)
 }
 
 /* Takes the wall at pos, a ghost point, as the one to go into or come out of: sets enter_pos, wall_normal and wall_thickness, and locks the point.
-   enter_pos is moved a little at random, so that the ghost does not always use the same spot. Returns 0 if there is no wall, 1 for a wall, 2 for a
-   thin one with a room behind it. */
+   enter_pos is moved a little at random, so that the ghost does not always use the same spot. Returns a GHOST_WALL_.... */
 // PC 0x00483430
 int EnemyGhostCommonSetEnterPoint(sfObj *obj, float *pos)
 {
@@ -705,16 +706,16 @@ int EnemyGhostCommonSetEnterPoint(sfObj *obj, float *pos)
 
     gcw = EnemyObjGhostCommonWork(obj);
     esp = EnemySearchPointTmpAllocate();
-    if (!EnemyClGetWallNormal(gcw->wall_normal, pos, METER(0.5f))) return 0;
+    if (!EnemyClGetWallNormal(gcw->wall_normal, pos, METER(0.5f))) return GHOST_WALL_NONE;
     sgVectorCopy(gcw->enter_pos, pos);
     gcw->wall_thickness = 0.0f;
-    r = 1;
+    r = GHOST_WALL_THICK;
     if (EnemySearchNearestGhostPoint(esp, pos, 0)) {
         EnemySearchPointGetPos(esp, tpos);
         if (EnemyMeasureTargetDistSq(tpos, pos) < METER(0.5f) * METER(0.5f)) {
             if (EnemySearchPointIsThinWall(esp)) {
                 gcw->wall_thickness = EnemyGetWallThickness(tpos);
-                r = 2;
+                r = GHOST_WALL_THIN;
             }
             /* the height: 1 to 1.6 m above the floor in front of the wall; a point higher than 1.6 m moves up or down by up to 80 cm.
                It counts only if the step along the wall succeeds, too */
@@ -759,17 +760,17 @@ int EnemyGhostCommonSetEnterPointByNum(sfObj *obj, int num)
     int r;
 
     gcw = EnemyObjGhostCommonWork(obj);
-    if (EnemySearchPointIsLockG(num)) return 0;
+    if (EnemySearchPointIsLockG(num)) return GHOST_WALL_NONE;
     esp = EnemySearchPointTmpAllocate();
-    if (!EnemySearchAppearPointGet(esp, num)) return 0;
+    if (!EnemySearchAppearPointGet(esp, num)) return GHOST_WALL_NONE;
     EnemySearchPointGetPos(esp, pos);
-    if (!EnemyClGetWallNormal(gcw->wall_normal, pos, METER(0.5f))) return 0;
+    if (!EnemyClGetWallNormal(gcw->wall_normal, pos, METER(0.5f))) return GHOST_WALL_NONE;
     sgVectorCopy(gcw->enter_pos, pos);
     gcw->wall_thickness = 0.0f;
-    r = 1;
+    r = GHOST_WALL_THICK;
     if (EnemySearchPointIsThinWall(esp)) {
         gcw->wall_thickness = EnemyGetWallThickness(pos);
-        r = 2;
+        r = GHOST_WALL_THIN;
     }
     sgVector3Scale(vec, gcw->wall_normal, METER(0.5f));
     sgVector3Add(vec, pos, vec);
@@ -940,7 +941,7 @@ void EnemyGhostCommonHeightControl(sfObj *obj)
     EnemyGhostFloatParameter *pfp;
     EnemyMeasureResult mres;
     float *pos;
-    float *rot;
+    float *rot;                             /* set, but never read */
     sgVec4 tpos;
     sgVec4 move;
     float d;
@@ -1169,7 +1170,7 @@ void EnemyGhostCommonResetMoveMode(sfObj *obj, int move_mode)
     gcw->move_mode = move_mode;
 }
 
-/* Returns 1 if it is to be slow, because the player looks this way, 2 if fast, 0 if that does not count now. EnemyGhostCommonHandle changes it. */
+/* Returns a GHOST_MOVE_.... EnemyGhostCommonHandle changes it. */
 // PC 0x00484190
 int EnemyGhostCommonMoveMode(sfObj *obj)
 {
@@ -1181,24 +1182,25 @@ int EnemyGhostCommonMoveMode(sfObj *obj)
 static void EnemyEDGhostCommonSetHighSpeedMode(void *obj)
 {
     EnemyGhostCommonWork *gcw = EnemyObjGhostCommonWork(obj);
-    gcw->move_mode = 2;
+    gcw->move_mode = GHOST_MOVE_FAST;
 }
 
 // PC 0x004841d0
 static void EnemyEDGhostCommonSetLowSpeedMode(void *obj)
 {
     EnemyGhostCommonWork *gcw = EnemyObjGhostCommonWork(obj);
-    gcw->move_mode = 1;
+    gcw->move_mode = GHOST_MOVE_SLOW;
 }
 
-/* Can it get at the player? Returns 1 if there is no wall in between, 2 if there is one but his height fits: check_height above his feet (below 0: y
-   points down) is less than 50 cm from the ghost's own. 0: no. The callers take 2 as a yes, too. */
+/* Can it get at the player? Returns a GHOST_ARRIVAL_.... HEIGHT: check_height above his feet (below 0: y points down) is less than 50 cm from the
+   ghost's own height. The callers take that as a yes, too. */
 // PC 0x004841f0
 int EnemyGhostCommonCheckPlayerArrival(sfObj *obj, float check_height)
 {
-    if (EnemyCheckPlayerArrival(ENEMY_PLAYER_TYPE_PLAYER, EnemyObjTargetPos(obj), check_height)) return 1;
-    if (sgMathAbsF(EnemyObjTargetPos(obj)[1] - EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[1] - check_height) < METER(0.5f)) return 2;
-    return 0;
+    if (EnemyCheckPlayerArrival(ENEMY_PLAYER_TYPE_PLAYER, EnemyObjTargetPos(obj), check_height)) return GHOST_ARRIVAL_FREE;
+    if (sgMathAbsF(EnemyObjTargetPos(obj)[1] - EnemyGetPlayerPos(ENEMY_PLAYER_TYPE_PLAYER)[1] - check_height) < METER(0.5f))
+        return GHOST_ARRIVAL_HEIGHT;
+    return GHOST_ARRIVAL_NO;
 }
 
 /* ---------------------------------------------------------------- the ghost holds the player's heart: what happens to him is in

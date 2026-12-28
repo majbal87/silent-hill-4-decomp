@@ -5,7 +5,7 @@
    has a row for every candle that burns anywhere; it is saved with the game. A candle in the scene he is in is also an object (HolyCandleWork). When
    he comes back into a scene, PlayerBattleHolySetScene makes the objects again.
 
-   In _PLAYER_WORK, holy_kind is the holy item he uses and holy_stat how far he is: 1 begins, 2 at it, 3 done. */
+   In _PLAYER_WORK, holy_kind is the holy item he uses and holy_stat how far he is (HOLY_STAT_...). */
 #include "player_battle.h"
 #include "sf_geometry.h"
 #include "game_misc_item.h"
@@ -13,20 +13,20 @@
 
 #define CANDLE_MODEL   WEAPON_FILE(0x50)
 #define CANDLE_TEXTURE WEAPON_FILE(0x70)
-#define FLAT_CANDLE_MAPHIT(n) (0xf000f00b + ((n) << 16))        /* collision data for putting candles down in room 302. n: the scene - 1 */
+#define FLAT_CANDLE_MAPHIT(scene) (0xf000f00b + (((scene) - 1) << 16))          /* collision data for putting candles down in room 302 */
 
 typedef struct {                                /* the memory of a candle's object */
     sfCharacter chr;                            /* 00 */
     PlayerHolyData *data;                       /* f0 its row in candle_data */
     int count;                                  /* f4 which picture of the flame is shown */
     int back;                                   /* f8 1: it works against something in this frame, and burns faster */
-} HolyCandleWork;                               /* 0xfc bytes */
+} HolyCandleWork;                               /* 0x100 bytes */
 
 static sgVec4 tx_candle = { -20.8f, 10.14f, 6.6f, 1.0f };       /* where it is in his hand, and how it is turned (radians) */
 static sgVec4 rx_candle = { -0.24685937f, 0.105225898f, 0.86069167f, 1.0f };
 
 /* "I can't put it here..." */
-static sfWork cant_msg[6] = { { MCD_FUNC_PACK }, { 1 }, { MCD_MSG_SUBTITLES }, { 0x16 }, { MCD_GO_END }, { MCD_LIST_END } };
+static sfWork cant_msg[6] = { { MCD_FUNC_PACK }, { MES_PACK_ITEM }, { MCD_MSG_SUBTITLES }, { 0x16 }, { MCD_GO_END }, { MCD_LIST_END } };
 static _EventDriver cant_event = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)cant_msg } };
 
 static PlayerHolyData candle_data[PLAYER_HOLY_MAX];     /* a row with scene 0 is free */
@@ -69,7 +69,7 @@ void PlayerBattleHolySetScene(void)
 
     for (i = 0; i < PLAYER_HOLY_MAX; i++) {
         if (candle_data[i].stage == stage && candle_data[i].scene == scene) {
-            if (stage == GAME_STAGE_SUBWAY && scene == 13) destruct_data(&candle_data[i]);
+            if (stage == GAME_STAGE_SUBWAY && scene == SCENE_SB13_ESCALATOR) destruct_data(&candle_data[i]);
             else if (!PlayerBattleHolyItemCandleSetByData(&candle_data[i])) destruct_data(&candle_data[i]);
         }
     }
@@ -165,11 +165,11 @@ static int PlayerBattleHolyItemCandleConstruct(float *pos)
     int scene = gamew.scene;
     int res;
 
-    if (stage == GAME_STAGE_SUBWAY && scene == 7) {
+    if (stage == GAME_STAGE_SUBWAY && scene == SCENE_SB07_ESCALATOR_TOP) {
         if (pos[2] > 5000.0f && pos[0] > 2350.0f) return 0;
-    } else if (stage == GAME_STAGE_SUBWAY && scene == 14) {
+    } else if (stage == GAME_STAGE_SUBWAY && scene == SCENE_SB14_TRAIN) {
         if (pos[2] > -200.0f && pos[2] < 500.0f && pos[0] > 5800.0f && pos[0] < 6200.0f) return 0;
-    } else if (stage == GAME_STAGE_BUILDING && scene == 12) {
+    } else if (stage == GAME_STAGE_BUILDING && scene == SCENE_BD12_LIFTS) {
         return 0;
     }
 
@@ -200,7 +200,7 @@ static void PlayerBattleHolyItemCandleObj(sfObj *obj)
     sfCharacterGetTrans(&w->chr, pos);
 
     /* on the long escalator (subway, scene 13) it is carried along just as Henry is, and kept on the floor */
-    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == 13 && PlayerUIGet()->f_move > 0.0f) {
+    if (gamew.stage == GAME_STAGE_SUBWAY && gamew.scene == SCENE_SB13_ESCALATOR && PlayerUIGet()->f_move > 0.0f) {
         int hit;
         __declspec(align(16)) sgPlane plane;
         __declspec(align(16)) sgLine line;
@@ -399,20 +399,20 @@ static __forceinline int set_candle_maphit(void)
 
     if (gamew.stage == GAME_STAGE_3LDK) {
         switch (gamew.scene) {
-        case 1:
-            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(0)));
+        case SCENE_RL00_LIVING_ROOM:
+            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(SCENE_RL00_LIVING_ROOM)));
             ret = 1;
             break;
-        case 2:
-            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(1)));
+        case SCENE_RL01_BEDROOM:
+            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(SCENE_RL01_BEDROOM)));
             ret = 1;
             break;
-        case 3:
-            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(2)));
+        case SCENE_RL02_BATHROOM:
+            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(SCENE_RL02_BATHROOM)));
             ret = 1;
             break;
-        case 4:
-            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(3)));
+        case SCENE_RL03_STORE_ROOM:
+            sfMaphitSetTarget(sfFileArcGetAddress(FLAT_CANDLE_MAPHIT(SCENE_RL03_STORE_ROOM)));
             ret = 1;
             break;
         default:

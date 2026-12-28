@@ -20,7 +20,7 @@
 
    Two lifts stand side by side in scene 12, each an object (sfObj.kind: 0 or 1). Floor 0 is the lowest, and the others are 8 and 16 m above it. An
    event flag for each floor says where a lift is (ev_building0_elvflag); so it is still there when Henry comes back. The player chooses a floor in
-   ev_building0_text.c, which calls ev_building0_bd12_elv_select_floor; that only sets next_floor, and the lift's exec function does the rest.
+   ev_building0_text.c, which calls ev_building0_bd12_elv_select_floor; that sets next_floor and the flags, the lift's exec function does the rest.
 
    The door handled here is that of floor 0, toward the hall. On the upper floors it stays shut, and he leaves through the doors of the scene
    (ElvDoorCheckBD in doorfunc_bd.c), which open only where the lift is. Henry does not ride by himself: while the lift moves, this file sets his
@@ -246,7 +246,7 @@ static int ev_building0_bd12_elv_init_camera(sfObj *obj, int no)
         pos[0] -= 260.0f;
         pos[1] -= 560.0f;
         CameraEngine_SetCameraPosition(pos, 0);
-        PlayerGetPos(pos, 0);
+        PlayerGetPos(pos, PLAYER_HENRY);
         pos[1] -= 300.0f;
         CameraEngine_SetWatchPosition(pos, 0);
     }
@@ -513,7 +513,7 @@ static int ev_building0_bd12_elv_get_into_player(void)
 {
     sgVec4 pos;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     if (pos[0] <= 400.0f) return 1;
     return 0;
 }
@@ -527,10 +527,10 @@ static int ev_building0_bd12_elv_set_player_pos(sfObj *obj)
 
     wk = (_ElvWork *)obj->work_pt0;
 
-    PlayerGetPos(pos, 0);
+    PlayerGetPos(pos, PLAYER_HENRY);
     if (pos[2] > -400.0f) pos[1] = wk->p.str.pos_y;
     else pos[1] = 0.0f;
-    PlayerSetLocalPos(pos, 0);
+    PlayerSetLocalPos(pos, PLAYER_HENRY);
     EileenEventBD12StandUpDown();
     return 1;
 }
@@ -547,7 +547,7 @@ static int ev_building0_bd12_elv_set_camera(int no)
     if (ev_building0_bd12_elv_get_into_player() == no) {
         sgVec4 pos, pl_pos;
 
-        PlayerGetPos(pl_pos, 0);
+        PlayerGetPos(pl_pos, PLAYER_HENRY);
         sgVectorCopy(pos, wk->p.pos);
         if (no == 0) pos[0] -= 200.0f;
         else pos[0] += 200.0f;
@@ -651,9 +651,10 @@ int ev_building0_bd17_fan_end(sfObj *obj)
    below). mhari is an object for each hand ("hari"), furi the pendulum. */
 
 static float clock_timer;                       /* minutes since twelve; the clock's hour takes a second. Only the hour hand's exec counts it */
+#define MHARI_KIND_HOUR 0                       /* sfObj.kind; the minute hand has 1 */
 
 // PC 0x004dbcf0
-int ev_building0_bd24_mhari_init(sfObj *obj)    /* sfObj.kind 0: the hour hand, 1: the minute hand */
+int ev_building0_bd24_mhari_init(sfObj *obj)    /* sfObj.kind: which hand */
 {
     _evCmnBgObjData dat[2] = {
         { BD_FILE(0x13c, 6), BD_FILE(0x13c, 10), BD_GLOBAL_EMT }, { BD_FILE(0x13c, 8), BD_FILE(0x13c, 12), BD_GLOBAL_EMT }
@@ -666,7 +667,7 @@ int ev_building0_bd24_mhari_exec(sfObj *obj)
 {
     sgVec4 rot;
 
-    if (obj->kind == 0) {
+    if (obj->kind == MHARI_KIND_HOUR) {
         if (EVENT_FLAG_CHECK(EVENT_CLOCK_GOES)) clock_timer += sfSysEnvSPF() * 60.0f;
         if (720.0f < clock_timer) clock_timer -= 720.0f;
         sgQuatFromAxisAngle(rot, sg_vector_unit_z, sgMathAngleRegulateF(clock_timer * RAD(0.5f)));
@@ -846,6 +847,8 @@ _EventDriver ev_building0_bd_2245 = { 2245, 0, 0, ev_cmn_flagset_val0 };
 #define BD_2249_SE 0xc80b
 #define BD_2249_BGM 0x4ef7
 typedef struct { int se_slot; } Bd2249Work;     /* -1: no sound */
+#define BD_2249_STEP_BEGIN 0                    /* sfObj.step of ..._01 and ..._02; after BD_2249_STEP_PLAY it is silent */
+#define BD_2249_STEP_PLAY 1
 
 // PC 0x004dc120
 static int ev_building0_bd_2249_03_exec(sfObj *obj)
@@ -862,11 +865,11 @@ static int ev_building0_bd_2249_01_exec(sfObj *obj)
 
     wk = (Bd2249Work *)obj->work_pt0;
     switch (obj->step) {
-    case 0:
+    case BD_2249_STEP_BEGIN:
         wk->se_slot = sfSePosCallEx(BD_2249_SE, 0.3f, pos[obj->kind], 0, 0, 4000.0f, 1);
         obj->step++;
         break;
-    case 1:
+    case BD_2249_STEP_PLAY:
         if (wk->se_slot != -1) sfSePosChangeEx(BD_2249_SE, 0.3f, pos[obj->kind], 0, 0, 4000.0f, wk->se_slot);
         if (EVENT_FLAG_CHECK(EVENT_BD20_NEWSPAPER_READ)) {
             sfSeStop(BD_2249_SE, wk->se_slot);
@@ -885,11 +888,11 @@ static int ev_building0_bd_2249_02_exec(sfObj *obj)
 
     wk = (Bd2249Work *)obj->work_pt0;
     switch (obj->step) {
-    case 0:
+    case BD_2249_STEP_BEGIN:
         wk->se_slot = sfSeCallEx(BD_2249_SE, 1.0f, 0.0f, 0, 1);
         obj->step++;
         break;
-    case 1:
+    case BD_2249_STEP_PLAY:
         if (wk->se_slot != -1) sfSeChangeEx(BD_2249_SE, 1.0f, 0.0f, 0, wk->se_slot);
         if (EVENT_FLAG_CHECK(EVENT_BD20_NEWSPAPER_READ)) {
             sfSeStop(BD_2249_SE, wk->se_slot);
@@ -973,6 +976,10 @@ typedef struct {
     float counter;                              /* 5c seconds */
 } Bd2251Work;                                   /* 0x60 bytes */
 #define BD_2251_BGM 0x4efa
+#define BD_2251_STEP_SOUND 0                    /* sfObj.step */
+#define BD_2251_STEP_WAIT 1
+#define BD_2251_STEP_TURN 2
+#define BD_2251_STEP_END 3
 
 // PC 0x004dc390
 static int ev_building0_bd16_2251_init(sfObj *obj)
@@ -993,7 +1000,7 @@ static int ev_building0_bd16_2251_exec(sfObj *obj)
     if (obj->work_pt0) wk = (Bd2251Work *)obj->work_pt0;
 
     switch (obj->step) {
-    case 0: {                                   /* the sound begins */
+    case BD_2251_STEP_SOUND: {
         sgVec4 targetVec;
 
         sgVectorCopy(wk->ViewOmegaVec, sg_vector_zero);
@@ -1010,7 +1017,7 @@ static int ev_building0_bd16_2251_exec(sfObj *obj)
         break;
     }
 
-    case 1:                                     /* half a second later the camera */
+    case BD_2251_STEP_WAIT:                     /* half a second later the camera */
         wk->counter += sfSysEnvSPF();
         if (wk->counter < 0.5f) break;
         CameraEngine_GetViewVector(wk->ViewVec);
@@ -1018,7 +1025,7 @@ static int ev_building0_bd16_2251_exec(sfObj *obj)
         wk->counter = 0.0f;
         obj->step++;
     /* fall through */
-    case 2: {                                   /* it turns; 2 seconds after it has come to rest it is over */
+    case BD_2251_STEP_TURN: {                   /* it turns; 2 seconds after it has come to rest it is over */
         sgVec4 targetPos;
 
         FilterCameraMove_ViewSmooth(wk->ViewVec, wk->ViewOmegaVec, wk->WatchTgtPos, wk->CamPos, wk->MaxOmega, wk->RotAcclVal,
@@ -1032,7 +1039,7 @@ static int ev_building0_bd16_2251_exec(sfObj *obj)
         break;
     }
 
-    case 3:
+    case BD_2251_STEP_END:
         PlayerUIMotionStart();
         PlayerStopGotmode();
         obj->step++;
@@ -1071,6 +1078,10 @@ typedef struct {
     unsigned char wait;                         /* 226 frames in PANEL_STEP_RESULT */
 } EvPanelWork;                                  /* 0x228 bytes */
 enum { PANEL_STEP_BEGIN, PANEL_STEP_FADE_IN, PANEL_STEP_MAIN, PANEL_STEP_RESULT, PANEL_STEP_END = 100 };
+#define PASSWORD_STEP_BEGIN 0                   /* sfObj.step of the event around the panel */
+#define PASSWORD_STEP_FADE_OUT 1
+#define PASSWORD_STEP_PANEL 2
+#define PASSWORD_STEP_FADE_IN 3
 
 static EvPanelButton button_atari[PANEL_KEY_MAX] = {            /* "atari": where a button can be hit */
     { 250.0f, 247.0f, 18.0f, 18.0f }, { 227.0f, 177.0f, 18.0f, 18.0f }, { 250.0f, 177.0f, 18.0f, 18.0f }, { 273.0f, 177.0f, 18.0f, 18.0f },
@@ -1233,7 +1244,7 @@ static void pausefunc_ev_panel_draw(void)
             if (buf[i] == -1) continue;
             val = buf[i];
             if (val >= 0 && val <= 9) mes_id = val + MES_DIGIT_0;
-            else if (val == 10) mes_id = MES_KEY_STAR;                    /* this and the next are never reached: there are ten buttons */
+            else if (val == 10) mes_id = MES_KEY_STAR;                    /* this and the next are never reached: these two cannot be pressed */
             else if (val == 11) mes_id = MES_KEY_SHARP;
             else mes_id = -1;
             if (mes_id != -1) MessagePut(MES_PACK_COMMON, mes_id, 192 + i * 20, 384);
@@ -1287,8 +1298,8 @@ static void pausefunc_ev_panel_main(void)
         }
 
         f_rtv = ev_panel_exec(&wk->panel);
-        if (f_rtv) {                            /* 1: four figures are there, -1: he breaks off */
-            if (f_rtv == 1) {
+        if (f_rtv != PANEL_GOES_ON) {
+            if (f_rtv == PANEL_FULL) {          /* four figures; otherwise the player breaks off */
                 if (ev_panel_check_answer(&wk->panel, (char *)(StageInfoIsLatterHalf() ? answer_l : answer_f))) {
                     sfSeCallEx(SE_PANEL_RIGHT, 1.0f, 0.0f, 0, 1);
                     wk->is_panel_ok = 1;
@@ -1351,11 +1362,11 @@ static int ev_building0_password_exec(sfObj *obj)
     _EventInst *inst;
 
     switch (obj->step) {
-    case 0:
+    case PASSWORD_STEP_BEGIN:
         sfFilterAutoFadeSetTarget(128, 128 / sfSysEnvFPS());
         obj->step++;
     /* fall through */
-    case 1:
+    case PASSWORD_STEP_FADE_OUT:
         if (sfFilterAutoFadeCheckEnd()) {
             obj->step++;
             EventPauseSet();
@@ -1363,7 +1374,7 @@ static int ev_building0_password_exec(sfObj *obj)
         }
         break;
 
-    case 2:                                     /* the lock runs */
+    case PASSWORD_STEP_PANEL:                   /* the lock runs */
         if (ev_panel_work.is_panel_func_end) {
             EventPauseReset();
             sfFilterAutoFadeSetTarget(0, 128 / sfSysEnvFPS());
@@ -1371,7 +1382,7 @@ static int ev_building0_password_exec(sfObj *obj)
         }
         break;
 
-    case 3:
+    case PASSWORD_STEP_FADE_IN:
         if (sfFilterAutoFadeCheckEnd()) {
             inst = EventObjEventinst(obj);
             if (ev_panel_work.is_panel_ok) EventInstSetDisableFlagSetFinish(inst, 0);

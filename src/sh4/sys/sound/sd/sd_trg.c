@@ -176,33 +176,33 @@ static SD_TRG_DATA vsdTrgData[15];
 static int vsdTrgTriggerStatus;                 /* a bit for each bank: its effects are known. Nothing sets these two here */
 static int vsdTrgVabStatus;                     /* the same: its sounds are loaded */
 
-/* type: the part, LOAD_PART_... in sd_load.c */
+/* type: the part, LOAD_PART_... */
 
 int sdTrgSetData(int type, int id, char *addr, u32 size)
 {
     switch (type) {
-    case 0:
+    case LOAD_PART_HD:
         if (sdEntryOperate(MSD_VAB_SET_HD | id, (int)addr, 0, 0)) {
             sfPrintfEXT("!!! sdTrgSetData:sdEntryOperate Error(MSD_VAB_SET_HD) !!!\n");
             return -1;
         }
         vsdTrgData[id].hd_addr = addr;
         break;
-    case 1:
+    case LOAD_PART_BD:
         if (sdEntryOperate(MSD_VAB_SET_BD | id, (int)addr, size, 0)) {
             sfPrintfEXT("!!! sdTrgSetData:sdEntryOperate Error(MSD_VAB_SET_BD) !!!\n");
             return -1;
         }
         vsdTrgData[id].bd_addr = addr;
         break;
-    case 2:
+    case LOAD_PART_TD:
         if (sdEntryOperate(MSD_TRG_SET | id, (int)addr, 0, 0)) {
             sfPrintfEXT("!!! sdTrgSetData:sdEntryOperate Error(MSD_TRG_SET) !!!\n");
             return -1;
         }
         vsdTrgData[id].td_addr = addr;
         break;
-    case 3:
+    case 3:                                     /* sdLoadExec knows no fourth part */
         break;
     }
     return 0;

@@ -114,7 +114,7 @@ static void InitDropData(HBDrop *pDrop, float *SplashPos, float *SplashVec, floa
 {
     sgVec4 AddVec;
 
-    pDrop->Step = 0;
+    pDrop->Step = DROP_FLIES;
     pDrop->ByteAngY = sgMathRandI();
     pDrop->UsePicNo = 4.0f * sgMathRandF();
     pDrop->BackCamFastFadeAddDTMul = 6.5f * sgMathRandF();
@@ -342,16 +342,16 @@ static void draw_blood_drop_on_floor(void **ppPk, HBDrop *pDrop, sgTexData *pTex
         default:
             ;
             /* fall through */
-        case 0:
+        case 0:                                 /* in front of the middle */
             sgVectorAdd(WldPos, CntrPos, ForVec);
             break;
-        case 1:
+        case 1:                                 /* to the right of it */
             sgVectorAdd(WldPos, CntrPos, RightVec);
             break;
-        case 2:
+        case 2:                                 /* to the left of it */
             sgVectorSub(WldPos, CntrPos, RightVec);
             break;
-        case 3:
+        case 3:                                 /* behind it */
             sgVectorSub(WldPos, CntrPos, ForVec);
             break;
         }

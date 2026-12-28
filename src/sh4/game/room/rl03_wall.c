@@ -11,7 +11,7 @@ static sgEMModel a2_wall;
 // PC 0x0054b910
 void RL03A2WallConstruct(sfObj *obj)
 {
-    if (gamew.real_scene != 4) {
+    if (gamew.real_scene != RL_MAP_STORE_ROOM_PLATES) {
         GameObjSetDestructor(obj, 0);
         GameObjDestruct(obj);
         return;

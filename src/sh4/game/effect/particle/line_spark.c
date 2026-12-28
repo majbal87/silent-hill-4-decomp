@@ -118,7 +118,7 @@ static void LineSparkPtcl_Draw(void *pHeadPtcl, int PtclNum, PtclOrgData *pOrgDt
         pcTexSetClut(cbp, 0, 0);
         pcPrimNoZWrite = 1;
         /* added to the picture */
-        pcPrimDraw(ALPHA_ADD_80, 0x49, TEST_NEAR_ALPHA, 1, pTex, 1.0f, 1.0f, 0, PC_Z_OF_POINTS, 1, PC_SPACE_PS2);
+        pcPrimDraw(ALPHA_ADD_80, PRIM_LINE | PRIM_GOURAUD | PRIM_BLEND, TEST_NEAR_ALPHA, 1, pTex, 1.0f, 1.0f, 0, PC_Z_OF_POINTS, 1, PC_SPACE_PS2);
         pcPrimNoZWrite = 0;
     }
 }

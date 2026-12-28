@@ -37,12 +37,12 @@ int PlayerAnimeGetNextMotion(PlayerUIWork *ui_work)
 {
     _PLAYER_WORK *p = &playerw[0];
 
-    if (gamew.control == 1) {
+    if (gamew.control == CONTROL_ANOTHER_WORLD) {
         switch (p->weapon_kind) {
         default:
             if (ui_work->move != 0.0f) {
                 if (start_motion_ok()) {
-                    if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == 12) return PLAYER_ANIME_WALK;
+                    if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == SCENE_HS12_FLESH_FLOOR) return PLAYER_ANIME_WALK;
                     return PLAYER_ANIME_WALK_START;
                 }
                 return PLAYER_ANIME_WALK;
@@ -67,7 +67,7 @@ int PlayerAnimeGetNextRunMotion(PlayerUIWork *ui_work)
 {
     _PLAYER_WORK *p = PLAYER_NOW;
 
-    if (gamew.control == 1) {
+    if (gamew.control == CONTROL_ANOTHER_WORLD) {
         switch (p->weapon_kind) {
         default:
             if (start_motion_ok()) return PLAYER_ANIME_RUN_START;

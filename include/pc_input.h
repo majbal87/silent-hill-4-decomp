@@ -18,13 +18,19 @@ extern "C" {
 /* ---------------------------------------------------------------- the mouse */
 typedef struct {
     int own_pointer;            /* 00  always 1: place and movement count, whether the pointer is shown or not. 0: only movement while a button is held */
-    u32 used;                   /* 04  bits: 1 dx, 2 dy, 4 wheel, 8 left, 0x10 right, 0x20 middle button. Nothing reads it */
+    u32 used;                   /* 04  MOUSE_USED_...: what the player moves or presses. Nothing reads it */
     int dx, dy;                 /* 08  moved since the last frame */
     int wheel;                  /* 10  above 0 turned away from the player, below 0 toward him */
     POINT at;                   /* 14  pixels from the top left of the window */
     float fx, fy;               /* 1c  the same, 0 to 1. Nothing reads it */
     int left, right, middle;    /* 24  buttons: 1 held down */
 } MouseState;                   /* 0x30 bytes */
+#define MOUSE_USED_DX     0x01
+#define MOUSE_USED_DY     0x02
+#define MOUSE_USED_WHEEL  0x04
+#define MOUSE_USED_LEFT   0x08
+#define MOUSE_USED_RIGHT  0x10
+#define MOUSE_USED_MIDDLE 0x20
 extern MouseState mouse;        /* 0x5ff268 */
 extern MouseState mouse_before; /* 0x5ff298  one frame earlier */
 

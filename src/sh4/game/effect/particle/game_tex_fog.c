@@ -117,9 +117,9 @@ static void OrgData_init(TexFogOrgData *pOrgDt, unsigned int OnCamCoordinateXYZF
 
     sfCameraGetViewWorldMatrix(View2WldMat);
     sgVectorCopy(pOrgDt->NowPos, sg_vector_unit_w);
-    if (OnCamCoordinateXYZFlag & 1) pOrgDt->NowPos[0] = View2WldMat[3][0];
-    if (OnCamCoordinateXYZFlag & 2) pOrgDt->NowPos[1] = View2WldMat[3][1];
-    if (OnCamCoordinateXYZFlag & 4) pOrgDt->NowPos[2] = View2WldMat[3][2];
+    if (OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_X) pOrgDt->NowPos[0] = View2WldMat[3][0];
+    if (OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_Y) pOrgDt->NowPos[1] = View2WldMat[3][1];
+    if (OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_Z) pOrgDt->NowPos[2] = View2WldMat[3][2];
     sgVectorCopy(pOrgDt->PrevPos, pOrgDt->NowPos);
 }
 
@@ -224,9 +224,9 @@ static void TexFog_Calc(sfObj *pObj)
     sfCameraGetViewWorldMatrix(View2WldMat);
     sgVectorCopy(pOrgDt->PrevPos, pOrgDt->NowPos);
     sgVectorCopy(pOrgDt->NowPos, sg_vector_unit_w);
-    if (pFog->OnCamCoordinateXYZFlag & 1) pOrgDt->NowPos[0] = View2WldMat[3][0];
-    if (pFog->OnCamCoordinateXYZFlag & 2) pOrgDt->NowPos[1] = View2WldMat[3][1];
-    if (pFog->OnCamCoordinateXYZFlag & 4) pOrgDt->NowPos[2] = View2WldMat[3][2];
+    if (pFog->OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_X) pOrgDt->NowPos[0] = View2WldMat[3][0];
+    if (pFog->OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_Y) pOrgDt->NowPos[1] = View2WldMat[3][1];
+    if (pFog->OnCamCoordinateXYZFlag & TEXFOG_ON_CAM_Z) pOrgDt->NowPos[2] = View2WldMat[3][2];
     sgVector3Sub(OrgMvVec, pOrgDt->NowPos, pOrgDt->PrevPos);
 
     if (pFog->PtclAlphaVal == 0.0f) return;

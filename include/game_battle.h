@@ -83,7 +83,10 @@ float BattleGetShock(BattleAttackKind kind);
 BattleDamageType BattleDamageTypeGet(BattleAttackKind kind);
 int BattleHitTypeGet(BattleAttackKind kind);                        /* 0 for the weapons of Henry and Eileen, 1 to 14 for the enemies' attacks */
 BattleAttackAttribute BattleAttackAttributeGet(BattleAttackKind kind);
-int BattleAttackStrength(BattleAttackKind kind);                    /* 0 to 2 */
+#define BATTLE_STRENGTH_NORMAL  0
+#define BATTLE_STRENGTH_CHARGED 1           /* a charged attack (BDT_..._ST), or a shot of the revolver */
+#define BATTLE_STRENGTH_OTHER   2           /* the stun gun and BDT_OTHER */
+int BattleAttackStrength(BattleAttackKind kind);                    /* a BATTLE_STRENGTH_... */
 int BattleAttackIsExorcism(BattleAttackKind kind);
 int BattleAttackIsShoot(BattleAttackKind kind);
 int BattleAttackIsContinuiously(BattleAttackKind kind);             /* it goes on as long as it touches; the spelling is the developers' */

@@ -358,7 +358,7 @@ void ItemIconConstruct(MiscItemIcon *wk, float x, float y, float w, float h)
     iconFlagOn(wk, ITEM_ICON_BURU);
     iconFlagOff(wk, ITEM_ICON_EQUIP);
     iconFlagOn(wk, ITEM_ICON_NUMBER);
-    iconSetSize(wk, 0);
+    iconSetSize(wk, ICON_SIZE_SMALL);
     wk->poss_num = wk->pre_poss_num = -1;
     wk->num_chg_cnt = 0;
     wk->equip_cnt = 0;
@@ -374,7 +374,7 @@ static int get_saint_medallion_tex_index(float durability)
     return 0;
 }
 
-/* the same as miscItemIconParamSet for the medallion; size 0: small, 1: large; index: which of the three pictures */
+/* the same as miscItemIconParamSet for the medallion; size: ICON_SIZE_...; index: which of the three pictures */
 // PC 0x00514320
 static void miscItemIconTexSet_SaintMedallion(sf2dQuad *quad, int size, int index)
 {
@@ -384,7 +384,7 @@ static void miscItemIconTexSet_SaintMedallion(sf2dQuad *quad, int size, int inde
     unsigned int emt_id;
     int u0 = 0, v0 = 0, row, w, h;              /* MATCH: u0 and v0 need their values here (docs/evidence.md) */
 
-    if (size == 0) {
+    if (size == ICON_SIZE_SMALL) {
         d = &small_breaking_saint_medallion[index];
         emt_id = SMALL_ARC;
         row = 4;
@@ -513,7 +513,7 @@ static void OneIconDraw(MiscItemIcon *wk)
 {
     sf2dQuad *img = &wk->img;
 
-    if (wk->size == 0) miscItemIconParamSet(img, wk->kind);
+    if (wk->size == ICON_SIZE_SMALL) miscItemIconParamSet(img, wk->kind);
     else miscItemIconParamSet_Large(img, wk->kind);
     if (iconFlag(wk, ITEM_ICON_BURU) && iconBuruMode(wk)) {
         int i;

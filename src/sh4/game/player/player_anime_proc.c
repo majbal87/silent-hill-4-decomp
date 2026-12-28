@@ -311,10 +311,11 @@ static void anime_set_next(_PLAYER_WORK *p, int process, int subprocess)
         p->link_anim = 0;
     }
 
-    /* how long the blend takes. Two cases have their own time: from walking or running to standing, and from being hit or held (0x41 to 0x5f) to
+    /* how long the blend takes. Two cases have their own time: from walking or running to standing, and from being hit or held (HIT to FREE_FOOT_R) to
        standing. The test allows walking and running too, but those begin in SetNextLinkMode. */
-    if (process == PLAYER_ANIME_STAND && p->anime_process <= 6) sfAnimeControlSetDelay(p->anim_ctrl, 0.66f);
-    else if (process <= 6 && p->anime_process >= 0x41 && p->anime_process <= PLAYER_ANIME_FREE_FOOT_R) sfAnimeControlSetDelay(p->anim_ctrl, 0.45f);
+    if (process == PLAYER_ANIME_STAND && p->anime_process <= PLAYER_ANIME_MOVE_LAST) sfAnimeControlSetDelay(p->anim_ctrl, 0.66f);
+    else if (process <= PLAYER_ANIME_MOVE_LAST && p->anime_process >= PLAYER_ANIME_HIT && p->anime_process <= PLAYER_ANIME_FREE_FOOT_R)
+        sfAnimeControlSetDelay(p->anim_ctrl, 0.45f);
     else if (get_blend_time(process) != 0.0f) sfAnimeControlSetDelay(p->anim_ctrl, get_blend_time(process));
 
     p->anime_process = process;

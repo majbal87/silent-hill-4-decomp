@@ -13,8 +13,11 @@
 #define SPLASH_FADE_TIME (SPLASH_TIME * 0.4f)   /* from here on it fades */
 #define SPLASH_ALPHA_MAX 85                     /* 128 would be opaque */
 
+/* HBSplash.Step */
+#define SPLASH_FREE   0
+#define SPLASH_IN_USE 1
 typedef struct {
-    unsigned char Step;                         /* 00 0: free, 1: in use */
+    unsigned char Step;                         /* 00 SPLASH_FREE or SPLASH_IN_USE */
     unsigned char Kind;                         /* 01 always 0 */
     unsigned char VtAlpha;                      /* 02 */
     float BsPosXYZ[3];                          /* 04 its middle */
@@ -55,7 +58,7 @@ void HitBloodSplash_AllocObjAndInit(void)
     GameObjConstruct(pW->pUseObj, GAME_OBJ_TYPE_EFFECT);
 
     pW->DataAry = (HBSplash *)sfObjWorkAllocate(pW->pUseObj, sizeof(HBSplash) * SPLASH_NUM);
-    for (DataNo = 0; DataNo < SPLASH_NUM; DataNo++) pW->DataAry[DataNo].Step = 0;
+    for (DataNo = 0; DataNo < SPLASH_NUM; DataNo++) pW->DataAry[DataNo].Step = SPLASH_FREE;
 }
 
 /* Vec: the direction the blood flies in. ChrSpd: the speed of the one who bleeds; all who call this hand over 0, or next to it (en_mush.c).
@@ -80,7 +83,7 @@ static HBSplash *get_most_needless_HBSplash(HBSplashWork *pW)
     HBSplash *pData = pMaxTimerData;
 
     for (; DataNo < SPLASH_NUM; DataNo++, pData++) {
-        if (pData->Step == 0) return pData;
+        if (pData->Step == SPLASH_FREE) return pData;
         if (MaxTimer < pData->Timer) {
             pMaxTimerData = pData;
             MaxTimer = pData->Timer;
@@ -106,7 +109,7 @@ static void init_HBSplash(HBSplash *pSplash, float *SplashPos, float *SplashVec,
     sgVector3Normalize(DirVec, DirVec);
     sgVector3Scale(Spd, DirVec, METER(0.5f));
 
-    pSplash->Step = 1;
+    pSplash->Step = SPLASH_IN_USE;
     pSplash->Kind = 0;
     pSplash->VtAlpha = 0x80;
 
@@ -138,9 +141,9 @@ void HitBloodSplash_CalcAll(sfObj *obj)
     for (SplashNo = 0; SplashNo < SPLASH_NUM; SplashNo++) {
         pSplash = &pW->DataAry[SplashNo];
         switch (pSplash->Step) {
-        case 1:
+        case SPLASH_IN_USE:
             end_flag = move_blood_splash(pSplash);
-            if (end_flag) pSplash->Step = 0;
+            if (end_flag) pSplash->Step = SPLASH_FREE;
             break;
         }
     }
@@ -168,7 +171,7 @@ void HitBloodSplash_DrawAll(sfObj *obj)
     for (SplashNo = 0; SplashNo < SPLASH_NUM; SplashNo++) {
         pSplash = &pW->DataAry[SplashNo];
         switch (pSplash->Step) {
-        case 1:
+        case SPLASH_IN_USE:
             pcPrimClear();
             if (disp_blood_splash(pSplash, Wld2ScrMat, View2ScrMat)) {
                 pcPrimNoZWrite = 1;
@@ -281,7 +284,7 @@ static int make_vert_paket_of_BLOOD(HBSplash *pSplash, float Wld2ScrMat[4][4], f
             sy = ScrBsPos[1];
             break;
         case 1:                                 /* above */
-        case 5:
+        case 5:                                 /* the first corner again: the fan is closed */
             TexS = 129.0f / 256.0f;
             TexT = 2.0f / 256.0f;
             sx = ScrBsPos[0] + EdgeAddScrX;

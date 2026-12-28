@@ -78,11 +78,11 @@ static void expect_dull_motion(void)
     if (gamew.stage == GAME_STAGE_LAST) {
         playerw[0].dull_count = 0;
     } else if (gamew.stage == GAME_STAGE_SUBWAY) {
-        if (gamew.scene == 13) playerw[0].dull_count = 0;
+        if (gamew.scene == SCENE_SB13_ESCALATOR) playerw[0].dull_count = 0;
     } else if (gamew.stage == GAME_STAGE_SPIRAL) {
-        if (gamew.scene == 7) playerw[0].dull_count = 0;
+        if (gamew.scene == SCENE_ST07_WALL_MEN) playerw[0].dull_count = 0;
     } else if (gamew.stage == GAME_STAGE_WATER) {
-        if (gamew.scene == 40 && StageInfoIsLatterHalf()) playerw[0].dull_count = 0;
+        if (gamew.scene == SCENE_MZ40_FAT && StageInfoIsLatterHalf()) playerw[0].dull_count = 0;
     }
 }
 
@@ -140,7 +140,8 @@ static void battle_anotherworld(void)
     default:
     case PB_STAT_NONE:
         /* sub: how he holds himself. In pain when the curse or a Buzz (special_obj) hurts him, unless he runs */
-        if ((PlayerBattleHitRangeGetTotal(0) != 0.0f || PlayerCurseGetDamageTotal() != 0.0f) && ui_work->run == 0.0f) sub = PLAYER_ANIME_SUFFER;
+        if ((PlayerBattleHitRangeGetTotal(PLAYER_HENRY) != 0.0f || PlayerCurseGetDamageTotal() != 0.0f) && ui_work->run == 0.0f)
+            sub = PLAYER_ANIME_SUFFER;
         else if (player_battle_work.special_obj && ui_work->run == 0.0f) sub = PLAYER_ANIME_SUFFER;
         else sub = PLAYER_ANIME_STAND;
         p->autolock = 0;
@@ -187,7 +188,7 @@ static void battle_anotherworld(void)
             } else {
                 p->dull_count++;
                 if (p->dull_count > 540) {      /* he has stood still for a while: an idle motion, from his weapon's list of eight */
-                    if (PlayerBattleHitRangeGetTotal(0) != 0.0f && PlayerCurseGetDamageTotal() != 0.0f) {
+                    if (PlayerBattleHitRangeGetTotal(PLAYER_HENRY) != 0.0f && PlayerCurseGetDamageTotal() != 0.0f) {
                         PlayerAnimeSetNextSub(p, PLAYER_ANIME_STAND, PLAYER_ANIME_SUFFER);
                     } else {
                         PlayerAnimeSetNext(p, PlayerAnimeGetDullMotion(p));
@@ -241,13 +242,13 @@ static void battle_anotherworld(void)
             if (g_obj) {
                 int fh = EnemyGhostFinish(g_obj);
                 switch (fh) {
-                case 1:                         /* it stays down: he pins it to the floor */
+                case EN_GHOST_FINISH_YES:       /* it stays down: he pins it to the floor */
                     p->sword_stat = SWORD_STAT_DRAW;
                     p->battle_stat = PB_STAT_NONE;
                     PlayerSwordSetTarget(g_obj);
                     PlayerSetGotmode();
                     break;
-                case 2:                         /* It is getting up already, and he would miss. Never happens:
+                case EN_GHOST_FINISH_LATE:      /* It is getting up already, and he would miss. Never happens:
                                                    PlayerSwordCheckGhostFinish returns only ghosts that still lie there */
                     p->sword_stat = SWORD_STAT_MISS_DRAW;
                     p->battle_stat = PB_STAT_NONE;
@@ -323,17 +324,17 @@ static void battle_anotherworld(void)
             PlayerAnimeSetNextSub(p, PLAYER_ANIME_READY_MOVE, PLAYER_ANIME_LEGS_JUMP_BACK);
             break;
         case JUMP_LEFT:
-            PlayerAnimeSetNext(p, PlayerWeaponGetSidestepAnim(0));
+            PlayerAnimeSetNext(p, PlayerWeaponGetSidestepAnim(SIDESTEP_LEFT));
             break;
         case JUMP_RIGHT:
-            PlayerAnimeSetNext(p, PlayerWeaponGetSidestepAnim(1));
+            PlayerAnimeSetNext(p, PlayerWeaponGetSidestepAnim(SIDESTEP_RIGHT));
             break;
         }
         sgVectorCopy(p->rot, p->v_rot);
 
         /* Nothing can hurt him in the first part of the jump. Only after the button for it: STEP_START switches that on, but the jumps by L1 and
            R1 begin at STEP. */
-        if (GameGetGameLevel() <= 2) {
+        if (GameGetGameLevel() <= ACTION_LEVEL_NORMAL) {
             if (player_battle_work.backwalk_angle != JUMP_BACK) god_time = 0.35f;
             else god_time = 0.5f;
         } else {
@@ -344,7 +345,7 @@ static void battle_anotherworld(void)
 
         /* hospital, scene 12: the floor of flesh holds him back (hit_reduce, set here when the jump begins), and the jump gets shorter and slower */
         mult = 1.0f;
-        if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == 12) {
+        if (gamew.stage == GAME_STAGE_HOSPITAL && gamew.scene == SCENE_HS12_FLESH_FLOOR) {
             if (player_battle_work.backwalk_time < 0.04f) p->hit_reduce = 10.0f;
             else if (player_battle_work.backwalk_time < 0.6f) mult = 0.5f;
             if (p->hit_reduce > 2.0f) mult = 1.0f / p->hit_reduce;
@@ -363,8 +364,8 @@ static void battle_anotherworld(void)
                     mult *= METER(1.0f) * sfSysEnvSPF();
                 } else {
                     mult = 0.0f;
-                    if (player_battle_work.backwalk_angle == JUMP_LEFT) PlayerFootControlBattleSlip(2);
-                    else PlayerFootControlBattleSlip(1);
+                    if (player_battle_work.backwalk_angle == JUMP_LEFT) PlayerFootControlBattleSlip(SLIP_FOOT_LEFT);
+                    else PlayerFootControlBattleSlip(SLIP_FOOT_RIGHT);
                 }
             } else {
                 mult *= METER(3.75f) * sfSysEnvSPF();
@@ -487,7 +488,7 @@ static void battle_anotherworld(void)
         p->target = 0;
         h = PlayerGetFloorHeight(50.0f, 100.0f);
         if (h > -100000.0f) p->pos[1] = h;
-        PlayerFootControlBattleSlip(1);
+        PlayerFootControlBattleSlip(SLIP_FOOT_RIGHT);
         ftime = sgAnimeCurrentFloatFrame(p->anim_frame) * sfSysEnvSPF();
         if (ftime < 1.533f) {                   /* nothing in the first two parts of the motion */
         } else if (ftime < 4.433f) {
@@ -654,7 +655,7 @@ void PlayerBattleMain(void)
 
     if (PlayerBattleIsDisable()) return;
 
-    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == 2 && p->holy_stat == HOLY_STAT_NONE && p->battle_stat == PB_STAT_NONE)
+    if (gamew.stage == GAME_STAGE_LAST && gamew.scene == SCENE_LS02_CHAMBER && p->holy_stat == HOLY_STAT_NONE && p->battle_stat == PB_STAT_NONE)
         spear_stat = PlayerSpearMain();
     else spear_stat = 0;
     PlayerWeaponHitClear();
@@ -680,11 +681,11 @@ void PlayerBattleMain(void)
 
             /* both ways do the same, but for how red the picture gets */
             if (PlayerStageIsAnotherWorld(gamew.stage) == 1) {
-                if (PlayerDamage(0, c_dam)) p->battle_stat = PB_STAT_DEAD;
+                if (PlayerDamage(PLAYER_HENRY, c_dam)) p->battle_stat = PB_STAT_DEAD;
                 GamePadVibKindSet(PAD_VIB_HURT);
                 PlayerCurseSet2DCurrent(128.0f);
             } else {
-                if (PlayerDamage(0, c_dam)) p->battle_stat = PB_STAT_DEAD;
+                if (PlayerDamage(PLAYER_HENRY, c_dam)) p->battle_stat = PB_STAT_DEAD;
                 GamePadVibKindSet(PAD_VIB_HURT);
                 PlayerCurseSet2DCurrent(228.0f);
             }
@@ -699,13 +700,13 @@ void PlayerBattleMain(void)
     PlayerBattleHitDecreseNoHitTime();
 
     {                                           /* Places that do damage. The game never sets one, so tot is always 0 here */
-        float tot = PlayerBattleHitRangeProc(0);
+        float tot = PlayerBattleHitRangeProc(PLAYER_HENRY);
         if (tot > 0.0f && p->gotmode == 0) {
-            if (PlayerDamage(0, tot)) {
+            if (PlayerDamage(PLAYER_HENRY, tot)) {
                 if (PlayerStageIsAnotherWorld(gamew.stage) == 1) p->battle_stat = PB_STAT_DEAD;
                 else p->battle_stat = PB_STAT_DEAD;             /* the same */
             }
-            GameFilterNoiseSetTarget(0x80, 0x80, 0x18, 0, 0);
+            GameFilterNoiseSetTarget(0x80, 0x80, 0x18, 0, 0);           /* never reached, as tot is always 0 */
         } else {
             PlayerBattleHitRangeInit();
         }

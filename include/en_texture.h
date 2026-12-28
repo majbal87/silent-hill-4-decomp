@@ -30,8 +30,8 @@ void EnemyTexParameterSetSTAndRegionClampByRect(EnemyTexParameter *tex, EnemyTex
    the PC */
 void EnemyTexST(EnemyTexParameter *tex, int num, float q, float *s, float *t);
 void EnemyTexSTMiddle(EnemyTexParameter *tex, float *s, float *t, float q); /* s, t: 0 to 1 within the part; become where that lies */
-/* PC only: the Direct3D texture that EnemyTexLoad has loaded. A picture with a table of colors comes from the second, colored already, and then the
-   first gives 0 */
+/* Not in the PS2 prototype: the Direct3D texture that EnemyTexLoad has loaded. A picture with a table of colors comes from the second, colored
+   already, and then the first gives 0 */
 void *EnemyTexPcTexture(EnemyTexIdentity id);
 void *EnemyTexPcClutTexture(EnemyTexIdentity id);                           /* 0: it has no table of colors */
 
@@ -42,10 +42,11 @@ void EnemyTexMadeDestruct(EnemyTexMadePage page);
 void EnemyTexMadePrepare(EnemyTexMadePage page);                            /* from here on everything is drawn into it ... */
 void EnemyTexMadeFinish(EnemyTexMadePage page);                             /* ... until here */
 u32 EnemyTexMadeTEX0(EnemyTexMadePage page);
-void *EnemyTexMadePcTexture(EnemyTexMadePage page);                         /* PC only */
+void *EnemyTexMadePcTexture(EnemyTexMadePage page);                         /* not in the PS2 prototype */
 
 /* ---------------------------------------------------------------- the single textures. ...TexData gives the picture, ...ParameterSet chooses
    the part of it: `id` or `type` is its number */
+#define BLOOD_POOL_TEX_FILE 0xf002f020                                      /* part 2 of enemy_tex.bin */
 void *EnemyTexBloodPoolTexData(void);
 void *EnemyTexBloodPoolClutData(void);
 void *EnemyTexCellTexData(void);

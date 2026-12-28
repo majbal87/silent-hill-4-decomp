@@ -13,10 +13,21 @@
 enum { MES_FLAG_PUT = 1, MES_FLAG_SUSPEND = 2 };                /* the second is never set: MessageUiSuspend is empty */
 #define MES_BOTTOM 156                          /* the lower edge of a text, counted from the middle of the screen */
 #define MES_BOTTOM_DEMO 200                     /* the same in a demo */
-#define ITEMMENU_HEIGHT 18                      /* the text goes that much higher when the item menu is shown; PC only */
+#define ITEMMENU_HEIGHT 18                      /* the text goes that much higher when the item menu is shown; not in the PS2 prototype */
 #define YESNO_W 72                              /* the areas of "yes" and "no" */
 #define YES_X 164
 #define NO_X 276
+
+/* MessageKeyCheck: what a direction button does; 0: nothing */
+#define PRESS_REPEAT 1                          /* it is held and repeats: this stops at the last answer */
+#define PRESS_NEW    2                          /* just pressed: this goes on from the last answer to the first */
+/* where the three answers of SELECT_TYPE_TRIANGLE_V and SELECT_TYPE_TRIANGLE_A stand */
+#define ANSWER_V_LEFT  0
+#define ANSWER_V_RIGHT 1
+#define ANSWER_V_BELOW 2
+#define ANSWER_A_ABOVE 0
+#define ANSWER_A_LEFT  1
+#define ANSWER_A_RIGHT 2
 
 /* for MessageChangeButtonIcon: the button that each of the first 12 button pictures shows, and the keys that pictures 90 to 92 stand for */
 const unsigned int icon_num[12] = { 0x20, 0x40, 0x80, 0x10, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x8000, 0x4000 };
@@ -168,7 +179,7 @@ int MessageSubtitlesNext(void)
         m_handle_work.target_rect = m_handle_work.select_rect[m_handle_work.select];
         for (i = 0; i < 5; i++) m_handle_work.past_rect[i] = m_handle_work.target_rect;
         status = MES_STATUS_SELECT;
-        m_handle_work.cancel_no = 1;            /* the cancel key means "no" */
+        m_handle_work.cancel_no = MES_ANSWER_NO;                /* the cancel key means "no" */
     } else {
         if (type == SF_MES_TYPE_NORMAL) m_handle_work.type = SF_MES_TYPE_KEY;
         m_handle_work.count = sfMessageGetWait() * (1.0f / 60);         /* seconds */
@@ -410,7 +421,7 @@ static __inline int MessageKeyCheckCancel(void) { return mouseRightPressed() || 
 
 static __inline int MessageKeyCheck(unsigned int pad)
 {
-    if (sfPadGetTriggerForMenu(0) & pad) return 2;
+    if (sfPadGetTriggerForMenu(0) & pad) return PRESS_NEW;
     return 0;
 }
 
@@ -441,8 +452,8 @@ static void MessageKeyCheckNormal(void)
     }
 
 /* The player chooses an answer.
-   2 stands for a button just pressed, 1 for one that repeats: a repeat stops at the last answer, a press wraps around. The PC has no repeats here:
-   its "up" and "down" are always 2, but "right" and "left" (also the mouse wheel) are 1, so they stop at the ends. */
+   The PC has no repeats here: its "up" and "down" are always PRESS_NEW, but "right" and "left" (also the mouse wheel) are 1, as PRESS_REPEAT,
+   so they stop at the ends. */
 // PC 0x0050b6e0
 static void MessageKeyCheckSelect(void)
 {
@@ -487,14 +498,14 @@ static void MessageKeyCheckSelect(void)
         if (up) {
             s = m_handle_work.select - 1;
             if (s < 0) {
-                if (up == 1) s = 0;
+                if (up == PRESS_REPEAT) s = 0;
                 else s = m - 1;
             }
         }
         if (down) {
             s++;
             if (s >= m) {
-                if (down == 1) s = m - 1;
+                if (down == PRESS_REPEAT) s = m - 1;
                 else s = 0;
             }
         }
@@ -505,16 +516,16 @@ static void MessageKeyCheckSelect(void)
             break;
         }
         switch (m_handle_work.select) {
-        case 0:
-            if (up == 2 || down) s = 2;
-            else if (left == 2 || right) s = 1;
+        case ANSWER_V_LEFT:
+            if (up == PRESS_NEW || down) s = ANSWER_V_BELOW;
+            else if (left == PRESS_NEW || right) s = ANSWER_V_RIGHT;
             break;
-        case 1:
-            if (up == 2 || down) s = 2;
-            else if (left || right == 2) s = 0;
+        case ANSWER_V_RIGHT:
+            if (up == PRESS_NEW || down) s = ANSWER_V_BELOW;
+            else if (left || right == PRESS_NEW) s = ANSWER_V_LEFT;
             break;
-        case 2:
-            if (up || down == 2) s = 0;
+        case ANSWER_V_BELOW:
+            if (up || down == PRESS_NEW) s = ANSWER_V_LEFT;
             break;
         default:
             return;
@@ -526,16 +537,16 @@ static void MessageKeyCheckSelect(void)
             break;
         }
         switch (m_handle_work.select) {
-        case 0:
-            if (up == 2 || down) s = 1;
+        case ANSWER_A_ABOVE:
+            if (up == PRESS_NEW || down) s = ANSWER_A_LEFT;
             break;
-        case 1:
-            if (up || down == 2) s = 0;
-            else if (left == 2 || right) s = 2;
+        case ANSWER_A_LEFT:
+            if (up || down == PRESS_NEW) s = ANSWER_A_ABOVE;
+            else if (left == PRESS_NEW || right) s = ANSWER_A_RIGHT;
             break;
-        case 2:
-            if (up || down == 2) s = 0;
-            else if (left || right == 2) s = 1;
+        case ANSWER_A_RIGHT:
+            if (up || down == PRESS_NEW) s = ANSWER_A_ABOVE;
+            else if (left || right == PRESS_NEW) s = ANSWER_A_LEFT;
             break;
         default:
             return;
@@ -547,10 +558,10 @@ static void MessageKeyCheckSelect(void)
             break;
         }
         switch (s) {                            /* bit 0: the right column, bit 1: the lower row */
-        case 0: s = (right || left == 2) | (down || up == 2) << 1; break;
-        case 1: s = ((left || right == 2) ^ 1) | (down || up == 2) << 1; break;
-        case 2: s = (right || left == 2) | ((up || down == 2) ^ 1) << 1; break;
-        case 3: s = ((left || right == 2) ^ 1) | ((up || down == 2) ^ 1) << 1; break;
+        case 0: s = (right || left == PRESS_NEW) | (down || up == PRESS_NEW) << 1; break;
+        case 1: s = ((left || right == PRESS_NEW) ^ 1) | (down || up == PRESS_NEW) << 1; break;
+        case 2: s = (right || left == PRESS_NEW) | ((up || down == PRESS_NEW) ^ 1) << 1; break;
+        case 3: s = ((left || right == PRESS_NEW) ^ 1) | ((up || down == PRESS_NEW) ^ 1) << 1; break;
         default: return;
         }
         break;
@@ -722,8 +733,8 @@ void MessageHandle(void)
     switch (m_handle_work.type) {
     case SF_MES_TYPE_YESNO:
         sfMessageSetAlpha(m_handle_work.alpha);
-        sfMessagePrintAlign(MessageYesNo(0), YES_X + YESNO_W / 2, m_handle_work.select_rect[0].y, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
-        sfMessagePrintAlign(MessageYesNo(1), NO_X + YESNO_W / 2, m_handle_work.select_rect[1].y, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
+        sfMessagePrintAlign(MessageYesNo(MES_ANSWER_YES), YES_X + YESNO_W / 2, m_handle_work.select_rect[0].y, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
+        sfMessagePrintAlign(MessageYesNo(MES_ANSWER_NO), NO_X + YESNO_W / 2, m_handle_work.select_rect[1].y, SF_MES_ALIGN_CENTER, SF_MES_ALIGN_TOP);
         sfMessageSetAlpha(0x80);
     /* fall through */
     case SF_MES_TYPE_SELECT:

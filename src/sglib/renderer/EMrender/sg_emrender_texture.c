@@ -6,11 +6,12 @@
 #include "pc_d3d.h"
 #include "enemy.h"
 
-static sgTexture dummy_tex;                     /* PC only: always empty; the TEX0 functions get it in place of the real texture. ORDER: the name */
-void *pcEMTextureNow[2] = { 0 };                /* PC only: picture and color table kept for blocks without any, see below */
+static sgTexture dummy_tex;                     /* not in the PS2 prototype: always empty; the TEX0 functions get it in place of the real texture.
+                                                   ORDER: the name */
+void *pcEMTextureNow[2] = { 0 };                /* not in the PS2 prototype: picture and color table kept for blocks without any, see below */
 
-/* PC only: in three scenes of the forest a block without a picture gets that of the last block with picture 5 and color table 5. In all other
-   scenes it is drawn without one. */
+/* Not in the PS2 prototype: in three scenes of the forest a block without a picture gets that of the last block with picture 5 and color table 5.
+   In all other scenes it is drawn without one. */
 #define IS_FOREST_SCENE (EnemyNowStage() == GAME_STAGE_FOREST && (EnemyNowScene() == 19 || EnemyNowScene() == 5 || EnemyNowScene() == 7))
 
 /* Sets the block's picture. Returns TEX0, or 0 if there is no picture. */
@@ -39,7 +40,7 @@ unsigned __int64 sgEMRenderTextureSetup(sgEMDrawBlock *block)
                 clutdata = sgTexArcGetClut(texarc, clut_idx);
                 if (palette_idx >= sgClutDataNPalettes(clutdata)) palette_idx = 0;
                 pcTexSetClut((u32)clutdata, 0, palette_idx);
-                tex0 = sgTextureTEX02(&dummy_tex, 1, 0, 0, 0, 1);
+                tex0 = sgTextureTEX02(&dummy_tex, TCC_ALPHA, TFX_MODULATE, 0, 0, 1);
                 if (IS_FOREST_SCENE) {
                     if (block->texture_id == 5 && block->clut_id == 5) {
                         pcEMTextureNow[0] = texdata;
@@ -47,7 +48,7 @@ unsigned __int64 sgEMRenderTextureSetup(sgEMDrawBlock *block)
                     }
                 }
             } else {
-                tex0 = sgTextureTEX0(&dummy_tex, 1, 0);
+                tex0 = sgTextureTEX0(&dummy_tex, TCC_ALPHA, TFX_MODULATE);
             }
         }
     } else {

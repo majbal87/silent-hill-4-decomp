@@ -87,19 +87,19 @@ static int ReadAheadNG(void)
 
     if (!StageInfoIsLatterHalf()) {
         if (stage == GAME_STAGE_SUBWAY) {
-            if (scene == 7) return 1;
+            if (scene == SCENE_SB07_ESCALATOR_TOP) return 1;
         } else if (stage == GAME_STAGE_FOREST) {
-            if (scene == 6) return 1;
+            if (scene == SCENE_FR06_JASPERS_STONE) return 1;
         }
     } else {
         if (stage == GAME_STAGE_SUBWAY) {
-            if (scene == 23) return 1;
+            if (scene == SCENE_SB23_WALTER) return 1;
         } else if (stage == GAME_STAGE_FOREST) {
-            if (scene == 6) return 1;
+            if (scene == SCENE_FR06_JASPERS_STONE) return 1;
         } else if (stage == GAME_STAGE_WATER) {
-            if (scene == 40) return 1;
+            if (scene == SCENE_MZ40_FAT) return 1;
         } else if (stage == GAME_STAGE_BUILDING) {
-            if (scene == 3) return 1;
+            if (scene == SCENE_BD03_SCRATCH) return 1;
         }
     }
     return 0;
@@ -109,6 +109,9 @@ typedef struct {                                /* behind sfObj.work; ours */
     int pad;
     int scenes[1];                              /* 8 the scenes behind the doors */
 } ReadAheadWork;
+/* the steps of GameFileReadAhead */
+#define READ_AHEAD_STEP_INIT 0
+#define READ_AHEAD_STEP_READ 1
 
 /* An object that lives for a few frames at the start of a scene: if the doors lead to just one other scene, not counting the one he came from, its
    files are read now. Locked doors count too: LockDoorCheckThrough always says yes. */
@@ -127,7 +130,7 @@ void GameFileReadAhead(sfObj *obj)
     int next_scene;
 
     switch (obj->step) {
-    case 0:
+    case READ_AHEAD_STEP_INIT:
         if (!GameObjGetType(obj)) GameObjConstruct(obj, GAME_OBJ_TYPE_EFFECT);
         if (!EventEileenCheckTalkingPossible()) {
             GameObjDestruct(obj);
@@ -140,7 +143,7 @@ void GameFileReadAhead(sfObj *obj)
         ((ReadAheadWork *)obj->work)->wait = 4;
         obj->step++;
         /* fall through */
-    case 1:
+    case READ_AHEAD_STEP_READ:
         if (((ReadAheadWork *)obj->work)->wait-- > 0) return;
         prev_scene = gamew.prev_scene;
         stage = gamew.stage;
