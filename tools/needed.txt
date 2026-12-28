@@ -9,4 +9,4 @@
 base = https://raw.githubusercontent.com/majbal87/silent-hill-4-needed/main
 list = edaac2c189203d9215f08ae2b0e4fd6a2438abc51495ddae9d6a7f52c5adb4ba
 xbox = 006a3f58c2a4da345af2676e240f29d2afffe872a86cd927689f8edd23d31a74
-libraries = de5e2982d689ddd9a4b11375bf068eaa7e6f5c82244a8833757ba7696725e03f
+libraries = ba7da5c2fbce3079cdf690be1a26d52b32830e1ee79b4e37f0a5144edec5d0ae

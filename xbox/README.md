@@ -160,11 +160,14 @@ A call of a function that exists nowhere, or that is declared with other paramet
 |---|---|
 | `tools/xbox/xcmp.py <xbox/src/file.c> [function ...] [-a]` | **our instructions beside the Xbox program's, for a file of this tree.** The place comes from the `// XBOX` line; `-a` prints the equal lines too |
 | `tools/xbox/cmp.py <src/file.c> <function> [address]` | the same for a file of the PC's source, built with the PC's headers. **Not for files under `xbox/`:** they do not build with it, or against the wrong headers |
+| `tools/xbox/treecmp.py <xbox/src/file.c> <function> [address]` | an older form of `xcmp.py`, for one function. It guesses where the program's function ends, and may show a part of the next one too: begin with `xcmp.py` |
 | `tools/xbox/dis.py <address> [bytes]` | the Xbox program's instructions |
 | `tools/xbox/ghidra.py` | reads the Xbox program with Ghidra and writes its functions out as text: Ghidra's C text of every function of the game's range (`work/xbox/ghidra/c/<address>.c`) and the list of functions with callers and callees (`work/xbox/ghidra/functions.tsv`). Names come from the map: `Name_guess` stands at a place nothing confirms, `Name_and_3_more` at a place four names share. The first run takes a minute or two, a later one half a minute; after `map.py` gave new places, run it with `--fresh` |
 | `tools/xbox/map.py` | where each PC function is in the Xbox program (`work/xbox/map.tsv`), the Xbox functions no PC function claims (`work/xbox/xbox-only.tsv`), and what the Xbox calls where our build does not (`work/xbox/call-differences.tsv`). It reads the PC source, not this folder. It was made to find the places at the start; today the `// XBOX` lines say them |
+| `tools/xbox/call_diff.py <log>` | which functions does the program call where ours does not, and the other way round? It counts over all functions that do not match yet, the most frequent first, so one wrong helper that stands in many of them shows at once. First `python3 -I tools/xbox/match.py > <log>`. With no function open both lists are empty |
 | `tools/xbox/show.py <function or address>` | one function of the Xbox program: the map's line, Ghidra's C text, the program's instructions |
 | `tools/xbox/starts.py` | where functions begin in the Xbox program |
+| `tools/xbox/library_scan.py` (with `x86len.py`) | the functions of Microsoft's library code in the program: makes the list `libs/xbox/functions.tsv` again and says whether it is the same (`docs/xbox/library-code.md`) |
 | `tools/xbox/unwritten.py` | after `link/final.py`: what covers the game's code, to the byte, and every stretch that nothing of ours covers |
 | `tools/xbox/prove_own.py` | does `own.py` keep its promise? More than sixty changes in a copy of the tree; `--lot 100` draws a hundred more by lot |
 | `tools/xbox/dropped.py` | which functions does the source name, and the compiler drops them all the same? The judge runs it over the whole tree; the first time that takes a minute and a half, later only what has changed is asked again |
@@ -178,6 +181,7 @@ All build with the judge's compiler and settings in a folder of their own (`buil
 |---|---|
 | `tools/xbox/mutate.py <file.c> <function>` | **the machine search**: every small rewording of the function, one at a time and then in sets, from the best on; `-1` only the single ones, as a table; `-k brackets` one kind; `-t form.c` from another wording. It takes the place of the PC's `mutate.py`, `brackets.py`, `float_order.py` and `vary.py` |
 | `tools/xbox/mutate_all.py --all` or names | the same unattended over every function of the judge's log that differs, or the named ones |
+| `tools/xbox/autofix.py <folder or file>` | for many functions at once that do not match, before the machine search: tries a few known rewrites on each (a vector helper called or written in place, `sgVectorClear`, `rand`, the screen's size, an aligned local, `itof`), guided by what the program's function calls. **It writes a rewrite into the source** if the function then matches and no other is lost; `--dry` only reports, `--survey` sorts the open functions by what they seem to need. It builds in `build/xbox/autofix`. It was used at the start of this tree and does not run today (`TOOL FAILED`), because the judge has changed since |
 | `tools/xbox/blocks.py <file.c> <function> [locals]` | each local in a `{ }` block of its own, every combination: for functions of which only the stack places differ |
 | `tools/xbox/variants.py <template> <file.c> <function>` | every combination of `{{a\|\|\|b}}` in a text of your own |
 | `tools/xbox/filler.py <file.c> <function>` | is it a tie: does it hang on the count of names in front of the file? |
@@ -291,4 +295,5 @@ Apply these where the instructions show it, not blindly. Each was measured with 
 | `docs/xbox/drawing.md` | Direct3D as the game uses it: the chip's commands and values, the last drawing step, soft shadows, the format of the shaders |
 | `docs/xbox/sound.md` | the echo's settings, the speakers, the formats of songs, effects and films, Dolby Digital |
 | `docs/xbox/library-names.md` | where the names of Microsoft's library functions come from |
+| `docs/xbox/library-code.md` | how the list of the library functions was made and how sure it is, and how the settings of the libraries were found |
 | `docs/xbox/native-port.md` | what a program for today's computers would have to replace |

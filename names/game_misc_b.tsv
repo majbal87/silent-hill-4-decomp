@@ -57,7 +57,7 @@ pc_address	name	why
 0x0050d7b0	draw_game_over_str	name ours: PC only; the letters of draw_game_over
 0x00518e30	misc_LogoDraw	stands in KonamiLogoDrawMain's table where the prototype has misc_LogoDraw
 0x00519160	KonamiLogoDrawMain	matching source
-0x00521140	IsMovieAbleToSkip	matching source: the same switch over McGetEndingInfo; src/pc/movie.c calls it movieMaySkip
+0x00521140	IsMovieAbleToSkip	matching source: the same switch over McGetEndingInfo; src/pc/movie.cpp calls it before a key may end the film
 0x005211a0	MoviePlay	one jump to the PC's moviePlay; MovieDemoDrawMain calls it where the prototype calls MoviePlay
 0x00517560	now_action_no	name ours: PC only; page and line to the number of an action
 0x00517580	kcnf_IsChange	name ours: PC only; are the keys other than when the page was opened

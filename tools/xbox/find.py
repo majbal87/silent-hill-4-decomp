@@ -3,7 +3,7 @@ Builds src/**/*.c and *.cpp with one compiler and one set of settings, and looks
 (section .text). Bytes the linker fills in (addresses of other functions and of data) are left open. A function shorter than --min bytes is not
 looked for: it would be found by chance.
 What a hit means: the Xbox program holds the same instructions. It does not show that the function has the same name there, nor that what it calls is the same.
-What no hit means: nothing yet. Another compiler or other settings alone change the bytes of many functions (see docs/xbox/README.md).
+What no hit means: nothing yet. Another compiler or other settings alone change the bytes of many functions (see docs/xbox/toolchain.md).
   FOUND    one place      MANY     several places (identical functions; the order of the file decides later)      NONE     no place
 Usage: python3 -I tools/xbox/find.py [--cl 7.1] [--flags "/O2"] [--noalign] [--min 32] [-v] [file.c ...]
        --noalign   16-byte alignment (__declspec(align(16))) switched off: tools/xbox/noalign.h

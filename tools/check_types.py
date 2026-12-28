@@ -3,7 +3,7 @@ Usage: python3 -I tools/check_types.py [names table]     (default work/names.tsv
 TYPED=<folder> in front of the command works in another folder than work/typed; the other typed tools know it too.
 Needs work/typed/ps2_types.json, ps2-access.tsv (ps2_types.py, ps2_access.py), pc-access.tsv + .params (TracePointers.java),
 pc-calls.tsv (CallCleanup.java) and work/typed/control/c (ExportAll.java on the untyped program). work/typed/leave.txt may list
-addresses to leave alone (typed_text.py finds those whose text got worse). Writes in work/typed/:
+addresses to leave alone (typed_text.sh finds those whose text got worse, with past_end.py). Writes in work/typed/:
   layout-check.tsv      one line per structure: sizes, verdict, evidence counts, contradictions
   signature-check.tsv   one line per named function: apply or not, and why not
   pc_types.json         what ApplyTypes.java loads: PC layouts and the accepted signatures
