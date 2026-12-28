@@ -49,6 +49,8 @@ linker kept one of them, so the program shows only that one of them is called; w
   78 are scenes in `misc_mapdata.c`.
 - Functions that the linker removed and nobody has. What they left is listed: numbers and texts in `tools/link/removed.tsv`, names they asked the libraries for in
   `REMOVED` of `tools/link/libs.py`. Whoever finds one of them (another version of the game, another prototype) can take its line out.
+- `goto` stands 80 times in `src/` and 83 times in `xbox/src/`, and 127 and 132 times in the library source (`libs/pc`, `libs/xbox`; counted on Dec 29, 2026). Nobody has checked for each one whether the game's bytes need it.
+- The PC source and the Xbox source are two copies of nearly the same code (`src/`, 217,032 lines; `xbox/src/`, 213,654 lines). One source for both is not begun.
 
 ## Where to read on
 - [docs/standard.md](standard.md): what "done" means. [docs/how-to-do-a-file.md](how-to-do-a-file.md): the habits of the compiler, by subject. [docs/solved-functions.md](solved-functions.md): how
