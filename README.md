@@ -20,13 +20,15 @@ This is a fan's work for study and preservation. It has nothing to do with Konam
 ## Build it
 What you need:
 - **Your own copy of the game,** of the version that you want to build; one is enough.
-  - PC: from GOG, version "1.0 GOG v7 (87116)": the folder that holds `SILENT HILL 4.exe`. If you have only GOG's installer: `brew install innoextract`, then `innoextract --gog <the installer>`.
+  - PC: from GOG, version "1.0 GOG v7 (87116)": the folder that holds `SILENT HILL 4.exe`. If you have only GOG's installer, on a Mac: `brew install innoextract`, then `innoextract --gog <the installer>`.
   - Xbox: the American disc, as a disc image, or its file `default.xbe`.
-- **A Mac with Apple's chip**, with Python 3.9 or later, Apple's command line tools (`xcode-select --install`) and Rosetta (`softwareupdate --install-rosetta`). If `xcode-select -p` and `arch -x86_64 /usr/bin/true` answer without an error, both are there already. **Or Windows 10**, with Python 3.12 or later: wibo, Rosetta and Apple's tools are not needed, `python3` is called `python`, and the build with the library source needs one command more first; all of it: [docs/setting-up.md](docs/setting-up.md). Linux and other systems: the same page.
+- **A Mac with Apple's chip**, with Python 3.9 or later, Apple's command line tools (`xcode-select --install`) and Rosetta (`softwareupdate --install-rosetta`). If `xcode-select -p` and `arch -x86_64 /usr/bin/true` answer without an error, both are there already.
+  - Or **Windows 10**, with Python 3.12 or later and git: the commands for it stand together in [On Windows](#on-windows), below.
+  - **Linux:** the two programs were built there; the step with the library source does not work there yet. What to change: [docs/setting-up.md](docs/setting-up.md).
 - **Microsoft's old compilers and libraries.** They lie in a second repository, [silent-hill-4-needed](https://github.com/majbal87/silent-hill-4-needed); the set-up command below (`tools/setup.py --fetch`) fetches from there what your version needs (PC: 403 files, 82 MB; Xbox: 2 files, 45 MB).
-- **wibo**, a free program that runs those compilers without Windows; the `curl` line below fetches it from its own home, and the set-up checks it and gives it the right to run.
+- **wibo** (not on Windows), a free program that runs those compilers without Windows; the `curl` line below fetches it from its own home, and the set-up checks it and gives it the right to run.
 
-For both versions:
+For both versions, on a Mac (Windows: [On Windows](#on-windows); Linux: [docs/setting-up.md](docs/setting-up.md)):
 ```
 git clone https://github.com/majbal87/silent-hill-4-decomp
 cd silent-hill-4-decomp
@@ -60,11 +62,11 @@ The program then lies in the place that this line names. It is the same file as 
 Setting up without the second repository, other systems, and what the reading tools need: [docs/setting-up.md](docs/setting-up.md).
 
 ## Build it with the library source
-This is a second step and optional: nothing above needs it. Do "Build it" first. Then fetch the source of Microsoft's library code, which goes to `libs/`, and what a build with it needs besides (its list has 3,600 files; those that "Build it" fetched are not fetched again, which leaves about 3,200, 65 MB):
+This is a second step and optional: nothing above needs it. Do "Build it" first. On Windows one command more comes before the build ([On Windows](#on-windows)); on Linux this step does not work yet ([docs/setting-up.md](docs/setting-up.md)). Then fetch the source of Microsoft's library code, which goes to `libs/`, and what a build with it needs besides (its list has 3,600 files; those that "Build it" fetched are not fetched again, which leaves about 3,200, 65 MB):
 ```
 python3 -I tools/setup.py --fetch --library-source
 ```
-From a clone: `python3 -I tools/setup.py --fetch ../silent-hill-4-needed --library-source`. Then build the program from the game's source and the libraries' source together, for the version that you have set up (if you set up both, the library source is fetched once and serves both):
+From a clone of the second repository: `python3 -I tools/setup.py --fetch ../silent-hill-4-needed --library-source`. Then build the program from the game's source and the libraries' source together, for the version that you have set up (if you set up both, the library source is fetched once and serves both):
 ```
 python3 -I tools/link/complete.py          # PC: makes work/pc-libs/complete/final.exe
 python3 -I tools/xbox/link/complete.py     # Xbox: makes work/xbox/link/complete.xbe
@@ -80,6 +82,29 @@ In the runs of Dec 27, 2026 both files came out equal in every byte:
 The functions are counted by `python3 -I libs/tools/judge.py -q` (Xbox) and `python3 -I libs/tools/judge_pc.py -q` (PC), in the line `total`. Their lines `WARNING`, `NOTE` and `EQUAL BUT`, and `1 in the list but not written`, are remarks for work on the libraries. The same line `total` also counts pieces of data: the 287 of the PC that do not match (4,416 bytes) are all in the row `D3DX8`, the library of those eight files. The 1799 places and 1918 times that the Xbox `complete.py` prints are another count.
 
 What this source is, where its text comes from, and how it is checked: `libs/README.md` and `libs/pc/README.md`, which come with it.
+
+## On Windows
+Windows 10 with Python 3.12 or later and git; no wibo, no Rosetta, none of Apple's tools. The commands are those above with three differences: the two lines for wibo are left out, `python3` is called `python` (also where a tool's own message says `python3`), and one command more, the one with `--llvm`, comes before the build with the library source. In the Command Prompt:
+```
+git clone https://github.com/majbal87/silent-hill-4-decomp
+cd silent-hill-4-decomp
+```
+Then, for the PC version:
+```
+python -I tools/setup.py --fetch --check --game "<the folder with SILENT HILL 4.exe>"
+```
+or for the Xbox version:
+```
+python -I tools/setup.py --fetch --check --xbox "<the disc image, or default.xbe>"
+```
+Each ends as "Build it" says. Then, if you want it, the build with the library source; of the last two lines the first is for the PC version and the second for the Xbox version:
+```
+python -I tools/setup.py --fetch --library-source
+python -I tools/windows.py --llvm
+python -I tools/link/complete.py
+python -I tools/xbox/link/complete.py
+```
+The line with `--llvm` is the one that only Windows needs, once: it loads `llvm-objdump.exe`, a free program that reads instructions (50 MB). The two builds end as "Build it with the library source" says. Everything else on this page holds on Windows too. More, and what was tried: [docs/setting-up.md](docs/setting-up.md).
 
 ## Where things are
 **To read, change or port the code, begin with [START-HERE.md](START-HERE.md):** one page that says what is where, and what to read for what you want to do.
