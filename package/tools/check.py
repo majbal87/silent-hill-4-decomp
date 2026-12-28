@@ -14,6 +14,8 @@ Given, because no link of today can make it, and always counted: the time of Kon
 record's entry and the table of exports), the .pdb's identifier (16 bytes; the linker asks Windows for a new one, here a stand-in
 RPCRT4.dll hands it the original's), places changed after Konami (`edits` in programs.py) and, in programs with a checksum, that sum, worked
 out again when all this is in place."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, subprocess, pathlib, shutil, difflib
 R = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(R / 'tools/link'), str(pathlib.Path(__file__).resolve().parent)]

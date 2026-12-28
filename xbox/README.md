@@ -18,7 +18,7 @@ One page for whoever works on this folder, or opens it for the first time.
 - **A change of your own can be tried only in narrow bounds,** because every piece stands at a fixed address: "Can it be changed?", below.
 
 ## Set it up
-You need a Mac with Apple's chip, Apple's command line tools (`xcode-select --install`), Rosetta (`softwareupdate --install-rosetta`) and Python 3.9 or later. **The PC game is not needed for this folder.** Run everything in the project's folder.
+You need a Mac with Apple's chip, Apple's command line tools (`xcode-select --install`), Rosetta (`softwareupdate --install-rosetta`) and Python 3.9 or later; or Windows 10, as [docs/setting-up.md](../docs/setting-up.md) says. **The PC game is not needed for this folder.** Run everything in the project's folder.
 
 1. **wibo,** a free program that runs Microsoft's compiler without Windows:
    ```

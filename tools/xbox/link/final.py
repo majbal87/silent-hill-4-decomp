@@ -41,6 +41,8 @@ in the link: each is a thing to look at in the source) and work/xbox/link/data-o
 program: what it is, where, and which pieces of ours point at it) and work/xbox/link/links.tsv (every link of our pieces) and work/xbox/link/variables.tsv
 (every variable, text and number of our pieces of data); tools/xbox/reached.py reads both.
 Exit status: 0 the file equals the owner's in every byte and no piece of ours is wrong. 1 one of the two is not so. 2 nothing was made (compiler, wibo, the program or a tool missing; a file does not compile)."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[3] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, subprocess, pathlib, hashlib, collections, bisect, argparse, shutil, concurrent.futures as cf
 R = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(R / 'tools/xbox')); sys.path.insert(0, str(R / 'tools/link')); sys.path.insert(0, str(R / 'tools/xbox/link'))

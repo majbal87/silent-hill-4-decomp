@@ -48,6 +48,8 @@ THE RULE. The file is made equal by filling the holes from the owner's file, so 
 Each thing that is not so has a line BUT, and the last line says yes or no and how many bytes are from source. OPEN names a library function that does not match yet: it is taken from the owner's file and is no
 fault, as long as the last accepted run did not have it either.
 Exit status: 0 all five. 1 one of them is not so. 2 nothing was made (something is missing, the game does not compile, the linker failed, the tool broke down)."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[3] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, argparse, pathlib, hashlib, collections, bisect, shutil, subprocess, importlib.util, traceback, fcntl
 R = pathlib.Path(__file__).resolve().parents[3]
 for q in ('tools/xbox', 'tools/link', 'tools/xbox/link'): sys.path.insert(0, str(R / q))

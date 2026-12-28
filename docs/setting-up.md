@@ -1,10 +1,19 @@
 # Setting up
 
 What the checks need and this repository does not hold, piece by piece. The quick way is in [README.md](../README.md#build-it), "Build it"; this page is for whoever wants to do it without the second repository, on another
-system, or wants the reading tools as well. All of it was done and tested on a Mac with Apple's chip; nothing else has been tried.
+system, or wants the reading tools as well. It was done and tested on a Mac with Apple's chip, and the builds of README.md on Windows 10 too.
 
-**Linux:** not tried. Take `wibo-x86_64` from the same release of wibo (not checked by us), put it at `toolchain/wibo/wibo` and run `setup.py` once with `--other-wibo`; you also need rsync. The tools that show instructions call Apple's
-`xcrun llvm-objdump` and do not work there. **Windows:** the tools do not run there directly: they start the compiler through wibo, which has no Windows version, and use rsync and /tmp (this only for the linker's debug file, in a folder `sh4-link--...` or `sh4-own-...` that is deleted at the end). A Linux inside Windows (WSL) is the likely way; not tried.
+**Windows:** the commands of README.md run on Windows itself, without wibo and without a Linux inside it, because the compilers are Windows programs. `tools/windows.py` gives the tools the few other things that they know from a Mac; its first lines say which.
+1. Install Python 3.12 or later (python.org) and git. Leave out the lines of README.md that fetch wibo; write `python` where a page says `python3`.
+2. Use the same commands, for example `python -I tools/setup.py --fetch --check --game "C:\...\the game's folder"`.
+3. Before the build with the library source, once: `python -I tools/windows.py --llvm`. It loads `llvm-objdump.exe`, a part of LLVM that reads instructions (50 MB, from the Rust project's server).
+4. A tool that README.md does not name is started through that file: `python -I tools/windows.py tools/order.py ...`.
+
+Tried on Dec 28, 2026 on one computer, Windows 10 with Python 3.13, the project on drive C: the four builds of README.md ended as that page says, and the four files were equal to the games' in every byte. Not tried: Windows 11, a folder on another drive or with a space in its name, `own.py`, the small programs of `package/`, and the tools for reading.
+While a program is linked, a folder `\tmp` stands on the drive; it goes away at the end.
+
+**Linux:** the checks were tried once, in Ubuntu inside Windows; the build with the library source does not work there yet. Take `wibo-x86_64` from the same release of wibo (not checked by us), put it at `toolchain/wibo/wibo` and run `setup.py` once with `--other-wibo`; you also need rsync. The build with the library source and the tools that show
+instructions call Apple's `xcrun llvm-objdump` and do not work there. In Ubuntu inside Windows the project must not lie on the Windows drive (`/mnt/c`): everything is many times slower there.
 
 **The short way:** `python3 -I tools/setup.py --fetch` loads the compilers and the original libraries from the second repository, [silent-hill-4-needed](https://github.com/majbal87/silent-hill-4-needed): [START-HERE.md](../START-HERE.md#what-you-need-from-the-second-repository). The game's
 program and wibo you bring as the table says.

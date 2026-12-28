@@ -29,6 +29,8 @@ the game's in every byte, as today, and that changes nothing here; only when it 
 For the Xbox version 0 if both of its checks give 0. With both versions 0 only if both are right.
 For the other tools: need('work/ps2/refs.tsv', ...) makes a missing file of work/ if it can, and else stops with the command that makes it;
 need('toolchain') looks whether compiler and wibo are there and the right ones."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[1] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, csv, glob, shutil, hashlib, pathlib, subprocess, collections, argparse
 R = pathlib.Path(__file__).resolve().parent.parent
 GAME = '1f846769ebc68f953bbe29936f9475b6f9facdef19abdeb404cf71c358f26833'
@@ -52,6 +54,7 @@ sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def tool(*a): return lambda: subprocess.run([sys.executable, '-I', *map(str, a)], cwd=R, check=True, stdout=subprocess.DEVNULL)
 
 # programs that are not part of the project
+XCRUN = ['xcrun'] if shutil.which('xcrun') else []   # stands in front of llvm-objdump and clang: on a Mac Apple's launcher finds them; on another system the plain ones of LLVM are started
 def llvm_mc():
     """llvm-mc, for the prototype's PS2 instructions; Apple's tools do not have it."""
     p = shutil.which('llvm-mc') or next(iter(sorted(glob.glob('/opt/homebrew/opt/llvm*/bin/llvm-mc') + glob.glob('/usr/local/opt/llvm*/bin/llvm-mc'))), None)
@@ -208,6 +211,7 @@ def compiler():
 
 OTHER = R / 'work/other-wibo'   # the checksum of a wibo that the person allowed with --other-wibo
 def wibo_file():   # is it the right file? It is not started here, and made executable only if it is
+    if os.name == 'nt': return 'ok', 'no wibo needed: Windows starts the compilers itself (tools/windows.py)'
     p = R / 'toolchain/wibo/wibo'
     if not p.is_file(): return 'MISSING', 'wibo, which runs the compiler: toolchain/wibo/wibo. Download the file wibo-macos of release 1.3.0 from github.com/decompals/wibo/releases to that place (README.md, "Build it", has the line)'
     s = sha(p)
@@ -218,7 +222,7 @@ def wibo_file():   # is it the right file? It is not started here, and made exec
 
 def wibo():
     state, what = wibo_file(); p = R / 'toolchain/wibo/wibo'
-    if state != 'ok': return state, what
+    if state != 'ok' or os.name == 'nt': return state, what
     try: v = subprocess.run([p, '--version'], capture_output=True, text=True, errors='replace', timeout=60).stdout.strip()
     except (OSError, subprocess.TimeoutExpired) as e: return 'WRONG', f'toolchain/wibo/wibo does not start here ({e}). On Apple\'s chip it needs Rosetta: softwareupdate --install-rosetta'
     return 'ok', f'{what}, {v or "no version told"}' + ('' if sha(p) == WIBO else ' (not the file the project was made with, wibo-macos 1.3.0: untested)')
@@ -261,9 +265,9 @@ def main():
     if pc: print('\nFor the package\'s small programs (package/README.md), not needed for the checks:', flush=True); line(*small_programs(a.game))
     print('\nFor a build with the library source (README.md, "Build it with the library source"), not needed for the checks:', flush=True)
     line('ok' if (R / 'libs/README.md').is_file() else 'not here', 'libs/, the source of Microsoft\'s library code' + ('' if (R / 'libs/README.md').is_file() else f'; python3 -I tools/setup.py --fetch {a.fetch + " " if a.fetch else ""}--library-source brings it'))
+    dis = subprocess.run([*XCRUN, '--find', 'llvm-objdump'], capture_output=True, text=True).returncode == 0 if XCRUN else bool(shutil.which('llvm-objdump'))
+    line('ok' if dis else 'not here', "llvm-objdump (on a Mac: Apple's command line tools, xcode-select --install; on Linux: the package llvm; on Windows: python -I tools/windows.py --llvm), which reads instructions: this build needs it, and every tool that shows instructions")
     print('\nFor reading and for work on functions, not needed for the checks:', flush=True)
-    dis = subprocess.run(['xcrun', '--find', 'llvm-objdump'], capture_output=True, text=True).returncode == 0 if shutil.which('xcrun') else False
-    line('ok' if dis else 'not here', "xcrun llvm-objdump (Apple's command line tools: xcode-select --install), for every tool that shows instructions")
     p = R / PROTO; l = R / LISTING
     if not p.exists(): line('not here', f'the PS2 prototype: {PROTO}')
     elif sha(p) != PROTO_SUM: line('wrong', f'{PROTO} has another checksum than the one used')

@@ -31,6 +31,8 @@ Usage: python3 -I tools/xbox/link/own.py [file.c ...] [-o out.xbe] [-b base.xbe]
             is not looked at: one made by an older version of this tool can hold two that do not
 Writes work/xbox/link/own.xbe. The result is Konami's program for the most part: it stays on this computer.
 Exit status: 0 everything that differs is in it. 1 something is not. 2 nothing was made."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[3] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, hashlib, pathlib, bisect, collections, argparse, concurrent.futures as cf
 R = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 for p in ('tools/xbox', 'tools/link', 'tools/xbox/link', 'tools/xbox/behave'): sys.path.insert(0, str(R / p))

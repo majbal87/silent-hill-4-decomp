@@ -25,6 +25,8 @@ variables, data and ties holds here too. What is different:
 Usage: python3 -I tools/xbox/match.py [-v] [--ties] [--flags "/O2 ..."] [file.c ...]      python3 -I tools/xbox/match.py --accept
 Exit status: 0 every function with a place matches, nothing above is reported, none that matched before is lost and all names are right. 1 something is not so, or
 does not compile, or --accept wrote nothing. 2 nothing was compared."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys,re,struct,subprocess,pathlib,argparse,collections,concurrent.futures as cf
 R=pathlib.Path(__file__).resolve().parent.parent.parent
 import os; os.nice(10)   # low priority: a full run takes minutes

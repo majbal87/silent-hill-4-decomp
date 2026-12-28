@@ -28,6 +28,8 @@ Then the result is read back and checked; any of this ends with "CHECK FAILED" a
   - wibo loads a copy that ends at its first instruction: so the file can be loaded and its tables of imports read. The game is NOT started.
   - the places where the sources lean on something that moving things about could break (LEANS below, and numbers used as addresses)
 Exit status 0: made, and all checks passed. 1: made, but look at what a check says. 2: not made. That the program RUNS is shown by none of this."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, subprocess, pathlib, collections, shutil, hashlib, tempfile, atexit, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coff

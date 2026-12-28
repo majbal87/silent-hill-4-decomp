@@ -43,6 +43,8 @@ from a member of the libraries it counts as Microsoft's.
 The bytes of an open function, of the stand-ins and 4-byte links through a name of point 3 are TAKEN. Since one piece too many shifts
 everything behind it, the screen also says how many pieces are right APART FROM THE SHIFT: the piece's own bytes are the game's and every
 link in it points at the same thing as in the game."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, subprocess, pathlib, collections, bisect, shutil, zlib, time, difflib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import *

@@ -29,6 +29,8 @@ Exit status: 0 only when the file is made, equals the game's in every byte, ever
 was written), that list is whole, all names are defined once, no merged function and no shared number or text is wrong, and (--keep) the copy is the sources of today. 1: made, but one of these is
 not so (the last lines say which). 2: not made (a file does not compile, a tool failed, the compiler, wibo or the game's program is missing, or the command was not understood; nothing printed
 before is a result)."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, subprocess, pathlib, collections, shutil
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import *

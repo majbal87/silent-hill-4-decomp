@@ -25,6 +25,8 @@ Usage: python3 -I tools/match.py [-v] [--ties] [--flags "/O2 ..."] [file.c ...]
 Exit status: 0 nothing wrong was found: every function matches, no table is wrong, none that matched before is lost, tools/matched.txt is whole and all names are defined once. The functions named in a line
 // TIE: count as open all the same; the last lines name them. 1 something does not match or a file does not compile (the lines above the last ones say what). 2 nothing was
 compared: the compiler, wibo or the game's program is missing or the wrong one, or a file named is missing, is no .c or .cpp file or does not lie in this project."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[1] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys,re,struct,subprocess,pathlib,argparse,collections,concurrent.futures as cf
 R=pathlib.Path(__file__).resolve().parent.parent
 import os; os.nice(10)   # low priority: a full run takes minutes

@@ -36,6 +36,8 @@ owner's file; complete-removed-names.tsv the names given back; complete-counts.t
 Exit status: 0 the file is the owner's in every byte, everything that the judge calls right is in it as ours, nothing that matched before is lost, no member either that was equal as a whole (libs/pc/matched.txt), the link by names found
 everything, the members in our lists are those that the linker takes, and in no part of the program do fewer bytes come from the game's source, or from the libraries', than in the last accepted run; memory without a value counts too
 (tools/link/accepted.tsv). (That Microsoft's files still give a part, or with --without that there are holes, is no fault: the table says how much.) 1 a file was made, but one of these is not so: the lines BUT say which. 2 no file was made."""
+import sys, os
+if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys; sys.dont_write_bytecode = True
 import os, re, io, time, shutil, struct, pathlib, argparse, contextlib, collections, subprocess, hashlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
