@@ -1,14 +1,13 @@
 /* pc/d3d_device.c: starts the Xbox's Direct3D 8.
 
    ColdInit (main.c, 0x33d20) calls d3dStart once. The frame is always 640 x 480, and a new one is shown at every second refresh of the television, 30 a
-   second. d3dReset changes that for the films and back.
+   second. d3dSetRefresh changes that for the films and back.
 
    XBOX: the PC's file is much larger. The PC must find out what the graphics card can do, bring the device back when Windows has taken it
-   away, and end Direct3D; an Xbox has none of that. Of the PC's functions only d3dStart is here, with d3dInitStates written into it, and
-   d3dReset, which is another function under the old name. Not in the Xbox program: d3dListModes, d3dInitStates, d3dFreeSurfaces, the PC's
-   d3dReset and d3dEnd. How that is known: between placeMarkRestore (0x12380) and the first function of screen_tex.c (0x127e0) the program has
-   these two functions and nothing else, and nothing in the game's code releases the three surfaces (only d3dStart, 0xc8820 and ShadowDraw name
-   d3d_screen_target). */
+   away, and end Direct3D; an Xbox has none of that. Of the PC's functions only d3dStart is here, with d3dInitStates written into it; d3dSetRefresh
+   is the Xbox's own. Not in the Xbox program: d3dListModes, d3dInitStates, d3dFreeSurfaces, d3dReset and d3dEnd. How that is known: between
+   placeMarkRestore (0x12380) and the first function of screen_tex.c (0x127e0) the program has these two functions and nothing else, and
+   nothing in the game's code releases the three surfaces (only d3dStart, 0xc8820 and ShadowDraw name d3d_screen_target). */
 #include "sh4.h"
 #include "xbox_d3d.h"
 #include "pc_d3d.h"
@@ -31,9 +30,9 @@ D3DPRESENT_PARAMETERS d3d_param;            /* fb92c0  what the device was made 
 
 /* Resets the device so that it shows a new frame at every refresh of the television (every_refresh not 0), or at every second one (0), as
    d3dStart sets it. Only the films would call it, and only if tv_60hz were 0: so never.
-   XBOX: nothing but the name is the PC's d3dReset. */
+   XBOX: the PC has no such function. */
 // XBOX 0x00012390
-HRESULT d3dReset(int every_refresh)
+HRESULT d3dSetRefresh(int every_refresh)
 {
     d3d_param.FullScreen_PresentationInterval = every_refresh ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_TWO;
     return IDirect3DDevice8_Reset(d3d_device, &d3d_param);

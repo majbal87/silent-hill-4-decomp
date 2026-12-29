@@ -136,13 +136,12 @@ IDirect3DTexture8 *screenGetTargetTexture(int no)
 float screenScaleX(void) { return screen_scale_x; }
 // XBOX 0x00012980 PC 0x00403840
 float screenScaleY(void) { return screen_scale_y; }
-/* XBOX: the two names are the PC source's (ours, not the developers'), where the values have no effect. Here they are wrong: these two give
-   the shift in pixels, screen_offset_x and screen_offset_y, to shaderSetScreen and shaderSetScreen640 (d3d_vshader.c). They are kept
-   because pc_d3d.h declares them so and the judge's list of matched functions knows them by these names. */
+/* The shift in pixels, for shaderSetScreen and shaderSetScreen640 (d3d_vshader.c).
+   XBOX: the names are ours. The PC source calls these two screenUnused2 and screenUnused3, because their values have no effect there. */
 // XBOX 0x00012990 PC 0x00403850
-float screenUnused2(void) { return screen_offset_x; }
+float screenOffsetX(void) { return screen_offset_x; }
 // XBOX 0x000129a0 PC 0x00403860
-float screenUnused3(void) { return screen_offset_y; }
+float screenOffsetY(void) { return screen_offset_y; }
 
 /* Makes all the textures, once at the start. w, h: the size of the frame; the copy of the screen is as large as the back buffer, which the way of
    sampling can make two or three times as wide and high.

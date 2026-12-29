@@ -60,9 +60,8 @@ static DWORD vertex_shader_now = 0;     /* 331134  the number shaderSetVertex ch
 
 /* Gives the vertex shaders the two constants that bring the PS2's drawing coordinates to the Xbox's screen, in pixels: constant 3 the factors,
    constant 4 what is added. The PS2 draws into an area of 4096 x 4096 whose middle 2048, 2048 is the middle of its 512 x 448 screen; so its left
-   upper corner is 1792, 1824. w, h: the size of the Xbox's frame, 640 x 480. screenUnused2 and screenUnused3 (screen_tex.c; the names are
-   the PC source's and wrong here) give the shift, 0.53125 of a pixel, of all that is drawn through a shader that uses the two constants:
-   188 of the 189 do, vs_2d_1 does not.
+   upper corner is 1792, 1824. w, h: the size of the Xbox's frame, 640 x 480. screenOffsetX and screenOffsetY (screen_tex.c) give the shift,
+   0.53125 of a pixel, of all that is drawn through a shader that uses the two constants: 188 of the 189 do, vs_2d_1 does not.
    XBOX: on the PC the parameters are not used, the results run from -1 to 1, and the constants are 2, 3, 94 and 95. */
 // XBOX 0x000142b0 PC 0x00404d80
 void shaderSetScreen(float w, float h)
@@ -70,8 +69,8 @@ void shaderSetScreen(float w, float h)
     float scale[4], offset[4];
     float sx = screenScaleX();
     float sy = screenScaleY();
-    float ox = screenUnused2();
-    float oy = screenUnused3();
+    float ox = screenOffsetX();
+    float oy = screenOffsetY();
 
     scale[0] = sx * (w * (1.0f / 512.0f));
     scale[1] = sy * (h * (1.0f / 448.0f));
@@ -93,8 +92,8 @@ void shaderSetScreen640(void)
     float scale[4], offset[4];
     float sx = screenScaleX();
     float sy = screenScaleY();
-    float ox = screenUnused2();
-    float oy = screenUnused3();
+    float ox = screenOffsetX();
+    float oy = screenOffsetY();
 
     scale[0] = sx * 1.25f;
     scale[1] = sy * (480.0f / 448.0f);

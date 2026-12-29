@@ -146,7 +146,7 @@ int sfMcSaveCreate(int port, int fn, int file_no)
     rtv = MC_JOB_BUSY;
     switch (mc_work.step) {
     case MC_CREATE_STEP_OPEN:
-        if (xbSaveCheckDrive(SAVE_DRIVE) == 1) mc_work.step++;
+        if (xbSaveCreate(SAVE_DRIVE) == 1) mc_work.step++;
         else rtv = MC_JOB_NOT_OPEN;
         break;
     case MC_CREATE_STEP_SYSTEM:
@@ -161,7 +161,7 @@ int sfMcSaveCreate(int port, int fn, int file_no)
         else rtv = MC_JOB_FAILED;
         break;
     case MC_CREATE_STEP_PICTURE:
-        rtv = xbSaveVerify() == 1 ? MC_JOB_DONE : MC_JOB_NO_PICTURE;
+        rtv = xbSaveWriteImage() == 1 ? MC_JOB_DONE : MC_JOB_NO_PICTURE;
         break;
     }
     return rtv;

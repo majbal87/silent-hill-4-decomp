@@ -65,7 +65,7 @@ void moviePlay(int no)
     player.setVolume(-10000);               /* silent, until the fade in */
     placeMarkSave();
     placeMarkSet(PLACE_MARK_NONE);
-    if (!tv_60hz) d3dReset(1);
+    if (!tv_60hz) d3dSetRefresh(1);
     while (player.playing && !(ending == 1 && fade < 0.01f)) {
         picture = player.frame(d3d_device);
         sfPadRead();
@@ -95,6 +95,6 @@ void moviePlay(int no)
     player.close();
     placeMarkRestore();
     if (no != MOVIE_OPENING) waitScreenAllow();
-    if (!tv_60hz) d3dReset(0);
+    if (!tv_60hz) d3dSetRefresh(0);
     pcSoundReloadSeq();
 }

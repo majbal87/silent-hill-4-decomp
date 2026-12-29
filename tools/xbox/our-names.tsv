@@ -43,6 +43,7 @@ XmvPlayer::start	function	xbox/include/pc_movie.h	what the function at 0x1f5b0 d
 XmvPlayer::open	function	xbox/include/pc_movie.h	what the function at 0x1f6f0 does	head	ours
 XmvPlayer::frame	function	xbox/include/pc_movie.h	what the function at 0x1f860 does	head	ours
 XmvPlayer::setVolume	function	xbox/include/pc_movie.h	what the function at 0x1f900 does	head	ours
+DATA_PATH_FILES	constant	xbox/include/pc_settings.h	what main sets, and that the folders of sf_filepath.c hold single files; the PC tree's DATA_PATH_HARD_DISK	no	ours
 OUTPUT_SURROUND	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
 PACK_PLAIN_VOICES	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
 PACK_SEQ_VOICES	constant	xbox/include/pc_sound.h	what the code does with the number	head	ours
@@ -181,6 +182,7 @@ save_image	variable	xbox/include/xbox_save_image.h	the file saveimage.xbx, which
 sys_fps_float	variable	xbox/src/pc/d3d_device.c	its value: sys_fps as a float	no	ours
 tv_60hz	variable	xbox/src/pc/d3d_device.c	what depends on it: 30 frames a second or another count	no	ours
 d3d_param	variable	xbox/src/pc/d3d_device.c	the type, Direct3D's D3DPRESENT_PARAMETERS	no	ours
+d3dSetRefresh	function	xbox/src/pc/d3d_device.c	what the function at 0x12390 does: how often the television's refresh shows a new frame	no	ours
 ps_def0	variable	xbox/src/pc/d3d_pshader.c	the type, Direct3D's pixel shader definition, and the shader's number	no	ours
 ps_def1	variable	xbox/src/pc/d3d_pshader.c	as ps_def0	no	ours
 XVSD_STREAM	macro	xbox/src/pc/d3d_vshader.c	Direct3D 8's D3DVSD_STREAM, which it is built like	there	ours
@@ -263,12 +265,18 @@ game_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head
 file_name_end	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
 system_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
 image_file_name	variable	xbox/src/pc/save_file.cpp	what the code keeps in it	head	ours
+xbSaveCreate	function	xbox/src/pc/save_file.cpp	what it does: makes the saved game, or opens it; the PC tree's xbSaveCheckDrive	head	ours
 xbSaveLeaveToFreeBlocks	function	xbox/src/pc/save_file.cpp	what it does	head	ours
+xbSaveWriteImage	function	xbox/src/pc/save_file.cpp	what it does: writes the saved game's picture; the PC tree's xbSaveVerify	by name	ours
+xbSaveExists	function	xbox/src/pc/save_file.cpp	what it does: asks whether the saved game is on the drive; the PC tree's xbSaveHasDrive	head	ours
+saveSystemDataExists	function	xbox/src/pc/save_file.cpp	what it does: asks whether the system data's file is there; the PC tree's saveMakeFile	head	ours
 xboxLanguageGet	function	xbox/src/pc/save_file.cpp	what the function at 0x16200 gives	head	ours
 multisample_type	variable	xbox/src/pc/screen_tex.c	what it is given to: Direct3D's parameter of that name	no	ours
-screen_offset_x	variable	xbox/src/pc/screen_tex.c	what the vertex shaders do with it: added to x on the screen	by name	ours
-screen_offset_y	variable	xbox/src/pc/screen_tex.c	the same for y	by name	ours
+screen_offset_x	variable	xbox/src/pc/screen_tex.c	what the vertex shaders do with it: added to x on the screen	no	ours
+screen_offset_y	variable	xbox/src/pc/screen_tex.c	the same for y	no	ours
 screenSetScale	function	xbox/src/pc/screen_tex.c	the PC tree's name for the function that does this there; the two are written differently	there	ours
+screenOffsetX	function	xbox/src/pc/screen_tex.c	what it gives: screen_offset_x, the shift in pixels; the PC tree's screenUnused2	there	ours
+screenOffsetY	function	xbox/src/pc/screen_tex.c	the same for y; the PC tree's screenUnused3	there	ours
 XVS	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
 CA	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours
 XVS_OUT	macro	xbox/src/pc/shaders/xvs.h	nothing of the game: a word of our way to write the shaders; the fields are the chip's public ones	head	ours

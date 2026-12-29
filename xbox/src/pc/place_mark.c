@@ -9,7 +9,7 @@
    sh4.h at 0x2694b0, followed by the 340 bytes below and the table of stage_picture.h, and at 0x269760, followed by nothing. No
    instruction of the program names any of these bytes (tools/xbox/refs.py), so nothing says what they were for, and the judge cannot check
    them; they were compared apart from it: this file's data, built with the judge's settings, is equal to the program's 0x2694b0 to 0x26975f.
-   That they are this file's is likely, not proven: the functions between sysError and d3dReset are this file's four, the files stand in the
+   That they are this file's is likely, not proven: the functions between sysError and d3dSetRefresh are this file's four, the files stand in the
    PC's order elsewhere, and the PC has place_mark.c first and then a file without functions (place_mark_lost.c). The bytes end with the
    table of stage_picture.h (0x269610), which the PC's place_mark.c has too.
    What they are is read from their form alone: the first is laid out as the pixel shaders of d3d_pshader.c are, the second and third as the

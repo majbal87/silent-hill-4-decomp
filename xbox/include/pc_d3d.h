@@ -24,7 +24,7 @@ extern int d3d_fullscreen;                      /* 0x3310b4  set by d3dStart, ne
 extern HWND main_window;                        /* 0x3310a0  always 0: an Xbox has no windows */
 extern int tv_60hz;                             /* 0x269788  always 1; see d3d_device.c */
 extern int sys_fps;                             /* 0x269778  frames a second, always 30; sf_env.c gives it out */
-HRESULT d3dReset(int every_refresh);            /* 0x12390  another function than the PC's: see d3d_device.c */
+HRESULT d3dSetRefresh(int every_refresh);       /* 0x12390  a new frame at every refresh of the television, or (0) at every second one */
 HRESULT d3dStart(void);                         /* 0x123b0 */
 
 /* short forms of the two calls that are made most */
@@ -42,8 +42,8 @@ void screenSetTarget(int no);                   /* 0x12b60  0 or 1: as large as 
 IDirect3DTexture8 *screenGetTargetTexture(int no);                      /* 0x12950 */
 float screenScaleX(void);                       /* 0x12970  these four give what screenSetScale has set: how many times */
 float screenScaleY(void);                       /* 0x12980  wider and higher the back buffer is than the picture (1), */
-float screenUnused2(void);                      /* 0x12990  and the shift in pixels to the right and down (0.53125). */
-float screenUnused3(void);                      /* 0x129a0  The names are the PC source's, where they do nothing */
+float screenOffsetX(void);                      /* 0x12990  and the shift in pixels to the right and down (0.53125). */
+float screenOffsetY(void);                      /* 0x129a0  In the PC source: screenUnused2 and screenUnused3, which do nothing there */
 
 /* ---------------------------------------------------------------- gs_state.c: the PS2's registers */
 /* The register TEX0; the fields are Sony's (GS User's Manual). Passed as a structure: the matching code of gsSetTexFunc2 proves it.

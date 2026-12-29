@@ -7184,7 +7184,7 @@ MC_CHECK_STEP_OPEN	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.st
 MC_CHECK_STEP_READ	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcCheckCommon
 MC_CREATE_STEP_GAME	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcSaveCreate
 MC_CREATE_STEP_OPEN	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcSaveCreate
-MC_CREATE_STEP_PICTURE	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcSaveCreate; what it does is seen only in the Xbox version (xbSaveVerify)
+MC_CREATE_STEP_PICTURE	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcSaveCreate; what it does is seen only in the Xbox version (xbSaveWriteImage there)
 MC_CREATE_STEP_SYSTEM	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcSaveCreate
 MC_DEL_STEP_GAME	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcDel
 MC_DEL_STEP_NEXT	src/sh4/sys/storage/mc_sys.c	constant	meaning known	McWork.step in sfMcDel

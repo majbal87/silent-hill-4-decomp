@@ -421,8 +421,8 @@ static int FreeCheck(int file_no, int *blocks, int *need_blocks)
     int a, b;
     unsigned int free;
 
-    if (xbSaveHasDrive()) {
-        made = saveMakeFile();
+    if (xbSaveExists()) {
+        made = saveSystemDataExists();
         used = saveIsUsed(file_no);
         if (used && made) return SAVE_PLACE_USED;
         else if (made) need = 2;
@@ -443,7 +443,7 @@ static int FreeCheck(int file_no, int *blocks, int *need_blocks)
 // XBOX 0x0016ba20 PC 0x0056f9d0
 static int CheckMemoryCardExist(int *blocks, int *need_blocks)
 {
-    int made = saveMakeFile();
+    int made = saveSystemDataExists();
     int used = saveIsAnyUsed();
     int cnt;
     unsigned int need;
@@ -1800,7 +1800,7 @@ void McCheckAtBoot(void)
     case CHECK_STEP_FIND:                   /* if there is no room, McCheckStart will tell the player */
         exist_state = CheckMemoryCardExist(&block_lacking, &space_needed);
         if (exist_state & SAVE_FOUND_SYSTEM) sfStepUp();
-        else if (xbSaveHasDrive() == 1 && block_lacking == 0) sfStepUp();
+        else if (xbSaveExists() == 1 && block_lacking == 0) sfStepUp();
         else sfStepSet(CHECK_STEP_END);
         break;
     case CHECK_STEP_READ:

@@ -10,7 +10,7 @@ extern "C" {
 
 /* what DataPathType returns: where the data are read from */
 #define DATA_PATH_DISC      0           /* the PS2's: packed files on the disc. Never so here */
-#define DATA_PATH_HARD_DISK 1           /* what main sets. The name is the PC's; here it is single files under d:\ (sf_filepath.c) */
+#define DATA_PATH_FILES     1           /* what main sets: single files on the disc, under d:\ (sf_filepath.c). The PC's DATA_PATH_HARD_DISK */
 int DataPathType(void);
 void SoftResetDisable(void);            /* XBOX: these two do have an effect: whether the buttons for a reset count (SoftResetCheck) */
 void SoftResetEnable(void);

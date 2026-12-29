@@ -3,7 +3,7 @@
    object and make one call of it. xbox_save.h says how the saved game lies on the disk. There is no prototype for this file. The functions stand in
    the Xbox program's order.
    That both parts are one file, compiled with C++ exceptions (/GX) like input.cpp, is our choice between two forms that give the program's
-   bytes. Certain: xbSaveVerify has XboxSave::close() in place of a call, and the others call XboxSave::get(). In one file that needs /GX
+   bytes. Certain: xbSaveWriteImage has XboxSave::close() in place of a call, and the others call XboxSave::get(). In one file that needs /GX
    (without it the compiler puts get() in place too, and 13 functions differ). The other form, tried by a checker on a copy of the tree: two
    files as on the PC (the class here, the C functions in save_data.cpp), close() defined inside the class declaration in xbox_save.h, no
    /GX; all functions matched there too. Nothing seen in the program decides between the two.
@@ -447,24 +447,25 @@ BOOL XboxSave::systemDataExists()
 }
 
 /* ---------------------------------------------------------------- for the game's C code
-   The names are kept from the PC source where the same call stands in the game's code; what a function does here is said at each one. */
+   The names are the PC source's, where the same calls stand in the game's code, but for four that would be wrong here: xbSaveCreate (on the PC
+   xbSaveCheckDrive), xbSaveWriteImage (xbSaveVerify), xbSaveExists (xbSaveHasDrive), saveSystemDataExists (saveMakeFile). Each says what it does. */
 
 /* Makes the saved game on the drive, or opens it. */
 // XBOX 0x00016040 PC 0x0044bdd0
-int xbSaveCheckDrive(int drive)
+int xbSaveCreate(int drive)
 {
     XboxSave *save = XboxSave::get();
 
     return save->createSavedGame(drive);
 }
 
-/* Opens a saved game that is on the drive. The second parameter is the saved game's name, and the game always gives 0: "GAME DATA". */
+/* Opens a saved game that is on the drive. name: the address of its name as a number; the game always gives 0, for "GAME DATA". */
 // XBOX 0x00016060 PC 0x004089d0
-int xbSaveOpen(int drive, int no)
+int xbSaveOpen(int drive, int name)
 {
     XboxSave *save = XboxSave::get();
 
-    return save->openSavedGame(drive, (const WCHAR *)no);
+    return save->openSavedGame(drive, (const WCHAR *)name);
 }
 
 /* The room on the drive in blocks. */
@@ -515,7 +516,7 @@ int saveDelete(int kind, int no)
 
 /* Writes the picture that the Xbox's own menu shows beside the saved game. */
 // XBOX 0x00016160 PC 0x0044bdd0
-int xbSaveVerify(void)
+int xbSaveWriteImage(void)
 {
     XboxSave *save = XboxSave::get();
 
@@ -526,7 +527,7 @@ int xbSaveVerify(void)
 
 /* Returns 1 if the drive has the game's saved game. */
 // XBOX 0x000161b0 PC 0x0044bdd0
-int xbSaveHasDrive(void) { return XboxSave::get()->savedGameExists(); }
+int xbSaveExists(void) { return XboxSave::get()->savedGameExists(); }
 
 // XBOX 0x000161c0 PC 0x004089b0
 int saveIsUsed(int no)
@@ -539,9 +540,9 @@ int saveIsUsed(int no)
 // XBOX 0x000161e0 PC 0x004089c0
 int saveIsAnyUsed(void) { return XboxSave::get()->anySlotExists(); }
 
-/* Returns 1 if the saved game has a file with the system data. On the PC this makes an empty save file if there is none; here nothing is made. */
+/* Returns 1 if the saved game has a file with the system data, and makes nothing. The PC's saveMakeFile makes an empty save file if there is none. */
 // XBOX 0x000161f0 PC 0x004089d0
-int saveMakeFile(void) { return XboxSave::get()->systemDataExists(); }
+int saveSystemDataExists(void) { return XboxSave::get()->systemDataExists(); }
 
 /* The language the console is set to, as the game counts languages (LANGUAGE_... in gamemain.h): 0 Japanese, 1 English, 6 Korean; any other setting
    gives English. The Xbox program really fetches the XboxSave object first (0x16200) and does nothing with it. */

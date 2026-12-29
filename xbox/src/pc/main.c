@@ -81,7 +81,7 @@ static int soft_reset_enable = 0;               /* bb6788 */
 static u8 soft_reset_count = 0;                 /* bb678c  frames that START and BACK have been held together */
 static int skip_draw = 0;                       /* bb6790  1 would leave out drawing, MainStep and GameExecPostdrawOt; nothing sets it */
 
-/* Always DATA_PATH_HARD_DISK: the data are not read from the PS2's disc drive. */
+/* Always DATA_PATH_FILES: the data are not read from the PS2's disc drive. */
 // XBOX 0x00033cf0 PC 0x00414190
 int DataPathType(void) { return boot_status.data_path_type; }
 
@@ -288,7 +288,7 @@ void main(void)
     boot_status.t10000_mode = 1;
     boot_status.usb_boot = 0;
     boot_status.windows_path = 1;
-    boot_status.data_path_type = DATA_PATH_HARD_DISK;
+    boot_status.data_path_type = DATA_PATH_FILES;
     ColdInit();
     for (;;) {
         WarmInit();

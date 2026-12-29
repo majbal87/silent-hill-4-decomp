@@ -15,17 +15,18 @@ int saveWrite(int kind, int no, void *data, int size);  /* 0x16100 */
 int saveDelete(int kind, int no);                       /* 0x16130 deletes the file */
 int saveIsUsed(int no);                                 /* 0x161c0 there is a file for this saved game */
 int saveIsAnyUsed(void);                                /* 0x161e0 */
-int saveMakeFile(void);                                 /* 0x161f0 there is a file with the system data. Makes nothing */
+int saveSystemDataExists(void);                         /* 0x161f0 there is a file with the system data */
 
 /* Drive 'U' is where an Xbox game saves, "blocks" are its unit, and a full disk sends the player to the Xbox's own menu to make room. The names are
-   ours, from the PC source, where all but xbSaveOpen only return 1 (xbSaveLeaveToFreeBlocks is not on the PC). */
+   ours. On the PC, where all but xbSaveOpen only return 1, xbSaveCreate is called xbSaveCheckDrive, xbSaveWriteImage xbSaveVerify
+   and xbSaveExists xbSaveHasDrive; xbSaveLeaveToFreeBlocks is not there. */
 #define SAVE_DRIVE 'U'
-int xbSaveCheckDrive(int drive);                        /* 0x16040 makes the saved game on the drive, or opens it */
-int xbSaveOpen(int drive, int no);                      /* 0x16060 opens the game's saved game on the drive */
+int xbSaveCreate(int drive);                            /* 0x16040 makes the saved game on the drive, or opens it */
+int xbSaveOpen(int drive, int name);                    /* 0x16060 opens the game's saved game on the drive. name: always 0 */
 int xbSaveGetBlocks(int drive, int *a, int *b, unsigned int *free);     /* 0x16080 the room on the drive in blocks: for the game, in all, free */
 int xbSaveLeaveToFreeBlocks(int blocks);                /* 0x160b0 leaves the game for the Xbox's own menu. Comes back only if that fails, with 0 */
-int xbSaveVerify(void);                                 /* 0x16160 writes the picture for the Xbox's own menu */
-int xbSaveHasDrive(void);                               /* 0x161b0 1: drive U: has the saved game */
+int xbSaveWriteImage(void);                             /* 0x16160 writes the picture for the Xbox's own menu */
+int xbSaveExists(void);                                 /* 0x161b0 1: drive U: has the saved game */
 
 int xboxLanguageGet(void);                              /* 0x16200 the language that is set in the console, as LANGUAGE_...: Japanese, Korean, or English
                                                            for every other one. The name is ours */
