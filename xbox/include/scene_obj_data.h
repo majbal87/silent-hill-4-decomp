@@ -88,7 +88,11 @@ enum { EVCAM_TYPE_ANG, EVCAM_TYPE_WATCHPOS };           /* the same as in event_
 #define ITEM_SIZE OBJ_HIT_ATTR_ITEM_SIZE
 #define NOT_HIT OBJ_HIT_ATTR_NOT
 
+#ifdef __clang__        /* clang leaves out a static variable that nothing names, so nearly the whole lists, unless it is marked like this */
+#define OBJSET_NAME2(kind, line) __attribute__((used)) kind##_##line
+#else
 #define OBJSET_NAME2(kind, line) kind##_##line
+#endif
 #define OBJSET_NAME(kind, line) OBJSET_NAME2(kind, line)
 
 #define OBJSET_ENTRY(type, kind, words, v) static type OBJSET_NAME(kind, __LINE__) = { OBJSET_##kind | (words) << 16, v };

@@ -14985,7 +14985,7 @@ header	706a378d136de6f17ad348d4837354ee18837eb9	-	xbox/include/player_battle.h	-
 header	7b8f887a5674fc6e896143084247e7eb4aede811	-	xbox/include/ps2_sys.h	-	-
 header	32eb1fa5c4f5fadabaaf1fec117b4897a6e85e10	-	xbox/include/scene_access.h	-	-
 header	7d48da40494a75e102cd78ba82da05a0c3977158	-	xbox/include/scene_doors.h	-	-
-header	1d381f96291887b3ba665cb338316c9394e5809d	-	xbox/include/scene_obj_data.h	-	-
+header	1a7d772c9e82e533379c760389570ad766e71cca	-	xbox/include/scene_obj_data.h	-	-
 header	06888607f1b9bf99aa16c326c794a7d86ed1fd49	-	xbox/include/sf_2d.h	-	-
 header	75b025e66974cb21a76502790e9376075bba32f3	-	xbox/include/sf_collision.h	-	-
 header	126cdea3c003245e33131ca9e0f884e6c552fe7d	-	xbox/include/sf_filter.h	-	-
