@@ -20,7 +20,7 @@ typedef struct {
 } VirtWork;
 
 #define VIRT_MAX 16
-#define TEX_NOISE 0xf000f1df
+#define TEX_NOISE FILE_SYSTEM_LOAD
 
 static VirtWork vwork[VIRT_MAX];
 static sgTexData *noise_dat = 0;

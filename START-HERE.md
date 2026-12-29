@@ -1,7 +1,7 @@
 # Start here
 
 One page for whoever opens this project for the first time and wants to do something with it. `README.md`, "Build it", says how to build it, `docs/proof.md` what is proven.
-It holds two versions of the game. This page speaks of the PC version, in `src/` and `include/`; nearly all of it serves for the Xbox version too, which lies in `xbox/` with the same folders and files (738 files have the same path there). What is
+It holds two versions of the game. This page speaks of the PC version, in `src/` and `include/`; nearly all of it serves for the Xbox version too, which lies in `xbox/` with the same folders and files (739 files have the same path there). What is
 different there: `xbox/README.md`.
 
 ## What this is

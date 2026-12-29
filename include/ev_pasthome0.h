@@ -8,8 +8,7 @@
 #include "sg_math.h"
 #include "sys_sound.h"
 
-/* files of this world; 0xef + n is the archive of scene n, up to scene 21, and 0x106 that of scene 24 */
-#define PAST_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))    /* file n of an archive */
+/* files of this world: the archive of scene n is FILE_CMnn (cm01.bin for scene 1); scene 22 has none */
 
 /* ---------------------------------------------------------------- ev_pasthome0_etc.c. init, exec, draw, end: for the scenes' tables of objects */
 

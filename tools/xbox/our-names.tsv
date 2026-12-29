@@ -126,6 +126,19 @@ sv_lost_tables.word_a8	field	xbox/include/sv_lost_tables.h	nothing: what it is i
 sv_lost_tables	variable	xbox/include/sv_lost_tables.h	nothing: what it is is not known; the name says what the bytes look like	there	ours
 SF_PAD_BACK	constant	xbox/include/sys_apps.h	the BACK button, which has this bit (pc/input.cpp)	head	ours
 SCR_PIXEL_ASPECT	constant	xbox/include/sys_env.h	what the calculation gives, after sfSysEnvPixelAspect	there	ours
+FILE_MESSAGE_ROOM0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_FOREST0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_BUILDING0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_COMMON	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_ITEM_MSG_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_MEMO_MSG_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_SUBWAY0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_WATER0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_HOME0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_HOSPITAL0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_PASTHOME0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_LAST0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
+FILE_MESSAGE_END0_E	constant	xbox/include/sys_storage_files.h	the file's name in the Xbox program's sf_file_table, by the rule at the head of the list	head	ours
 SAVE_LIST_DAMAGED	constant	xbox/include/sys_storage_mc.h	how the save screen lists such a game: "Damaged game data."	there	ours
 N_SAVE_SLOTS	constant	xbox/include/xbox_save.h	what the number limits	head	ours
 SAVE_FILE_NAME_SIZE	constant	xbox/include/xbox_save.h	what the number limits	head	ours

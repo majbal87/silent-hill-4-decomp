@@ -393,7 +393,8 @@ static void kcnf_DrawKeyKind(const KeyMes *mes, int fade)
 }
 
 /* An arrow beside a stick of the pad; ARROW_MOVE: the left one, else the right one (the Xbox version draws both). Never called, so the PC program does
-   not have it. ORDER: it stands here for its img, which the program has (docs/evidence.md). */
+   not have it. ORDER: it stands here for its img, which the program has (docs/evidence.md). 0xf000f1eb is the PS2 prototype's number of
+   snap_kcon.bin, the file that the Xbox's function takes too. On the PC that file is FILE_SNAP_KCON, and 0xf000f1eb is snap_kyoten.bin. */
 static void kcnf_DrawArrow(int kind, int x, int y)
 {
     sgTexData *tex = sf2dGetTex(0xf000f1eb, 0);

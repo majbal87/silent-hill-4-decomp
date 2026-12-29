@@ -8,8 +8,9 @@
 
 /* ---------------------------------------------------------------- misc_mapdata.c */
 
-#define SB_MAP_ARC 0xf000f062                   /* files with pictures of maps */
-#define MZ_MAP_ARC 0xf000f19c
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define SB_MAP_ARC FILE_MAP_SB                  /* files with pictures of maps */
+#define MZ_MAP_ARC FILE_MAP_MZ
 
 /* one map for each floor. SB: subway, FR: forest, MZ: water prison, BD: building world, IE: apartments, HS: hospital, CM: the apartments of
    the past. The names are not always those on the map itself: it calls the subway's floors B4 (SB_B3) to B1 (SB_B0), and those of the building

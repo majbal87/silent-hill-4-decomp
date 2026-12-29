@@ -27,7 +27,7 @@ static int NL_UV_data[18] = {                   /* where they are in the texture
     192, 128, 64
 };
 #define NL_H 128
-#define NL_TEX_FILE 0xf003f1df
+#define NL_TEX_FILE ARC(FILE_SYSTEM_LOAD, 3)
 static NowLoadingWork nl_work;
 
 /* obj->step. The steps 2 and 3 have no name: they only pass, one frame each */

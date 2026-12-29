@@ -122,7 +122,7 @@ enum {
 
 /* the cross and the buttons A, B, X, Y (SF_PAD_... in sys_apps.h) */
 #define PAD_ANY (SF_PAD_UP | SF_PAD_DOWN | SF_PAD_LEFT | SF_PAD_RIGHT | SF_PAD_DECIDE | SF_PAD_CANCEL | SF_PAD_ITEM | SF_PAD_DEFAULT)
-#define BUTTON_TEX 0xf000f1e2                   /* the pictures of the buttons (FONT_EX_FILE in message_load.c) */
+#define BUTTON_TEX FILE_FONTDATA_EX             /* the pictures of the buttons (FONT_EX_FILE in message_load.c) */
 
 typedef struct { int hr3ldk; int ret; } LastVisitPlace;
 

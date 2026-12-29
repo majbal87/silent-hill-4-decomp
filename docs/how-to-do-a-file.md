@@ -85,7 +85,7 @@ is not. How the hard ones were solved: [docs/solved-functions.md](solved-functio
   Need something from elsewhere: `grep -rn '\bname\b' include`, include that header, never repeat the line. A new global function gets its
   declaration in the same step. Every header can be read alone and beside any other, in either order (every pair of the C headers was tried).
 - Small functions and macros that several files use stand once too: numbers, vectors, `RAD`, `METER` in `sg_math.h`; parts of a hit shape in
-  `sf_collision.h`; `SET_RS`, `pcSetFadeColor` in `pc_d3d.h`; `ARC` in `sys_storage.h`; event lines in `game_event.h`; pad bits and `SCR_X` in
+  `sf_collision.h`; `SET_RS`, `pcSetFadeColor` in `pc_d3d.h`; `ARC` and `FILE_x` in `sys_storage_files.h`; event lines in `game_event.h`; pad bits and `SCR_X` in
   `sys_apps.h` and `sys_env.h`. Look there before you write one.
 - What a source still declares itself has a reason, written beside it: a `// PC` line above a repeated prototype proves an inline function; a call
   with other arguments than the function takes; data whose type only its own file knows.

@@ -14,9 +14,9 @@ void Sb12WallConstruct(sfObj *obj)
     obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(Sb12WallWork));
     wk = (Sb12WallWork *)obj->work_pt0;
     if (!wk) return;
-    sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(0x80, 5)), sfFileArcGetAddress(ARC(0x80, 7)));
+    sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(FILE_SB12, 5)), sfFileArcGetAddress(ARC(FILE_SB12, 7)));
     anm = sfCharacterAnime(&wk->chara);
-    sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(0x80, 6)));
+    sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_SB12, 6)));
     sgAnimeSetPlaySpeedRatio(anm, 2.0f);
 }
 

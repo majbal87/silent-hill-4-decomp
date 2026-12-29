@@ -20,9 +20,9 @@
 #define SE_WINDOW_TEXT 50008                    /* heard when he looks at a window; what it is like is not known */
 
 /* the radio's display: files that two files use */
-#define RADIO_LCD_MODEL 0xf000f017
-#define RADIO_LCD_TEX   0xf001f017
-#define RADIO_LCD_ANIM  0xf002f017
+#define RADIO_LCD_MODEL ARC(FILE_EVENT_RL00_CMN, 0)
+#define RADIO_LCD_TEX   ARC(FILE_EVENT_RL00_CMN, 1)
+#define RADIO_LCD_ANIM  ARC(FILE_EVENT_RL00_CMN, 2)
 
 /* sfObj.kind of some events and objects of the flat, given by KIND(...) in the scenes' tables (scene_obj_data_3ldk.c) */
 #define ROOM_SOUND_FRONT_DOOR 0                 /* where a noise comes from: events with ev_room_sound_init (ev_3ldk0_etc.c) */

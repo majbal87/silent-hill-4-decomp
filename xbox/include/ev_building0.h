@@ -9,8 +9,6 @@
 #include "sg_math.h"
 #include "sys_sound.h"
 
-#define BD_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))      /* file n of an archive */
-
 /* ---------------------------------------------------------------- bd18_shadow.c */
 
 void bd18ShadowControl(sfObj *obj);             /* the function of an object of scene 18 */

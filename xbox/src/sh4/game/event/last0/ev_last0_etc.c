@@ -6,7 +6,7 @@
 #include "ev_last0.h"
 #include "game_demo.h"
 
-#define TOGE_FILE(n) (0xf000f18f + ((n) << 16))         /* file n of its archive */
+#define TOGE_FILE(n) (FILE_LS02 + ((n) << 16))          /* file n of its archive */
 #define N_RINGS 5                                       /* the wheel's rings: every second bone */
 
 typedef struct {                                /* behind sfObj.work_pt0 */

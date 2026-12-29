@@ -135,112 +135,112 @@ enum { DEMO_STEP_OPEN, DEMO_STEP_READ, DEMO_STEP_START, DEMO_STEP_PLAY, DEMO_STE
 #define DEMO_CHARA_CYNTHIA_H_ZK 314
 #define DEMO_CHARA_HENRY_GAME   317             /* Henry's model from the game itself, not that of the demos */
 
-/* The files of every character that a demo can have. Behind each line stands the archive of its model (sf_filetable.c); its name often tells who
-   it is: hen Henry, cyn and cyb Cynthia, ei and eo Eileen, chi the child, ric Richard, and Andrew, gei Jasper, jan the superintendent, kl Walter. */
+/* The files of every character that a demo can have. The name of the archive of its model often tells who it is: hen Henry, cyn and cyb Cynthia,
+   ei and eo Eileen, chi the child, ric Richard, and Andrew, gei Jasper, jan the superintendent, kl Walter. */
 static DemoCharaFile demo_chara_list[91] = {
-    { 300, 0xf000f24d, 0xf001f24d, 0xf002f24d },        /* henhk */
-    { 301, 0xf000f24e, 0xf001f24e, 0xf002f24e },        /* cynhk */
-    { 302, 0xf000f250, 0xf001f250, 0xf002f250 },        /* eisk */
-    { 303, 0xf000f0c1, 0xf001f0c1, 0xf002f0c1 },        /* chik */
-    { 304, 0xf000f252, 0xf001f252, 0xf002f252 },        /* richk */
-    { 305, 0xf000f253, 0xf001f253, 0xf002f253 },        /* eihk */
-    { 306, 0xf000f20d, 0xf002f20d, 0xf001f20d },        /* and */
-    { 307, 0xf000f255, 0xf001f255, 0xf002f255 },        /* eink */
-    { 308, 0xf000f0c0, 0xf001f0c0, 0xf002f0c0 },        /* geik */
-    { 309, 0xf000f257, 0xf001f257, 0xf002f257 },        /* gei_zk */
-    { 310, 0xf000f258, 0xf001f258, 0xf002f258 },        /* jank */
-    { 311, 0xf000f259, 0xf001f259, 0xf002f259 },        /* eis_zk */
-    { 312, 0xf002f070, 0xf000f070, 0xf004f070 },        /* enemy_model_cyo */
-    { 313, 0xf000f25b, 0xf001f25b, 0xf002f25b },        /* rich_zk */
-    { 314, 0xf000f25c, 0xf001f25c, 0xf002f25c },        /* cynh_zk */
-    { 315, 0xf000f25e, 0xf001f25e, 0xf002f25e },        /* kl1hk */
-    { 316, 0xf001f05f, 0xf000f05f, 0 },                 /* cynl */
-    { 317, 0xf0aaf20a, 0xf0abf20a, 0xf0acf20a },        /* henry01 */
-    { 318, 0xf000f188, 0xf001f188, 0xf002f188 },        /* kl1lk */
-    { 319, 0xf000f25f, 0xf001f25f, 0 },                 /* and_z */
-    { 320, 0xf000f260, 0xf001f260, 0 },                 /* dea */
-    { 321, 0xf000f261, 0xf001f261, 0 },                 /* jos */
-    { 322, 0xf000f262, 0xf001f262, 0xf002f262 },        /* kmnk */
-    { 323, 0xf001f058, 0xf000f058, 0xf002f058 },        /* eil */
-    { 324, 0xf000f263, 0xf001f263, 0 },                 /* kl3l */
-    { 325, 0xf006f193, 0xf001f193, 0 },                 /* enemy_killer_last */
-    { 326, 0xf003f070, 0xf001f070, 0 },                 /* enemy_model_cyo */
-    { 400, 0xf001f068, 0xf000f068, 0xf002f068 },        /* enemy_hyena */
-    { 401, 0xf001f068, 0xf000f068, 0xf002f068 },        /* enemy_hyena */
-    { 402, 0xf001f068, 0xf000f068, 0xf002f068 },        /* enemy_hyena */
-    { 403, 0xf000f266, 0xf001f266, 0xf002f266 },        /* mltk */
-    { 404, 0xf000f267, 0xf001f267, 0xf002f267 },        /* prik */
-    { 405, 0xf000f268, 0xf001f268, 0xf002f268 },        /* whpk */
-    { 406, 0xf000f269, 0xf001f269, 0 },                 /* st_spi00 */
-    { 407, 0xf000f26a, 0xf001f26a, 0xf002f26a },        /* kl2hk */
-    { 500, 0xf000f26b, 0xf001f26b, 0 },                 /* di49 */
-    { 501, 0xf000f26c, 0xf001f26c, 0 },                 /* di56 */
-    { 502, 0xf000f26d, 0xf001f26d, 0 },                 /* di26 */
-    { 503, 0xf000f26e, 0xf001f26e, 0 },                 /* di22 */
-    { 504, 0xf000f26f, 0xf001f26f, 0 },                 /* di41 */
-    { 505, 0xf000f270, 0xf001f270, 0 },                 /* di35 */
-    { 506, 0xf000f271, 0xf001f271, 0 },                 /* di61 */
-    { 507, 0xf000f272, 0xf001f272, 0 },                 /* di59 */
-    { 508, 0xf000f273, 0xf001f273, 0 },                 /* di73 */
-    { 509, 0xf000f274, 0xf001f274, 0 },                 /* di50 */
-    { 510, 0xf000f275, 0xf001f275, 0 },                 /* di17 */
-    { 511, 0xf000f0c2, 0xf001f0c2, 0 },                 /* di14 */
-    { 512, 0xf000f0c3, 0xf001f0c3, 0 },                 /* di351 */
-    { 513, 0xf000f189, 0xf001f189, 0 },                 /* di20 */
-    { 514, 0xf000f276, 0xf001f276, 0 },                 /* di66 */
-    { 515, 0xf000f276, 0xf001f276, 0 },                 /* di66 */
-    { 531, 0xf000f283, 0xf001f283, 0xf002f283 },        /* di38 */
-    { 516, 0xf000f265, 0xf001f265, 0xf002f265 },        /* jin */
-    { 517, 0xf000f265, 0xf001f265, 0xf002f265 },        /* jin */
-    { 518, 0xf000f265, 0xf001f265, 0xf002f265 },        /* jin */
-    { 519, 0xf000f277, 0xf001f277, 0xf002f277 },        /* di500k */
-    { 520, 0xf000f278, 0xf001f278, 0 },                 /* di901 */
-    { 521, 0xf000f279, 0xf001f279, 0 },                 /* di902 */
-    { 522, 0xf000f27a, 0xf001f27a, 0 },                 /* di903 */
-    { 523, 0xf000f27b, 0xf001f27b, 0 },                 /* di904 */
-    { 524, 0xf000f27c, 0xf001f27c, 0 },                 /* di905 */
-    { 525, 0xf000f27d, 0xf001f27d, 0 },                 /* di19 */
-    { 526, 0xf000f27e, 0xf001f27e, 0 },                 /* di025a */
-    { 527, 0xf000f27f, 0xf001f27f, 0 },                 /* di025b */
-    { 528, 0xf000f280, 0xf001f280, 0 },                 /* di025c */
-    { 529, 0xf000f281, 0xf001f281, 0 },                 /* di025d */
-    { 530, 0xf000f282, 0xf001f282, 0 },                 /* di025e */
-    { 531, 0xf000f283, 0xf001f283, 0xf002f283 },        /* di38, the second time: never found */
-    { 533, 0xf000f284, 0xf001f284, 0 },                 /* di501 */
-    { 534, 0xf000f285, 0xf001f285, 0 },                 /* di506 */
-    { 535, 0xf000f286, 0xf001f286, 0 },                 /* di907 */
-    { 600, 0xf00af076, 0xf008f076, 0 },                 /* sb02 */
-    { 601, 0xf009f076, 0xf008f076, 0 },                 /* sb02 */
-    { 603, 0xf000f11b, 0xf001f11b, 0 },                 /* bd12_eleA */
-    { 604, 0xf000f11c, 0xf001f11c, 0 },                 /* bd12_eleB */
-    { 602, 0xf000f11d, 0xf001f11d, 0 },                 /* bd12_eleC */
-    { 605, 0xf005f075, 0xf007f075, 0 },                 /* sb01 */
-    { 606, 0xf000f287, 0xf001f287, 0 },                 /* cm24_door */
-    { 607, 0xf000f288, 0xf001f288, 0 },                 /* fr21_door */
-    { 608, 0xf000f289, 0xf001f289, 0 },                 /* mz33_elevater */
-    { 609, 0xf00af1c3, 0xf009f1c3, 0 },                 /* mz33 */
-    { 610, 0xf006f1c3, 0xf005f1c3, 0 },                 /* mz33 */
-    { 611, 0xf000f28a, 0xf001f28a, 0 },                 /* cm09_door */
-    { 612, 0xf000f11e, 0xf001f11e, 0 },                 /* bd15_chir */
-    { 613, 0xf000f28b, 0xf001f28b, 0 },                 /* flr */
-    { 614, 0xf000f28c, 0xf001f28c, 0 },                 /* cm21_door */
-    { 615, 0xf000f28d, 0xf001f28d, 0 },                 /* ita */
-    { 616, 0xf003f0b9, 0xf004f0b9, 0xf005f0b9 },        /* enemy_buzz */
-    { 617, 0xf003f0b9, 0xf004f0b9, 0xf005f0b9 },        /* enemy_buzz */
-    { 618, 0xf000f28e, 0xf001f28e, 0 },                 /* mz01_door */
+    { 300, ARC(FILE_HENHK, 0), ARC(FILE_HENHK, 1), ARC(FILE_HENHK, 2) },
+    { 301, ARC(FILE_CYNHK, 0), ARC(FILE_CYNHK, 1), ARC(FILE_CYNHK, 2) },
+    { 302, ARC(FILE_EISK, 0), ARC(FILE_EISK, 1), ARC(FILE_EISK, 2) },
+    { 303, ARC(FILE_CHIK, 0), ARC(FILE_CHIK, 1), ARC(FILE_CHIK, 2) },
+    { 304, ARC(FILE_RICHK, 0), ARC(FILE_RICHK, 1), ARC(FILE_RICHK, 2) },
+    { 305, ARC(FILE_EIHK, 0), ARC(FILE_EIHK, 1), ARC(FILE_EIHK, 2) },
+    { 306, ARC(FILE_AND, 0), ARC(FILE_AND, 2), ARC(FILE_AND, 1) },
+    { 307, ARC(FILE_EINK, 0), ARC(FILE_EINK, 1), ARC(FILE_EINK, 2) },
+    { 308, ARC(FILE_GEIK, 0), ARC(FILE_GEIK, 1), ARC(FILE_GEIK, 2) },
+    { 309, ARC(FILE_GEI_ZK, 0), ARC(FILE_GEI_ZK, 1), ARC(FILE_GEI_ZK, 2) },
+    { 310, ARC(FILE_JANK, 0), ARC(FILE_JANK, 1), ARC(FILE_JANK, 2) },
+    { 311, ARC(FILE_EIS_ZK, 0), ARC(FILE_EIS_ZK, 1), ARC(FILE_EIS_ZK, 2) },
+    { 312, ARC(FILE_ENEMY_MODEL_CYO, 2), ARC(FILE_ENEMY_MODEL_CYO, 0), ARC(FILE_ENEMY_MODEL_CYO, 4) },
+    { 313, ARC(FILE_RICH_ZK, 0), ARC(FILE_RICH_ZK, 1), ARC(FILE_RICH_ZK, 2) },
+    { 314, ARC(FILE_CYNH_ZK, 0), ARC(FILE_CYNH_ZK, 1), ARC(FILE_CYNH_ZK, 2) },
+    { 315, ARC(FILE_KL1HK, 0), ARC(FILE_KL1HK, 1), ARC(FILE_KL1HK, 2) },
+    { 316, ARC(FILE_CYNL, 1), ARC(FILE_CYNL, 0), 0 },
+    { 317, ARC(FILE_HENRY01, 170), ARC(FILE_HENRY01, 171), ARC(FILE_HENRY01, 172) },
+    { 318, ARC(FILE_KL1LK, 0), ARC(FILE_KL1LK, 1), ARC(FILE_KL1LK, 2) },
+    { 319, ARC(FILE_AND_Z, 0), ARC(FILE_AND_Z, 1), 0 },
+    { 320, ARC(FILE_DEA, 0), ARC(FILE_DEA, 1), 0 },
+    { 321, ARC(FILE_JOS, 0), ARC(FILE_JOS, 1), 0 },
+    { 322, ARC(FILE_KMNK, 0), ARC(FILE_KMNK, 1), ARC(FILE_KMNK, 2) },
+    { 323, ARC(FILE_EIL, 1), ARC(FILE_EIL, 0), ARC(FILE_EIL, 2) },
+    { 324, ARC(FILE_KL3L, 0), ARC(FILE_KL3L, 1), 0 },
+    { 325, ARC(FILE_ENEMY_KILLER_LAST, 6), ARC(FILE_ENEMY_KILLER_LAST, 1), 0 },
+    { 326, ARC(FILE_ENEMY_MODEL_CYO, 3), ARC(FILE_ENEMY_MODEL_CYO, 1), 0 },
+    { 400, ARC(FILE_ENEMY_HYENA, 1), ARC(FILE_ENEMY_HYENA, 0), ARC(FILE_ENEMY_HYENA, 2) },
+    { 401, ARC(FILE_ENEMY_HYENA, 1), ARC(FILE_ENEMY_HYENA, 0), ARC(FILE_ENEMY_HYENA, 2) },
+    { 402, ARC(FILE_ENEMY_HYENA, 1), ARC(FILE_ENEMY_HYENA, 0), ARC(FILE_ENEMY_HYENA, 2) },
+    { 403, ARC(FILE_MLTK, 0), ARC(FILE_MLTK, 1), ARC(FILE_MLTK, 2) },
+    { 404, ARC(FILE_PRIK, 0), ARC(FILE_PRIK, 1), ARC(FILE_PRIK, 2) },
+    { 405, ARC(FILE_WHPK, 0), ARC(FILE_WHPK, 1), ARC(FILE_WHPK, 2) },
+    { 406, ARC(FILE_ST_SPI00, 0), ARC(FILE_ST_SPI00, 1), 0 },
+    { 407, ARC(FILE_KL2HK, 0), ARC(FILE_KL2HK, 1), ARC(FILE_KL2HK, 2) },
+    { 500, ARC(FILE_DI49, 0), ARC(FILE_DI49, 1), 0 },
+    { 501, ARC(FILE_DI56, 0), ARC(FILE_DI56, 1), 0 },
+    { 502, ARC(FILE_DI26, 0), ARC(FILE_DI26, 1), 0 },
+    { 503, ARC(FILE_DI22, 0), ARC(FILE_DI22, 1), 0 },
+    { 504, ARC(FILE_DI41, 0), ARC(FILE_DI41, 1), 0 },
+    { 505, ARC(FILE_DI35, 0), ARC(FILE_DI35, 1), 0 },
+    { 506, ARC(FILE_DI61, 0), ARC(FILE_DI61, 1), 0 },
+    { 507, ARC(FILE_DI59, 0), ARC(FILE_DI59, 1), 0 },
+    { 508, ARC(FILE_DI73, 0), ARC(FILE_DI73, 1), 0 },
+    { 509, ARC(FILE_DI50, 0), ARC(FILE_DI50, 1), 0 },
+    { 510, ARC(FILE_DI17, 0), ARC(FILE_DI17, 1), 0 },
+    { 511, ARC(FILE_DI14, 0), ARC(FILE_DI14, 1), 0 },
+    { 512, ARC(FILE_DI351, 0), ARC(FILE_DI351, 1), 0 },
+    { 513, ARC(FILE_DI20, 0), ARC(FILE_DI20, 1), 0 },
+    { 514, ARC(FILE_DI66, 0), ARC(FILE_DI66, 1), 0 },
+    { 515, ARC(FILE_DI66, 0), ARC(FILE_DI66, 1), 0 },
+    { 531, ARC(FILE_DI38, 0), ARC(FILE_DI38, 1), ARC(FILE_DI38, 2) },
+    { 516, ARC(FILE_JIN, 0), ARC(FILE_JIN, 1), ARC(FILE_JIN, 2) },
+    { 517, ARC(FILE_JIN, 0), ARC(FILE_JIN, 1), ARC(FILE_JIN, 2) },
+    { 518, ARC(FILE_JIN, 0), ARC(FILE_JIN, 1), ARC(FILE_JIN, 2) },
+    { 519, ARC(FILE_DI500K, 0), ARC(FILE_DI500K, 1), ARC(FILE_DI500K, 2) },
+    { 520, ARC(FILE_DI901, 0), ARC(FILE_DI901, 1), 0 },
+    { 521, ARC(FILE_DI902, 0), ARC(FILE_DI902, 1), 0 },
+    { 522, ARC(FILE_DI903, 0), ARC(FILE_DI903, 1), 0 },
+    { 523, ARC(FILE_DI904, 0), ARC(FILE_DI904, 1), 0 },
+    { 524, ARC(FILE_DI905, 0), ARC(FILE_DI905, 1), 0 },
+    { 525, ARC(FILE_DI19, 0), ARC(FILE_DI19, 1), 0 },
+    { 526, ARC(FILE_DI025A, 0), ARC(FILE_DI025A, 1), 0 },
+    { 527, ARC(FILE_DI025B, 0), ARC(FILE_DI025B, 1), 0 },
+    { 528, ARC(FILE_DI025C, 0), ARC(FILE_DI025C, 1), 0 },
+    { 529, ARC(FILE_DI025D, 0), ARC(FILE_DI025D, 1), 0 },
+    { 530, ARC(FILE_DI025E, 0), ARC(FILE_DI025E, 1), 0 },
+    { 531, ARC(FILE_DI38, 0), ARC(FILE_DI38, 1), ARC(FILE_DI38, 2) },   /* di38, the second time: never found */
+    { 533, ARC(FILE_DI501, 0), ARC(FILE_DI501, 1), 0 },
+    { 534, ARC(FILE_DI506, 0), ARC(FILE_DI506, 1), 0 },
+    { 535, ARC(FILE_DI907, 0), ARC(FILE_DI907, 1), 0 },
+    { 600, ARC(FILE_SB02, 10), ARC(FILE_SB02, 8), 0 },
+    { 601, ARC(FILE_SB02, 9), ARC(FILE_SB02, 8), 0 },
+    { 603, ARC(FILE_BD12_ELEA, 0), ARC(FILE_BD12_ELEA, 1), 0 },
+    { 604, ARC(FILE_BD12_ELEB, 0), ARC(FILE_BD12_ELEB, 1), 0 },
+    { 602, ARC(FILE_BD12_ELEC, 0), ARC(FILE_BD12_ELEC, 1), 0 },
+    { 605, ARC(FILE_SB01, 5), ARC(FILE_SB01, 7), 0 },
+    { 606, ARC(FILE_CM24_DOOR, 0), ARC(FILE_CM24_DOOR, 1), 0 },
+    { 607, ARC(FILE_FR21_DOOR, 0), ARC(FILE_FR21_DOOR, 1), 0 },
+    { 608, ARC(FILE_MZ33_ELEVATER, 0), ARC(FILE_MZ33_ELEVATER, 1), 0 },
+    { 609, ARC(FILE_MZ33, 10), ARC(FILE_MZ33, 9), 0 },
+    { 610, ARC(FILE_MZ33, 6), ARC(FILE_MZ33, 5), 0 },
+    { 611, ARC(FILE_CM09_DOOR, 0), ARC(FILE_CM09_DOOR, 1), 0 },
+    { 612, ARC(FILE_BD15_CHIR, 0), ARC(FILE_BD15_CHIR, 1), 0 },
+    { 613, ARC(FILE_FLR, 0), ARC(FILE_FLR, 1), 0 },
+    { 614, ARC(FILE_CM21_DOOR, 0), ARC(FILE_CM21_DOOR, 1), 0 },
+    { 615, ARC(FILE_ITA, 0), ARC(FILE_ITA, 1), 0 },
+    { 616, ARC(FILE_ENEMY_BUZZ, 3), ARC(FILE_ENEMY_BUZZ, 4), ARC(FILE_ENEMY_BUZZ, 5) },
+    { 617, ARC(FILE_ENEMY_BUZZ, 3), ARC(FILE_ENEMY_BUZZ, 4), ARC(FILE_ENEMY_BUZZ, 5) },
+    { 618, ARC(FILE_MZ01_DOOR, 0), ARC(FILE_MZ01_DOOR, 1), 0 },
     { -1 },
 };
 /* The same characters in the other dresses, if the player has chosen them. */
 static DemoCharaFile demo_eileen_ero[4] = {
-    { 305, 0xf000f254, 0xf001f254, 0xf002f254 },        /* eohk */
-    { 302, 0xf000f251, 0xf001f251, 0xf002f251 },        /* eosk */
-    { 311, 0xf000f25a, 0xf001f25a, 0xf002f25a },        /* eos_zk */
+    { 305, ARC(FILE_EOHK, 0), ARC(FILE_EOHK, 1), ARC(FILE_EOHK, 2) },
+    { 302, ARC(FILE_EOSK, 0), ARC(FILE_EOSK, 1), ARC(FILE_EOSK, 2) },
+    { 311, ARC(FILE_EOS_ZK, 0), ARC(FILE_EOS_ZK, 1), ARC(FILE_EOS_ZK, 2) },
     { -1 },
 };
 static DemoCharaFile demo_cynthia_ero[4] = {
-    { 301, 0xf000f24f, 0xf001f24f, 0xf002f24f },        /* cybhk */
-    { 314, 0xf000f25d, 0xf001f25d, 0xf002f25d },        /* cybh_zk */
-    { 316, 0xf001f061, 0xf000f061, 0xf002f061 },        /* cybl */
+    { 301, ARC(FILE_CYBHK, 0), ARC(FILE_CYBHK, 1), ARC(FILE_CYBHK, 2) },
+    { 314, ARC(FILE_CYBH_ZK, 0), ARC(FILE_CYBH_ZK, 1), ARC(FILE_CYBH_ZK, 2) },
+    { 316, ARC(FILE_CYBL, 1), ARC(FILE_CYBL, 0), ARC(FILE_CYBL, 2) },
     { -1 },
 };
 
@@ -1087,7 +1087,7 @@ static void DemoCharacterAdd(DemoWork *demo)
             sfCharacterConstruct(chara, sfFileArcGetAddress(file_info.model_id), sfFileArcGetAddress(file_info.tex_id));
 
             /* No shadows in demo 36, and none for Jasper when he burns (jasper_fire.c): the number is that of his shadow model. Why is not known */
-            if (file_info.svm_id && demo->demo_id != 36 && file_info.svm_id != 0xf002f257) {
+            if (file_info.svm_id && demo->demo_id != 36 && file_info.svm_id != ARC(FILE_GEI_ZK, 2)) {
                 sfCharacterSetShadowModel(chara, sfFileArcGetAddress(file_info.svm_id));
             }
 

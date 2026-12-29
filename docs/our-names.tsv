@@ -891,17 +891,13 @@ EIL_DEMO_TYPE_SINGLE_UNDRESS	include/ev_3ldk0.h	constant	meaning known	gamew.pre
 EIL_DEMO_TYPE_SINGLE_DRESSUP	include/ev_3ldk0.h	constant	meaning known	gamew.pre_demo_type, after the functions EileenDemoGetNextDemoIndex_...
 EIL_DEMO_TYPE_NONE	include/ev_3ldk0.h	constant	meaning known	gamew.pre_demo_type, after the functions EileenDemoGetNextDemoIndex_...
 PlayTimeSince	include/ev_3ldk0.h	function	meaning known	how long ago that was, in frames. : the prototype has the subtraction in each place, but the PC reads the time before the call
-BD_FILE	include/ev_building0.h	macro	meaning known	file n of an archive
 EVENT	include/ev_flags.h	macro	meaning known	the words of a table
 FLAG_OFF	include/ev_flags.h	macro	meaning known	the words of a table
 FLAG_ON	include/ev_flags.h	macro	meaning known	the words of a table
 FLAG_OR	include/ev_flags.h	constant	meaning known	the words of a table
 TABLE_END	include/ev_flags.h	constant	meaning known	the words of a table
-HOME_FILE	include/ev_home0.h	macro	meaning known	the two commonest shapes of an event that only shows a message program
 HOME_GLOBAL_EMT	include/ev_home0.h	constant	meaning known	the two commonest shapes of an event that only shows a message program
-HOSPITAL_FILE	include/ev_hospital0.h	macro	meaning known	the two commonest shapes of an event that only shows a message program
 HOSPITAL_GLOBAL_EMT	include/ev_hospital0.h	constant	meaning known	the two commonest shapes of an event that only shows a message program
-PAST_FILE	include/ev_pasthome0.h	macro	meaning known	the two commonest shapes of an event that only shows a message program
 CYNTHIA_STATUS_NONE	include/ev_subway0.h	constant	meaning known	gamew.cynthia_status
 CYNTHIA_STATUS_WITH_HENRY	include/ev_subway0.h	constant	meaning known	gamew.cynthia_status
 CYNTHIA_STATUS_ALONE	include/ev_subway0.h	constant	meaning known	gamew.cynthia_status
@@ -1464,6 +1460,7 @@ MULTIMAP_TABLE	include/gamemain.h	type	meaning known
 DOOR_MAT	include/gamemain.h	type	meaning known	"koshi": a lattice
 Hs32RoomData	include/gamemain.h	type	meaning known	
 DOOR_SE_KIND	include/gamemain.h	type	meaning known	
+FILE_LIST_END	include/gamemain.h	constant	meaning known	ends a list of files in scene_file/*.c
 sgQuatTrans	include/ktvu0.h	type	meaning known	a rotation and a movement; the developers' fields
 include/misc_option.h	include/misc_option.h	file, mixed	meaning known	three functions at the end are the PC's own and have names of ours
 miscOptionGetRealtimeShadow	include/misc_option.h	function	from the code	
@@ -2370,8 +2367,9 @@ SD_LOAD_DATA	include/sys_sound_sd.h	type	meaning known
 SD_TRG_CTL	include/sys_sound_sd.h	type	meaning known	one sounding effect
 SD_RPC_SEND	include/sys_sound_sd.h	type	meaning known	one call to the PS2's sound processor
 SD_RPC	include/sys_sound_sd.h	type	meaning known	one call to the PS2's sound processor
-ARC	include/sys_storage.h	macro	meaning known	a file of an archive, as a number
 sfFileTbl	include/sys_storage.h	type	meaning known	merge_index: the place in the packed file
+include/sys_storage_files.h	include/sys_storage_files.h	file, all ours	meaning known	a name for the number of each data file, made from the names in sf_file_table by tools/file_names.py
+ARC	include/sys_storage_files.h	macro	meaning known	a file of an archive, as a number
 SAVE_LIST_NUM	include/sys_storage_mc.h	constant	meaning known	
 SAVE_LIST_USED	include/sys_storage_mc.h	constant	meaning known	the system data, saved apart from the games ("common save data"); it belongs to sh4/game/gamemain/save_data.c.
 SAVE_BG_FILE	include/sys_storage_mc.h	constant	meaning known	
@@ -3252,7 +3250,7 @@ FORGET_GHOST	src/sh4/game/enemy/en_manage.c	constant	meaning known
 FORGET_MAX	src/sh4/game/enemy/en_manage.c	constant	meaning known	
 enemy_manage_dead_id	src/sh4/game/enemy/en_manage.c	variable	meaning known	0x13d8220, PC only: enemies that lay dead when the scene began
 check_dead_id	src/sh4/game/enemy/en_manage.c	function	meaning known	
-ARC_WEAPONS	src/sh4/game/enemy/en_modeldata.c	constant	meaning known	the number of part `no` of an archive (a place in sf_file_table); see sys_storage.h.
+ARC_WEAPONS	src/sh4/game/enemy/en_modeldata.c	constant	meaning known	the number of wp_model.bin, the archive with the weapons; see sys_storage_files.h.
 ANIME_ID	src/sh4/game/enemy/en_modeldata.c	macro	meaning known	the file of animation number `anime`, or 0 if the table is shorter. The macro is ours
 SPK_ADD_AD	src/sh4/game/enemy/en_packet.c	macro	meaning known	one register of the graphics chip and its value
 LEVEL_MAX	src/sh4/game/enemy/en_parameter.c	constant	meaning known	rows for each type
@@ -3763,7 +3761,6 @@ ev_3ldk0_1331	src/sh4/game/event/3ldk0/ev_3ldk0_item.c	variable	from the code
 ev_3ldk0_1335	src/sh4/game/event/3ldk0/ev_3ldk0_item.c	variable	from the code	
 ev_3ldk0_1336	src/sh4/game/event/3ldk0/ev_3ldk0_item.c	variable	from the code	
 ev_3ldk0_1333	src/sh4/game/event/3ldk0/ev_3ldk0_item.c	variable	from the code	
-OKIMONO_FILE	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	macro	meaning known	file n of an archive
 HAND_PRINT_MAX	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	constant	meaning known	
 unused_okimono	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	function	meaning known	nobody calls it. A static that is mentioned nowhere gets no place
 sfObjKind	src/sh4/game/event/3ldk0/ev_3ldk0_okimono.c	function	meaning known	
@@ -4298,7 +4295,6 @@ unused_demo_statics	src/sh4/game/gamemain/game_demo.c	function	from the code
 unused_1076cd0	src/sh4/game/gamemain/game_demo.c	variable	from the code	
 DemoWorkID	src/sh4/game/gamemain/game_demo.c	function	meaning known	the prototype's GetDemoID, which only this file uses, because the PC program has a second one for the renderer and the filters
 DemoCharaKind	src/sh4/game/gamemain/game_demo.c	function	meaning known	what a number in the file means: 0 a camera, 1 a light, 2 a character
-FILE_LIST_END	src/sh4/game/gamemain/game_fileread.c	constant	meaning known	
 pcGameFilePreloadStage	src/sh4/game/gamemain/game_fileread.c	function	meaning known	PC only: the same files, read by the thread that reads ahead (src/pc/preload.c)
 pcGameFilePreloadScene	src/sh4/game/gamemain/game_fileread.c	function	meaning known	
 ReadAheadWork.scenes	src/sh4/game/gamemain/game_fileread.c	field	from the code	the scenes behind the doors
@@ -5279,7 +5275,6 @@ DOLL_DIST_Z	src/sh4/game/room/phenom_doll.c	constant	from the code
 PHONE_VOICE	src/sh4/game/room/phenom_phone.c	constant	meaning known	the voice, a sound that is read from the disc while it plays
 SE_PICT	src/sh4/game/room/phenom_pict.c	constant	meaning known	0xc360: sound when the haunted picture begins to grow clearer
 SE_SINK	src/sh4/game/room/phenom_sink.c	constant	meaning known	0xcac3: sound of the haunted sink
-MODEL_FILE	src/sh4/game/room/rl00_fridge.c	macro	meaning known	file n of an archive
 BEDROOM_FILE	src/sh4/game/room/rl01_tel.c	macro	meaning known	file n of rl01a.bin, the bedroom's archive
 STORE_ROOM_FILE	src/sh4/game/room/rl03_wall.c	macro	meaning known	file n of rl03a.bin, the store room's archive
 NOON_FILE	src/sh4/game/room/room_outside.c	macro	meaning known	the street by day, in the evening, at night; the cars; the people

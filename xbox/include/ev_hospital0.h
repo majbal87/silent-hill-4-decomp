@@ -8,9 +8,8 @@
 #include "sg_math.h"
 #include "sys_sound.h"
 
-/* files of this world; 0x146 + n is the archive of scene n */
-#define HOSPITAL_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))        /* file n of an archive */
-#define HOSPITAL_GLOBAL_EMT HOSPITAL_FILE(0x146, 0)     /* the texture all rooms share */
+/* files of this world; the archive of scene n is FILE_HSnn (hs01.bin for scene 1) */
+#define HOSPITAL_GLOBAL_EMT ARC(FILE_HSGB, 0)           /* the texture all rooms share */
 #define HS_MAP_DOOR_LIFT 99                     /* the number that the way through the lift's door in scene 4 has on the map */
 
 /* ---------------------------------------------------------------- ev_hospital0_etc.c. init, exec, draw, end: for the scenes' tables of objects */

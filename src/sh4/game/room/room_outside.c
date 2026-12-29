@@ -14,9 +14,9 @@
 #include "ev_3ldk0.h"
 #include <stdlib.h>
 
-#define NOON_FILE(n) (0xf000f042 + ((n) << 16))         /* the street by day, in the evening, at night */
-#define EVENING_FILE(n) (0xf000f043 + ((n) << 16))
-#define NIGHT_FILE(n) (0xf000f044 + ((n) << 16))
+#define NOON_FILE(n) (FILE_TW00 + ((n) << 16))          /* the street by day, in the evening, at night */
+#define EVENING_FILE(n) (FILE_TW01 + ((n) << 16))
+#define NIGHT_FILE(n) (FILE_TX00 + ((n) << 16))
 #define SE_KNOCK 50712
 #define RADIAN(deg) ((deg) * 0.017453292f)
 #define EVENT_FILM_1_OVER 1505                          /* event 68, the film between the prologue and Henry's waking up */

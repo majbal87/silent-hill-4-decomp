@@ -5,19 +5,19 @@
 #include "sys_storage_mc.h"
 
 /* her files; named after their use */
-#define CYN_TEXTURE ARC(0x5f, 0)
-#define CYN_MODEL ARC(0x5f, 1)
-#define CYN_SHADOW ARC(0x5f, 2)
-#define CYN_DRESS_TEXTURE ARC(0x61, 0)          /* in her other dress */
-#define CYN_DRESS_MODEL ARC(0x61, 1)
-#define CYN_DRESS_SHADOW ARC(0x61, 2)
-#define CYN_ANIME_WAIT ARC(0x60, 0)
-#define CYN_ANIME_WALK ARC(0x60, 1)
-#define CYN_ANIME_RUN ARC(0x60, 2)
-#define CYN_ANIME_WAIT_LONG ARC(0x60, 3)
-#define CYN_ANIME_DAMAGE_FRONT ARC(0x60, 4)
-#define CYN_ANIME_DAMAGE_BACK ARC(0x60, 5)
-#define CYN_ANIME_DRESS_STAND ARC(0x60, 6)
+#define CYN_TEXTURE ARC(FILE_CYNL, 0)
+#define CYN_MODEL ARC(FILE_CYNL, 1)
+#define CYN_SHADOW ARC(FILE_CYNL, 2)
+#define CYN_DRESS_TEXTURE ARC(FILE_CYBL, 0)     /* in her other dress */
+#define CYN_DRESS_MODEL ARC(FILE_CYBL, 1)
+#define CYN_DRESS_SHADOW ARC(FILE_CYBL, 2)
+#define CYN_ANIME_WAIT ARC(FILE_CYNL_ANM, 0)
+#define CYN_ANIME_WALK ARC(FILE_CYNL_ANM, 1)
+#define CYN_ANIME_RUN ARC(FILE_CYNL_ANM, 2)
+#define CYN_ANIME_WAIT_LONG ARC(FILE_CYNL_ANM, 3)
+#define CYN_ANIME_DAMAGE_FRONT ARC(FILE_CYNL_ANM, 4)
+#define CYN_ANIME_DAMAGE_BACK ARC(FILE_CYNL_ANM, 5)
+#define CYN_ANIME_DRESS_STAND ARC(FILE_CYNL_ANM, 6)
 
 /* what she can do (EileenWork.action, and sfObj.step): one function each. Named after the functions */
 enum { CYN_ACTION_NONE, CYN_ACTION_FIRST_WALK, CYN_ACTION_WAIT, CYN_ACTION_TURN, CYN_ACTION_FOLLOW, CYN_ACTION_PUSHED, CYN_ACTION_DAMAGE };

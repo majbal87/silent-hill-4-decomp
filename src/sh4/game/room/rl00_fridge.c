@@ -5,7 +5,7 @@
 #include "game_event.h"
 #include "sys_sound.h"
 
-#define MODEL_FILE(arc, n) (0xf000f000 + (arc) + ((n) << 16))   /* file n of an archive. The refrigerator's models lie in that of the room's map */
+/* The refrigerator's models lie in the archive of the room's map. */
 
 /* the steps of both events, ev_frigde_open_exec and ev_frigde_close_exec */
 #define FRIDGE_STEP_DARKEN      0               /* until the picture is dark */
@@ -36,40 +36,40 @@ void RL00FridgeModelConstruct(void)
     sgEMModelConstruct(&rl00_fridge.open_model);
     switch (gamew.real_scene) {
     case RL_MAP_LIVING_DAYTIME:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x22, 7)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x22, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x22, 8)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x22, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00A, 7)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00A, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00A, 8)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00A, 1)));
         break;
     case RL_MAP_LIVING_STRAIGHT:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x29, 5)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x29, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x29, 6)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x29, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00B, 5)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00B, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00B, 6)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00B, 1)));
         break;
     case RL_MAP_LIVING_EVENING:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x30, 5)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x30, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x30, 6)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x30, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00C, 5)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00C, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00C, 6)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00C, 1)));
         break;
     case RL_MAP_LIVING_NIGHT:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x35, 5)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x35, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x35, 6)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x35, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00D, 5)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00D, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00D, 6)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00D, 1)));
         break;
     case RL_MAP_LIVING_NOISE:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x38, 5)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x38, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x38, 6)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x38, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00E, 5)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00E, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00E, 6)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00E, 1)));
         break;
     case RL_MAP_LIVING_DOOR_OPEN:
-        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 5)));
-        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 1)));
-        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 6)));
-        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(MODEL_FILE(0x3f, 1)));
+        sgEMModelSetModelData(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00H, 5)));
+        sgEMModelSetTexture(&rl00_fridge.close_model, sfFileArcGetAddress(ARC(FILE_RL00H, 1)));
+        sgEMModelSetModelData(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00H, 6)));
+        sgEMModelSetTexture(&rl00_fridge.open_model, sfFileArcGetAddress(ARC(FILE_RL00H, 1)));
         break;
     }
     sgEMModelSetGlobalTexture(&rl00_fridge.close_model, sfFileArcGetAddress(FLAT_GTEX));
@@ -220,21 +220,21 @@ void FanConstruct(sfObj *obj)
     switch (gamew.real_scene) {
     case RL_MAP_LIVING_DAYTIME:
     case RL_MAP_LIVING_STRAIGHT:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x18, 5)), sfFileArcGetAddress(MODEL_FILE(0x18, 6)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 5)), sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 6)));
         break;
     case RL_MAP_LIVING_EVENING:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x18, 7)), sfFileArcGetAddress(MODEL_FILE(0x18, 8)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 7)), sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 8)));
         break;
     case RL_MAP_LIVING_NIGHT:
     case RL_MAP_LIVING_PROLOGUE:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x17, 17)), sfFileArcGetAddress(MODEL_FILE(0x17, 18)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL00_CMN, 17)), sfFileArcGetAddress(ARC(FILE_EVENT_RL00_CMN, 18)));
         break;
     default:
         GameObjDestruct(obj);
         return;
     }
     anm = sfCharacterAnime(&wk->chr);
-    sgAnimeSetPlayData(anm, sfFileArcGetAddress(MODEL_FILE(0x17, 19)));
+    sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_EVENT_RL00_CMN, 19)));
     GameObjEntryCharacter(obj, &wk->chr);
 }
 
@@ -260,20 +260,20 @@ void FanRL01Construct(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     switch (gamew.real_scene) {
     case RL_MAP_BEDROOM_DAYTIME:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1b, 2)), sfFileArcGetAddress(MODEL_FILE(0x1b, 3)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL01, 2)), sfFileArcGetAddress(ARC(FILE_EVENT_RL01, 3)));
         break;
     case RL_MAP_BEDROOM_EVENING:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1b, 4)), sfFileArcGetAddress(MODEL_FILE(0x1b, 5)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL01, 4)), sfFileArcGetAddress(ARC(FILE_EVENT_RL01, 5)));
         break;
     case RL_MAP_BEDROOM_NIGHT:
     case RL_MAP_BEDROOM_PROLOGUE:
-        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(MODEL_FILE(0x1a, 0)), sfFileArcGetAddress(MODEL_FILE(0x1a, 1)));
+        sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL01_CMN, 0)), sfFileArcGetAddress(ARC(FILE_EVENT_RL01_CMN, 1)));
         break;
     default:
         GameObjDestruct(obj);
         return;
     }
     anm = sfCharacterAnime(&wk->chr);
-    sgAnimeSetPlayData(anm, sfFileArcGetAddress(MODEL_FILE(0x1a, 2)));
+    sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_EVENT_RL01_CMN, 2)));
     GameObjEntryCharacter(obj, &wk->chr);
 }

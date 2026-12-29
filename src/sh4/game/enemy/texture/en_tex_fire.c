@@ -2,9 +2,9 @@
 #define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
 #include "en_texture.h"
 
-#define FIRE_TEX_FILE  0xf003f020       /* part 3 of enemy_tex.bin: picture 0 the sparks; 1 is a light by its name, and nothing draws it */
-#define FLAME_TEX_FILE 0xf000f0bf       /* part 0 of flame_tex.bin: the two flames */
-#define TOACH_TEX_FILE 0xf001f0bf       /* part 1 */
+#define FIRE_TEX_FILE  ARC(FILE_ENEMY_TEX, 3)   /* picture 0 the sparks; 1 is a light by its name, and nothing draws it */
+#define FLAME_TEX_FILE ARC(FILE_FLAME_TEX, 0)   /* the two flames */
+#define TOACH_TEX_FILE ARC(FILE_FLAME_TEX, 1)
 
 // PC 0x004c4f80
 void *EnemyTexFireTexData(void)

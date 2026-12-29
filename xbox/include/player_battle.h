@@ -174,7 +174,8 @@ sfObj *PlayerBattleSearchBattleEnemyNear(void);
 int PlayerBattleSearchPickgirlAttack(void);
 int PlayerBattleSearchNearEnemies(void);
 
-#define WEAPON_FILE(n) (0xf000f057 + ((n) << 16))       /* file n of the archive with the weapons, the candle and the sword */
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define WEAPON_FILE(n) (FILE_WP_MODEL + ((n) << 16))    /* file n of the archive with the weapons, the candle and the sword */
 
 /* ---------------------------------------------------------------- player_weapon.c. num: ATTACK_..., but for GetSidestepAnim: SIDESTEP_...
    Times are seconds in the motion */

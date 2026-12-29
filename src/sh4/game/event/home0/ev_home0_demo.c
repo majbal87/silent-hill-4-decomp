@@ -16,7 +16,7 @@
 /* ---------------------------------------------------------------- 40: the arrival, in scene 24: "It looks like my apartment..." */
 
 static int ev_home0_ie24_040_end(sfObj *obj);
-static unsigned int ev_home0_ie24_040_file[] = { HOME_FILE(0x24d, 0), HOME_FILE(0x25e, 0), HOME_FILE(0x250, 0), HOME_FILE(0x27d, 0), EVENT_FILE_END };
+static unsigned int ev_home0_ie24_040_file[] = { FILE_HENHK, FILE_KL1HK, FILE_EISK, FILE_DI19, EVENT_FILE_END };
 _EventDriver ev_home0_ie24_040 = {
     40, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_home0_ie24_040_end, ev_home0_ie24_040_file, { DEMO_IE24_ARRIVAL }
 };
@@ -107,12 +107,12 @@ static int ev_home0_ie01_041_exec(sfObj *obj)
         DemoCharacterAddHalfDemo(&wk->chara[1], IE01_DOLL);
         ev_demo_set_hit(hitpos, 85.0f, 0.0f);
 
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(HOME_FILE(0x188, 0)), sfFileArcGetAddress(HOME_FILE(0x188, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(HOME_FILE(0x188, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_KL1LK, 0)), sfFileArcGetAddress(ARC(FILE_KL1LK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_KL1LK, 2)));
         sgTEModelSetPartHide(&wk->chara[0].model_work, 1);
         sfCharacterSetTrans(&wk->chara[0], hitpos);
 
-        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(HOME_FILE(0x16d, 0)), sfFileArcGetAddress(HOME_FILE(0x16d, 1)));
+        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(FILE_EVENT_IE, 0)), sfFileArcGetAddress(ARC(FILE_EVENT_IE, 1)));
         sfCharacterSetTrans(&wk->chara[1], hitpos);
         obj->step++;
         break;
@@ -239,7 +239,7 @@ _EventDriver ev_home0_bell = { 0, ev_home0_bell_trgchk, ev_home0_bell_init, ev_h
    world's enemies are forgotten; its ghosts, but for one, wait in no scene (en_manage.c) */
 
 static int ev_home0_ie20_042_end(sfObj *obj);
-static unsigned int ev_home0_ie20_042_file[] = { HOME_FILE(0x259, 0), HOME_FILE(0x0c1, 0), EVENT_FILE_END };
+static unsigned int ev_home0_ie20_042_file[] = { FILE_EIS_ZK, FILE_CHIK, EVENT_FILE_END };
 _EventDriver ev_home0_ie20_042 = {
     42, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_home0_ie20_042_end, ev_home0_ie20_042_file, { 21 }
 };
@@ -330,7 +330,7 @@ static int ev_home0_ie24_2281_exec(sfObj *obj)
         DemoSet(IE24_DEMO);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(chara, DEMO_CHARA_CHILD);
-        sfCharacterConstruct(chara, sfFileArcGetAddress(HOME_FILE(0xc1, 0)), sfFileArcGetAddress(HOME_FILE(0xc1, 1)));
+        sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(FILE_CHIK, 0)), sfFileArcGetAddress(ARC(FILE_CHIK, 1)));
         sfCharacterSetTrans(chara, childpos);
         GameObjConstruct(child_obj, GAME_OBJ_TYPE_NONE);
         GameObjConstruct(child_obj, GAME_OBJ_TYPE_EFFECT);

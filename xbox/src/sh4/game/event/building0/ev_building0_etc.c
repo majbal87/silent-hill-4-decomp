@@ -77,11 +77,11 @@ static ElvDoorPos elvdoor_pos[ELV_DOOR_MAX] = {
     { { { -55.0f, -175.0f, -436.0f }, { -175.0f, -295.0f, -436.0f }, { -295.0f, -295.0f, -436.0f } } },
     { { { -175.0f, -175.0f, -422.0f }, { -175.0f, -295.0f, -422.0f }, { -295.0f, -295.0f, -422.0f } } }
 };
-static unsigned int model_elvdoor[ELV_DOOR_MAX] = { BD_FILE(0x130, 15), BD_FILE(0x130, 16), BD_FILE(0x130, 17), BD_FILE(0x130, 18) };
-static unsigned int emt_elvdoor[ELV_DOOR_MAX] = { BD_FILE(0x130, 8), BD_FILE(0x130, 9), BD_FILE(0x130, 10), BD_FILE(0x130, 11) };
+static unsigned int model_elvdoor[ELV_DOOR_MAX] = { ARC(FILE_BD12, 15), ARC(FILE_BD12, 16), ARC(FILE_BD12, 17), ARC(FILE_BD12, 18) };
+static unsigned int emt_elvdoor[ELV_DOOR_MAX] = { ARC(FILE_BD12, 8), ARC(FILE_BD12, 9), ARC(FILE_BD12, 10), ARC(FILE_BD12, 11) };
 static sfObj *elvobj[2];
 static float elvCamViewAngle;                   /* the camera's view angle before scene 12, to put it back */
-#define BD_GLOBAL_EMT BD_FILE(0x124, 0)         /* the texture all rooms share */
+#define BD_GLOBAL_EMT ARC(FILE_BDGB, 0)         /* the texture all rooms share */
 
 static int ev_building0_bd12_elv_get_into_player(void);
 static int ev_building0_bd12_elv_set_player_pos(sfObj *obj);
@@ -108,8 +108,8 @@ static int ev_building0_bd12_elv_modelinit(sfObj *obj, int no)
 
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(BD_FILE(0x130, 12)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(BD_FILE(0x130, 5)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_BD12, 12)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_BD12, 5)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(BD_GLOBAL_EMT));
 
         for (i = 0; i < ELV_DOOR_MAX; i++) {
@@ -626,7 +626,7 @@ int ev_building0_bd12_elv_set_floor(int no, int floor)
 // XBOX 0x000ded30 PC 0x004dbc40
 int ev_building0_bd17_fan_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(0x135, 5), BD_FILE(0x135, 7), BD_FILE(0x135, 6), 0 };
+    _evBgCharData dat = { ARC(FILE_BD17, 5), ARC(FILE_BD17, 7), ARC(FILE_BD17, 6), 0 };
 
     obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(float));       /* its angle */
     return ev_cmn_bg_char_init(obj, &dat);
@@ -671,7 +671,7 @@ static float clock_timer;                       /* minutes since twelve; the clo
 int ev_building0_bd24_mhari_init(sfObj *obj)    /* sfObj.kind: which hand */
 {
     _evCmnBgObjData dat[2] = {
-        { BD_FILE(0x13c, 6), BD_FILE(0x13c, 10), BD_GLOBAL_EMT }, { BD_FILE(0x13c, 8), BD_FILE(0x13c, 12), BD_GLOBAL_EMT }
+        { ARC(FILE_BD24, 6), ARC(FILE_BD24, 10), BD_GLOBAL_EMT }, { ARC(FILE_BD24, 8), ARC(FILE_BD24, 12), BD_GLOBAL_EMT }
     };
     return ev_cmn_bg_obj_init(obj, &dat[obj->kind]);
 }
@@ -709,7 +709,7 @@ int ev_building0_bd24_mhari_end(sfObj *obj)
 // XBOX 0x000def40 PC 0x004dbe10
 int ev_building0_bd24_furi_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { BD_FILE(0x13c, 5), BD_FILE(0x13c, 9), BD_GLOBAL_EMT };
+    _evCmnBgObjData dat = { ARC(FILE_BD24, 5), ARC(FILE_BD24, 9), BD_GLOBAL_EMT };
     return ev_cmn_bg_obj_init(obj, &dat);
 }
 
@@ -741,7 +741,7 @@ int ev_building0_bd24_furi_end(sfObj *obj)
 // XBOX 0x000deff0 PC 0x004dbee0
 int ev_building0_bd24_sabi_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { BD_FILE(0x13c, 7), BD_FILE(0x13c, 11), BD_GLOBAL_EMT };
+    _evCmnBgObjData dat = { ARC(FILE_BD24, 7), ARC(FILE_BD24, 11), BD_GLOBAL_EMT };
     return ev_cmn_bg_obj_init(obj, &dat);
 }
 
@@ -776,7 +776,7 @@ int ev_building0_bd24_sabi_end(sfObj *obj)
 // XBOX 0x000df080 PC 0x004dbf70
 int ev_building0_bd07_candle_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(0x11a, 8), BD_FILE(0x11a, 9), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_EVENT_BD_L, 8), ARC(FILE_EVENT_BD_L, 9), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -792,7 +792,7 @@ int ev_building0_bd07_candle_exec(sfObj *obj)
 // XBOX 0x000df0e0 PC 0x004dbfd0
 int ev_building0_bd08_valley_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(0x11a, 4), BD_FILE(0x11a, 5), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_EVENT_BD_L, 4), ARC(FILE_EVENT_BD_L, 5), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -808,7 +808,7 @@ int ev_building0_bd08_valley_exec(sfObj *obj)
 // XBOX 0x000df140 PC 0x004dc030
 int ev_building0_bd23_cat_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(0x11a, 2), BD_FILE(0x11a, 3), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_EVENT_BD_L, 2), ARC(FILE_EVENT_BD_L, 3), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -823,7 +823,7 @@ int ev_building0_bd23_cat_exec(sfObj *obj)
 // XBOX 0x000df1a0 PC 0x004dc090
 int ev_building0_bd14_ball_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(0x11a, 0), BD_FILE(0x11a, 1), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_EVENT_BD_L, 0), ARC(FILE_EVENT_BD_L, 1), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -841,7 +841,7 @@ int ev_building0_bd14_ball_exec(sfObj *obj)
 // XBOX 0x000df200 PC 0x004dc0f0
 int ev_building0_bd20_kami_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { BD_FILE(0x138, 5), BD_FILE(0x138, 6), BD_GLOBAL_EMT };
+    _evCmnBgObjData dat = { ARC(FILE_BD20, 5), ARC(FILE_BD20, 6), BD_GLOBAL_EMT };
     return ev_cmn_bg_obj_init(obj, &dat);
 }
 
@@ -1073,7 +1073,7 @@ _EventDriver ev_building0_bd16_2251 = { 2251, 0, ev_building0_bd16_2251_init, ev
    then pausefunc_ev_panel_main runs in its place until it sets is_panel_func_end. If the answer was wrong, the event sets no flag and can be begun
    again. The water prison has the same lock with other numbers (ev_water0_etc.c). What was pressed is kept by ev_panel.c. */
 
-#define PANEL_FILE BD_FILE(0x132, 5)            /* its picture */
+#define PANEL_FILE ARC(FILE_BD14, 5)            /* its picture */
 #define SE_PANEL_BUTTON 0xc420
 #define SE_PANEL_WRONG 0xc421
 #define SE_PANEL_RIGHT 0xc422
@@ -1444,7 +1444,7 @@ _EventDriver ev_building0_password_2248 = {
 // XBOX 0x000dfec0 PC 0x004dcf10
 int ev_building0_bd12_elvdoor_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { BD_FILE(0x130, 14), BD_FILE(0x130, 7), BD_GLOBAL_EMT };
+    _evCmnBgObjData dat = { ARC(FILE_BD12, 14), ARC(FILE_BD12, 7), BD_GLOBAL_EMT };
     return ev_cmn_bg_obj_init(obj, &dat);
 }
 
@@ -1468,7 +1468,7 @@ int ev_building0_bd24_camera_func(sfObj *obj)
 // XBOX 0x000dff50 PC 0x004dcfc0
 int ev_building0_bd16_plate_of_chaos_init(sfObj *obj)
 {
-    _evBgCharData dat = { BD_FILE(3, 24), BD_FILE(3, 25), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_ITEM_MODEL, 24), ARC(FILE_ITEM_MODEL, 25), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 

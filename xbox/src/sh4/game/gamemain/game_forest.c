@@ -17,7 +17,7 @@ static __forceinline void set_additional_map(int model, int texture)
     sgEMModelConstruct(&add_model);
     sgEMModelSetModelData(&add_model, sfFileArcGetAddress(model));
     sgEMModelSetTexture(&add_model, sfFileArcGetAddress(texture));
-    sgEMModelSetGlobalTexture(&add_model, sfFileArcGetAddress(ARC(0x0c4, 0)));
+    sgEMModelSetGlobalTexture(&add_model, sfFileArcGetAddress(ARC(FILE_FRGB, 0)));
     GameCommonSetAdditionalBG(&add_model);
 }
 
@@ -28,11 +28,11 @@ void GameForestSceneInit(void)
 {
     switch (gamew.scene) {
     case 10:
-        if (!StageInfoIsLatterHalf()) set_additional_map(ARC(0x0dc, 1), ARC(0x0dc, 0));
+        if (!StageInfoIsLatterHalf()) set_additional_map(ARC(FILE_FR50, 1), ARC(FILE_FR50, 0));
         break;
     case 14:
-        if (!StageInfoIsLatterHalf()) set_additional_map(ARC(0x0dd, 1), ARC(0x0dd, 0));
-        else set_additional_map(ARC(0x0de, 1), ARC(0x0de, 0));
+        if (!StageInfoIsLatterHalf()) set_additional_map(ARC(FILE_FR51, 1), ARC(FILE_FR51, 0));
+        else set_additional_map(ARC(FILE_FR52, 1), ARC(FILE_FR52, 0));
         break;
     case 16:                                    /* the child comes in these two */
     case 19:

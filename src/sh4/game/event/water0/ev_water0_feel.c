@@ -20,7 +20,7 @@
 #define SD_COUGH_1 20123
 #define SD_COUGH_2 20124
 #define SD_SPIT 20125
-#define SHADOW_FILE(n) (0xf000f1ce + ((n) << 16))
+#define SHADOW_FILE(n) (FILE_MZ_KAGE + ((n) << 16))
 
 /* the angle of a place as the camera hears it: 0 in front */
 // PC 0x004e99c0

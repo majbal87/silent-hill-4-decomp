@@ -142,18 +142,18 @@ static void DemoOkimonoRL00FanSet(int kind)
 
     switch (kind) {
     case GAME_3LDK_TIME_DAYTIME:
-        fanobj = DemoEventSetOkimono(0xf005f018, 0xf006f018, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL00, 5), ARC(FILE_EVENT_RL00, 6), 0, sg_vector_zero, rot);
         break;
     case GAME_3LDK_TIME_EVENING:
-        fanobj = DemoEventSetOkimono(0xf007f018, 0xf008f018, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL00, 7), ARC(FILE_EVENT_RL00, 8), 0, sg_vector_zero, rot);
         break;
     case GAME_3LDK_TIME_NIGHT:
-        fanobj = DemoEventSetOkimono(0xf011f017, 0xf012f017, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL00_CMN, 17), ARC(FILE_EVENT_RL00_CMN, 18), 0, sg_vector_zero, rot);
         break;
     }
     fanchr = DemoEventGetOkimonoChara(fanobj);
     fananm = sfCharacterAnime(fanchr);
-    sgAnimeSetPlayData(fananm, sfFileArcGetAddress(0xf013f017));
+    sgAnimeSetPlayData(fananm, sfFileArcGetAddress(ARC(FILE_EVENT_RL00_CMN, 19)));
 }
 
 /* in the bedroom */
@@ -163,18 +163,18 @@ static void DemoOkimonoRL01FanSet(int kind)
 
     switch (kind) {
     case GAME_3LDK_TIME_DAYTIME:
-        fanobj = DemoEventSetOkimono(0xf002f01b, 0xf003f01b, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL01, 2), ARC(FILE_EVENT_RL01, 3), 0, sg_vector_zero, rot);
         break;
     case GAME_3LDK_TIME_EVENING:
-        fanobj = DemoEventSetOkimono(0xf004f01b, 0xf005f01b, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL01, 4), ARC(FILE_EVENT_RL01, 5), 0, sg_vector_zero, rot);
         break;
     case GAME_3LDK_TIME_NIGHT:
-        fanobj = DemoEventSetOkimono(0xf000f01a, 0xf001f01a, 0, sg_vector_zero, rot);
+        fanobj = DemoEventSetOkimono(ARC(FILE_EVENT_RL01_CMN, 0), ARC(FILE_EVENT_RL01_CMN, 1), 0, sg_vector_zero, rot);
         break;
     }
     fanchr = DemoEventGetOkimonoChara(fanobj);
     fananm = sfCharacterAnime(fanchr);
-    sgAnimeSetPlayData(fananm, sfFileArcGetAddress(0xf002f01a));
+    sgAnimeSetPlayData(fananm, sfFileArcGetAddress(ARC(FILE_EVENT_RL01_CMN, 2)));
 }
 
 static void DemoOkimonoFanAnm(void) { sgAnimeProcess(fananm); }
@@ -380,8 +380,8 @@ static void DemoEventDrawRL047(sfObj *obj)
 static void DemoEventInitRL050(sfObj *obj)
 {
     sgEMModelConstruct(&door_text_model);
-    sgEMModelSetModelData(&door_text_model, sfFileArcGetAddress(0xf000f00e));
-    sgEMModelSetTexture(&door_text_model, sfFileArcGetAddress(0xf001f00e));
+    sgEMModelSetModelData(&door_text_model, sfFileArcGetAddress(ARC(FILE_RL00A_TEXT, 0)));
+    sgEMModelSetTexture(&door_text_model, sfFileArcGetAddress(ARC(FILE_RL00A_TEXT, 1)));
     demo050_alpha = 0.0f;
     DemoEventInitRL00Fan0(obj);
 }
@@ -499,7 +499,7 @@ static void DemoEventInitRL066(sfObj *obj)
 {
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    DemoEventSetOkimono(0xf000f01e, 0xf001f01e, 0, sg_vector_zero, rot);
+    DemoEventSetOkimono(ARC(FILE_EVENT_RL04_L, 0), ARC(FILE_EVENT_RL04_L, 1), 0, sg_vector_zero, rot);
     DemoSetLightEffectPow(0);
 }
 

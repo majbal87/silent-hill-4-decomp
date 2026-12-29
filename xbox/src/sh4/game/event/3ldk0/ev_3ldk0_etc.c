@@ -31,9 +31,9 @@
 #define SD_STORE_ROOM_HOLE 0x4f13
 
 /* the picture on the television, for the events 2202 and 2322 */
-#define TV_MODEL 0xf002f018
-#define TV_TEX   0xf003f018
-#define TV_ANIM  0xf004f018
+#define TV_MODEL ARC(FILE_EVENT_RL00, 2)
+#define TV_TEX   ARC(FILE_EVENT_RL00, 3)
+#define TV_ANIM  ARC(FILE_EVENT_RL00, 4)
 
 /* --------- 64: a sound in the bedroom, when Henry comes near its door for the first time. Only after it he can leave the room
    (DoorCheckAtRL00Door01) */
@@ -1203,8 +1203,8 @@ typedef struct {
     int fall;                                   /* 140 1: down, 0: up */
     float move_unit;                            /* 144 how far it moves in a frame */
 } _ev2206work;                                  /* 0x150 bytes */
-#define HEAD_MODEL 0xf000f016
-#define HEAD_TEX   0xf001f016
+#define HEAD_MODEL ARC(FILE_EVENT_RL, 0)
+#define HEAD_TEX   ARC(FILE_EVENT_RL, 1)
 #define HEAD_STEP_WAIT 0
 #define HEAD_STEP_PASS 1
 static float move_unit = 0.5f;                  /* at first ... */
@@ -1377,7 +1377,7 @@ _EventDriver ev_3ldk0_rl00_2206 = {
    The game stands still meanwhile: the picture goes dark, then pausefunc_ev_panel_main runs in the game's place until it sets is_panel_func_end.
    What was pressed is kept by ev_panel.c. */
 
-#define PHONE_FILE 0xf000f006                   /* telephone, buttons and cursor in one picture */
+#define PHONE_FILE FILE_SNAP_DIAL               /* telephone, buttons and cursor in one picture */
 #define SE_PHONE_BUTTON 0xc60d
 #define SD_PHONE_STRANGE 0x4efe                 /* streams */
 #define SD_PHONE_NOT_USED 0x4efb

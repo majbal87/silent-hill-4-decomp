@@ -1030,7 +1030,7 @@ static void GetRect(float *c, float r, float vs[][4])
 }
 
 static int fire_uvs[3][4] = { { 193, 193, 223, 223 }, { 225, 193, 255, 223 }, { 193, 225, 223, 255 } };     /* its three pictures */
-#define FIRE_TEX_FILE ARC(0x57, 0x53)           /* in wp_model.bin, the archive of Henry's weapons */
+#define FIRE_TEX_FILE ARC(FILE_WP_MODEL, 0x53)  /* in wp_model.bin, the archive of Henry's weapons */
 
 /* Draws the flash, a different picture in each frame, at the muzzle and facing the camera. Called after the gun is drawn. */
 

@@ -1,7 +1,7 @@
 /* sh4/game/enemy/texture/en_tex_ghoststain.c: the stains on walls that ghosts come out of (ghost/en_ghoststain.c) */
 #include "en_texture.h"
 
-#define GHOSTSTAIN_TEX_FILE 0xf001f020          /* part 1 of enemy_tex.bin */
+#define GHOSTSTAIN_TEX_FILE ARC(FILE_ENEMY_TEX, 1)
 
 static EnemyTexRectangle ghoststain_tex[12] = {                                 /* 617ac8 */
     { 0, 0, 0, 0 }, { 0, 0, 32, 32 }, { 0, 32, 32, 128 }, { 0, 160, 32, 96 }, { 32, 0, 96, 64 }, { 32, 64, 96, 96 },

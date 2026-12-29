@@ -143,9 +143,9 @@ typedef struct {
     sfObj *peep_hole_img;                       /* c0 */
     sfObj *peep_room;                           /* c4 */
 } PeepWork;                                     /* 0xc8 bytes */
-/* the files of the archive no: 0 the model with light, 1 the one without, 2 the texture */
-#define PEEP_FILES(no) { 0xf0000000 + no, 0xf0010000 + no, 0xf0000000 + no, 0xf0020000 + no }
-#define PEEP_HOLE_TEX 0xf000f1cf                /* black with a hole */
+/* the parts of the archive f: 0 the model with light, 1 the one without, 2 the texture */
+#define PEEP_FILES(f) { f, ARC(f, 1), f, ARC(f, 2) }
+#define PEEP_HOLE_TEX FILE_MZ_PEEP              /* black with a hole */
 #define PEEP_MARGIN 96.0f                       /* the picture of the hole is larger than the screen */
 #define PEEP_LOOK_MAX RAD(25.0f)                /* how far the player can look to a side, up or down */
 #define ANDREW_SCENE 2                          /* Andrew's cell */
@@ -166,18 +166,18 @@ static PeepCam param[8] = {
     { { -240.0f, -560.0f, -580.0f, 1.0f }, { -540.0f, -300.0f, -1320.0f, 1.0f } }
 };
 static PeepFile file_mz_1f[8] = {               /* the cells of each floor as they stood at first: here scenes 7 to 10, 2, 4 to 6 */
-    PEEP_FILES(0xf1a9), PEEP_FILES(0xf1aa), PEEP_FILES(0xf1ab), PEEP_FILES(0xf1ac),
-    PEEP_FILES(0xf1a4), PEEP_FILES(0xf1a6), PEEP_FILES(0xf1a7), PEEP_FILES(0xf1a8)
+    PEEP_FILES(FILE_MZ07), PEEP_FILES(FILE_MZ08), PEEP_FILES(FILE_MZ09), PEEP_FILES(FILE_MZ10),
+    PEEP_FILES(FILE_MZ02), PEEP_FILES(FILE_MZ04), PEEP_FILES(FILE_MZ05), PEEP_FILES(FILE_MZ06)
 };
 static PeepFile file_mz_2f[8] = {
-    PEEP_FILES(0xf1b3), PEEP_FILES(0xf1b4), PEEP_FILES(0xf1b5), PEEP_FILES(0xf1b6),
-    PEEP_FILES(0xf1ae), PEEP_FILES(0xf1b0), PEEP_FILES(0xf1b1), PEEP_FILES(0xf1b2)
+    PEEP_FILES(FILE_MZ17), PEEP_FILES(FILE_MZ18), PEEP_FILES(FILE_MZ19), PEEP_FILES(FILE_MZ20),
+    PEEP_FILES(FILE_MZ12), PEEP_FILES(FILE_MZ14), PEEP_FILES(FILE_MZ15), PEEP_FILES(FILE_MZ16)
 };
 static PeepFile file_mz_3f[8] = {
-    PEEP_FILES(0xf1bd), PEEP_FILES(0xf1be), PEEP_FILES(0xf1bf), PEEP_FILES(0xf1c0),
-    PEEP_FILES(0xf1b8), PEEP_FILES(0xf1ba), PEEP_FILES(0xf1bb), PEEP_FILES(0xf1bc)
+    PEEP_FILES(FILE_MZ27), PEEP_FILES(FILE_MZ28), PEEP_FILES(FILE_MZ29), PEEP_FILES(FILE_MZ30),
+    PEEP_FILES(FILE_MZ22), PEEP_FILES(FILE_MZ24), PEEP_FILES(FILE_MZ25), PEEP_FILES(FILE_MZ26)
 };
-static unsigned int ev_water0_peep_file[] = { 0xf000f1a9, PEEP_HOLE_TEX, ANDREW_FILE(0), EVENT_FILE_END };  /* the first is changed: see file_set */
+static unsigned int ev_water0_peep_file[] = { FILE_MZ07, PEEP_HOLE_TEX, ANDREW_FILE(0), EVENT_FILE_END };   /* the first is changed: see file_set */
 /* what peep_room and peep_hole need to know, whose objects do not have the PeepWork */
 static int g_peep_floor = 0;
 static int g_peep_pos_no = 0;
@@ -573,7 +573,7 @@ _EventDriver ev_water0_ghost_appear = { 3097, 0, 0, ev_water0_ghost_appear_exec 
    then pausefunc_ev_panel_main runs in its place until it sets is_panel_func_end. The building world has the same lock with other numbers
    (ev_building0_etc.c). What was pressed is kept by ev_panel.c. */
 
-#define PANEL_FILE 0xf007f1c8                   /* its picture */
+#define PANEL_FILE ARC(FILE_MZ38, 7)            /* its picture */
 #define SE_PANEL_BUTTON 50603
 #define SE_PANEL_RIGHT 50604
 #define SE_PANEL_WRONG 50605

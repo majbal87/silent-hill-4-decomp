@@ -17,7 +17,7 @@
 
 #define SAVE_LIST_NUM 30
 #define SAVE_LIST_USED 7                        /* SaveListEntry.ver.xx */
-#define SAVE_BG_FILE 0xf000f00a                 /* the picture behind the save and load screens */
+#define SAVE_BG_FILE FILE_SNAP_SAVE             /* the picture behind the save and load screens */
 /* the endings, one bit each: 1 << EventEpilogueID(). Named after the game's texts 0x11f to 0x123 */
 #define ENDING_ESCAPE     0x02
 #define ENDING_MOTHER     0x04

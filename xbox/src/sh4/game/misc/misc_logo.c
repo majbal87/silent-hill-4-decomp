@@ -8,7 +8,7 @@
 #include "sys_storage.h"
 #include "game_message.h"
 
-#define LOGO_TEX 0xf000f1e3                     /* the file with these pictures. XBOX: they are numbers 0, 1, 2 (the PC: 0, 2, 3) */
+#define LOGO_TEX FILE_SNAP_OPENING              /* the file with these pictures. XBOX: they are numbers 0, 1, 2 (the PC: 0, 2, 3) */
 #define PICT_KONAMI  0
 #define PICT_TYO     1
 #define PICT_WARNING 2                          /* only the background */

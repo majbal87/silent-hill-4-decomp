@@ -7,7 +7,7 @@
 #include "game_filter.h"
 #include <stdlib.h>
 
-#define GAMEOVER_TEX 0xf000f1e6
+#define GAMEOVER_TEX FILE_SNAP_GAMEOVER
 #define LOGO_W 248                              /* the words' part of the texture; it lies below the picture */
 #define LOGO_H 40
 #define SHAKE 20                                /* at most this many copies above the words, and one less below */

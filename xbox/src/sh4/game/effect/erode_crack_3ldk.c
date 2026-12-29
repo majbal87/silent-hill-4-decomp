@@ -26,9 +26,9 @@
 #define NO_ID 0xffffffff                        /* GroupW.IDAry before there is a group */
 #define VANISH_RADIUS 2.0f                      /* PolyRadiusTgt of a crack that is to go away */
 #define EMBOSS_DIST 0.84f                       /* how far the second copy is moved: 4.2 mm */
-#define ERODE_TEX_LINE 0xf000f005
-#define ERODE_TEX_MEAT 0xf002f005
-#define ERODE_TEX_BG 0xf004f005
+#define ERODE_TEX_LINE ARC(FILE_CRACK_3LDK, 0)
+#define ERODE_TEX_MEAT ARC(FILE_CRACK_3LDK, 2)
+#define ERODE_TEX_BG ARC(FILE_CRACK_3LDK, 4)
 
 /* ALPHA for pcPrimDraw: the new color times f / 128 is added to the picture or taken from it; the PC does not
    read f and uses the alpha of the new color. */

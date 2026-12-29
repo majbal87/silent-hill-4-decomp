@@ -69,7 +69,7 @@ static int ev_forest0_fr01_090_end(sfObj *obj)
     GameSetContinue();
     return ev_demo_end(obj);
 }
-static unsigned int ev_forest0_fr01_090_file[] = { DEMO_FILE_HENRY, ARC(0xb9, 0), EVENT_FILE_END };
+static unsigned int ev_forest0_fr01_090_file[] = { DEMO_FILE_HENRY, FILE_ENEMY_BUZZ, EVENT_FILE_END };
 _EventDriver ev_forest0_fr01_090 = {
     90, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr01_090_end, ev_forest0_fr01_090_file, { DEMO_FR01_ARRIVAL }
 };
@@ -124,8 +124,8 @@ static int ev_forest0_fr06_020_exec(sfObj *obj)
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
         ev_demo_set_hit(hitpos, 80.0f, 0.0f);
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 0)), sfFileArcGetAddress(ARC(0xc0, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 0)), sfFileArcGetAddress(ARC(FILE_GEIK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 2)));
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
@@ -229,8 +229,8 @@ static int ev_forest0_fr06_022_exec(sfObj *obj)
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
         ev_demo_set_hit(hitpos, 80.0f, 0.0f);
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 0)), sfFileArcGetAddress(ARC(0xc0, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 0)), sfFileArcGetAddress(ARC(FILE_GEIK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 2)));
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
@@ -293,7 +293,7 @@ static int ev_forest0_fr19_023_end(sfObj *obj)
     PlayerSetAngleY(2.9f, PLAYER_HENRY);
     return ev_demo_end(obj);
 }
-static unsigned int ev_forest0_fr19_023_file[] = { DEMO_FILE_HENRY, ARC(0xc0, 0), EVENT_FILE_END };
+static unsigned int ev_forest0_fr19_023_file[] = { DEMO_FILE_HENRY, FILE_GEIK, EVENT_FILE_END };
 _EventDriver ev_forest0_fr19_023 = {
     23, ev_demo_trgchk, ev_forest0_fr19_023_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr19_023_end, ev_forest0_fr19_023_file, { 12 }
 };
@@ -333,8 +333,8 @@ static int ev_forest0_fr09_024_exec(sfObj *obj)
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
         ev_demo_set_hit(hitpos, 120.0f, 1.2f);
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 0)), sfFileArcGetAddress(ARC(0xc0, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 0)), sfFileArcGetAddress(ARC(FILE_GEIK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 2)));
         sfCharacterSetTrans(&wk->chara[0], hitpos);
         obj->step++;
         break;
@@ -448,10 +448,10 @@ static int ev_forest0_fr09_025_exec(sfObj *obj)
         }
         DemoSetHalfDemo(1);
         ev_demo_set_hit(hitpos, 150.0f, 1.0f);
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 0)), sfFileArcGetAddress(ARC(0xc0, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 0)), sfFileArcGetAddress(ARC(FILE_GEIK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 2)));
         sfCharacterSetTrans(&wk->chara[0], hitpos);
-        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(0xc2, 0)), sfFileArcGetAddress(ARC(0xc2, 1)));
+        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(FILE_DI14, 0)), sfFileArcGetAddress(ARC(FILE_DI14, 1)));
         obj->step++;
         break;
     case JASPER_STEP_HALF_DEMO:
@@ -640,10 +640,10 @@ static int ev_forest0_fr09_026_exec(sfObj *obj)
         ev_demo_set_hit(hitpos, 120.0f, 1.2f);
         DemoCharacterAddHalfDemo(&wk->chara[0], CHARA_JASPER);
         DemoCharacterAddHalfDemo(&wk->chara[1], CHARA_CHOCOLATE);
-        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 0)), sfFileArcGetAddress(ARC(0xc0, 1)));
-        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(0xc0, 2)));
+        sfCharacterConstruct(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 0)), sfFileArcGetAddress(ARC(FILE_GEIK, 1)));
+        sfCharacterSetShadowModel(&wk->chara[0], sfFileArcGetAddress(ARC(FILE_GEIK, 2)));
         sfCharacterSetTrans(&wk->chara[0], hitpos);
-        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(0xc2, 0)), sfFileArcGetAddress(ARC(0xc2, 1)));
+        sfCharacterConstruct(&wk->chara[1], sfFileArcGetAddress(ARC(FILE_DI14, 0)), sfFileArcGetAddress(ARC(FILE_DI14, 1)));
         obj->step++;
         break;
     case JASPER_STEP_HALF_DEMO:
@@ -739,7 +739,7 @@ static int ev_forest0_fr21_028_end(sfObj *obj)
     EnemyManageStageEnemyDestroy(GAME_STAGE_FOREST);
     return 1;
 }
-static unsigned int ev_forest0_fr21_028_file[] = { DEMO_FILE_HENRY, ARC(0x258, 0), ARC(0x276, 0), ARC(0x289, 0), EVENT_FILE_END };
+static unsigned int ev_forest0_fr21_028_file[] = { DEMO_FILE_HENRY, FILE_GEI_ZK, FILE_DI17, FILE_FR21_DOOR, EVENT_FILE_END };
 _EventDriver ev_forest0_fr21_028 = {
     28, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr21_028_end, ev_forest0_fr21_028_file, { 17 }
 };
@@ -766,7 +766,7 @@ static int ev_forest0_fr23_2269_end(sfObj *obj)
     PlayerStickSetScene();
     return ev_demo_end(obj);
 }
-static unsigned int ev_forest0_fr23_2269_file[] = { DEMO_FILE_HENRY, ARC(0x268, 0), ARC(0x269, 0), EVENT_FILE_END };
+static unsigned int ev_forest0_fr23_2269_file[] = { DEMO_FILE_HENRY, FILE_PRIK, FILE_WHPK, EVENT_FILE_END };
 _EventDriver ev_forest0_fr23_2269 = {
     2269, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_forest0_fr23_2269_end, ev_forest0_fr23_2269_file, { 11 }
 };
@@ -799,7 +799,7 @@ static int ev_forest0_fr16_047_end(sfObj *obj)
 
 // XBOX 0x000e2610 PC 0x004df550
 static int ev_forest0_fr16_exec(sfObj *obj) { return ev_demo_exec(obj); }
-static unsigned int ev_forest0_fr16_047_file[] = { DEMO_FILE_HENRY, DEMO_FILE_CHILD, ARC(0x285, 0), EVENT_FILE_END };
+static unsigned int ev_forest0_fr16_047_file[] = { DEMO_FILE_HENRY, DEMO_FILE_CHILD, FILE_DI501, EVENT_FILE_END };
 _EventDriver ev_forest0_fr16_047 = {
     47, ev_demo_trgchk, ev_demo_init, ev_forest0_fr16_exec, ev_demo_draw, ev_forest0_fr16_047_end, ev_forest0_fr16_047_file, { 18 }
 };

@@ -225,7 +225,8 @@ sfAlsTable sf_als_table[1681] = {
    The Xbox's table, read from the Xbox program at 0x32b220: 730 files, one more than the PC's 729. message_pasthome0_e.bin is new at 0x239, so
    every number from there on is one higher than on the PC; the PC's _b texts are _e here, message_common_eu.bin is message_common.bin, and most
    sizes differ. The developers' own source of this table lies on the Xbox disc as data/xbox_sf_files.c and says the same
-   (tools/xbox/filetable.py). */
+   (tools/xbox/filetable.py). The names FILE_x
+   (sys_storage_files.h) are made from this table: after a change in it run python3 -I tools/file_names.py --write */
 sfFileTbl sf_file_table[730] = {
     /* 000 */ { "m_048.sfd", 0, 912 },
     /* 001 */ { "rl_sdb.bin", 1024, 1299 },

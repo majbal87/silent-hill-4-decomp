@@ -11,7 +11,7 @@ typedef struct {                                /* a thing with a model of its o
     float rot_y;                                /* fc not used */
 } OkimonoWork;                                  /* 0x100 bytes */
 
-static int models[2] = { ARC(0x76, 9), ARC(0x76, 10) };
+static int models[2] = { ARC(FILE_SB02, 9), ARC(FILE_SB02, 10) };
 static sgVec4 positions[2] = { { -480.18152f, -422.8528f, -1913.738f, 1.0f }, { -480.18152f, -422.8528f, -1534.3245f, 1.0f } };
 static sgVec4 rotations[2] = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } };
 
@@ -28,7 +28,7 @@ void SB02ToiletDoor(sfObj *obj)
         obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(OkimonoWork));
         wk = (OkimonoWork *)obj->work_pt0;
         type = (short)obj->kind;
-        wk->local_texture = sfFileArcGetAddress(ARC(0x76, 8));
+        wk->local_texture = sfFileArcGetAddress(ARC(FILE_SB02, 8));
         wk->model_data = sfFileArcGetAddress(models[type]);
         sfCharacterConstruct(&wk->character, wk->model_data, wk->local_texture);
         sfCharacterSetTrans(&wk->character, positions[type]);
@@ -60,9 +60,9 @@ void SB02FanInit(sfObj *obj)
     wk = (OkimonoWork *)obj->work_pt0;
     if (!wk) return;
     fig_wk = GameObjGetWorkFigure(obj);
-    sfCharacterConstruct(&wk->character, sfFileArcGetAddress(ARC(0x76, 6)), sfFileArcGetAddress(ARC(0x76, 5)));
+    sfCharacterConstruct(&wk->character, sfFileArcGetAddress(ARC(FILE_SB02, 6)), sfFileArcGetAddress(ARC(FILE_SB02, 5)));
     anm = sfCharacterAnime(&wk->character);
-    if (anm) sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(0x76, 7)));
+    if (anm) sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_SB02, 7)));
     if (fig_wk) {
         sgVec4 pos;
         pos[0] = fig_wk->x;

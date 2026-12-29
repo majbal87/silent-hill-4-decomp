@@ -70,7 +70,7 @@ static int ev_rl01a_demo_telstand_draw(sfObj *obj)
 
 /* --------- 67 (demo 47): cracks open in the walls and the ceiling of the living room and a ghost comes out: the end of the prologue */
 
-static unsigned int ev_3ldk0_rl00_067_file[] = { 0xf000f267, 0xf000f005, EVENT_FILE_END };
+static unsigned int ev_3ldk0_rl00_067_file[] = { FILE_MLTK, FILE_CRACK_3LDK, EVENT_FILE_END };
 static sgVec4 ev_3ldk0_rl00_067_pos = { 1256.0291f, -273.0f, -92.0f, 0.0f };
 static sgVec4 ev_3ldk0_rl00_067_normal = { -1.0f, 0.0f, 0.0f, 0.0f };
 typedef struct {
@@ -255,7 +255,7 @@ _EventDriver ev_3ldk0_UFO = { 3192, ev_3ldk0_UFO_trgchk, ev_3ldk0_UFO_init, ev_3
 /* --------- 2 (demo 49): Henry tries the telephone in the bedroom: dead, but somebody says "Help...me...", and its cord is cut. From now on its buttons
    can be pressed (ev_3ldk0_phone in ev_3ldk0_etc.c) */
 
-static unsigned int ev_3ldk0_rl01_002_file[] = { DEMO_FILE_HENRY, 0xf000f26c, EVENT_FILE_END };
+static unsigned int ev_3ldk0_rl01_002_file[] = { DEMO_FILE_HENRY, FILE_DI49, EVENT_FILE_END };
 _EventDriver ev_3ldk0_rl01_002 = {
     2, ev_demo_trgchk, ev_rl01a_demo_telstand_init, ev_demo_exec, ev_rl01a_demo_telstand_draw, ev_demo_end, ev_3ldk0_rl01_002_file, { 49 }
 };
@@ -515,7 +515,7 @@ _EventDriver ev_3ldk0_004 = { 4, 0, ev_3ldk0_004_init, ev_3ldk0_004_exec, 0, ev_
 
 /* --------- 5 (demo 52): Henry comes into the bathroom and sees the hole. The steel pipe hangs there, but in the game with one weapon there is none */
 
-static unsigned int ev_3ldk0_rl02_005_file[] = { DEMO_FILE_HENRY, 0xf000f20a, EVENT_FILE_END };
+static unsigned int ev_3ldk0_rl02_005_file[] = { DEMO_FILE_HENRY, FILE_HENRY01, EVENT_FILE_END };
 static sfCharacter rl02_005_chara_pipe;
 
 // XBOX 0x000d6370 PC 0x004d3120
@@ -533,7 +533,7 @@ static int ev_3ldk0_rl02_005_init(sfObj *obj)
     quat[2] = 0.371623f;
     quat[3] = 0.036506f;
 
-    sfCharacterConstruct(&rl02_005_chara_pipe, sfFileArcGetAddress(0xf000f004), sfFileArcGetAddress(0xf001f004));
+    sfCharacterConstruct(&rl02_005_chara_pipe, sfFileArcGetAddress(ARC(FILE_ITEM_MODEL2, 0)), sfFileArcGetAddress(ARC(FILE_ITEM_MODEL2, 1)));
     sfCharacterSetTrans(&rl02_005_chara_pipe, pos);
     sfCharacterSetRot(&rl02_005_chara_pipe, quat);
     return ev_demo_init(obj);
@@ -761,7 +761,7 @@ _EventDriver ev_3ldk0_rl02_demo53 = {
 
 /* --------- 198 (demo 66): Henry comes into the room of scene 5 for the first time. The way there is the wall he opens with the pick of hope (197) */
 
-static unsigned int ev_3ldk0_rl04a_198_file[] = { DEMO_FILE_HENRY, 0xf000f277, EVENT_FILE_END };
+static unsigned int ev_3ldk0_rl04a_198_file[] = { DEMO_FILE_HENRY, FILE_DI66, EVENT_FILE_END };
 
 // XBOX 0x000d67c0 PC 0x004d3550
 static int ev_3ldk0_rl04a_198_end(sfObj *obj)
@@ -783,7 +783,7 @@ _EventDriver ev_3ldk0_rl04a_198 = {
    ev_3ldk0_rl00_UseLiberationKey (ev_3ldk0_text.c) */
 
 static unsigned int ev_3ldk0_rl00_200_file[] = {
-    0xf000f02f, 0xf000f27f, 0xf000f280, 0xf000f281, 0xf000f282, 0xf000f283, EVENT_FILE_END
+    FILE_RL06B, FILE_DI025A, FILE_DI025B, FILE_DI025C, FILE_DI025D, FILE_DI025E, EVENT_FILE_END
 };
 typedef struct {
     sgEMModel bg_rl06;                          /* 00 the hallway in front of the door */
@@ -799,8 +799,8 @@ static int ev_3ldk0_rl00_200_init(sfObj *obj)
     ret = ev_demo_init(obj);
     ev200wk_pt = (Ev200Work *)sfObjWorkAllocateAlign16(obj, sizeof(Ev200Work));
     sgEMModelConstruct(&ev200wk_pt->bg_rl06);
-    sgEMModelSetModelData(&ev200wk_pt->bg_rl06, sfFileArcGetAddress(0xf000f02f));
-    sgEMModelSetTexture(&ev200wk_pt->bg_rl06, sfFileArcGetAddress(0xf001f02f));
+    sgEMModelSetModelData(&ev200wk_pt->bg_rl06, sfFileArcGetAddress(ARC(FILE_RL06B, 0)));
+    sgEMModelSetTexture(&ev200wk_pt->bg_rl06, sfFileArcGetAddress(ARC(FILE_RL06B, 1)));
     return ret;
 }
 

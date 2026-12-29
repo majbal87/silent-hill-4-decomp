@@ -73,7 +73,7 @@ void Sb22ChainConstruct(sfObj *obj)
     if (wk) {
         fig = GameObjGetWorkFigure(obj);
         wk->draw_flag = 1;
-        sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(0xb6, 11)), sfFileArcGetAddress(ARC(0xb6, 2)));
+        sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(FILE_EVENT_FR_L, 11)), sfFileArcGetAddress(ARC(FILE_EVENT_FR_L, 2)));
         pos[0] = fig->x;
         pos[1] = fig->y;
         pos[2] = fig->z;

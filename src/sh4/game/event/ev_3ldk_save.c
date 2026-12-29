@@ -14,7 +14,7 @@ enum {
     EVSAVE_STEP_END_TO_RED,
     EVSAVE_STEP_END_FROM_RED
 };
-#define EVSAVE_MENU_FILE 0xf000f1ea             /* loaded with SAVE_BG_FILE; what is in it was not looked up */
+#define EVSAVE_MENU_FILE FILE_SAVE_ICON         /* loaded with SAVE_BG_FILE; what is in it was not looked up */
 #define EVSAVE_FADE (128.0f / 20)               /* 20 frames for each way */
 typedef struct {
     sf2dQuad img;                               /* 00 */

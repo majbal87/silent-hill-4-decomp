@@ -1,6 +1,7 @@
 /* sh4/game/room/phenom_clock.c: the haunted clock: its hands turn by themselves and its animation runs, the weaker the phenomenon the slower;
    at the end it stands still. Above half of the strength the hands jump about at random. */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 #define SE_CLOCK                0xcac5          /* sounds on and on while it is haunted */
 /* the bones of the hands */

@@ -11,21 +11,21 @@
 #include "ev_3ldk0.h"
 
 /* Files: number n of a tenant's archive. 0 is the model, 1 its texture, the others are animations */
-#define F_106RE(n) (0xf000f048 + ((n) << 16))
-#define F_106MA(n) (0xf000f049 + ((n) << 16))
-#define F_107MA(n) (0xf000f04a + ((n) << 16))
-#define F_206CH0(n) (0xf000f04b + ((n) << 16))
-#define F_206CH1(n) (0xf000f04c + ((n) << 16))
-#define F_206FE(n) (0xf000f04d + ((n) << 16))
-#define F_206MA(n) (0xf000f04e + ((n) << 16))
-#define F_207RI(n) (0xf000f04f + ((n) << 16))
-#define F_207KI(n) (0xf000f050 + ((n) << 16))
+#define F_106RE(n) (FILE_TWDM_106RE00 + ((n) << 16))
+#define F_106MA(n) (FILE_TWDM_106MA00 + ((n) << 16))
+#define F_107MA(n) (FILE_TWDM_107MA00 + ((n) << 16))
+#define F_206CH0(n) (FILE_TWDM_206CH00 + ((n) << 16))
+#define F_206CH1(n) (FILE_TWDM_206CH01 + ((n) << 16))
+#define F_206FE(n) (FILE_TWDM_206FE00 + ((n) << 16))
+#define F_206MA(n) (FILE_TWDM_206MA00 + ((n) << 16))
+#define F_207RI(n) (FILE_TWDM_207RI00 + ((n) << 16))
+#define F_207KI(n) (FILE_TWDM_KI00 + ((n) << 16))
 /* the same for the scenes: 0 the model, 1 the texture, 2 the animation */
-#define F_CAR(n) (0xf000f045 + ((n) << 16))     /* the cars' archive (room_outside_car.c): 2 and 3 textures, 14 the ambulance, 17 the police car */
-#define F_EVENT0(n) (0xf000f051 + ((n) << 16))
-#define F_EVENT1_A(n) (0xf000f052 + ((n) << 16))
-#define F_EVENT1_B(n) (0xf000f053 + ((n) << 16))
-#define F_EVENT_AMBUL(n) (0xf000f054 + ((n) << 16))
+#define F_CAR(n) (FILE_TW_CARS + ((n) << 16))   /* the cars' archive (room_outside_car.c): 2 and 3 textures, 14 the ambulance, 17 the police car */
+#define F_EVENT0(n) (FILE_TWDM_CYN00 + ((n) << 16))
+#define F_EVENT1_A(n) (FILE_TWDM_DETECTIVE00 + ((n) << 16))
+#define F_EVENT1_B(n) (FILE_TWDM_POLICE00 + ((n) << 16))
+#define F_EVENT_AMBUL(n) (FILE_CAR_AMBUL01 + ((n) << 16))
 
 
 /* The scenes, with the number of the event each one stands for. The files are named after who is in them (sf_filetable.c). */

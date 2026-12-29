@@ -51,7 +51,7 @@ static void DemoEventInitSB007(sfObj *obj)
 {
     sgVec4 pos = { 50.0f, -20.0f, 0.0f, 1.0f };
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
-    DemoEventSetOkimono(0, 0, 0xf005f088, pos, rot);
+    DemoEventSetOkimono(0, 0, ARC(FILE_SB20, 5), pos, rot);
     demo007_init = 0;
 }
 

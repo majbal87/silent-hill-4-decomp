@@ -4,7 +4,7 @@
 #include "game_room.h"
 #include "sys_storage.h"
 
-#define STORE_ROOM_FILE(n) (0xf000f025 + ((n) << 16))   /* 1: the texture, 6: the wall */
+#define STORE_ROOM_FILE(n) (FILE_RL03A + ((n) << 16))   /* 1: the texture, 6: the wall */
 
 static sgEMModel a2_wall;
 

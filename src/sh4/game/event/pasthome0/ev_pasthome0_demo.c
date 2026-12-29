@@ -17,7 +17,7 @@
 
 /* 201, once the front door of room 302 is open (EVENT_FRONT_DOOR_OPEN): demo 25, when Henry comes through it into the corridor of scene 24. From
    here on Eileen is with him again. */
-static unsigned int ev_pasthome0_cm24_201_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f287, EVENT_FILE_END };
+static unsigned int ev_pasthome0_cm24_201_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_CM24_DOOR, EVENT_FILE_END };
 
 // PC 0x004e4e40
 static int ev_pasthome0_cm24_201_exec(sfObj *obj) { return ev_demo_exec_nfade(obj, 1.0f, 0.5f); }
@@ -51,9 +51,15 @@ _EventDriver ev_pasthome0_cm24_201 = {
 #define CM09_DEMO_WELL    22                    /* which demo: named as the flags EVENT_CM09_DEMO_... that decide it */
 #define CM09_DEMO_CURSED  23
 #define CM09_DEMO_SERIOUS 24
-static unsigned int ev_pasthome0_cm09_58_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f26e, 0xf000f28a, 0xf000f28f, EVENT_FILE_END };
-static unsigned int ev_pasthome0_cm09_59_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f26e, 0xf000f28a, 0xf000f28f, EVENT_FILE_END };
-static unsigned int ev_pasthome0_cm09_60_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f26e, 0xf000f28a, 0xf000f28f, EVENT_FILE_END };
+static unsigned int ev_pasthome0_cm09_58_file[] = {
+    DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_DI22, FILE_CM09_DOOR, FILE_DEMO022_FLASH, EVENT_FILE_END
+};
+static unsigned int ev_pasthome0_cm09_59_file[] = {
+    DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_DI22, FILE_CM09_DOOR, FILE_DEMO022_FLASH, EVENT_FILE_END
+};
+static unsigned int ev_pasthome0_cm09_60_file[] = {
+    DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_DI22, FILE_CM09_DOOR, FILE_DEMO022_FLASH, EVENT_FILE_END
+};
 
 // PC 0x004e4ed0
 static int ev_pasthome0_cm09_58_trgchk(sfObj *obj)
@@ -147,7 +153,7 @@ _EventDriver ev_pasthome0_cm09_59 = EV_CM09_58(ev_pasthome0_cm09_59_file, CM09_D
 _EventDriver ev_pasthome0_cm09_60 = EV_CM09_58(ev_pasthome0_cm09_60_file, CM09_DEMO_SERIOUS);
 
 /* 55, scene 1, after Henry has touched the first of the six figures (ev_pasthome0_etc.c): again one of three demos. */
-static unsigned int ev_pasthome0_cm01_55_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f26d, 0xf000f269, EVENT_FILE_END };
+static unsigned int ev_pasthome0_cm01_55_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_DI26, FILE_ST_SPI00, EVENT_FILE_END };
 
 // PC 0x004e5040
 static int ev_pasthome0_cm01_55_end(sfObj *obj)
@@ -261,7 +267,7 @@ static int ev_home0_cm24_2282_exec(sfObj *obj)
         DemoSet(CM24_DEMO);
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(chara, DEMO_CHARA_CHILD);
-        sfCharacterConstruct(chara, sfFileArcGetAddress(PAST_FILE(0xc1, 0)), sfFileArcGetAddress(PAST_FILE(0xc1, 1)));
+        sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(FILE_CHIK, 0)), sfFileArcGetAddress(ARC(FILE_CHIK, 1)));
         sfCharacterSetTrans(chara, childpos);
         GameObjConstruct(child_obj, GAME_OBJ_TYPE_NONE);
         GameObjConstruct(child_obj, GAME_OBJ_TYPE_EFFECT);
@@ -325,7 +331,7 @@ _EventDriver ev_home0_cm24_2282 = {
 };
 
 /* 49: demo 65 in scene 21, once Henry has the two books that lie there and three pages of the red diary */
-static unsigned int ev_pasthome0_cm21_49_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f261, EVENT_FILE_END };
+static unsigned int ev_pasthome0_cm21_49_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_JOS, EVENT_FILE_END };
 
 // PC 0x004e54f0
 static int ev_pasthome0_cm21_49_exec(sfObj *obj) { return ev_demo_exec_nfade(obj, 1.0f, 2.0f); }

@@ -74,7 +74,7 @@ enum { EVCAM_TYPE_ANG, EVCAM_TYPE_WATCHPOS };           /* the same as in event_
 #define GHOST_ID(n) (0xffff0000 | (n))                  /* see EnemyManageIsGhostID */
 #define OBJ_ID(stage, scene, n) ((stage) << 24 | (scene) << 16 | (n))           /* object n of a scene, as GameObjSetMakeID numbers them */
 #define OBJ_ID_L(stage, scene, n) (0x80000000 | OBJ_ID(stage, scene, n))        /* the same in the second half of the game */
-#define OBJ_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))             /* file n of an archive, for sfFileArcGetAddress */
+#define OBJ_FILE(archive, n) ARC(archive, n)            /* file n of an archive, for sfFileArcGetAddress: the same as ARC (sys_storage_files.h) */
 #define TYPE(n) ((n) << 8)                              /* the two types in INI: EnemyObjType, EnemyObjType2 */
 #define TYPE2(n) ((n) << 12)
 #define LEVELS_EASY   3                                 /* 1 << ACTION_LEVEL_..., for every level of the game that counts as easy */

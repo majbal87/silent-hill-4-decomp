@@ -381,15 +381,16 @@ void DemoDrawAfter(void);
 #define DEMO_CHARA_CHILD         303
 #define DEMO_CHARA_KILLER_LAST   325            /* Walter in the last fight */
 #define DEMO_CHARA_CYNTHIA_GHOST 326            /* that it is she is a guess after the file's name */
-/* XBOX: every file number from 0xf000f239 on is one higher than on the PC. The Xbox program's table of data files (sf_file_table, 730 entries against
-   the PC's 729) has message_pasthome0_e.bin as entry 569, which the PC's table lacks (tools/xbox/filetable.py); the events' lists of files in the
-   Xbox program hold the higher numbers. */
-#define DEMO_FILE_HENRY     0xf000f24e
-#define DEMO_FILE_CHILD     0xf000f0c1
-#define DEMO_FILE_RICHARD   0xf000f253
-#define DEMO_FILE_EILEEN    0xf000f256          /* until Henry comes back from the building */
-#define DEMO_FILE_EILEEN_2  0xf000f254          /* in the second half: with the marks of the curse on her skin */
-#define DEMO_FILE_SUPER     0xf000f259          /* the superintendent */
+/* XBOX: the number behind each name is one higher than on the PC from place 0x239 of the table on. The Xbox program's table of data files
+   (sf_file_table, 730 entries against the PC's 729) has message_pasthome0_e.bin as entry 569, which the PC's table lacks
+   (tools/xbox/filetable.py); the events' lists of files in the Xbox program hold the higher numbers. */
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define DEMO_FILE_HENRY     FILE_HENHK
+#define DEMO_FILE_CHILD     FILE_CHIK
+#define DEMO_FILE_RICHARD   FILE_RICHK
+#define DEMO_FILE_EILEEN    FILE_EINK           /* until Henry comes back from the building */
+#define DEMO_FILE_EILEEN_2  FILE_EIHK           /* in the second half: with the marks of the curse on her skin */
+#define DEMO_FILE_SUPER     FILE_JANK           /* the superintendent */
 
 /* ---------------------------------------------------------------- game_gi_para.c: the items that lie in the scenes: model, texture, message, memo
    flag, size, and from how far they can be taken, the same for all (Cl cylinder, Cb box, Sp sphere) */
@@ -806,7 +807,9 @@ void GameFileFreeScene(void);
 int GameOverlaySetStage(int stage);             /* the stage's part of the program; none is loaded any more: these two always return 1 */
 int GameOverlayWait(void);
 
-/* scene_file/*.c: which files a stage needs (the first list) and each of its scenes; 0xfffffff ends a list. _l: for the second half of the game */
+/* scene_file/*.c: which files a stage needs (the first list) and each of its scenes; FILE_LIST_END ends a list. _l: for the second half of the
+   game */
+#define FILE_LIST_END 0x0fffffff
 extern int *scene_files_bd[], *scene_files_cm[], *scene_files_fr[], *scene_files_gt[], *scene_files_hs[], *scene_files_ie[], *scene_files_ls[],
     *scene_files_mz[], *scene_files_rl[], *scene_files_sb[], *scene_files_st[];
 extern int *scene_files_bd_l[], *scene_files_fr_l[], *scene_files_mz_l[], *scene_files_rl_l[], *scene_files_sb_l[];
@@ -977,8 +980,8 @@ int GameSceneLinkMoveExecute(int *door_);        /* the scene behind the door; 0
 
 #define PEEP_DOOR 0                             /* the peephole of the front door, with a lens */
 #define PEEP_WALL 1                             /* the hole in the wall to Eileen's room */
-#define PEEP_TEX_DOOR 0xf000f00c                /* files: the edges of the holes */
-#define PEEP_TEX_WALL 0xf000f00d
+#define PEEP_TEX_DOOR FILE_DOORSCOPE            /* files: the edges of the holes */
+#define PEEP_TEX_WALL FILE_PEEPHOLE
 void GamePeep(int which_peep);                  /* draws it over the frame. which_peep: PEEP_DOOR, PEEP_WALL */
 void GamePeepInit(void);                        /* the peephole is at rest */
 void GamePeepShakeUp(void);                     /* the peephole shakes and jumps; it comes to rest by itself */

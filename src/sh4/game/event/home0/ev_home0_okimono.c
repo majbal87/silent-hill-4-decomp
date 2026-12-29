@@ -14,7 +14,7 @@ void ie14_tel_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)chara;
     if (chara) {
         fig = GameObjGetWorkFigure(obj);
-        sfCharacterConstruct(chara, sfFileArcGetAddress(HOME_FILE(0x17d, 6)), sfFileArcGetAddress(HOME_FILE(0x17d, 5)));
+        sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(FILE_IE14, 6)), sfFileArcGetAddress(ARC(FILE_IE14, 5)));
         if (fig) {
             pos[0] = fig->x;
             pos[1] = fig->y;

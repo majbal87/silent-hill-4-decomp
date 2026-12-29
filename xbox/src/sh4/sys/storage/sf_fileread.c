@@ -244,10 +244,10 @@ static int ReallocateCacheAddr(FileBucket *bucket, void *to_addr)
 static int EilIDChange(int id)
 {
     if (!McGetEileenDress()) return id;
-    if (id == 0xf000f254) id = 0xf000f255;              /* eihk.bin, eohk.bin */
-    else if (id == 0xf000f251) id = 0xf000f252;         /* eisk.bin, eosk.bin */
-    else if (id == 0xf000f25a) id = 0xf000f25b;         /* eis_zk.bin, eos_zk.bin */
-    else if (id == 0xf000f058) id = 0xf000f059;         /* eil.bin, eol.bin */
+    if (id == FILE_EIHK) id = FILE_EOHK;
+    else if (id == FILE_EISK) id = FILE_EOSK;
+    else if (id == FILE_EIS_ZK) id = FILE_EOS_ZK;
+    else if (id == FILE_EIL) id = FILE_EOL;
     return id;
 }
 
@@ -255,9 +255,9 @@ static int EilIDChange(int id)
 static int CynIDChange(int id)
 {
     if (!McGetCynthiaDress()) return id;
-    if (id == 0xf000f24f) id = 0xf000f250;              /* cynhk.bin, cybhk.bin */
-    else if (id == 0xf000f25d) id = 0xf000f25e;         /* cynh_zk.bin, cybh_zk.bin */
-    else if (id == 0xf000f05f) id = 0xf000f061;         /* cynl.bin, cybl.bin */
+    if (id == FILE_CYNHK) id = FILE_CYBHK;
+    else if (id == FILE_CYNH_ZK) id = FILE_CYBH_ZK;
+    else if (id == FILE_CYNL) id = FILE_CYBL;
     return id;
 }
 

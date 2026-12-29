@@ -10,7 +10,7 @@
 #define DIR_NUM 16                              /* lines out from the middle */
 #define RING_NUM 14                             /* points on each */
 #define LIGHT_NUM 2
-#define POOL_TEX_FILE 0xf000f195
+#define POOL_TEX_FILE FILE_LAST_BOSS_BG_EFF
 
 typedef struct {
     sgVec4 Pos;                                 /* 00 */

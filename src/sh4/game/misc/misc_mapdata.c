@@ -9,13 +9,14 @@
      ..._floor_uv  where the floor's name, such as "B1", is in the picture
    The second number of a MapPartsSet or MapMarkSet is how many pieces or doors the floors before it have: misc_map.c keeps one list for a stage. */
 #include "game_misc_map.h"
+#include "sys_storage_files.h"
 
 /* the files with the pictures; those of the subway and the water prison are in the header */
-#define FR_MAP_ARC 0xf000f0ac
-#define BD_MAP_ARC 0xf000f10f
-#define IE_MAP_ARC 0xf000f16c
-#define HS_MAP_ARC 0xf000f143
-#define CM_MAP_ARC 0xf000f0e4
+#define FR_MAP_ARC FILE_MAP_FR
+#define BD_MAP_ARC FILE_MAP_BD
+#define IE_MAP_ARC FILE_MAP_IE
+#define HS_MAP_ARC FILE_MAP_HS
+#define CM_MAP_ARC FILE_MAP_CM
 
 /* for each floor: the file, and which picture and color table of it */
 const MapData map_tex_sb[4] = {

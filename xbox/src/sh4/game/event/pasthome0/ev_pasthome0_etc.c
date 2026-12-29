@@ -7,7 +7,7 @@
    with him.
 
    Most of it is functions for FIGURE objects: an init, exec, draw and end for each thing. scene_obj_data_pasthome.c says in which scenes they stand.
-   PAST_FILE(0xef + n, ...) is a file of scene n, up to scene 21; the archive of scene 24 is 0x106. */
+   ARC(FILE_CMnn, ...) is a file of scene nn. */
 #include "ev_pasthome0.h"
 #include "sf_geometry.h"
 #include "sf_collision.h"
@@ -36,7 +36,7 @@ static int ev_pasthome_bg_obj_init(sfObj *obj, int model_id, int emt_id, float *
         sgEMModelConstruct(&wk->emmodel);
         sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(model_id));
         sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(emt_id));
-        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(PAST_FILE(0xef, 0)));
+        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_CMGB, 0)));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
         sgBoneSetLocalTrans(&wk->bone, pos);
@@ -121,7 +121,7 @@ _EventDriver ev_pasthome_cm24_to_3ldk = { 0, 0, 0, 0, 0, ev_pasthome_cm24_to_3ld
 // XBOX 0x000e8750 PC 0x004e5640
 int ev_pasthome_cm16_ch00_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0xff, 6), PAST_FILE(0xff, 7), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_CM16, 6), ARC(FILE_CM16, 7), 0, 0 };
     sgVec4 pos = { 65.27417f, -100.05072f, -431.50488f };
     sgVec4 rot = { 0.0f, 0.687176f, 0.0f, 0.726491f };
 
@@ -193,17 +193,17 @@ static _SubtitleMessageData ev_208_mes[] = { { MES_PACK_PAST_HOME, 170, 5.0f }, 
 static _SubtitleMessageData ev_209_mes[] = { { MES_PACK_PAST_HOME, 172, 2.7f }, { -2, -1 } };
 /* by sfObj.kind. Kinds 0 and 3 hang in scene 2, 1 in scene 10, 2 in scene 4, 4 in scene 5, 5 in scene 6 */
 static FatherData father_data[FATHER_MAX] = {
-    { PAST_FILE(0xf1, 5), PAST_FILE(0xf1, 6), { 220.0f, -180.0f, -202.07324f, 0.0f },
+    { ARC(FILE_CM02, 5), ARC(FILE_CM02, 6), { 220.0f, -180.0f, -202.07324f, 0.0f },
       { 0.0f, -0.382684f, 0.0f, 0.92388f }, 0x762b, ev_204_mes, FATHER_FLAG_204 },
-    { PAST_FILE(0xf9, 5), PAST_FILE(0xf9, 6), { -1440.0f, -80.0f, 720.0f, 0.0f },
+    { ARC(FILE_CM10, 5), ARC(FILE_CM10, 6), { -1440.0f, -80.0f, 720.0f, 0.0f },
       { 0.0f, 0.980785f, 0.0f, 0.19509f }, 0x762c, ev_205_mes, FATHER_FLAG_205 },
-    { PAST_FILE(0xf3, 5), PAST_FILE(0xf3, 6), { -220.323f, -130.0f, -8.817139f, 0.0f },
+    { ARC(FILE_CM04, 5), ARC(FILE_CM04, 6), { -220.323f, -130.0f, -8.817139f, 0.0f },
       { 0.0f, 0.555571f, 0.0f, 0.831469f }, 0x762d, ev_206_mes, FATHER_FLAG_206 },
-    { PAST_FILE(0xf1, 5), PAST_FILE(0xf1, 6), { 60.0f, -180.0f, 8460.0f, 0.0f },
+    { ARC(FILE_CM02, 5), ARC(FILE_CM02, 6), { 60.0f, -180.0f, 8460.0f, 0.0f },
       { 0.0f, 0.980785f, 0.0f, -0.19509f }, 0x762e, ev_207_mes, FATHER_FLAG_207 },
-    { PAST_FILE(0xf4, 5), PAST_FILE(0xf4, 6), { -525.0f, -100.0f, -60.0f, 0.0f },
+    { ARC(FILE_CM05, 5), ARC(FILE_CM05, 6), { -525.0f, -100.0f, -60.0f, 0.0f },
       { 0.0f, 0.83147f, 0.0f, 0.55557f }, 0x762f, ev_208_mes, FATHER_FLAG_208 },
-    { PAST_FILE(0xf5, 5), PAST_FILE(0xf5, 6), { 400.0f, -80.0f, -1040.0f, 0.0f },
+    { ARC(FILE_CM06, 5), ARC(FILE_CM06, 6), { 400.0f, -80.0f, -1040.0f, 0.0f },
       { 0.0f, -0.555571f, 0.0f, 0.831469f }, 0x7630, ev_209_mes, FATHER_FLAG_209 }
 };
 static sgVec4 wk_hitpoly_father[FATHER_MAX][FATHER_VERTEX * 2 * 4];             /* each face twice, for both sides; four corners */
@@ -369,12 +369,12 @@ typedef struct {
     sgVec4 pos;                                 /* 0c */
 } ChainData;                                    /* 0x1c bytes */
 static ChainData chain_data[FATHER_MAX] = {
-    { PAST_FILE(0xf2, 5), PAST_FILE(0xf2, 11), FATHER_FLAG_204, { 555.8845f, -645.9142f, -276.5708f, 0.0f } },
-    { PAST_FILE(0xf2, 6), PAST_FILE(0xf2, 12), FATHER_FLAG_205, { 508.65283f, -546.3808f, -292.4331f, 0.0f } },
-    { PAST_FILE(0xf2, 7), PAST_FILE(0xf2, 13), FATHER_FLAG_206, { 479.8335f, -523.10956f, -261.35742f, 0.0f } },
-    { PAST_FILE(0xf2, 8), PAST_FILE(0xf2, 14), FATHER_FLAG_207, { 439.47974f, -587.3921f, -280.0293f, 0.0f } },
-    { PAST_FILE(0xf2, 9), PAST_FILE(0xf2, 15), FATHER_FLAG_208, { 430.82373f, -613.6006f, -285.23584f, 0.0f } },
-    { PAST_FILE(0xf2, 10), PAST_FILE(0xf2, 16), FATHER_FLAG_209, { 459.95557f, -470.135f, -259.1089f, 0.0f } }
+    { ARC(FILE_CM03, 5), ARC(FILE_CM03, 11), FATHER_FLAG_204, { 555.8845f, -645.9142f, -276.5708f, 0.0f } },
+    { ARC(FILE_CM03, 6), ARC(FILE_CM03, 12), FATHER_FLAG_205, { 508.65283f, -546.3808f, -292.4331f, 0.0f } },
+    { ARC(FILE_CM03, 7), ARC(FILE_CM03, 13), FATHER_FLAG_206, { 479.8335f, -523.10956f, -261.35742f, 0.0f } },
+    { ARC(FILE_CM03, 8), ARC(FILE_CM03, 14), FATHER_FLAG_207, { 439.47974f, -587.3921f, -280.0293f, 0.0f } },
+    { ARC(FILE_CM03, 9), ARC(FILE_CM03, 15), FATHER_FLAG_208, { 430.82373f, -613.6006f, -285.23584f, 0.0f } },
+    { ARC(FILE_CM03, 10), ARC(FILE_CM03, 16), FATHER_FLAG_209, { 459.95557f, -470.135f, -259.1089f, 0.0f } }
 };
 
 // XBOX 0x000e8c80 PC 0x004e5bb0
@@ -433,7 +433,7 @@ int ev_pasthome_cm09_bdoor_init(sfObj *obj)
 {
     sgVec4 pos = { 260.0f, 0.0f, 1040.0f };
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
-    ev_pasthome_bg_obj_init(obj, PAST_FILE(0xf8, 5), PAST_FILE(0xf8, 6), pos, rot);
+    ev_pasthome_bg_obj_init(obj, ARC(FILE_CM09, 5), ARC(FILE_CM09, 6), pos, rot);
     return 1;
 }
 
@@ -463,7 +463,7 @@ int ev_pasthome_cm24_bdoor_init(sfObj *obj)
 {
     sgVec4 pos = { -344.0f, 0.0f, 3924.0f };
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
-    ev_pasthome_bg_obj_init(obj, PAST_FILE(0x106, 5), PAST_FILE(0x106, 9), pos, rot);
+    ev_pasthome_bg_obj_init(obj, ARC(FILE_CM24, 5), ARC(FILE_CM24, 9), pos, rot);
     return 1;
 }
 
@@ -491,7 +491,7 @@ int ev_pasthome_cm01_skbook_init(sfObj *obj)
 {
     sgVec4 pos = { 86.0f, -2.0f, 200.0f };
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
-    ev_pasthome_bg_obj_init(obj, PAST_FILE(0xf0, 8), PAST_FILE(0xf0, 6), pos, rot);
+    ev_pasthome_bg_obj_init(obj, ARC(FILE_CM01, 8), ARC(FILE_CM01, 6), pos, rot);
     return 1;
 }
 
@@ -518,7 +518,7 @@ int ev_pasthome_cm01_skbook_end(sfObj *obj)
 // XBOX 0x000e8f50 PC 0x004e5ea0
 int ev_pasthome_cm01_cls_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { PAST_FILE(0xf0, 9), PAST_FILE(0xf0, 7), 0 };
+    _evCmnBgObjData dat = { ARC(FILE_CM01, 9), ARC(FILE_CM01, 7), 0 };
     ev_cmn_bg_obj_init(obj, &dat);
     return 1;
 }
@@ -537,7 +537,7 @@ int ev_pasthome_cm01_cls_init(sfObj *obj)
 // XBOX 0x000e8f90 PC 0x004e5ee0
 int ev_pasthome_cm11_th_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0xfa, 5), PAST_FILE(0xfa, 8), 0, PAST_FILE(0xfa, 7) };
+    _evBgCharData dat = { ARC(FILE_CM11, 5), ARC(FILE_CM11, 8), 0, ARC(FILE_CM11, 7) };
     ev_cmn_bg_char_init(obj, &dat);
     return 1;
 }
@@ -567,7 +567,7 @@ int ev_pasthome_cm11_th_end(sfObj *obj)
 // XBOX 0x000e9020 PC 0x004e5f70
 int ev_pasthome_cm11_wm_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0xfa, 6), PAST_FILE(0xfa, 9), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_CM11, 6), ARC(FILE_CM11, 9), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -598,7 +598,7 @@ int ev_pasthome_cm11_wm_end(sfObj *obj)
 // XBOX 0x000e90a0 PC 0x004e5fa0
 int ev_pasthome_cm15_hiseki_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { PAST_FILE(0xf2, 26), PAST_FILE(0xf2, 27), 0 };
+    _evCmnBgObjData dat = { ARC(FILE_CM03, 26), ARC(FILE_CM03, 27), 0 };
     ev_cmn_bg_obj_init(obj, &dat);
     return 1;
 }
@@ -613,7 +613,7 @@ int ev_pasthome_cm15_hiseki_draw(sfObj *obj)
 // XBOX 0x000e9100 PC 0x004e6000
 int ev_pasthome_cm12_th_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0xfb, 18), PAST_FILE(0xfb, 9), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_CM12, 18), ARC(FILE_CM12, 9), 0, 0 };
     ev_cmn_bg_char_init(obj, &dat);
     return 1;
 }
@@ -643,7 +643,7 @@ int ev_pasthome_cm12_th_end(sfObj *obj)
 // XBOX 0x000e9190 PC 0x004e6090
 int ev_pasthome_cm12_ob_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0xfb, 16), PAST_FILE(0xfb, 8), 0, PAST_FILE(0xfb, 17) };
+    _evBgCharData dat = { ARC(FILE_CM12, 16), ARC(FILE_CM12, 8), 0, ARC(FILE_CM12, 17) };
     sgVec4 rot = { 0.0f, 1.0f, 0.0f, 0.0f };
     ev_cmn_bg_char_init(obj, &dat);
     ev_cmn_bg_char_SetRot(obj, rot);
@@ -675,7 +675,7 @@ int ev_pasthome_cm12_ob_end(sfObj *obj)
 // XBOX 0x000e9250 PC 0x004e6150
 int ev_pasthome_cm24_th_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0x106, 8), PAST_FILE(0x106, 11), 0, PAST_FILE(0x106, 7) };
+    _evBgCharData dat = { ARC(FILE_CM24, 8), ARC(FILE_CM24, 11), 0, ARC(FILE_CM24, 7) };
     sgVec4 rot = { 0.0f, 0.996839f, 0.0f, 0.079444f };
     ev_cmn_bg_char_init(obj, &dat);
     ev_cmn_bg_char_SetRot(obj, rot);
@@ -707,7 +707,7 @@ int ev_pasthome_cm24_th_end(sfObj *obj)
 // XBOX 0x000e92d0 PC 0x004e6210
 int ev_pasthome_cm24_wm_init(sfObj *obj)
 {
-    _evBgCharData dat = { PAST_FILE(0x106, 6), PAST_FILE(0x106, 10), 0, 0 };
+    _evBgCharData dat = { ARC(FILE_CM24, 6), ARC(FILE_CM24, 10), 0, 0 };
     return ev_cmn_bg_char_init(obj, &dat);
 }
 
@@ -837,11 +837,11 @@ typedef struct { unsigned int model, emt, anm; } WallData;      /* files: model,
 typedef struct { sfCharacter chara; } CmWallWork;               /* 0xf0 bytes */
 
 static const WallData w_cm01[5] = {
-    { PAST_FILE(0xf0, 15), PAST_FILE(0xf0, 10), PAST_FILE(0xf0, 16) },
-    { PAST_FILE(0xf0, 17), PAST_FILE(0xf0, 11), PAST_FILE(0xf0, 18) },
-    { PAST_FILE(0xf0, 19), PAST_FILE(0xf0, 12), PAST_FILE(0xf0, 20) },
-    { PAST_FILE(0xf0, 21), PAST_FILE(0xf0, 13), PAST_FILE(0xf0, 22) },
-    { PAST_FILE(0xf0, 23), PAST_FILE(0xf0, 14), PAST_FILE(0xf0, 24) }
+    { ARC(FILE_CM01, 15), ARC(FILE_CM01, 10), ARC(FILE_CM01, 16) },
+    { ARC(FILE_CM01, 17), ARC(FILE_CM01, 11), ARC(FILE_CM01, 18) },
+    { ARC(FILE_CM01, 19), ARC(FILE_CM01, 12), ARC(FILE_CM01, 20) },
+    { ARC(FILE_CM01, 21), ARC(FILE_CM01, 13), ARC(FILE_CM01, 22) },
+    { ARC(FILE_CM01, 23), ARC(FILE_CM01, 14), ARC(FILE_CM01, 24) }
 };
 static const sgVec4 pos_cm01[5] = {
     { -2.858246f, -866.42487f, 1300.2378f, 0.0f },
@@ -913,10 +913,10 @@ void Cm01WallConstruct5(sfObj *obj)
 }
 
 static const WallData w_cm02[4] = {
-    { PAST_FILE(0xf1, 11), PAST_FILE(0xf1, 7), PAST_FILE(0xf1, 12) },
-    { PAST_FILE(0xf1, 13), PAST_FILE(0xf1, 8), PAST_FILE(0xf1, 14) },
-    { PAST_FILE(0xf1, 15), PAST_FILE(0xf1, 9), PAST_FILE(0xf1, 16) },
-    { PAST_FILE(0xf1, 17), PAST_FILE(0xf1, 10), PAST_FILE(0xf1, 18) }
+    { ARC(FILE_CM02, 11), ARC(FILE_CM02, 7), ARC(FILE_CM02, 12) },
+    { ARC(FILE_CM02, 13), ARC(FILE_CM02, 8), ARC(FILE_CM02, 14) },
+    { ARC(FILE_CM02, 15), ARC(FILE_CM02, 9), ARC(FILE_CM02, 16) },
+    { ARC(FILE_CM02, 17), ARC(FILE_CM02, 10), ARC(FILE_CM02, 18) }
 };
 static const sgVec4 pos_cm02[4] = {
     { 0.0f, 0.0f, 1138.417f, 0.0f },
@@ -987,9 +987,9 @@ void Cm02WallConstruct4(sfObj *obj)
 }
 
 static const WallData w_cm03[3] = {
-    { PAST_FILE(0xf2, 20), PAST_FILE(0xf2, 17), PAST_FILE(0xf2, 21) },
-    { PAST_FILE(0xf2, 22), PAST_FILE(0xf2, 18), PAST_FILE(0xf2, 23) },
-    { PAST_FILE(0xf2, 24), PAST_FILE(0xf2, 19), PAST_FILE(0xf2, 25) }
+    { ARC(FILE_CM03, 20), ARC(FILE_CM03, 17), ARC(FILE_CM03, 21) },
+    { ARC(FILE_CM03, 22), ARC(FILE_CM03, 18), ARC(FILE_CM03, 23) },
+    { ARC(FILE_CM03, 24), ARC(FILE_CM03, 19), ARC(FILE_CM03, 25) }
 };
 static const sgVec4 pos_cm03[3] = {
     { 0.0f, 0.0f, 1819.374f, 0.0f },
@@ -1047,10 +1047,10 @@ void Cm03WallConstruct3(sfObj *obj)
 }
 
 static const WallData w_cm11[4] = {
-    { PAST_FILE(0xfa, 14), PAST_FILE(0xfa, 10), PAST_FILE(0xfa, 15) },
-    { PAST_FILE(0xfa, 16), PAST_FILE(0xfa, 11), PAST_FILE(0xfa, 17) },
-    { PAST_FILE(0xfa, 18), PAST_FILE(0xfa, 12), PAST_FILE(0xfa, 19) },
-    { PAST_FILE(0xfa, 20), PAST_FILE(0xfa, 13), PAST_FILE(0xfa, 21) }
+    { ARC(FILE_CM11, 14), ARC(FILE_CM11, 10), ARC(FILE_CM11, 15) },
+    { ARC(FILE_CM11, 16), ARC(FILE_CM11, 11), ARC(FILE_CM11, 17) },
+    { ARC(FILE_CM11, 18), ARC(FILE_CM11, 12), ARC(FILE_CM11, 19) },
+    { ARC(FILE_CM11, 20), ARC(FILE_CM11, 13), ARC(FILE_CM11, 21) }
 };
 static const sgVec4 pos_cm11[4] = {
     { 0.0f, 0.0f, 1138.417f, 0.0f },
@@ -1121,9 +1121,9 @@ void Cm11WallConstruct4(sfObj *obj)
 }
 
 static const WallData w_cm12[3] = {
-    { PAST_FILE(0xfb, 10), PAST_FILE(0xfb, 5), PAST_FILE(0xfb, 11) },
-    { PAST_FILE(0xfb, 12), PAST_FILE(0xfb, 6), PAST_FILE(0xfb, 13) },
-    { PAST_FILE(0xfb, 14), PAST_FILE(0xfb, 7), PAST_FILE(0xfb, 15) }
+    { ARC(FILE_CM12, 10), ARC(FILE_CM12, 5), ARC(FILE_CM12, 11) },
+    { ARC(FILE_CM12, 12), ARC(FILE_CM12, 6), ARC(FILE_CM12, 13) },
+    { ARC(FILE_CM12, 14), ARC(FILE_CM12, 7), ARC(FILE_CM12, 15) }
 };
 static const sgVec4 pos_cm12[3] = {
     { 0.0f, 0.0f, 1138.417f, 0.0f },
@@ -1181,10 +1181,10 @@ void Cm12WallConstruct3(sfObj *obj)
 }
 
 static const WallData w_cm24[4] = {
-    { PAST_FILE(0x106, 16), PAST_FILE(0x106, 12), PAST_FILE(0x106, 17) },
-    { PAST_FILE(0x106, 18), PAST_FILE(0x106, 13), PAST_FILE(0x106, 19) },
-    { PAST_FILE(0x106, 20), PAST_FILE(0x106, 14), PAST_FILE(0x106, 21) },
-    { PAST_FILE(0x106, 22), PAST_FILE(0x106, 15), PAST_FILE(0x106, 23) }
+    { ARC(FILE_CM24, 16), ARC(FILE_CM24, 12), ARC(FILE_CM24, 17) },
+    { ARC(FILE_CM24, 18), ARC(FILE_CM24, 13), ARC(FILE_CM24, 19) },
+    { ARC(FILE_CM24, 20), ARC(FILE_CM24, 14), ARC(FILE_CM24, 21) },
+    { ARC(FILE_CM24, 22), ARC(FILE_CM24, 15), ARC(FILE_CM24, 23) }
 };
 static const sgVec4 pos_cm24[4] = {
     { 0.0f, 0.0f, 1138.417f, 0.0f },

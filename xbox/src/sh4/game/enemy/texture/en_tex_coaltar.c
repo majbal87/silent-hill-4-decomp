@@ -2,7 +2,7 @@
 #define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
 #include "en_texture.h"
 
-#define COALTAR_TEX_FILE 0xf000f020     /* part 0 of enemy_tex.bin */
+#define COALTAR_TEX_FILE ARC(FILE_ENEMY_TEX, 0)
 
 // XBOX 0x000c68c0 PC 0x004c1f80
 void *EnemyTexCoaltarTexData(void)

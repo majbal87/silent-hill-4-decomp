@@ -2,6 +2,7 @@
    SHOE_MOVED, a pair further into the room, is there instead. SHOE_FOOTPRINT: four flat marks on the floor from the door to it, that fade when it
    gets weak. */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 /* PhenomObj.kind */
 #define SHOE_MOVED              0

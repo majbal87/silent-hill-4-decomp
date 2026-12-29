@@ -35,7 +35,7 @@
 #define FAST_TIME 20
 
 #define PAD_LR (SF_PAD_LEFT | SF_PAD_RIGHT)
-#define BG_ARC 0xf000f007                       /* the files with the textures: the background and the bars behind the words ... */
+#define BG_ARC FILE_SNAP_ITEMBOX                /* the files with the textures: the background and the bars behind the words ... */
 
 /* the words, in the common pack of texts (0). XBOX: 111 to 114 (the PC: 168 to 171) */
 #define MES_WEAPONS 111                         /* "Weapons" */

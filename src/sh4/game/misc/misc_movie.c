@@ -11,8 +11,9 @@
 static struct { char *filename; int sfd_id; } movie_files[14] = {
     { 0, 0 }, { 0, 0 },
     { "\\MV\\M_END01.SFD", 0 }, { "\\MV\\M_END02.SFD", 0 }, { "\\MV\\M_END03.SFD", 0 }, { "\\MV\\M_END04.SFD", 0 }, { "\\MV\\M_STAFF.SFD", 0 },
-    { "\\MV\\M_EN01.SFD", 0xf000f055 }, { "\\MV\\M_ENCYU.SFD", 0xf000f1d0 }, { "\\MV\\M_ENFAST.SFD", 0xf000f056 }, { "\\MV\\M_ENFAT.SFD", 0xf000f196 },
-    { "\\MV\\M_ENFLA.SFD", 0xf000f0a8 }, { "\\MV\\M_ENLAST.SFD", 0xf000f0e1 }, { "\\MV\\M_ENSCR.SFD", 0xf000f10b },
+    { "\\MV\\M_EN01.SFD", FILE_M_ENEMY01 }, { "\\MV\\M_ENCYU.SFD", FILE_M_ENEMY_CYUBO },
+    { "\\MV\\M_ENFAST.SFD", FILE_M_ENEMY_FASTKILL }, { "\\MV\\M_ENFAT.SFD", FILE_M_ENEMY_FAT },
+    { "\\MV\\M_ENFLA.SFD", FILE_M_ENEMY_FLA }, { "\\MV\\M_ENLAST.SFD", FILE_M_ENEMY_LAST }, { "\\MV\\M_ENSCR.SFD", FILE_M_ENEMY_SCR },
 };
 
 /* The film that runs, as the PS2 keeps it. Nothing on the PC writes into it. */

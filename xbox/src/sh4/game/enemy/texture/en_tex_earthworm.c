@@ -20,7 +20,7 @@
 #define BV_SIZE 16                              /* the vessels' grid */
 #define FLESH_SPEED 0.3f                        /* the speeds the columns keep to, in pixels of their picture per 1/60 second */
 #define SKIN_SPEED 0.15f
-#define WORM_TEX_FILE 0xf001f069                /* part 1 of enemy_mm.bin, with these pictures: */
+#define WORM_TEX_FILE ARC(FILE_ENEMY_MM, 1)     /* with these pictures: */
 #define WORM_PICTURE_SKIN    0
 #define WORM_PICTURE_VESSELS 1
 #define WORM_PICTURE_FLESH   2

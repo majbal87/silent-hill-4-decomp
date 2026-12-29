@@ -26,7 +26,7 @@
 #include "game_message.h"
 #include <string.h>
 
-#define TITLE_TEX 0xf000f1e4                    /* with these two pictures: */
+#define TITLE_TEX FILE_SNAP_TITLE               /* with these two pictures: */
 #define PICT_BG    0                            /* the background */
 #define PICT_PARTS 1                            /* the letters and all other parts */
 #define TITLE_BGM 0x274a

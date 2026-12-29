@@ -4,9 +4,10 @@
    misc_itemmenu.c and misc_itembox.c each keep their own MiscItemIcons and set kind, place, color and flags; ItemIconDraw draws one.
    base_alpha_ratio makes all icons fade together: the item menu lowers it when it hides. */
 #include "game_misc_item.h"
+#include "sys_storage_files.h"
 
-#define SMALL_ARC 0xf005f1df                    /* the files with the pictures */
-#define LARGE_ARC 0xf000f008
+#define SMALL_ARC ARC(FILE_SYSTEM_LOAD, 5)      /* the files with the pictures */
+#define LARGE_ARC FILE_ITEM_L
 #define EQUIP_MARK_TIME 8                       /* frames in which the mark of an item in use appears */
 
 typedef struct {

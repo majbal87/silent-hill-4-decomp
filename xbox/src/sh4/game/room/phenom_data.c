@@ -2,6 +2,7 @@
    (Shift-JIS). */
 #define NO_PC_FLOATS                    /* XBOX: PhenomNullPos (0x322f88) and phenom_data (0x322f98) stand without sh4.h's three numbers before them */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 sgVec4 PhenomNullPos = { 0.0f, 0.0f, 0.0f, 1.0f };
 

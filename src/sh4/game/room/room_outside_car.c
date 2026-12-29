@@ -12,7 +12,7 @@
 #include "sys_storage.h"
 #include <d3d8.h>
 
-#define OUT_LIGHT_TEX_FILE 0xf002f044           /* the lamps' light */
+#define OUT_LIGHT_TEX_FILE ARC(FILE_TX00, 2)    /* the lamps' light */
 #define N_CAR_TYPE 14
 #define METERS 200.0f                           /* a unit of length is 5 mm */
 

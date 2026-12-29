@@ -2,6 +2,7 @@
    begins to grow clearer. While the phenomenon is strong the picture is never quite gone. */
 #include "game_room.h"
 #include "sg_terender.h"
+#include "sys_storage_files.h"
 
 #define SE_PICT 0xc360
 /* the steps after PHENOM_STEP_BEGIN. PICT_STEP_START is in PhenomPictMain, as the beginning; the other two are in PhenomPictDraw */

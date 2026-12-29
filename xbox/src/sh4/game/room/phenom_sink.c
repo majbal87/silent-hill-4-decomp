@@ -7,6 +7,7 @@
    The sink is "blood from the tap" in phenom_data.c: two moving models, one of them with a sound. It cannot come before Henry has washed the dirty
    coin there (PhenomUpdate), so it makes no difference that event 2212, the washing, asks whether the sink is haunted (ev_3ldk0_text.c). */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 #define SE_SINK 0xcac3
 /* PhenomObj.kind of the sink: which of its two models */

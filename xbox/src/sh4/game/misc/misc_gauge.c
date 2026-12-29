@@ -4,6 +4,7 @@
 #include "game_misc.h"
 #include "player.h"
 #include "game_objs.h"
+#include "sys_storage_files.h"
 
 #define FRAME_X 22.0f
 #define FRAME_Y 22.0f

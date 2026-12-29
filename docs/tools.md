@@ -14,6 +14,7 @@ needs a file of `work/` makes it or says what makes it.
 | `link/final.py`, `link/konami.py` | make and compare the whole program. `final.py` also holds each function that the game's linker made one with an identical one against the copy that was kept, because such a function is not in the file it compares: docs/final-link.md, "The tools", also for the other files in `tools/link` |
 | `link/defined.py` (with `libnames.txt`) | is every name that the sources use defined, and only once? `match.py` and `final.py` ask it; alone it checks the list of the libraries' names, and `--write` makes that list again |
 | `our_names.py` | compares docs/our-names.tsv with the source and the prototype, both ways |
+| `file_names.py` | do `include/sys_storage_files.h` and the Xbox's, the names `FILE_x` for the numbers of the data files, still agree with `sf_file_table`? `--write` makes both anew from the tables |
 | `same_bytes_calls.py [-v]` | for each call of a function that has the same bytes as others: which of them does the prototype's function of the same name call? Counts, and the calls where it speaks for another one than ours. Evidence, not proof |
 | `link/ready.py <files>` | is this file as a whole what Konami's linker got: docs/how-to-make-a-file-ready.md |
 | `link/libs.py`, `link/lib_match.py` | the original libraries: are they here and right; do they explain a stretch of the program: docs/libraries.md |

@@ -668,10 +668,10 @@ void GameWaterSceneInit(void)
     void *data;
     int scene = gamew.scene;
     static const unsigned int mz_bright_scene[44] = {           /* the scenes' maps when there is light: file numbers */
-        0, 0xf000f1a3, 0xf000f1a4, 0xf000f1a5, 0xf000f1a6, 0xf000f1a7, 0xf000f1a8, 0xf000f1a9, 0xf000f1aa, 0xf000f1ab, 0xf000f1ac,
-        0xf000f1ad, 0xf000f1ae, 0xf000f1af, 0xf000f1b0, 0xf000f1b1, 0xf000f1b2, 0xf000f1b3, 0xf000f1b4, 0xf000f1b5, 0xf000f1b6, 0xf000f1b7,
-        0xf000f1b8, 0xf000f1b9, 0xf000f1ba, 0xf000f1bb, 0xf000f1bc, 0xf000f1bd, 0xf000f1be, 0xf000f1bf, 0xf000f1c0, 0xf000f1c1, 0xf000f1c2,
-        0xf000f1c3, 0xf000f1c4, 0xf000f1c5, 0xf000f1c6, 0xf000f1c7, 0xf000f1c8, 0xf000f1c9, 0xf000f1ca, 0xf000f1cb, 0xf000f1cc, 0xf000f1cd,
+        0, FILE_MZ01, FILE_MZ02, FILE_MZ03, FILE_MZ04, FILE_MZ05, FILE_MZ06, FILE_MZ07, FILE_MZ08, FILE_MZ09, FILE_MZ10,
+        FILE_MZ11, FILE_MZ12, FILE_MZ13, FILE_MZ14, FILE_MZ15, FILE_MZ16, FILE_MZ17, FILE_MZ18, FILE_MZ19, FILE_MZ20, FILE_MZ21,
+        FILE_MZ22, FILE_MZ23, FILE_MZ24, FILE_MZ25, FILE_MZ26, FILE_MZ27, FILE_MZ28, FILE_MZ29, FILE_MZ30, FILE_MZ31, FILE_MZ32,
+        FILE_MZ33, FILE_MZ34, FILE_MZ35, FILE_MZ36, FILE_MZ37, FILE_MZ38, FILE_MZ39, FILE_MZ40, FILE_MZ41, FILE_MZ42, FILE_MZ43,
     };
 
     if (GameWaterIsBright(scene)) {

@@ -11,7 +11,7 @@
 #include "pc_settings.h"
 
 
-#define OPTION_TEX2 0xf000f1e9
+#define OPTION_TEX2 FILE_SNAP_KCON
 
 /* The steps of each step, one level deeper. The last ones hand over to the next step of the program. STEP_GAME's: gamemain.h */
 #define STEP_INIT_START 0

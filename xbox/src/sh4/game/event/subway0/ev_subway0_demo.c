@@ -16,14 +16,14 @@ static unsigned int ev_subway0_sb01_008_file[] = { DEMO_FILE_HENRY, EVENT_FILE_E
 _EventDriver ev_subway0_sb01_008 = {
     8, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_subway0_sb01_008_end, ev_subway0_sb01_008_file, { 1 }
 };
-static unsigned int ev_subway0_sb01_009_file[] = { DEMO_FILE_HENRY, ARC(0x24f, 0), EVENT_FILE_END };
+static unsigned int ev_subway0_sb01_009_file[] = { DEMO_FILE_HENRY, FILE_CYNHK, EVENT_FILE_END };
 _EventDriver ev_subway0_sb01_009 = {
     9, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_subway0_sb01_009_file, { DEMO_SB01_CYNTHIA }
 };
 
 /* ---- 010, in scene 2, by the doors of the toilets: demo 3, then demo 4, in which a pool of blood appears */
 
-static unsigned int ev_subway0_sb02_010_file[] = { DEMO_FILE_HENRY, ARC(0x24f, 0), EVENT_FILE_END };
+static unsigned int ev_subway0_sb02_010_file[] = { DEMO_FILE_HENRY, FILE_CYNHK, EVENT_FILE_END };
 static char blood_set;
 #define TWO_DEMOS_STEP_BEGIN 0                  /* sfObj.step */
 #define TWO_DEMOS_STEP_FIRST 1
@@ -118,12 +118,12 @@ static int ev_subway0_sb09_015_exec(sfObj *obj)
         DemoSetHalfDemo(1);
         DemoCharacterAddHalfDemo(&wk->chara, CHARA_CYNTHIA);
         if (McGetCynthiaDress()) {
-            sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(0x61, 1)), sfFileArcGetAddress(ARC(0x61, 0)));
-            sfCharacterSetShadowModel(&wk->chara, sfFileArcGetAddress(ARC(0x61, 2)));
+            sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(FILE_CYBL, 1)), sfFileArcGetAddress(ARC(FILE_CYBL, 0)));
+            sfCharacterSetShadowModel(&wk->chara, sfFileArcGetAddress(ARC(FILE_CYBL, 2)));
             sfCharacterSetTrans(&wk->chara, pos);
         } else {
-            sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(0x5f, 1)), sfFileArcGetAddress(ARC(0x5f, 0)));
-            sfCharacterSetShadowModel(&wk->chara, sfFileArcGetAddress(ARC(0x5f, 2)));
+            sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(FILE_CYNL, 1)), sfFileArcGetAddress(ARC(FILE_CYNL, 0)));
+            sfCharacterSetShadowModel(&wk->chara, sfFileArcGetAddress(ARC(FILE_CYNL, 2)));
             sfCharacterSetTrans(&wk->chara, pos);
         }
         obj->step++;
@@ -189,7 +189,7 @@ static int ev_subway0_sb24_017_end(sfObj *obj)
     EnemyManageStageEnemyDestroy(GAME_STAGE_SUBWAY);
     return ev_demo_end(obj);
 }
-static unsigned int ev_subway0_sb24_017_file[] = { ARC(0x8c, 0), DEMO_FILE_HENRY, ARC(0x25d, 0), EVENT_FILE_END };
+static unsigned int ev_subway0_sb24_017_file[] = { FILE_SB24, DEMO_FILE_HENRY, FILE_CYNH_ZK, EVENT_FILE_END };
 _EventDriver ev_subway0_sb24_017 = {
     17, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_subway0_sb24_017_end, ev_subway0_sb24_017_file, { 6 }
 };
@@ -231,7 +231,7 @@ static int ev_subway0_sb20_172_end(sfObj *obj)
     EileenEventSBStandEnd();
     return ev_demo_end(obj);
 }
-static unsigned int ev_subway0_sb20_172_file[] = { DEMO_FILE_HENRY, ARC(0x70, 0), EVENT_FILE_END };
+static unsigned int ev_subway0_sb20_172_file[] = { DEMO_FILE_HENRY, FILE_ENEMY_MODEL_CYO, EVENT_FILE_END };
 _EventDriver ev_subway0_sb20_172 = {
     172, ev_demo_trgchk, ev_subway0_sb20_172_init, ev_subway0_sb20_172_exec, ev_demo_draw, ev_subway0_sb20_172_end, ev_subway0_sb20_172_file, { 7 }
 };

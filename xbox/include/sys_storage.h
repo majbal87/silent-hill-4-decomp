@@ -5,8 +5,7 @@
 #ifndef SYS_STORAGE_H
 #define SYS_STORAGE_H
 #include "sh4.h"
-
-#define ARC(file, no) (0xf000f000 | (no) << 16 | (file))         /* file no of the archive `file`, as a number */
+#include "sys_storage_files.h"                  /* ARC, and FILE_x: a name for each file's number */
 
 /* ---------------------------------------------------------------- sf_filepath.c: the folders */
 

@@ -13,7 +13,7 @@
 
 #define CANDLE_MODEL   WEAPON_FILE(0x50)
 #define CANDLE_TEXTURE WEAPON_FILE(0x70)
-#define FLAT_CANDLE_MAPHIT(scene) (0xf000f00b + (((scene) - 1) << 16))          /* collision data for putting candles down in room 302 */
+#define FLAT_CANDLE_MAPHIT(scene) (FILE_RL_CANDLE + (((scene) - 1) << 16))      /* collision data for putting candles down in room 302 */
 
 typedef struct {                                /* the memory of a candle's object */
     sfCharacter chr;                            /* 00 */

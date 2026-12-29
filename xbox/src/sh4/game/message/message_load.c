@@ -7,29 +7,43 @@
 #include "game_misc.h"
 #include "sys_storage.h"
 
-#define MESSAGE_PACK_COMMON 3                   /* so many packs are for the whole game. As a stage's pack, 3 means none */
-#define FONT_EX_FILE    0xf000f1e2              /* the pictures in the texts, mostly buttons ... */
-#define FONT_SKIP_FILE  0xf001f1e2              /* ... and in the same file the arrow that tells of another page */
+#define MESSAGE_PACK_COMMON 3                       /* so many packs are for the whole game. As a stage's pack, 3 means none */
+#define FONT_EX_FILE    ARC(FILE_FONTDATA_EX, 0)    /* the pictures in the texts, mostly buttons ... */
+#define FONT_SKIP_FILE  ARC(FILE_FONTDATA_EX, 1)    /* ... and in the same file the arrow that tells of another page */
 
 /* The files, by pack and language: Japanese, English, French, German, Italian, Spanish, Korean. The options offer Japanese, English and Korean. */
 const int message_dataid[14][7] = {
-    { 0xf000f20e, 0xf001f20e, 0xf002f20e, 0xf003f20e, 0xf004f20e, 0xf005f20e, 0xf006f20e },     /* 0 menus and questions */
-    { 0xf000f213, 0xf000f20f, 0xf000f210, 0xf000f211, 0xf000f212, 0xf000f214, 0xf000f215 },     /* 1 items */
-    { 0xf000f21a, 0xf000f216, 0xf000f217, 0xf000f218, 0xf000f219, 0xf000f21b, 0xf000f21c },     /* 2 memos */
-    { 0, 0, 0, 0, 0, 0, 0 },                                                                    /* 3 none */
-    { 0xf000f013, 0xf000f00f, 0xf000f010, 0xf000f011, 0xf000f012, 0xf000f014, 0xf000f015 },     /* 4 room 302 */
-    { 0xf000f221, 0xf000f21d, 0xf000f21e, 0xf000f21f, 0xf000f220, 0xf000f222, 0xf000f223 },     /* 5 subway */
-    { 0xf000f0b2, 0xf000f0ae, 0xf000f0af, 0xf000f0b0, 0xf000f0b1, 0xf000f0b3, 0xf000f0b4 },     /* 6 forest */
-    { 0xf000f228, 0xf000f224, 0xf000f225, 0xf000f226, 0xf000f227, 0xf000f229, 0xf000f22a },     /* 7 water prison */
-    { 0xf000f115, 0xf000f111, 0xf000f112, 0xf000f113, 0xf000f114, 0xf000f116, 0xf000f117 },     /* 8 building */
-    { 0xf000f22f, 0xf000f22b, 0xf000f22c, 0xf000f22d, 0xf000f22e, 0xf000f230, 0xf000f231 },     /* 9 apartments */
-    { 0xf000f236, 0xf000f232, 0xf000f233, 0xf000f234, 0xf000f235, 0xf000f237, 0xf000f238 },     /* 10 hospital */
-    { 0xf000f22f, 0xf000f22b, 0xf000f22c, 0xf000f22d, 0xf000f22e, 0xf000f230, 0xf000f231 },     /* 11 the past's apartments: the files of 9 */
-    { 0xf000f243, 0xf000f23f, 0xf000f240, 0xf000f241, 0xf000f242, 0xf000f244, 0xf000f245 },     /* 12 the last stage */
-    { 0xf000f24a, 0xf000f246, 0xf000f247, 0xf000f248, 0xf000f249, 0xf000f24b, 0xf000f24c },     /* 13 an empty pack that no stage has */
+    { ARC(FILE_MESSAGE_COMMON, 0), ARC(FILE_MESSAGE_COMMON, 1), ARC(FILE_MESSAGE_COMMON, 2), ARC(FILE_MESSAGE_COMMON, 3),  /* 0 menus and questions */
+      ARC(FILE_MESSAGE_COMMON, 4), ARC(FILE_MESSAGE_COMMON, 5), ARC(FILE_MESSAGE_COMMON, 6) },
+    { FILE_MESSAGE_ITEM_MSG_J, FILE_MESSAGE_ITEM_MSG_E, FILE_MESSAGE_ITEM_MSG_F, FILE_MESSAGE_ITEM_MSG_G,                   /* 1 items */
+      FILE_MESSAGE_ITEM_MSG_I, FILE_MESSAGE_ITEM_MSG_S, FILE_MESSAGE_ITEM_MSG_K },
+    { FILE_MESSAGE_MEMO_MSG_J, FILE_MESSAGE_MEMO_MSG_E, FILE_MESSAGE_MEMO_MSG_F, FILE_MESSAGE_MEMO_MSG_G,                   /* 2 memos */
+      FILE_MESSAGE_MEMO_MSG_I, FILE_MESSAGE_MEMO_MSG_S, FILE_MESSAGE_MEMO_MSG_K },
+    { 0, 0, 0, 0, 0, 0, 0 },                                                                                                /* 3 none */
+    { FILE_MESSAGE_ROOM0_J, FILE_MESSAGE_ROOM0_E, FILE_MESSAGE_ROOM0_F, FILE_MESSAGE_ROOM0_G,                               /* 4 room 302 */
+      FILE_MESSAGE_ROOM0_I, FILE_MESSAGE_ROOM0_S, FILE_MESSAGE_ROOM0_K },
+    { FILE_MESSAGE_SUBWAY0_J, FILE_MESSAGE_SUBWAY0_E, FILE_MESSAGE_SUBWAY0_F, FILE_MESSAGE_SUBWAY0_G,                       /* 5 subway */
+      FILE_MESSAGE_SUBWAY0_I, FILE_MESSAGE_SUBWAY0_S, FILE_MESSAGE_SUBWAY0_K },
+    { FILE_MESSAGE_FOREST0_J, FILE_MESSAGE_FOREST0_E, FILE_MESSAGE_FOREST0_F, FILE_MESSAGE_FOREST0_G,                       /* 6 forest */
+      FILE_MESSAGE_FOREST0_I, FILE_MESSAGE_FOREST0_S, FILE_MESSAGE_FOREST0_K },
+    { FILE_MESSAGE_WATER0_J, FILE_MESSAGE_WATER0_E, FILE_MESSAGE_WATER0_F, FILE_MESSAGE_WATER0_G,                           /* 7 water prison */
+      FILE_MESSAGE_WATER0_I, FILE_MESSAGE_WATER0_S, FILE_MESSAGE_WATER0_K },
+    { FILE_MESSAGE_BUILDING0_J, FILE_MESSAGE_BUILDING0_E, FILE_MESSAGE_BUILDING0_F, FILE_MESSAGE_BUILDING0_G,               /* 8 building */
+      FILE_MESSAGE_BUILDING0_I, FILE_MESSAGE_BUILDING0_S, FILE_MESSAGE_BUILDING0_K },
+    { FILE_MESSAGE_HOME0_J, FILE_MESSAGE_HOME0_E, FILE_MESSAGE_HOME0_F, FILE_MESSAGE_HOME0_G,                               /* 9 apartments */
+      FILE_MESSAGE_HOME0_I, FILE_MESSAGE_HOME0_S, FILE_MESSAGE_HOME0_K },
+    { FILE_MESSAGE_HOSPITAL0_J, FILE_MESSAGE_HOSPITAL0_E, FILE_MESSAGE_HOSPITAL0_F, FILE_MESSAGE_HOSPITAL0_G,               /* 10 hospital */
+      FILE_MESSAGE_HOSPITAL0_I, FILE_MESSAGE_HOSPITAL0_S, FILE_MESSAGE_HOSPITAL0_K },
+    { FILE_MESSAGE_HOME0_J, FILE_MESSAGE_HOME0_E, FILE_MESSAGE_HOME0_F, FILE_MESSAGE_HOME0_G,           /* 11 the past's apartments: the files of 9 */
+      FILE_MESSAGE_HOME0_I, FILE_MESSAGE_HOME0_S, FILE_MESSAGE_HOME0_K },
+    { FILE_MESSAGE_LAST0_J, FILE_MESSAGE_LAST0_E, FILE_MESSAGE_LAST0_F, FILE_MESSAGE_LAST0_G,                               /* 12 the last stage */
+      FILE_MESSAGE_LAST0_I, FILE_MESSAGE_LAST0_S, FILE_MESSAGE_LAST0_K },
+    { FILE_MESSAGE_END0_J, FILE_MESSAGE_END0_E, FILE_MESSAGE_END0_F, FILE_MESSAGE_END0_G,                     /* 13 an empty pack that no stage has */
+      FILE_MESSAGE_END0_I, FILE_MESSAGE_END0_S, FILE_MESSAGE_END0_K },
 };
-const int font_file[4] = { 0xf000f1e0, 0xf001f1e0, 0xf002f1e0, 0xf003f1e0 };
-const int font_file_kr[4] = { 0xf000f1e1, 0xf001f1e1, 0xf002f1e0, 0xf003f1e0 };       /* the first two from fontdata_kr.bin. Always these, font_file is not used */
+const int font_file[4] = { ARC(FILE_FONTDATA, 0), ARC(FILE_FONTDATA, 1), ARC(FILE_FONTDATA, 2), ARC(FILE_FONTDATA, 3) };
+/* the first two from fontdata_kr.bin. Always these, font_file is not used */
+const int font_file_kr[4] = { ARC(FILE_FONTDATA_KR, 0), ARC(FILE_FONTDATA_KR, 1), ARC(FILE_FONTDATA, 2), ARC(FILE_FONTDATA, 3) };
 const short stage_message[13] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 3, 3, 3 };         /* the pack of each stage, by GAME_STAGE_... */
 static int message_stock;                              /* the stage's pack that was loaded last */
 

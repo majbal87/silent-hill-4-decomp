@@ -221,7 +221,8 @@ sfAlsTable sf_als_table[1681] = {
     /* 1680 */ NONE,
 };
 
-/* by number (without the 0xf000f000): name, size in bytes (0 for films and streams), place in sf_als_table */
+/* by number (without the 0xf000f000): name, size in bytes (0 for films and streams), place in sf_als_table. The names FILE_x
+   (sys_storage_files.h) are made from this table: after a change in it run python3 -I tools/file_names.py --write */
 sfFileTbl sf_file_table[729] = {
     /* 000 */ { "m_048.sfd", 0, 912 },
     /* 001 */ { "rl_sdb.bin", 1024, 1299 },

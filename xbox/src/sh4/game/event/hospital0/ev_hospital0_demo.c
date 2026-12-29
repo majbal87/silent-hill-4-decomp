@@ -12,7 +12,7 @@
    (game_hospital.c). */
 static int ev_hospital0_hs01_155_exec(sfObj *obj);
 static int ev_hospital0_hs01_155_end(sfObj *obj);
-static unsigned int ev_hospital0_hs01_155_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x26b, 0), HOSPITAL_FILE(0x261, 0), EVENT_FILE_END };
+static unsigned int ev_hospital0_hs01_155_file[] = { FILE_HENHK, FILE_KL2HK, FILE_DEA, EVENT_FILE_END };
 _EventDriver ev_hospital0_hs01_155 = {
     155, ev_demo_trgchk, ev_demo_init, ev_hospital0_hs01_155_exec, ev_demo_draw, ev_hospital0_hs01_155_end, ev_hospital0_hs01_155_file, { 40 }
 };
@@ -40,7 +40,7 @@ static int ev_hospital0_hs01_155_end(sfObj *obj)
 }
 
 /* 44: Eileen is found, and from here on she comes along. The photo of scene 9 now lies on the floor, as after event 156. */
-static const unsigned int ev_hospital0_hs10_044_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x254, 0), EVENT_FILE_END };
+static const unsigned int ev_hospital0_hs10_044_file[] = { FILE_HENHK, FILE_EIHK, EVENT_FILE_END };
 
 // XBOX 0x000e5b50 PC 0x004e2b30
 static int ev_hospital0_hs10_044_end(sfObj *obj)
@@ -60,7 +60,7 @@ _EventDriver ev_hospital0_hs10_044 = {
 };
 
 /* 156: "Eileen... Are you still alive...?" */
-static unsigned int ev_hospital0_hs10_156_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x270, 0), HOSPITAL_FILE(0x28e, 0), EVENT_FILE_END };
+static unsigned int ev_hospital0_hs10_156_file[] = { FILE_HENHK, FILE_DI41, FILE_ITA, EVENT_FILE_END };
 _EventDriver ev_hospital0_hs10_156 = {
     156, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_hospital0_hs10_156_file, { 41 }
 };
@@ -68,7 +68,7 @@ _EventDriver ev_hospital0_hs10_156 = {
 /* ---------------------------------------------------------------- 163: Eileen at the hole of scene 6. After the demo Henry goes in alone */
 
 static int ev_hospital0_hs06_163_end(sfObj *obj);
-static unsigned int ev_hospital0_hs06_163_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x254, 0), EVENT_FILE_END };
+static unsigned int ev_hospital0_hs06_163_file[] = { FILE_HENHK, FILE_EIHK, EVENT_FILE_END };
 _EventDriver ev_hospital0_hs06_163 = {
     163, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_hospital0_hs06_163_end, ev_hospital0_hs06_163_file, { 43 }
 };
@@ -115,7 +115,7 @@ _EventDriver ev_hole_hospital0_hs06 = { 0, ev_cmn_trgchk_mcd, 0, ev_hole_hospita
 
 /* 45: Henry is back, with the letter from the flat (EVENT_SMALL_KEY_TAKEN): "I might know a way to save you..." */
 static int ev_hospital0_hs06_045_end(sfObj *obj);
-static unsigned int ev_hospital0_hs06_45_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x254, 0), EVENT_FILE_END };
+static unsigned int ev_hospital0_hs06_45_file[] = { FILE_HENHK, FILE_EIHK, EVENT_FILE_END };
 _EventDriver ev_hospital0_hs06_045 = {
     45, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_hospital0_hs06_045_end, ev_hospital0_hs06_45_file, { 44 }
 };
@@ -128,7 +128,7 @@ static int ev_hospital0_hs06_045_end(sfObj *obj)
 
 /* 2290: at the lift of scene 4 (its door in the demo: demo_event_hs.c) */
 static int ev_hospital0_hs04_2290_end(sfObj *obj);
-static unsigned int ev_hospital0_hs04_2290_file[] = { HOSPITAL_FILE(0x24e, 0), HOSPITAL_FILE(0x284, 0), EVENT_FILE_END };
+static unsigned int ev_hospital0_hs04_2290_file[] = { FILE_HENHK, FILE_DI38, EVENT_FILE_END };
 _EventDriver ev_hospital0_hs04_2290 = {
     2290, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_hospital0_hs04_2290_end, ev_hospital0_hs04_2290_file, { 38 }
 };

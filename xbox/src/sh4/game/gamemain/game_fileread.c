@@ -6,8 +6,6 @@
 #include "game_event.h"
 #include "sys_sound.h"
 
-#define FILE_LIST_END 0x0fffffff
-
 static int **file_tbl[GAME_STAGE_MAX] = {
     0, scene_files_rl, scene_files_sb, scene_files_fr, scene_files_mz, scene_files_bd, scene_files_ie, scene_files_hs, scene_files_cm,
     scene_files_ls, scene_files_gt, scene_files_st, 0

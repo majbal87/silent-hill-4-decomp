@@ -1,6 +1,7 @@
 /* sh4/game/room/phenom_doll.c: the haunted wall of the living room: 15 dolls hang on it and move now and then. When it is over they go into
    the wall one after another. */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 #define DOLL_MAX 15
 #define DOLL_DIST_Y 70.0f                       /* two dolls are at least so far apart, up or sideways */

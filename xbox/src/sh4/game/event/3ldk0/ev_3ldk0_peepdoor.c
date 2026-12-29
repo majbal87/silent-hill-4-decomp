@@ -14,9 +14,9 @@
 #include "pc_misc.h"            /* waitScreenAllow */
 
 /* files: the characters of the demos are DEMO_FILE_... in gamemain.h, and ... */
-#define WALTER_FILE    0xf000f25f
+#define WALTER_FILE    FILE_KL1HK
 /* ... and what every look needs */
-#define HALLWAY_FILE   0xf000f028               /* the hallway's model and, as file 1, its texture */
+#define HALLWAY_FILE   FILE_RL06A               /* the hallway's model and, as file 1, its texture */
 #define PEEP_VIEW_ANGLE RAD(90.0f)
 #define MES_CHECK_ON_NEIGHBOR 209               /* "BETTER CHECK ON YOUR NEIGHBOR SOON!", in MES_PACK_3LDK */
 
@@ -270,8 +270,8 @@ static int ev_3ldk0_rl00_003_end(sfObj *obj)
     return 1;
 }
 
-/* f275 (on the PC f274): thing 509, which Eileen has in demo 75 */
-static unsigned int ev_3ldk0_rl00_003_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN, 0xf000f275, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
+/* FILE_DI50: thing 509, which Eileen has in demo 75 */
+static unsigned int ev_3ldk0_rl00_003_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN, FILE_DI50, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
 _EventDriver ev_3ldk0_rl00_003 = {
     3, ev_demo_trgchk, ev_3ldk0_rl00_003_init, ev_3ldk0_rl00_003_exec, ev_3ldk0_rl00_003_draw, ev_3ldk0_rl00_003_end, ev_3ldk0_rl00_003_file
 };
@@ -279,16 +279,16 @@ _EventDriver ev_3ldk0_rl00_003 = {
 /* ---------------------------------------------------------------- the later times: the files */
 
 /* The numbers in the names here and below are not those of the demos. 81, 21, 2204 and 2208 are events; 2029 to 2036 stand in no table of events.
-   f26d (on the PC f26c) is thing 501, which is also in her first demo in her room (101), where she looks for her broom */
-static unsigned int ev081_file[] = { DEMO_FILE_EILEEN, 0xf000f26d, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
+   FILE_DI56 is thing 501, which is also in her first demo in her room (101), where she looks for her broom */
+static unsigned int ev081_file[] = { DEMO_FILE_EILEEN, FILE_DI56, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
 static unsigned int ev021_file[] = { DEMO_FILE_EILEEN, DEMO_FILE_RICHARD, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
 static unsigned int ev2034_file[] = { DEMO_FILE_RICHARD, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
-static unsigned int ev030_b_file[] = { DEMO_FILE_SUPER, 0xf000f273, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };       /* thing 507, in demo 59 */
-static unsigned int ev034_b_file[] = { DEMO_FILE_EILEEN, DEMO_FILE_SUPER, 0xf000f272, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };    /* thing 506 */
-static unsigned int ev2029_file[] = { DEMO_FILE_SUPER, 0xf000f287, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };        /* thing 535 */
-static unsigned int ev2208_file[] = { 0xf000f263, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };                    /* character 322 */
+static unsigned int ev030_b_file[] = { DEMO_FILE_SUPER, FILE_DI59, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };        /* thing 507, in demo 59 */
+static unsigned int ev034_b_file[] = { DEMO_FILE_EILEEN, DEMO_FILE_SUPER, FILE_DI61, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };    /* thing 506 */
+static unsigned int ev2029_file[] = { DEMO_FILE_SUPER, FILE_DI907, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };        /* thing 535 */
+static unsigned int ev2208_file[] = { FILE_KMNK, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };                     /* character 322 */
 static unsigned int ev2030_file[] = { WALTER_FILE, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };
-static unsigned int ev_monster_file[] = { DEMO_FILE_SUPER, 0xf000f266, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };    /* character 516 */
+static unsigned int ev_monster_file[] = { DEMO_FILE_SUPER, FILE_JIN, HALLWAY_FILE, PEEP_TEX_DOOR, EVENT_FILE_END };      /* character 516 */
 
 /* ---------------------------------------------------------------- may it be shown? For event_demo_tbl */
 

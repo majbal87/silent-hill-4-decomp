@@ -10,10 +10,11 @@
 #include "sg_light.h"
 
 /* files */
-#define FLAT_GTEX 0xf000f021                    /* the textures all rooms of the flat share */
-#define CAR_FILE(n) (0xf000f045 + ((n) << 16))  /* 0: a texture for all, 1 to 3: textures, 4: textures of the siren's light and the
-                                                   window's frame, 5 to 33: models */
-#define MOB_FILE(n) (0xf000f046 + ((n) << 16))  /* people. 0 to 2: textures, 3 to 14: models, 15 to 17: how they move */
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define FLAT_GTEX FILE_RLGB                     /* the textures all rooms of the flat share */
+#define CAR_FILE(n) (FILE_TW_CARS + ((n) << 16))    /* 0: a texture for all, 1 to 3: textures, 4: textures of the siren's light and the
+                                                       window's frame, 5 to 33: models */
+#define MOB_FILE(n) (FILE_TW_MOB + ((n) << 16))     /* people. 0 to 2: textures, 3 to 14: models, 15 to 17: how they move */
 
 /* ---------------------------------------------------------------- phenom_control.c: the haunted places. There are 15, in a fixed order. One that has
    started has the strength 10000. After 9000 frames it loses strength by itself, and at any time while a holy candle or the medallion works near it
@@ -36,8 +37,8 @@ enum { PHENOM_STAT_NONE, PHENOM_STAT_ON, PHENOM_STAT_END };     /* not yet, now,
 #define PHENOM_FROM_FOREST    2                 /* EVENT_FR_SECOND_VISIT */
 #define PHENOM_AFTER_FOREST   3                 /* EVENT_FR_LEFT_WITH_EILEEN */
 #define PHENOM_NEVER          99                /* the right window: it comes with the left one */
-#define PHENOM_FILE(n) (0xf000f040 + ((n) << 16))      /* file n of the phenomena's archives, for sfFileArcGetAddress */
-#define PHENOM_FILE2(n) (0xf000f041 + ((n) << 16))
+#define PHENOM_FILE(n) (FILE_PHE_RL01 + ((n) << 16))   /* file n of the phenomena's archives, for sfFileArcGetAddress */
+#define PHENOM_FILE2(n) (FILE_PHE_RL02 + ((n) << 16))
 #define PHENOM_LEVEL_MAX 10000.0f
 
 typedef struct {                                /* what is known of a place, always */

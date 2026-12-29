@@ -7,7 +7,7 @@
 #include "game_room.h"
 #include "sys_storage.h"
 
-#define BEDROOM_FILE(n) (0xf000f023 + ((n) << 16))      /* 1: the texture, 5: the telephone, 6: its stand */
+#define BEDROOM_FILE(n) (FILE_RL01A + ((n) << 16))      /* 1: the texture, 5: the telephone, 6: its stand */
 
 static sgEMModel telephone;
 static sgEMModel telstand;

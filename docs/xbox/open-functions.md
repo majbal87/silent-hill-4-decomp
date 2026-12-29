@@ -61,5 +61,6 @@ That says little for the headers: their number of names is one of several counts
 - **Taking unused declarations out of a header can loosen a tie.** Two sets of declarations could each be taken out alone; with both gone EnemyMushControlDead came loose (9 bytes), and Approach4 and BackAttack needed made-up declarations.
 - **The five functions of the enemies' files come right together only with some counts.** Measured with `tools/xbox/filler.py` (names in front, 0 to 63) on an earlier tree: only with 5, 6, 9 or 11 names more than that tree had.
 - **The five numbers `OBJ_DMY_CAM_...` in `game_objs.h` stand as an enum for this reason,** instead of five `#define`s: an enumerator counts as a name, a `#define` does not. Whether the developers had an enum there is not known.
+- **An included file counts as a name too,** even an empty one: one `#include` more in `gamemain.h` loosened EnemyJinmenControlWild. So `sys_storage_files.h` is included by the files that need it and not by `gamemain.h`.
 
 If one comes loose, the judge tries made-up declarations by itself, counts the function as matching and names it in its last lines ("Today only with made-up declarations in front").

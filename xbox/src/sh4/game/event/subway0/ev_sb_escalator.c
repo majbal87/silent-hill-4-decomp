@@ -92,7 +92,7 @@ void Sb01EscalatorExec(sfObj *obj)
 }
 
 // XBOX 0x000f0790 PC 0x004ed960
-void Sb01EscalatorConstruct(sfObj *obj) { EscalatorConstruct(obj, ARC(0x75, 5), ARC(0x75, 7), ARC(0x75, 6)); }
+void Sb01EscalatorConstruct(sfObj *obj) { EscalatorConstruct(obj, ARC(FILE_SB01, 5), ARC(FILE_SB01, 7), ARC(FILE_SB01, 6)); }
 
 // XBOX 0x000f07b0 PC 0x004ed980
 void Sb01EscalatorDestruct(sfObj *obj)
@@ -113,8 +113,8 @@ void Sb01EscalatorDraw(sfObj *obj)
 int Sb07EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return 1;
-    if (obj->kind == SB07_KIND_UP) EscalatorConstruct(obj, ARC(0x7b, 6), ARC(0x7b, 10), ARC(0x7b, 8));
-    else EscalatorConstruct(obj, ARC(0x7b, 5), ARC(0x7b, 9), ARC(0x7b, 7));
+    if (obj->kind == SB07_KIND_UP) EscalatorConstruct(obj, ARC(FILE_SB07, 6), ARC(FILE_SB07, 10), ARC(FILE_SB07, 8));
+    else EscalatorConstruct(obj, ARC(FILE_SB07, 5), ARC(FILE_SB07, 9), ARC(FILE_SB07, 7));
     return 1;
 }
 
@@ -143,16 +143,16 @@ static int Sb07MoveExec(sfObj *obj)
 void Sb14EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(0x82, 6), ARC(0x82, 10), ARC(0x82, 8));
-    else EscalatorConstruct(obj, ARC(0x82, 5), ARC(0x82, 9), ARC(0x82, 7));
+    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(FILE_SB14, 6), ARC(FILE_SB14, 10), ARC(FILE_SB14, 8));
+    else EscalatorConstruct(obj, ARC(FILE_SB14, 5), ARC(FILE_SB14, 9), ARC(FILE_SB14, 7));
 }
 
 // XBOX 0x000f0920 PC 0x004edae0
 void Sb22EscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(0x8a, 6), ARC(0x8a, 10), ARC(0x8a, 8));
-    else EscalatorConstruct(obj, ARC(0x8a, 5), ARC(0x8a, 9), ARC(0x8a, 7));
+    if (obj->kind == SB14_KIND_DOWN) EscalatorConstruct(obj, ARC(FILE_SB22, 6), ARC(FILE_SB22, 10), ARC(FILE_SB22, 8));
+    else EscalatorConstruct(obj, ARC(FILE_SB22, 5), ARC(FILE_SB22, 9), ARC(FILE_SB22, 7));
 }
 
 /* The same from scene 14 or 22 up to scene 13, in the direction -PI / 2: carried on the one that goes up, running on the one that goes down. */
@@ -207,8 +207,8 @@ static void LongEscalatorConstruct(sfObj *obj, unsigned int model_id, unsigned i
 void Sb13LongEscalatorConstruct(sfObj *obj)
 {
     if (!obj) return;
-    if (obj->kind == SB13_KIND_DOWN) LongEscalatorConstruct(obj, ARC(0x81, 6), ARC(0x81, 8), ARC(0x81, 14), ARC(0x81, 12));
-    else LongEscalatorConstruct(obj, ARC(0x81, 5), ARC(0x81, 7), ARC(0x81, 13), ARC(0x81, 11));
+    if (obj->kind == SB13_KIND_DOWN) LongEscalatorConstruct(obj, ARC(FILE_SB13, 6), ARC(FILE_SB13, 8), ARC(FILE_SB13, 14), ARC(FILE_SB13, 12));
+    else LongEscalatorConstruct(obj, ARC(FILE_SB13, 5), ARC(FILE_SB13, 7), ARC(FILE_SB13, 13), ARC(FILE_SB13, 11));
 }
 
 // XBOX 0x000f0b60 PC 0x004edd20

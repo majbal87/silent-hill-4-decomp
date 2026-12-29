@@ -25,11 +25,11 @@
 #define PEEPROOM_EVENT_43    999                /* no demo: the empty room, and policemen who talk */
 
 /* files: the characters of the demos are DEMO_FILE_... in gamemain.h, and ... */
-#define EILEEN_DRESS_FILE 0xf000f251            /* Eileen after Henry has come back from the building world ("DRESSUP") */
+#define EILEEN_DRESS_FILE FILE_EISK             /* Eileen after Henry has come back from the building world ("DRESSUP") */
 /* ... her room at each time of day: file 0 of the archive is the model, 1 the texture, 2 the fog (not used here), 3 the shadow */
-#define ROOM_FILE_DAYTIME 0xf000f027
-#define ROOM_FILE_EVENING 0xf000f02e
-#define ROOM_FILE_NIGHT   0xf000f034
+#define ROOM_FILE_DAYTIME FILE_RL05A
+#define ROOM_FILE_EVENING FILE_RL05B
+#define ROOM_FILE_NIGHT   FILE_RL05C
 
 #define SD_EMPTY_ROOM 0x4e83                    /* streams: heard with the empty room (what it is, is not known) ... */
 #define SD_EVENT_43   0x4e84                    /* ... and the policemen */
@@ -489,23 +489,23 @@ static int ev_3ldk0_rl00_013_end(sfObj *obj)
     return 1;
 }
 
-/* f26d (on the PC f26c): thing 501, which Eileen also has when she sweeps the hallway */
-static unsigned int ev_3ldk0_rl00_013_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN, 0xf000f26d, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
+/* FILE_DI56: thing 501, which Eileen also has when she sweeps the hallway */
+static unsigned int ev_3ldk0_rl00_013_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN, FILE_DI56, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 _EventDriver ev_3ldk0_rl00_013 = {
     13, ev_demo_trgchk, ev_3ldk0_rl00_013_init, ev_3ldk0_rl00_013_exec, ev_3ldk0_rl00_013_draw, ev_3ldk0_rl00_013_end, ev_3ldk0_rl00_013_file
 };
 
 /* ---------------------------------------------------------------- the later times: what is there to be seen? */
 
-/* The room is always listed for the daytime (see ev_peeproom_event_set). f279 to f27c (on the PC f278 to f27b) are the things 520 to 523,
+/* The room is always listed for the daytime (see ev_peeproom_event_set). FILE_DI901 to FILE_DI904 are the things 520 to 523,
    which Eileen has in the demos 115 and 117 to 119. */
 static unsigned int eileen_file_129[] = { DEMO_FILE_EILEEN, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 static unsigned int eileen_file_117[] = { EILEEN_DRESS_FILE, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 static unsigned int room_file[] = { ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 static unsigned int undressed_eileen_file[] = {
-    DEMO_FILE_EILEEN, 0xf000f27b, 0xf000f27c, 0xf000f27a, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END
+    DEMO_FILE_EILEEN, FILE_DI903, FILE_DI904, FILE_DI902, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END
 };
-static unsigned int dressed_eileen_file[] = { EILEEN_DRESS_FILE, 0xf000f279, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
+static unsigned int dressed_eileen_file[] = { EILEEN_DRESS_FILE, FILE_DI901, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 static unsigned int eileen_file_107[] = { DEMO_FILE_SUPER, ROOM_FILE_DAYTIME, PEEP_TEX_WALL, EVENT_FILE_END };
 
 /* The conditions for demo_event_tbl. This one is never true, though event 2205 has its flags in event_flag_table_3ldk_wrap.c. */

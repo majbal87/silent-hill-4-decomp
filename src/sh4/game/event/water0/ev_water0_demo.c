@@ -338,7 +338,7 @@ static int ev_water0_escape_andrew_init(sfObj *obj);
 static int ev_water0_escape_andrew_exec(sfObj *obj);
 static int ev_water0_escape_andrew_draw(sfObj *obj);
 static int ev_water0_escape_andrew_end();
-static unsigned int ev_water0_escape_andrew_file[] = { ANDREW_FILE(0), 0xf000f28e, MZ01_FILE(0), EVENT_FILE_END };  /* 0xf000f28e: mz01_door.bin */
+static unsigned int ev_water0_escape_andrew_file[] = { ANDREW_FILE(0), FILE_MZ01_DOOR, MZ01_FILE(0), EVENT_FILE_END };
 _EventDriver ev_water0_escape_andrew = {
     2300, 0, ev_water0_escape_andrew_init, ev_water0_escape_andrew_exec, ev_water0_escape_andrew_draw, ev_water0_escape_andrew_end,
     ev_water0_escape_andrew_file, { 13 }
@@ -498,7 +498,7 @@ _EventDriver ev_water0_mz33_224 = { 224, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mc
 /* 105: demo 33, the end of the first visit, when Henry comes into scene 39. Then he is in the bedroom of the flat, and what is left of the prison's
    enemies is forgotten. */
 static int ev_water0_mz39_105_end(sfObj *obj);
-static unsigned int ev_water0_mz39_105_file[] = { DEMO_FILE_HENRY, 0xf000f25f, EVENT_FILE_END };
+static unsigned int ev_water0_mz39_105_file[] = { DEMO_FILE_HENRY, FILE_AND_Z, EVENT_FILE_END };
 _EventDriver ev_water0_mz39_105 = {
     105, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_water0_mz39_105_end, ev_water0_mz39_105_file, { 33 }
 };
@@ -514,7 +514,7 @@ static int ev_water0_mz39_105_end(sfObj *obj)
 
 /* 186: demo 88, with the lift of scene 33; then Henry stands in scene 43. It begins the second visit. */
 static int ev_water0_mz33_186_end(sfObj *obj);
-static unsigned int ev_water0_mz33_186_file[] = { DEMO_FILE_HENRY, 0xf000f289, EVENT_FILE_END };
+static unsigned int ev_water0_mz33_186_file[] = { DEMO_FILE_HENRY, FILE_MZ33_ELEVATER, EVENT_FILE_END };
 _EventDriver ev_water0_mz33_186 = {
     186, 0, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_water0_mz33_186_end, ev_water0_mz33_186_file, { 88 }
 };

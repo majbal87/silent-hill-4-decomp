@@ -7,6 +7,7 @@
 #define GAME_EFFECT_H
 #include "game_objs.h"
 #include "sys_env.h"
+#include "sys_storage_files.h"                  /* FILE_x: the numbers of the data files */
 
 /* ---------------------------------------------------------------- particle/support_particle.c: what all particle effects share.
    An effect is one object (sfObj). Its work holds PtclInfo, a copy of the effect's own data (the "common data", CmnDt) and the particles.
@@ -306,10 +307,10 @@ void LastPoolSurface_Renewal(sfObj *pObj, LastPoolSurface_PoolParam *pInputPoolP
 /* a color in the PS2's order, 0xaabbggrr */
 #define PTCL_RGBA(r, g, b, a) ((((((int)(a) << 8) | (b)) << 8 | (g)) << 8) | (r))
 /* the files with the pictures of the particles: most effects, sparks, fire, blood */
-#define PTCL_TEX_FILE       0xf002f1df
-#define PTCL_TEX_SPARK_FILE 0xf000f118
-#define PTCL_TEX_FIRE_FILE  0xf000f0df
-#define PTCL_TEX_BLOOD_FILE 0xf001f1df
+#define PTCL_TEX_FILE       ARC(FILE_SYSTEM_LOAD, 2)
+#define PTCL_TEX_SPARK_FILE FILE_SPARK_SMOKE
+#define PTCL_TEX_FIRE_FILE  FILE_JSP_FIRE
+#define PTCL_TEX_BLOOD_FILE ARC(FILE_SYSTEM_LOAD, 1)
 
 /* ---------------------------------------------------------------- erode_crack_3ldk_data.c */
 

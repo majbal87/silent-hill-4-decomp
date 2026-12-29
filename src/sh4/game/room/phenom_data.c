@@ -1,6 +1,7 @@
 /* sh4/game/room/phenom_data.c: the table of the haunted places of Henry's flat. Nothing reads the names, most of them Japanese
    (Shift-JIS). */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 sgVec4 PhenomNullPos = { 0.0f, 0.0f, 0.0f, 1.0f };
 

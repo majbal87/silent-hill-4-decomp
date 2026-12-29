@@ -34,10 +34,10 @@
 #define LINE_RANK      7
 
 /* the picture behind the page, for each ending */
-#define RESULT_TEX_ESCAPE     0xf000f206
-#define RESULT_TEX_MOTHER     0xf000f207
-#define RESULT_TEX_EILEEN     0xf000f208
-#define RESULT_TEX_SACRAMENTS 0xf000f209
+#define RESULT_TEX_ESCAPE     FILE_SNAP_RESULT01
+#define RESULT_TEX_MOTHER     FILE_SNAP_RESULT02
+#define RESULT_TEX_EILEEN     FILE_SNAP_RESULT03
+#define RESULT_TEX_SACRAMENTS FILE_SNAP_RESULT04
 
 /* the steps of miscResult */
 #define RESULT_STEP_INIT      0

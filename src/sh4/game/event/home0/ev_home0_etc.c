@@ -124,9 +124,9 @@ typedef struct {
 } RedPaperObj;                                  /* 0x100 bytes */
 typedef struct { unsigned int model_id, tex_id; } RedPaperTbl;
 static const RedPaperTbl tbl[RED_PAPER_NUM] = {             /* three whole ones, three torn ones */
-    { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) }, { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) },
-    { HOME_FILE(0x16d, 10), HOME_FILE(0x16d, 11) }, { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) },
-    { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) }, { HOME_FILE(0x16d, 12), HOME_FILE(0x16d, 13) }
+    { ARC(FILE_EVENT_IE, 10), ARC(FILE_EVENT_IE, 11) }, { ARC(FILE_EVENT_IE, 10), ARC(FILE_EVENT_IE, 11) },
+    { ARC(FILE_EVENT_IE, 10), ARC(FILE_EVENT_IE, 11) }, { ARC(FILE_EVENT_IE, 12), ARC(FILE_EVENT_IE, 13) },
+    { ARC(FILE_EVENT_IE, 12), ARC(FILE_EVENT_IE, 13) }, { ARC(FILE_EVENT_IE, 12), ARC(FILE_EVENT_IE, 13) }
 };
 
 // PC 0x004e1b00
@@ -330,10 +330,10 @@ enum {                                          /* sfObj.step of both */
     DOOR_STEP_END = 100                         /* it is open */
 };
 
-#define LOCKER_OPEN_MODEL   HOME_FILE(0x170, 5)
-#define LOCKER_CLOSED_MODEL HOME_FILE(0x170, 6)
-#define FRIDGE_OPEN_MODEL   HOME_FILE(0x174, 5)
-#define FRIDGE_CLOSED_MODEL HOME_FILE(0x174, 6)
+#define LOCKER_OPEN_MODEL   ARC(FILE_IE01, 5)
+#define LOCKER_CLOSED_MODEL ARC(FILE_IE01, 6)
+#define FRIDGE_OPEN_MODEL   ARC(FILE_IE05, 5)
+#define FRIDGE_CLOSED_MODEL ARC(FILE_IE05, 6)
 
 // PC 0x004e1ef0
 int ev_ie01_rocker_init(sfObj *obj)
@@ -346,7 +346,7 @@ int ev_ie01_rocker_init(sfObj *obj)
         sgEMModelConstruct(&mdl->model);
         if (EVENT_FLAG_CHECK(EVENT_LOCKER_OPEN)) sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(LOCKER_OPEN_MODEL));
         else sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(LOCKER_CLOSED_MODEL));
-        sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x170, 1)));
+        sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(ARC(FILE_IE01, 1)));
         sgEMModelSetGlobalTexture(&mdl->model, sfFileArcGetAddress(HOME_GLOBAL_EMT));
         mdl->draw_flag = 1;
     }
@@ -475,7 +475,7 @@ int ev_ie05_refrigerator_init(sfObj *obj)
             sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(FRIDGE_CLOSED_MODEL));
         }
 
-        sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x174, 1)));
+        sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(ARC(FILE_IE05, 1)));
         sgEMModelSetGlobalTexture(&mdl->model, sfFileArcGetAddress(HOME_GLOBAL_EMT));
         mdl->draw_flag = 1;
     }
@@ -618,12 +618,12 @@ void ev_home0_killer_init(sfObj *obj)
     if (kl) {
         kl->timer = 0;
         kl->alpha = 1.0f;
-        sfCharacterConstruct(&kl->chara, sfFileArcGetAddress(HOME_FILE(0x18a, 1)), sfFileArcGetAddress(HOME_FILE(0x18a, 0)));
+        sfCharacterConstruct(&kl->chara, sfFileArcGetAddress(ARC(FILE_EV_KILLER, 1)), sfFileArcGetAddress(ARC(FILE_EV_KILLER, 0)));
         sgQuatFromAxisAngle(r, sg_vector_unit_y, rot);
         sfCharacterSetRot(&kl->chara, r);
         sfCharacterSetTrans(&kl->chara, (float *)pos);
         anm = sfCharacterAnime(&kl->chara);
-        if (anm) sgAnimeSetPlayData(anm, sfFileArcGetAddress(HOME_FILE(0x18a, 2)));
+        if (anm) sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_EV_KILLER, 2)));
         GameObjEntryCharacter(obj, &kl->chara);
         sfCldObjectConstruct(&kl->cld_obj);
         sfCharacterCldObjectCreate(&kl->chara, &kl->cld_obj);
@@ -711,8 +711,8 @@ int ev_ie24_footmark_init(sfObj *obj)
     if (mdl) {
         if (EVENT_FLAG_CHECK(EVENT_IE24_FOOTMARKS) || (EVENT_FLAG_CHECK(EVENT_DOLL_KEY_FOUND) && miscItemmenuHaveAnItem(ITEM_KEY_WITH_DOLL))) {
             sgEMModelConstruct(&mdl->model);
-            sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x187, 6)));
-            sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(HOME_FILE(0x187, 2)));
+            sgEMModelSetModelData(&mdl->model, sfFileArcGetAddress(ARC(FILE_IE24, 6)));
+            sgEMModelSetTexture(&mdl->model, sfFileArcGetAddress(ARC(FILE_IE24, 2)));
             sgEMModelSetGlobalTexture(&mdl->model, sfFileArcGetAddress(HOME_GLOBAL_EMT));
             mdl->draw_flag = 1;
             rtv = 1;

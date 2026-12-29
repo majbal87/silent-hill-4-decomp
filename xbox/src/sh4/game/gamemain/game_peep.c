@@ -13,6 +13,7 @@
 #include "gamemain.h"
 #include "sf_2d.h"
 #include "pc_d3d.h"
+#include "sys_storage_files.h"
 
 typedef struct {
     float x;                                    /* 0 not used */

@@ -4,6 +4,7 @@
 #include "game_misc.h"
 #include "sf_2d.h"
 #include "game_misc_item.h"
+#include "sys_storage_files.h"
 
 typedef struct {
     sf2dQuad belt;                              /* 00 */

@@ -46,11 +46,12 @@ linker kept one of them, so the program shows only that one of them is called; w
   questions: [docs/to-settle.md](to-settle.md).
 - Some numbers that stand for a thing have no name yet (counted on Dec 27, 2026, in both versions the same but for a few): 7 event flags in the code and the scenes' lists (the tables of the event flags not counted); 21 of about 2,500 `case` labels in 8 of the
   about 570 `switch` statements over a step; 3 sounds in calls. Of the 7,459 `case` labels of the PC source 803 are plain numbers; 313 of these are the numbers of streams in `sd_merge.c`, which the PC never reaches, and
-  78 are scenes in `misc_mapdata.c`.
+  78 are scenes in `misc_mapdata.c`. A data file has a name, `FILE_x` (`include/sys_storage_files.h`); the parts inside a file are numbers: `ARC(FILE_x, n)` stands about 3,600 times in each
+  source (counted on Dec 29, 2026), and what part n holds is said only where a macro or a comment says it.
 - Functions that the linker removed and nobody has. What they left is listed: numbers and texts in `tools/link/removed.tsv`, names they asked the libraries for in
   `REMOVED` of `tools/link/libs.py`. Whoever finds one of them (another version of the game, another prototype) can take its line out.
 - `goto` stands 80 times in `src/` and 83 times in `xbox/src/`, and 127 and 132 times in the library source (`libs/pc`, `libs/xbox`; counted on Dec 29, 2026). Nobody has checked for each one whether the game's bytes need it.
-- The PC source and the Xbox source are two copies of nearly the same code (`src/`, 217,032 lines; `xbox/src/`, 213,654 lines). One source for both is not begun.
+- The PC source and the Xbox source are two copies of nearly the same code (`src/`, 217,325 lines; `xbox/src/`, 213,947 lines). One source for both is not begun.
 
 ## Where to read on
 - [docs/standard.md](standard.md): what "done" means. [docs/how-to-do-a-file.md](how-to-do-a-file.md): the habits of the compiler, by subject. [docs/solved-functions.md](solved-functions.md): how

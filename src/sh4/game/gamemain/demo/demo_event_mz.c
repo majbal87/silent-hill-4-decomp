@@ -86,7 +86,7 @@ static void DemoEventInitMZ033(sfObj *obj)
 
     if (0) {
         sfFileLoadSetPath(sfFilePathData());
-        sfFileLoad(0xf000f19b);
+        sfFileLoad(FILE_MZ39_WATER_FLOOR);
         sfFileWait(0);
     }
     DemoEventStageFinishSetTime(510);
@@ -101,7 +101,7 @@ static void DemoEventInitMZ067(sfObj *obj)
     sgVec4 pos = { 0.0f, -390.0f, -2080.0f, 0.0f };
     sgVec4 rot = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    DemoEventSetOkimono(0xf006f1c3, 0xf005f1c3, 0, pos, rot);           /* the valve, as in ev_mz33_valve_init */
+    DemoEventSetOkimono(ARC(FILE_MZ33, 6), ARC(FILE_MZ33, 5), 0, pos, rot);     /* the valve, as in ev_mz33_valve_init */
     WaterRipple_Top_mz33(1);
 }
 

@@ -4,11 +4,11 @@
 #include "ev_last0.h"
 #include "ev_pasthome0.h"
 
-#define HYENA_FILE(n) (0xf000f068 + ((n) << 16))        /* file n of an archive, for sfFileArcGetAddress: texture, model, shadow, ... */
-#define HYENA_FILE_ANM_DED 43                           /* ... and its animation EN_HYENA_ANM_DED: dead from the start */
-#define DEMO022_FILE(n) (0xf000f28f + ((n) << 16))      /* pictures */
-#define DEMO026_FILE(n) (0xf000f269 + ((n) << 16))      /* model, texture, animation */
-#define DEMO065_FILE(n) (0xf000f0e5 + ((n) << 16))      /* model, texture */
+#define HYENA_FILE(n) (FILE_ENEMY_HYENA + ((n) << 16))      /* file n of an archive, for sfFileArcGetAddress: texture, model, shadow, ... */
+#define HYENA_FILE_ANM_DED 43                               /* ... and its animation EN_HYENA_ANM_DED: dead from the start */
+#define DEMO022_FILE(n) (FILE_DEMO022_FLASH + ((n) << 16))  /* pictures */
+#define DEMO026_FILE(n) (FILE_ST_SPI00 + ((n) << 16))       /* model, texture, animation */
+#define DEMO065_FILE(n) (FILE_EVENT_CM + ((n) << 16))       /* model, texture */
 #define N_WALLS 4
 #define N_CANDLES 20
 

@@ -3,6 +3,7 @@
 #include "game_room.h"
 #include "pc_d3d.h"
 #include "sg_terender.h"
+#include "sys_storage_files.h"
 #include <d3d8.h>
 
 #define SE_PICT 0xc360

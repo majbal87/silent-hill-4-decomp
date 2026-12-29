@@ -2,7 +2,7 @@
 #define NO_PC_FLOATS            /* the game's file has no copy of the three numbers of sh4.h */
 #include "en_texture.h"
 
-#define CELL_TEX_FILE 0xf000f19e        /* enemy_cell.bin */
+#define CELL_TEX_FILE FILE_ENEMY_CELL
 
 // PC 0x004c1ee0
 void *EnemyTexCellTexData(void)

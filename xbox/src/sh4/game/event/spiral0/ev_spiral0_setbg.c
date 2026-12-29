@@ -21,7 +21,7 @@ typedef struct {
     int anm;                                    /* 2c */
     int room_no;                                /* 30 the scene; 0: none, never made; -1: the table's end */
 } StSetData;                                    /* 0x34 bytes */
-#define ST_FILE(n) (0xf000f1da + ((n) << 16))   /* file n of the stairs' archive */
+#define ST_FILE(n) (FILE_ST_ALL + ((n) << 16))  /* file n of the stairs' archive */
 
 /* sfObj.step of a body: with an animation it stays in the first */
 #define ST_SPI_STEP_BEGIN 0

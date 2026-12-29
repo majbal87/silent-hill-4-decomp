@@ -4,6 +4,7 @@
                                            three numbers of sh4.h for 2 only. Which ones cannot be told from the program; that
                                            player_stick_effect.c and phenom_control.c have them is a guess */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 #define SE_CLOCK                0xcac5          /* sounds on and on while it is haunted */
 /* the bones of the hands */

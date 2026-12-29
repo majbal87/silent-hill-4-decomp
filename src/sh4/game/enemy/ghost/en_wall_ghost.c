@@ -22,7 +22,7 @@ typedef struct {                            /* sfObj.work_pt0, and work_pt1 as t
 } EnemyWallGhostWork;                       /* 0x190 bytes */
 
 /* all the names here are ours */
-#define ARC_WALL_GHOST 0x20c
+#define ARC_WALL_GHOST FILE_ENEMY_WALL_GHOST
 enum { WG_STEP_HIDDEN, WG_STEP_APPEAR, WG_STEP_NORMAL, WG_STEP_DAMAGE, WG_STEP_DEAD, WG_STEP_DISAPPEAR };       /* sfObj.step */
 enum { WG_ANIME_NONE, WG_ANIME_APPEAR, WG_ANIME_DISAPPEAR, WG_ANIME_NORMAL, WG_ANIME_MOVE1, WG_ANIME_MOVE2, WG_ANIME_DAMAGE, WG_ANIME_DEAD };
 /* EnemyWallGhostWork.work_switch */

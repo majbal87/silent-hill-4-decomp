@@ -9,7 +9,7 @@
 #include "sys_storage.h"
 #include "game_message.h"
 
-#define LOGO_TEX 0xf000f1e3                     /* snap_opening.bin, with these pictures; number 1 is the same as 2 and not used */
+#define LOGO_TEX FILE_SNAP_OPENING              /* snap_opening.bin, with these pictures; number 1 is the same as 2 and not used */
 #define PICT_KONAMI  0
 #define PICT_TYO     2
 #define PICT_WARNING 3                          /* only the background */

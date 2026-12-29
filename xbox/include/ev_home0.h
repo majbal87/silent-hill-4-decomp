@@ -9,8 +9,7 @@
 #include "sys_sound.h"
 
 /* files of this world */
-#define HOME_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))    /* file n of an archive */
-#define HOME_GLOBAL_EMT HOME_FILE(0x16f, 0)     /* the texture all rooms share */
+#define HOME_GLOBAL_EMT ARC(FILE_IEGB, 0)       /* the texture all rooms share */
 
 /* ---------------------------------------------------------------- ev_home0_etc.c. init, exec, draw, end: for the scenes' tables of objects */
 

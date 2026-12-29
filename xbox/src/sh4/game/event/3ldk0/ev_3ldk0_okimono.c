@@ -7,15 +7,14 @@
 #include "ev_3ldk0.h"
 #include "sg_dma.h"
 
-#define OKIMONO_FILE(archive, n) (0xf000f000 + ((n) << 16) + (archive))         /* file n of an archive */
-
 /* --------- prints of hands in the hallway: one more each time the subway, the forest, the water prison, the building and the apartments are over (the
    last demo of each sets the flag) */
 
 #define HAND_PRINT_MAX 5
 static int hand_dt[HAND_PRINT_MAX][2] = {       /* event flag, model */
-    { EVENT_HAND_PRINT_1, OKIMONO_FILE(0x17, 3) }, { EVENT_HAND_PRINT_2, OKIMONO_FILE(0x17, 4) }, { EVENT_HAND_PRINT_3, OKIMONO_FILE(0x17, 5) },
-    { EVENT_HAND_PRINT_4, OKIMONO_FILE(0x17, 6) }, { EVENT_HAND_PRINT_5, OKIMONO_FILE(0x17, 7) }
+    { EVENT_HAND_PRINT_1, ARC(FILE_EVENT_RL00_CMN, 3) }, { EVENT_HAND_PRINT_2, ARC(FILE_EVENT_RL00_CMN, 4) },
+    { EVENT_HAND_PRINT_3, ARC(FILE_EVENT_RL00_CMN, 5) }, { EVENT_HAND_PRINT_4, ARC(FILE_EVENT_RL00_CMN, 6) },
+    { EVENT_HAND_PRINT_5, ARC(FILE_EVENT_RL00_CMN, 7) }
 };
 static sgEMModel hand_chr[HAND_PRINT_MAX];
 
@@ -32,7 +31,7 @@ void HandPrintConstruct(void)
     for (i = 0; i < HAND_PRINT_MAX; i++) {
         sgEMModelConstruct(&hand_chr[i]);
         sgEMModelSetModelData(&hand_chr[i], sfFileArcGetAddress(hand_dt[i][1]));
-        sgEMModelSetTexture(&hand_chr[i], sfFileArcGetAddress(OKIMONO_FILE(0x17, 8)));
+        sgEMModelSetTexture(&hand_chr[i], sfFileArcGetAddress(ARC(FILE_EVENT_RL00_CMN, 8)));
     }
 }
 
@@ -59,8 +58,8 @@ static sgEMModel text_model;
 void TextPrintConstruct(void)
 {
     sgEMModelConstruct(&text_model);
-    sgEMModelSetModelData(&text_model, sfFileArcGetAddress(OKIMONO_FILE(0x18, 11)));
-    sgEMModelSetTexture(&text_model, sfFileArcGetAddress(OKIMONO_FILE(0x18, 12)));
+    sgEMModelSetModelData(&text_model, sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 11)));
+    sgEMModelSetTexture(&text_model, sfFileArcGetAddress(ARC(FILE_EVENT_RL00, 12)));
 }
 
 void TextPrintDestruct(void) {}
@@ -83,8 +82,10 @@ typedef struct { sfCharacter chr; } _PlateWork;
 void PlateConstruct(sfObj *obj)
 {
     _PlateWork *wk;
-    unsigned int model[PLATE_NUM] = { OKIMONO_FILE(3, 0x12), OKIMONO_FILE(3, 0x14), OKIMONO_FILE(3, 0x16), OKIMONO_FILE(3, 0x18) };
-    unsigned int tex[PLATE_NUM] = { OKIMONO_FILE(3, 0x13), OKIMONO_FILE(3, 0x15), OKIMONO_FILE(3, 0x17), OKIMONO_FILE(3, 0x19) };
+    unsigned int model[PLATE_NUM] = {
+        ARC(FILE_ITEM_MODEL, 0x12), ARC(FILE_ITEM_MODEL, 0x14), ARC(FILE_ITEM_MODEL, 0x16), ARC(FILE_ITEM_MODEL, 0x18)
+    };
+    unsigned int tex[PLATE_NUM] = { ARC(FILE_ITEM_MODEL, 0x13), ARC(FILE_ITEM_MODEL, 0x15), ARC(FILE_ITEM_MODEL, 0x17), ARC(FILE_ITEM_MODEL, 0x19) };
 
     wk = (_PlateWork *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_PlateWork)));
     sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(model[sfObjKind(obj)]), sfFileArcGetAddress(tex[sfObjKind(obj)]));
@@ -139,7 +140,7 @@ void WalterBodyConstruct(sfObj *obj)
         return;
     }
     wk = (_WalterBody *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_WalterBody)));
-    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(OKIMONO_FILE(0x1e, 0)), sfFileArcGetAddress(OKIMONO_FILE(0x1e, 1)));
+    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL04_L, 0)), sfFileArcGetAddress(ARC(FILE_EVENT_RL04_L, 1)));
     GameObjEntryCharacter(obj, &wk->chr);
 }
 
@@ -163,7 +164,7 @@ void GofuShimiConstruct(sfObj *obj)
         return;
     }
     wk = (_GofuShimiWork *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_GofuShimiWork)));
-    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(OKIMONO_FILE(0x1d, 2)), sfFileArcGetAddress(OKIMONO_FILE(0x1d, 3)));
+    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL03_L, 2)), sfFileArcGetAddress(ARC(FILE_EVENT_RL03_L, 3)));
 }
 
 void GofuShimiDestruct(sfObj *obj) { sfCharacterDestruct(&((_GofuShimiWork *)obj->work_pt0)->chr); }
@@ -193,7 +194,7 @@ void KabeShimiConstruct(sfObj *obj)
         return;
     }
     wk = (_KabeShimiWork *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_KabeShimiWork)));
-    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(OKIMONO_FILE(0x19, 6)), sfFileArcGetAddress(OKIMONO_FILE(0x19, 7)));
+    sfCharacterConstruct(&wk->chr, sfFileArcGetAddress(ARC(FILE_EVENT_RL00_L, 6)), sfFileArcGetAddress(ARC(FILE_EVENT_RL00_L, 7)));
 }
 
 void KabeShimiDestruct(sfObj *obj) { sfCharacterDestruct(&((_KabeShimiWork *)obj->work_pt0)->chr); }
@@ -224,8 +225,8 @@ void DoorTextConstruct(sfObj *obj)
     }
     wk = (_DoorTextWork *)(obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(_DoorTextWork)));
     sgEMModelConstruct(&wk->chr);
-    sgEMModelSetModelData(&wk->chr, sfFileArcGetAddress(OKIMONO_FILE(0xe, 0)));
-    sgEMModelSetTexture(&wk->chr, sfFileArcGetAddress(OKIMONO_FILE(0xe, 1)));
+    sgEMModelSetModelData(&wk->chr, sfFileArcGetAddress(ARC(FILE_RL00A_TEXT, 0)));
+    sgEMModelSetTexture(&wk->chr, sfFileArcGetAddress(ARC(FILE_RL00A_TEXT, 1)));
 }
 
 void DoorTextDestruct(sfObj *obj) {}

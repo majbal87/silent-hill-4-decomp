@@ -2,7 +2,7 @@
 #define NO_PC_FLOATS            /* the game has init_files right behind save_main.c's variables, without the three numbers */
 #include "sys_storage.h"
 
-int init_files[2] = { 0xf000f1df, 0 };
+int init_files[2] = { FILE_SYSTEM_LOAD, 0 };
 
 // PC 0x00572b70
 void sfFileSystemLoadWarmInit(void)

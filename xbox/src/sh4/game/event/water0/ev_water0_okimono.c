@@ -12,14 +12,14 @@
 #include "sg_math.h"
 
 /* file n of the archive of scene 3, and so on; MZ01_FILE is in ev_water0.h */
-#define MZ03_FILE(n) (0xf000f1a5 + ((n) << 16))
-#define MZ11_FILE(n) (0xf000f1ad + ((n) << 16))
-#define MZ13_FILE(n) (0xf000f1af + ((n) << 16))
-#define MZ21_FILE(n) (0xf000f1b7 + ((n) << 16))
-#define MZ32_FILE(n) (0xf000f1c2 + ((n) << 16))
-#define MZ33_FILE(n) (0xf000f1c3 + ((n) << 16))
-#define MZ41_FILE(n) (0xf000f1cb + ((n) << 16))
-#define MZ42_FILE(n) (0xf000f1cc + ((n) << 16))
+#define MZ03_FILE(n) (FILE_MZ03 + ((n) << 16))
+#define MZ11_FILE(n) (FILE_MZ11 + ((n) << 16))
+#define MZ13_FILE(n) (FILE_MZ13 + ((n) << 16))
+#define MZ21_FILE(n) (FILE_MZ21 + ((n) << 16))
+#define MZ32_FILE(n) (FILE_MZ32 + ((n) << 16))
+#define MZ33_FILE(n) (FILE_MZ33 + ((n) << 16))
+#define MZ41_FILE(n) (FILE_MZ41 + ((n) << 16))
+#define MZ42_FILE(n) (FILE_MZ42 + ((n) << 16))
 #define SD_TURBINE 20127                                /* looping sounds */
 #define SD_AXIS 20126
 #define AXIS_SOUND_DISTANCE METER(20.0f)                /* from here on it is silent */

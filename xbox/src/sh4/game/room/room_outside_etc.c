@@ -5,8 +5,8 @@
 #include "game_room.h"
 #include "sys_storage.h"
 
-#define USABALL_FILE(n) (0xf000f047 + ((n) << 16))      /* 0 the model, 1 its texture */
-#define KUBI_FILE(n) (0xf000f016 + ((n) << 16))
+#define USABALL_FILE(n) (FILE_USABALL + ((n) << 16))    /* 0 the model, 1 its texture */
+#define KUBI_FILE(n) (FILE_EVENT_RL + ((n) << 16))
 
 /* the steps of the balloon */
 #define USABALL_STEP_INIT       0

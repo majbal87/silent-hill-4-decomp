@@ -25,7 +25,7 @@ static int ev_last0_ls01_218_end(sfObj *obj)
 /* 50: demo 69, in scene 2, the ritual chamber */
 static int ev_last0_ls02_050_end(sfObj *obj);
 static int ev_last0_ls02_050_draw(sfObj *obj);
-static unsigned int ev_last0_ls02_050_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, 0xf000f188, 0xf000f26a, EVENT_FILE_END };
+static unsigned int ev_last0_ls02_050_file[] = { DEMO_FILE_HENRY, DEMO_FILE_EILEEN_2, FILE_KL1LK, FILE_KL2HK, EVENT_FILE_END };
 _EventDriver ev_last0_ls02_050 = {
     50, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_last0_ls02_050_draw, ev_last0_ls02_050_end, ev_last0_ls02_050_file, { 69 }
 };

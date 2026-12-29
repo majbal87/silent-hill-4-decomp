@@ -10,11 +10,12 @@
 #include "sf_2d.h"
 #include "sf_filter.h"
 
-#define OPTION_TEX 0xf000f1e8                   /* the pictures behind the options */
-#define MISC_PARTS_TEX 0xf004f1df               /* small pictures that several screens use: digits, arrows, the health gauge, marks */
-#define MAP_MEMO_TEX 0xf006f1df                 /* with these two pictures: */
-#define PICT_MAP_PAPER 0                        /* the paper behind the map, and the map's marks for doors and holes */
-#define PICT_MEMO_PAGE 1                        /* the scrapbook's page */
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define OPTION_TEX FILE_SNAP_OPTION                 /* the pictures behind the options */
+#define MISC_PARTS_TEX ARC(FILE_SYSTEM_LOAD, 4)     /* small pictures that several screens use: digits, arrows, the health gauge, marks */
+#define MAP_MEMO_TEX ARC(FILE_SYSTEM_LOAD, 6)       /* with these two pictures: */
+#define PICT_MAP_PAPER 0                            /* the paper behind the map, and the map's marks for doors and holes */
+#define PICT_MEMO_PAGE 1                            /* the scrapbook's page */
 
 /* ---------------------------------------------------------------- misc_frame.c: the frame around the explanation of an item, and the menus' cursor */
 

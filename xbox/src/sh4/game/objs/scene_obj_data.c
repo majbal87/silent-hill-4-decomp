@@ -15,7 +15,7 @@ LIST_FIRST(scene_obj_data_start, 0)
 
 SCENE(1)
     OBJ(PLAYER) PLAYER_FUNCS POS(-1200.0f, 0.0f, 0.0f) ROT(1.57f)
-    OBJ(FIGURE) MODEL(OBJ_FILE(0x2ca, 0)) TEX(OBJ_FILE(0x2ca, 3)) POS(0.0f, 0.0f, 0.0f) ROT(0.0f)
+    OBJ(FIGURE) MODEL(OBJ_FILE(FILE_PRC_OBJECTS, 0)) TEX(OBJ_FILE(FILE_PRC_OBJECTS, 3)) POS(0.0f, 0.0f, 0.0f) ROT(0.0f)    /* the PC has the same number here, where it is mc_icon_kari.bin */
 
 SCENE(2)
 

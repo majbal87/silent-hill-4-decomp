@@ -8,7 +8,7 @@
 #define VERT_NUM 16
 #define VERT_DIST (2077.3f / VERT_NUM)          /* 65 cm */
 #define MAX_OFS_Y 7.0f                          /* 3.5 cm: the highest wave is always this high */
-#define WATER_TEX_FILE 0xf000f19b               /* mz39_water_floor.bin */
+#define WATER_TEX_FILE FILE_MZ39_WATER_FLOOR
 
 #define WATER_TEST 0x50003                      /* does the same as TEST_NEAR */
 

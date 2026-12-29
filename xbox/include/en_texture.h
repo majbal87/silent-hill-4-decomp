@@ -6,6 +6,7 @@
 #define EN_TEXTURE_H
 #include "enemy.h"              /* EnemyTexParameter */
 #include "sg_texture.h"
+#include "sys_storage_files.h"                  /* FILE_x: the numbers of the data files */
 
 /* EnemyTexParameter.rotate: bits 0 and 1 */
 typedef enum { EN_TEX_ROT_NORMAL, EN_TEX_ROT_LEFT90, EN_TEX_ROT_REVERSE, EN_TEX_ROT_RIGHT90 } EnemyTexRotate;
@@ -47,7 +48,7 @@ void *EnemyTexMadePcTexture(EnemyTexMadePage page);                         /* t
 
 /* ---------------------------------------------------------------- the single textures. ...TexData gives the picture, ...ParameterSet chooses
    the part of it: `id` or `type` is its number */
-#define BLOOD_POOL_TEX_FILE 0xf002f020                                      /* part 2 of enemy_tex.bin */
+#define BLOOD_POOL_TEX_FILE ARC(FILE_ENEMY_TEX, 2)
 void *EnemyTexBloodPoolTexData(void);
 void *EnemyTexBloodPoolClutData(void);
 void *EnemyTexCellTexData(void);

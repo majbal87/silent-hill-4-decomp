@@ -14,7 +14,8 @@
 #include "sg_animemixer.h"
 #include "sg_light.h"
 
-#define PLAYER_FILE(n) (0xf000f20a + ((n) << 16))   /* file n of Henry's archive, for sfFileArcGetAddress */
+/* FILE_x: sys_storage_files.h. A source that uses these names includes it itself; why: docs/xbox/open-functions.md, "Ties" */
+#define PLAYER_FILE(n) (FILE_HENRY01 + ((n) << 16))     /* file n of Henry's archive, for sfFileArcGetAddress */
 
 /* ---------------------------------------------------------------- the player's state */
 
@@ -560,7 +561,7 @@ void PlayerSoundSetPage(void);
 /* ---------------------------------------------------------------- effect/ */
 
 /* player_candle_effect.c, player_gun_effect.c */
-#define PLAYER_CANDLE_FILE 0xf053f057           /* the file with the pictures of the flames, for sfFileArcGetAddress */
+#define PLAYER_CANDLE_FILE ARC(FILE_WP_MODEL, 83)   /* the file with the pictures of the flames, for sfFileArcGetAddress */
 void PlayerCandleEffectObjConstruct(sfObj *obj);
 void PlayerCandleEffectObjFunc(sfObj *obj);
 void PlayerCandleEffectObjRender(sfObj *obj);

@@ -32,9 +32,9 @@ int ev_forest0_fr20_098_init(sfObj *obj)
     wk = (_DoorWork *)obj->work_pt0;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(0xd8, 6)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0xd8, 5)));
-        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0xc4, 0)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR20, 6)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR20, 5)));
+        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FRGB, 0)));
         objfg = GameObjGetWorkFigure(obj);
         pos[0] = objfg->x;
         pos[1] = objfg->y;
@@ -120,9 +120,9 @@ int ev_forest0_fr22_medal_init(sfObj *obj)
     wk = (_MedalWork *)obj->work_pt0;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(0xda, 6)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0xda, 5)));
-        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0xc4, 0)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR22, 6)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR22, 5)));
+        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FRGB, 0)));
         objfg = GameObjGetWorkFigure(obj);
         pos[0] = objfg->x;
         pos[1] = objfg->y;
@@ -186,9 +186,9 @@ int ev_forest0_fr07_thing_fall_init(sfObj *obj)
     wk = (_fr07_ThingWork *)obj->work_pt0;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(0xcb, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0xcb, 6)));
-        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(0x146, 0)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR07, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_FR07, 6)));
+        sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HSGB, 0)));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
     }
@@ -284,7 +284,7 @@ int ev_forest0_fr07_thing_fall_end(sfObj *obj)
 // PC 0x004dfc40
 int ev_forest0_fr_child_init(sfObj *obj)
 {
-    _evBgCharData dat = { DEMO_FILE_CHILD, ARC(0xc1, 1), ARC(0xc1, 2), ARC(0xe0, 0) };
+    _evBgCharData dat = { DEMO_FILE_CHILD, ARC(FILE_CHIK, 1), ARC(FILE_CHIK, 2), ARC(FILE_FRCHI, 0) };
     ev_cmn_bg_char_init(obj, &dat);
     return 1;
 }
@@ -373,7 +373,7 @@ int ev_forest0_fr13_095b_efc_draw(sfObj *obj)
 // PC 0x004dfdc0
 int ev_forest0_fr_wheelchair_init(sfObj *obj)
 {
-    _evBgCharData dat = { ARC(0x268, 0), ARC(0x268, 1), ARC(0x268, 2), 0 };
+    _evBgCharData dat = { ARC(FILE_WHPK, 0), ARC(FILE_WHPK, 1), ARC(FILE_WHPK, 2), 0 };
     ev_cmn_bg_char_init(obj, &dat);
     return 1;
 }
@@ -384,7 +384,7 @@ int ev_forest0_fr_wheelchair_exec(sfObj *obj)
     sgVec4 pos[2] = { { 3355.164f, -164.294f, 1494.488f }, { 3232.5742f, -84.848f, 910.416f } };
 
     if (EVENT_FLAG_CHECK(EVENT_WHEELCHAIR_DOLL)) {
-        ev_cmn_bg_char_SetAnim(obj, ARC(0xdb, 12));
+        ev_cmn_bg_char_SetAnim(obj, ARC(FILE_FR23, 12));
         ev_cmn_bg_char_SetPos(obj, pos[1]);
     } else {
         ev_cmn_bg_char_SetAnim(obj, 0);
@@ -410,7 +410,7 @@ int ev_forest0_fr_wheelchair_end(sfObj *obj)
 int ev_forest0_fr_dool_init(sfObj *obj)
 {
     sgVec4 pos = { 3276.1133f, 176.314f, 602.2859f, 0.0f };
-    _evBgCharData dat = { ARC(0x267, 0), ARC(0x267, 1), ARC(0x267, 2), ARC(0xdb, 11) };
+    _evBgCharData dat = { ARC(FILE_PRIK, 0), ARC(FILE_PRIK, 1), ARC(FILE_PRIK, 2), ARC(FILE_FR23, 11) };
     ev_cmn_bg_char_init(obj, &dat);
     ev_cmn_bg_char_SetPos(obj, pos);
     return 1;
@@ -441,9 +441,11 @@ typedef struct {
     int flag;                                   /* 10 the event flag from which on it is there; 0: always */
 } DoolPartData;                                 /* 0x14 bytes */
 static DoolPartData dool_data[6] = {            /* by obj->kind: the body, then head, arms and legs */
-    { { ARC(0xdb, 7), ARC(0xdb, 15), 0, 0 }, 0 }, { { ARC(0xdb, 10), ARC(0xdb, 18), 0, 0 }, EVENT_DOLLS_HEAD_LAID },
-    { { ARC(0xdb, 6), ARC(0xdb, 14), 0, 0 }, EVENT_DOLLS_RIGHT_ARM_LAID }, { { ARC(0xdb, 5), ARC(0xdb, 13), 0, 0 }, EVENT_DOLLS_LEFT_ARM_LAID },
-    { { ARC(0xdb, 9), ARC(0xdb, 17), 0, 0 }, EVENT_DOLLS_RIGHT_LEG_LAID }, { { ARC(0xdb, 8), ARC(0xdb, 16), 0, 0 }, EVENT_DOLLS_LEFT_LEG_LAID }
+    { { ARC(FILE_FR23, 7), ARC(FILE_FR23, 15), 0, 0 }, 0 }, { { ARC(FILE_FR23, 10), ARC(FILE_FR23, 18), 0, 0 }, EVENT_DOLLS_HEAD_LAID },
+    { { ARC(FILE_FR23, 6), ARC(FILE_FR23, 14), 0, 0 }, EVENT_DOLLS_RIGHT_ARM_LAID },
+    { { ARC(FILE_FR23, 5), ARC(FILE_FR23, 13), 0, 0 }, EVENT_DOLLS_LEFT_ARM_LAID },
+    { { ARC(FILE_FR23, 9), ARC(FILE_FR23, 17), 0, 0 }, EVENT_DOLLS_RIGHT_LEG_LAID },
+    { { ARC(FILE_FR23, 8), ARC(FILE_FR23, 16), 0, 0 }, EVENT_DOLLS_LEFT_LEG_LAID }
 };
 
 // PC 0x004dff30
@@ -497,9 +499,9 @@ static WalkJasperRoot root_data[8] = {
     { { -575.961f, 0.0f, -566.544f, 0.0f }, { 2, 3, 5, 6 } }, { { -726.834f, 0.0f, 99.719f, 0.0f }, { 2, 3, 4, 6 } },
     { { -203.898f, 0.0f, -311.049f, 0.0f }, { 2, 3, 4, 5 } }, { { -889.998f, 0.0f, -137.39f, 0.0f }, { 2, 3, 4, 5 } }
 };
-#define JAS_ANIME_WAIT ARC(0xd8, 7)
-#define JAS_ANIME_TALK ARC(0xd8, 8)
-#define JAS_ANIME_WALK ARC(0xd8, 9)
+#define JAS_ANIME_WAIT ARC(FILE_FR20, 7)
+#define JAS_ANIME_TALK ARC(FILE_FR20, 8)
+#define JAS_ANIME_WALK ARC(FILE_FR20, 9)
 #define VOICE_027 0x7606                        /* the stream */
 #define SE_FOOTSTEP 40016
 static unsigned char jasper_touch_memo;         /* 1: Henry has read the memo: Jasper is silent */
@@ -512,7 +514,7 @@ int ev_forest0_fr20_walk_jasper_init(sfObj *obj)
     WalkJasperWork *wk;
     sgVec4 pos;
     GameObjFigureData *objfg;
-    _evBgCharData dat = { ARC(0xc0, 0), ARC(0xc0, 1), ARC(0xc0, 2), JAS_ANIME_WAIT };
+    _evBgCharData dat = { ARC(FILE_GEIK, 0), ARC(FILE_GEIK, 1), ARC(FILE_GEIK, 2), JAS_ANIME_WAIT };
 
     ev_cmn_bg_char_init(obj, &dat);
     obj->work_pt0 = sfObjWorkAllocateAlign16(obj, sizeof(WalkJasperWork));
@@ -825,6 +827,6 @@ int ev_forest0_CandleLight_init(sfObj *obj)
 // PC 0x004e09c0
 int ev_forest0_fr03_futa_init(sfObj *obj)
 {
-    _evCmnBgObjData dat = { ARC(0xc7, 5), ARC(0xc7, 6), ARC(0xc4, 0) };
+    _evCmnBgObjData dat = { ARC(FILE_FR03, 5), ARC(FILE_FR03, 6), ARC(FILE_FRGB, 0) };
     return ev_cmn_bg_obj_init(obj, &dat);
 }

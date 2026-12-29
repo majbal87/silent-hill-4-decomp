@@ -23,7 +23,7 @@
 #include "sys_storage.h"
 #include <string.h>
 
-#define KEYCONF_TEX 0xf000f1e9                  /* the file with the picture of the controller and the arrows beside its sticks */
+#define KEYCONF_TEX FILE_SNAP_KCON              /* the file with the picture of the controller and the arrows beside its sticks */
 #define KEY_TYPE_NUM 3
 #define MAX_KEY_NUM (KEY_3LDK_CAM_RESET + 1)     /* the keys of a layout; the PC has three more keys behind them */
 #define FADE_SPEED 8

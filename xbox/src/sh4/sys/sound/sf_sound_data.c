@@ -27,32 +27,36 @@ typedef struct {                                /* what is in banks 3 to 5 */
 } seSlotInfo;
 
 /* sd_se_file, stage_se_file, fr_scene_se_data and the last three tables are not used by anything, as in the prototype */
-int sd_se_file[1] = { 0xf000f295 };             /* XBOX: one higher than the PC's number, as in ss_sdb_info (sound.c) */
-static SE_DATA start_se_data[2] = { { 0xf000f295, CHANNEL_STAGE }, { 0 } };
+int sd_se_file[1] = { FILE_SE_START };          /* XBOX: the number behind the name is one higher than the PC's, as in ss_sdb_info (sound.c) */
+static SE_DATA start_se_data[2] = { { FILE_SE_START, CHANNEL_STAGE }, { 0 } };
 static SE_DATA *sd_se_data[1] = { start_se_data };
 
 int stage_se_file[12] = {           /* by stage */
-    0, 0xf000f002, 0xf000f05e, 0xf000f0ab, 0xf000f199, 0xf000f10e, 0xf000f16b, 0xf000f142, 0xf000f0e3, 0xf000f18c, 0, 0xf000f1de,
+    0, FILE_SE_RL, FILE_SE_SB, FILE_SE_FR, FILE_SE_MZ, FILE_SE_BD, FILE_SE_IE, FILE_SE_HS, FILE_SE_CM, FILE_SE_LS, 0, FILE_SE_ST,
 };
-static SE_DATA rl_stage_se_data[4] = { { 0xf000f002, CHANNEL_STAGE }, { 0xf001f002, CHANNEL_ENEMIES }, { 0xf002f002, CHANNEL_ENEMIES + 1 }, { 0 } };
-static SE_DATA sb_stage_se_data[3] = { { 0xf000f05e, CHANNEL_STAGE }, { 0xf001f05e, CHANNEL_SEQ }, { 0 } };
-static SE_DATA fr_stage_se_data[3] = { { 0xf000f0ab, CHANNEL_STAGE }, { 0xf001f0ab, CHANNEL_SEQ }, { 0 } };
-static SE_DATA mz_stage_se_data[3] = { { 0xf000f199, CHANNEL_STAGE }, { 0xf001f199, CHANNEL_SEQ }, { 0 } };
-static SE_DATA bd_stage_se_data[3] = { { 0xf000f10e, CHANNEL_STAGE }, { 0xf001f10e, CHANNEL_SEQ }, { 0 } };
-static SE_DATA ie_stage_se_data[3] = { { 0xf000f16b, CHANNEL_STAGE }, { 0xf001f16b, CHANNEL_SEQ }, { 0 } };
-static SE_DATA hs_stage_se_data[3] = { { 0xf000f142, CHANNEL_STAGE }, { 0xf001f142, CHANNEL_SEQ }, { 0 } };
-static SE_DATA cm_stage_se_data[3] = { { 0xf000f0e3, CHANNEL_STAGE }, { 0xf001f0e3, CHANNEL_SEQ }, { 0 } };
-static SE_DATA ls_stage_se_data[3] = { { 0xf000f18c, CHANNEL_STAGE }, { 0xf001f18c, CHANNEL_SEQ }, { 0 } };
+static SE_DATA rl_stage_se_data[4] = {
+    { ARC(FILE_SE_RL, 0), CHANNEL_STAGE }, { ARC(FILE_SE_RL, 1), CHANNEL_ENEMIES }, { ARC(FILE_SE_RL, 2), CHANNEL_ENEMIES + 1 }, { 0 }
+};
+static SE_DATA sb_stage_se_data[3] = { { ARC(FILE_SE_SB, 0), CHANNEL_STAGE }, { ARC(FILE_SE_SB, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA fr_stage_se_data[3] = { { ARC(FILE_SE_FR, 0), CHANNEL_STAGE }, { ARC(FILE_SE_FR, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA mz_stage_se_data[3] = { { ARC(FILE_SE_MZ, 0), CHANNEL_STAGE }, { ARC(FILE_SE_MZ, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA bd_stage_se_data[3] = { { ARC(FILE_SE_BD, 0), CHANNEL_STAGE }, { ARC(FILE_SE_BD, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA ie_stage_se_data[3] = { { ARC(FILE_SE_IE, 0), CHANNEL_STAGE }, { ARC(FILE_SE_IE, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA hs_stage_se_data[3] = { { ARC(FILE_SE_HS, 0), CHANNEL_STAGE }, { ARC(FILE_SE_HS, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA cm_stage_se_data[3] = { { ARC(FILE_SE_CM, 0), CHANNEL_STAGE }, { ARC(FILE_SE_CM, 1), CHANNEL_SEQ }, { 0 } };
+static SE_DATA ls_stage_se_data[3] = { { ARC(FILE_SE_LS, 0), CHANNEL_STAGE }, { ARC(FILE_SE_LS, 1), CHANNEL_SEQ }, { 0 } };
 static SE_DATA gt_stage_se_data[1] = { 0 };
-static SE_DATA st_stage_se_data[2] = { { 0xf000f1de, CHANNEL_STAGE }, { 0 } };
-seSceneData fr_scene_se_data[3] = { { 0, 0xf000f0ab }, { 0, 0 }, { -1, -1 } };
+static SE_DATA st_stage_se_data[2] = { { FILE_SE_ST, CHANNEL_STAGE }, { 0 } };
+seSceneData fr_scene_se_data[3] = { { 0, FILE_SE_FR }, { 0, 0 }, { -1, -1 } };
 static SE_DATA *stage_se_data[13] = {
     0, rl_stage_se_data, sb_stage_se_data, fr_stage_se_data, mz_stage_se_data, bd_stage_se_data, ie_stage_se_data, hs_stage_se_data,
     cm_stage_se_data, ls_stage_se_data, gt_stage_se_data, st_stage_se_data, 0,
 };
 int enemy_se_data[22] = {           /* by kind of enemy (ENEMY_KIND_...), but the killer has 16 to 19 and the nurse 20; -1 ends the list */
-    0, 0, 0xf000f092, 0xf000f091, 0xf000f092, 0xf000f095, 0xf000f169, 0xf000f094, 0xf000f099, 0xf000f092, 0xf000f093, 0xf000f090,
-    0xf000f097, 0xf000f08f, 0xf000f08e, 0xf000f098, 0xf000f096, 0xf000f096, 0xf000f096, 0xf000f096, 0xf000f09a, -1,
+    0, 0, FILE_SE_EN_HILL, FILE_SE_EN_HACHI, FILE_SE_EN_HILL, FILE_SE_EN_KABE,
+    FILE_SE_EN_CHAIR, FILE_SE_EN_JINMEN, FILE_SE_EN_TWINS, FILE_SE_EN_HILL, FILE_SE_EN_HYENA, FILE_SE_EN_GHOST,
+    FILE_SE_EN_LONGHAIR, FILE_SE_EN_FIREMAN, FILE_SE_EN_BALOON, FILE_SE_EN_SCRATCH, FILE_SE_EN_KILLER, FILE_SE_EN_KILLER,
+    FILE_SE_EN_KILLER, FILE_SE_EN_KILLER, FILE_SE_EN_NURSE, -1,
 };
 int ls_se_data_enemy[21] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1 };
 int *se_data_enemy[13] = {          /* by stage */

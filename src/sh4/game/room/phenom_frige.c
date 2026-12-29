@@ -1,5 +1,6 @@
 /* sh4/game/room/phenom_frige.c: the haunted refrigerator: a lump of flesh lies in it and writhes. As it gets weaker it shrinks and fades. */
 #include "game_room.h"
+#include "sys_storage_files.h"
 
 #define SE_MEAT                 0xc6df
 #define MEAT_ANIME_USUAL        PHENOM_FILE(43)

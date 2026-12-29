@@ -3,7 +3,7 @@
 
    Most of it is functions for FIGURE objects: each thing has an init, exec, draw and end, and scene_obj_data_hospital.c says in which scene it
    stands. What a thing needs lies behind sfObj.work_pt0. Beside the thing it belongs to stand a few events, such as the cage's door.
-   HOSPITAL_FILE(0x146 + n, ...) is a file of scene n. */
+   ARC(FILE_HSnn, ...) is a file of scene nn. */
 #include "ev_hospital0.h"
 #include "sf_geometry.h"
 #include "sf_collision.h"
@@ -27,10 +27,10 @@ int ev_hospital0_eil_medal_init(sfObj *obj)
     sfCharacter *chara;
 
     if (McGetEileenDress()) {
-        _evBgCharData dat = { HOSPITAL_FILE(0x59, 1), HOSPITAL_FILE(0x59, 0), HOSPITAL_FILE(0x59, 2), HOSPITAL_FILE(0x150, 5) };
+        _evBgCharData dat = { ARC(FILE_EOL, 1), ARC(FILE_EOL, 0), ARC(FILE_EOL, 2), ARC(FILE_HS10, 5) };
         ev_cmn_bg_char_init(obj, &dat);
     } else {
-        _evBgCharData dat = { HOSPITAL_FILE(0x58, 1), HOSPITAL_FILE(0x58, 0), HOSPITAL_FILE(0x58, 2), HOSPITAL_FILE(0x150, 5) };
+        _evBgCharData dat = { ARC(FILE_EIL, 1), ARC(FILE_EIL, 0), ARC(FILE_EIL, 2), ARC(FILE_HS10, 5) };
         ev_cmn_bg_char_init(obj, &dat);
     }
     chara = ev_cmn_bg_char_GetInst(obj);
@@ -81,8 +81,8 @@ int ev_hospital0_eil_eye_init(sfObj *obj)
     wk = (_EilWork *)sfObjWorkAllocateAlign16(obj, sizeof(_EilWork));
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
-        sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 7)), sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 5)));
-        sfCharacterConstruct(&wk->chara_a, sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 7)), sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 5)));
+        sfCharacterConstruct(&wk->chara, sfFileArcGetAddress(ARC(FILE_HS20, 7)), sfFileArcGetAddress(ARC(FILE_HS20, 5)));
+        sfCharacterConstruct(&wk->chara_a, sfFileArcGetAddress(ARC(FILE_HS20, 7)), sfFileArcGetAddress(ARC(FILE_HS20, 5)));
         pos[0] = objfg->x;
         pos[1] = objfg->y;
         pos[2] = objfg->z;
@@ -186,8 +186,8 @@ int ev_hospital0_eil_wig_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 8)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x15a, 6)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS20, 8)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS20, 6)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
@@ -255,8 +255,8 @@ int ev_hospital0_hs09_photo_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x14f, 6)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x14f, 5)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS09, 6)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS09, 5)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
@@ -326,8 +326,8 @@ int ev_hospital0_hs13_ceiling_fall_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x153, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x153, 6)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS13, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS13, 6)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
@@ -510,8 +510,8 @@ int ev_hospital0_hs14_cage_fall_init(sfObj *obj)
     if (wk) {
         wk->hitpoly = wk_hitpoly[0];
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x154, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x154, 6)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS14, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS14, 6)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
@@ -725,8 +725,8 @@ int ev_hospital0_hs32_door_init(sfObj *obj)
         sgVec4 pos;
 
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x166, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x166, 7)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS32, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS32, 7)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
 
         bone = &wk->bone;
@@ -901,20 +901,20 @@ int ev_hospital0_hs21_chain_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
         if (obj->kind == CHAIN_KIND_HS21) {
-            model = HOSPITAL_FILE(0x15b, 5);
-            tex = HOSPITAL_FILE(0x15b, 7);
-            model2 = HOSPITAL_FILE(0x15b, 6);
-            tex2 = HOSPITAL_FILE(0x15b, 7);
+            model = ARC(FILE_HS21, 5);
+            tex = ARC(FILE_HS21, 7);
+            model2 = ARC(FILE_HS21, 6);
+            tex2 = ARC(FILE_HS21, 7);
         } else if (obj->kind == CHAIN_KIND_HS01) {
-            model = HOSPITAL_FILE(0x147, 5);
-            tex = HOSPITAL_FILE(0x147, 7);
-            model2 = HOSPITAL_FILE(0x147, 6);
-            tex2 = HOSPITAL_FILE(0x147, 7);
+            model = ARC(FILE_HS01, 5);
+            tex = ARC(FILE_HS01, 7);
+            model2 = ARC(FILE_HS01, 6);
+            tex2 = ARC(FILE_HS01, 7);
         } else {                                /* the same as CHAIN_KIND_HS21 */
-            model = HOSPITAL_FILE(0x15b, 5);
-            tex = HOSPITAL_FILE(0x15b, 7);
-            model2 = HOSPITAL_FILE(0x15b, 6);
-            tex2 = HOSPITAL_FILE(0x15b, 7);
+            model = ARC(FILE_HS21, 5);
+            tex = ARC(FILE_HS21, 7);
+            model2 = ARC(FILE_HS21, 6);
+            tex2 = ARC(FILE_HS21, 7);
         }
         sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(model));
         sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(tex));
@@ -1032,8 +1032,8 @@ int ev_hospital0_hs04_elvdoor_init(sfObj *obj)
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
         sgEMModelConstruct(&wk->emmodel);
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x14a, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x14a, 6)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS04, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS04, 6)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;
@@ -1158,8 +1158,8 @@ int ev_hospital0_hs28_corpse_init(sfObj *obj)
     wk = (_hs21_corpseWork *)sfObjWorkAllocateAlign16(obj, sizeof(_hs21_corpseWork));
     obj->work_pt0 = (sfWork *)wk;
     if (wk) {
-        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x162, 5)));
-        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_FILE(0x162, 6)));
+        sgEMModelSetModelData(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS28, 5)));
+        sgEMModelSetTexture(&wk->emmodel, sfFileArcGetAddress(ARC(FILE_HS28, 6)));
         sgEMModelSetGlobalTexture(&wk->emmodel, sfFileArcGetAddress(HOSPITAL_GLOBAL_EMT));
         sgBoneConstruct(&wk->bone);
         wk->emmodel.parent_bone = &wk->bone;

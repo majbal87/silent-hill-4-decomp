@@ -5,9 +5,9 @@
 #include "enemy.h"
 #include "game_misc_map.h"
 
-/* Henry comes into this world for the first time. (f266, jin.bin, is loaded too, but the demo has no character from it. On the PC the file is f265.) */
+/* Henry comes into this world for the first time. (FILE_JIN is loaded too, but the demo has no character from it.) */
 static int ev_building0_bd18_111_end(sfObj *obj);
-static unsigned int ev_building0_bd18_111_file[] = { DEMO_FILE_HENRY, 0xf000f266, 0xf000f28c, EVENT_FILE_END };
+static unsigned int ev_building0_bd18_111_file[] = { DEMO_FILE_HENRY, FILE_JIN, FILE_FLR, EVENT_FILE_END };
 _EventDriver ev_building0_bd18_111 = {
     111, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd18_111_end, ev_building0_bd18_111_file, { 34 }
 };
@@ -23,7 +23,7 @@ static int ev_building0_bd18_111_end(sfObj *obj)
 }
 
 /* Henry meets Richard Braintree from room 207, who has also fallen into this world. */
-static unsigned int ev_building0_bd01_035_file[] = { DEMO_FILE_HENRY, DEMO_FILE_RICHARD, 0xf000f271, EVENT_FILE_END };
+static unsigned int ev_building0_bd01_035_file[] = { DEMO_FILE_HENRY, DEMO_FILE_RICHARD, FILE_DI35, EVENT_FILE_END };
 _EventDriver ev_building0_bd01_035 = {
     35, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_demo_end, ev_building0_bd01_035_file, { 35 }
 };
@@ -32,7 +32,7 @@ _EventDriver ev_building0_bd01_035 = {
    (ev_building0_text.c). */
 static int ev_building0_bd12_036_end(sfObj *obj);
 static unsigned int ev_building0_bd12_036_file[] = {
-    DEMO_FILE_HENRY, DEMO_FILE_RICHARD, DEMO_FILE_CHILD, 0xf000f271, 0xf000f11b, 0xf000f11d, EVENT_FILE_END
+    DEMO_FILE_HENRY, DEMO_FILE_RICHARD, DEMO_FILE_CHILD, FILE_DI35, FILE_BD12_ELEA, FILE_BD12_ELEC, EVENT_FILE_END
 };
 _EventDriver ev_building0_bd12_036 = {
     36, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd12_036_end, ev_building0_bd12_036_file, { 36 }
@@ -48,7 +48,7 @@ static int ev_building0_bd12_036_end(sfObj *obj)
 
 /* The last demo of the first visit: Richard dies on the electric chair, the number 19121 is seen; then back to the flat. */
 static int ev_building0_bd15_037_end(sfObj *obj);
-static unsigned int ev_building0_bd15_037_file[] = { DEMO_FILE_HENRY, 0xf000f25c, DEMO_FILE_CHILD, 0xf000f11e, EVENT_FILE_END };
+static unsigned int ev_building0_bd15_037_file[] = { DEMO_FILE_HENRY, FILE_RICH_ZK, DEMO_FILE_CHILD, FILE_BD15_CHIR, EVENT_FILE_END };
 _EventDriver ev_building0_bd15_037 = {
     37, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd15_037_end, ev_building0_bd15_037_file, { 37 }
 };
@@ -66,7 +66,7 @@ static int ev_building0_bd15_037_end(sfObj *obj)
 
 /* The child Walter meets the grown Walter, who takes him along to "Mother". Afterwards Henry stands in another place. */
 static int ev_building0_bd04_048_end(sfObj *obj);
-static unsigned int ev_building0_bd04_048_file[] = { 0xf000f26b, DEMO_FILE_CHILD, EVENT_FILE_END };
+static unsigned int ev_building0_bd04_048_file[] = { FILE_KL2HK, DEMO_FILE_CHILD, EVENT_FILE_END };
 _EventDriver ev_building0_bd04_048 = {
     48, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_building0_bd04_048_end, ev_building0_bd04_048_file, { 39 }
 };

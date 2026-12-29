@@ -6,13 +6,13 @@
 #include "gamemain.h"           /* GAME_STAGE_... */
 
 /* the files with the picture; the names tell the stage or the scene, and the first is for all others */
-#define WALL_TEX_FILE       0xf000f0ec          /* enemy_kabe.bin */
-#define WALL_TEX_FILE_SB13  0xf000f06f          /* enemy_model_kbo_lr.bin */
-#define WALL_TEX_FILE_MZ    0xf000f19f          /* enemy_model_kbo_mz.bin */
-#define WALL_TEX_FILE_MZ40  0xf000f1a0          /* enemy_model_kbo_mz2.bin */
-#define WALL_TEX_FILE_CM    0xf000f0ed          /* enemy_model_kbo_cm.bin */
-#define WALL_TEX_FILE_CM23  0xf000f0ee          /* enemy_model_kbo_cm2.bin */
-#define WALL_TEX_FILE_ABOVE 0xf001f0ea          /* part 1 of enemy_kabe_dek.bin: scenes 6 and 10 of the past home, whose WALLMEN are of KABE_TYPE_ABOVE */
+#define WALL_TEX_FILE       FILE_ENEMY_KABE
+#define WALL_TEX_FILE_SB13  FILE_ENEMY_MODEL_KBO_LR
+#define WALL_TEX_FILE_MZ    FILE_ENEMY_MODEL_KBO_MZ
+#define WALL_TEX_FILE_MZ40  FILE_ENEMY_MODEL_KBO_MZ2
+#define WALL_TEX_FILE_CM    FILE_ENEMY_MODEL_KBO_CM
+#define WALL_TEX_FILE_CM23  FILE_ENEMY_MODEL_KBO_CM2
+#define WALL_TEX_FILE_ABOVE ARC(FILE_ENEMY_KABE_DEK, 1)     /* scenes 6 and 10 of the past home, whose WALLMEN are of KABE_TYPE_ABOVE */
 
 // XBOX 0x000c8930 PC 0x004c5360
 static void get_id(int *file_id, int *tex_id)

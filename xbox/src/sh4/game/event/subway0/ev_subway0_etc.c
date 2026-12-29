@@ -43,8 +43,8 @@ void Sb03ManequinConstruct(sfObj *obj)
     if (m) {
         cld = &m->cld_obj;
         fig = GameObjGetWorkFigure(obj);
-        sfCharacterConstruct(&m->chara, sfFileArcGetAddress(ARC(0x77, 6)), sfFileArcGetAddress(ARC(0x77, 5)));
-        sfCharacterSetShadowModel(&m->chara, sfFileArcGetAddress(ARC(0x77, 7)));
+        sfCharacterConstruct(&m->chara, sfFileArcGetAddress(ARC(FILE_SB03, 6)), sfFileArcGetAddress(ARC(FILE_SB03, 5)));
+        sfCharacterSetShadowModel(&m->chara, sfFileArcGetAddress(ARC(FILE_SB03, 7)));
         sfCldObjectConstruct(cld);
         sfCharacterCldObjectCreate(&m->chara, cld);
         sfCldEntryObject(cld);
@@ -101,7 +101,7 @@ void Sb03CoinConstruct(sfObj *obj)
     chara = (sfCharacter *)obj->work_pt0;
     if (!chara) return;
     fig = GameObjGetWorkFigure(obj);
-    sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(0x63, 2)), sfFileArcGetAddress(ARC(0x63, 3)));
+    sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(FILE_EVENT_SB, 2)), sfFileArcGetAddress(ARC(FILE_EVENT_SB, 3)));
     if (fig) {
         sgVec4 pos;
         pos[0] = fig->x;
@@ -491,7 +491,7 @@ void sb15_button_init(sfObj *obj)
     chara = (sfCharacter *)obj->work_pt0;
     if (!chara) return;
     fig = GameObjGetWorkFigure(obj);
-    sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(0x83, 6)), sfFileArcGetAddress(ARC(0x83, 5)));
+    sfCharacterConstruct(chara, sfFileArcGetAddress(ARC(FILE_SB15, 6)), sfFileArcGetAddress(ARC(FILE_SB15, 5)));
     pos[0] = fig->x;
     pos[1] = fig->y;
     pos[2] = fig->z;

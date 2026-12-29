@@ -278,11 +278,11 @@ static int sdMergeST(int *pt, int *id, int no)
     int afs_id;
 
     switch (no) {
-    case 10019: afs_id = sdMergeGetFileInfo(0xf000f298); break;  case 10012: afs_id = sdMergeGetFileInfo(0xf000f299); break;
-    case 10045: afs_id = sdMergeGetFileInfo(0xf000f29a); break;  case 30106: afs_id = sdMergeGetFileInfo(0xf000f29b); break;
-    case 30107: afs_id = sdMergeGetFileInfo(0xf000f29c); break;  case 30108: afs_id = sdMergeGetFileInfo(0xf000f29d); break;
-    case 30109: afs_id = sdMergeGetFileInfo(0xf000f29e); break;  case 30110: afs_id = sdMergeGetFileInfo(0xf000f29f); break;
-    case 30111: afs_id = sdMergeGetFileInfo(0xf000f2a0); break;
+    case 10019: afs_id = sdMergeGetFileInfo(FILE_10019); break;  case 10012: afs_id = sdMergeGetFileInfo(FILE_10012); break;
+    case 10045: afs_id = sdMergeGetFileInfo(FILE_10045); break;  case 30106: afs_id = sdMergeGetFileInfo(FILE_32042); break;
+    case 30107: afs_id = sdMergeGetFileInfo(FILE_32043); break;  case 30108: afs_id = sdMergeGetFileInfo(FILE_32044); break;
+    case 30109: afs_id = sdMergeGetFileInfo(FILE_32045); break;  case 30110: afs_id = sdMergeGetFileInfo(FILE_32046); break;
+    case 30111: afs_id = sdMergeGetFileInfo(FILE_32047); break;
     default: afs_id = -1; break;
     }
     if (afs_id != -1) *pt = SD_PART_OTR;
@@ -297,28 +297,28 @@ static int sdMergeCommon(int *pt, int *id, int no)
     int afs_id;
 
     switch (no) {
-    case 10058: afs_id = sdMergeGetFileInfo(0xf000f295); break;  case 10059: afs_id = sdMergeGetFileInfo(0xf000f296); break;
-    case 10046: afs_id = sdMergeGetFileInfo(0xf000f297); break;  case 30064: afs_id = sdMergeGetFileInfo(0xf000f2a1); break;
-    case 30065: afs_id = sdMergeGetFileInfo(0xf000f2a2); break;  case 30066: afs_id = sdMergeGetFileInfo(0xf000f2a3); break;
-    case 30067: afs_id = sdMergeGetFileInfo(0xf000f2a4); break;  case 30068: afs_id = sdMergeGetFileInfo(0xf000f2a5); break;
-    case 30069: afs_id = sdMergeGetFileInfo(0xf000f2a6); break;  case 30070: afs_id = sdMergeGetFileInfo(0xf000f2a7); break;
-    case 30071: afs_id = sdMergeGetFileInfo(0xf000f2a8); break;  case 30072: afs_id = sdMergeGetFileInfo(0xf000f2a9); break;
-    case 30073: afs_id = sdMergeGetFileInfo(0xf000f2aa); break;  case 30074: afs_id = sdMergeGetFileInfo(0xf000f2ab); break;
-    case 30075: afs_id = sdMergeGetFileInfo(0xf000f2ac); break;  case 30076: afs_id = sdMergeGetFileInfo(0xf000f2ad); break;
-    case 30077: afs_id = sdMergeGetFileInfo(0xf000f2ae); break;  case 30078: afs_id = sdMergeGetFileInfo(0xf000f2af); break;
-    case 30079: afs_id = sdMergeGetFileInfo(0xf000f2b0); break;  case 30080: afs_id = sdMergeGetFileInfo(0xf000f2b1); break;
-    case 30167: afs_id = sdMergeGetFileInfo(0xf000f2b2); break;  case 30168: afs_id = sdMergeGetFileInfo(0xf000f2b3); break;
-    case 30169: afs_id = sdMergeGetFileInfo(0xf000f2b4); break;  case 30170: afs_id = sdMergeGetFileInfo(0xf000f2b5); break;
-    case 30171: afs_id = sdMergeGetFileInfo(0xf000f2b6); break;  case 30172: afs_id = sdMergeGetFileInfo(0xf000f2b7); break;
-    case 30173: afs_id = sdMergeGetFileInfo(0xf000f2b8); break;  case 30174: afs_id = sdMergeGetFileInfo(0xf000f2b9); break;
-    case 30175: afs_id = sdMergeGetFileInfo(0xf000f2ba); break;  case 30176: afs_id = sdMergeGetFileInfo(0xf000f2bb); break;
-    case 30177: afs_id = sdMergeGetFileInfo(0xf000f2bc); break;  case 30178: afs_id = sdMergeGetFileInfo(0xf000f2bd); break;
-    case 30179: afs_id = sdMergeGetFileInfo(0xf000f2be); break;  case 30180: afs_id = sdMergeGetFileInfo(0xf000f2bf); break;
-    case 30181: afs_id = sdMergeGetFileInfo(0xf000f2c0); break;  case 30182: afs_id = sdMergeGetFileInfo(0xf000f2c1); break;
-    case 30183: afs_id = sdMergeGetFileInfo(0xf000f2c2); break;  case 30184: afs_id = sdMergeGetFileInfo(0xf000f2c3); break;
-    case 30185: afs_id = sdMergeGetFileInfo(0xf000f2c4); break;  case 30186: afs_id = sdMergeGetFileInfo(0xf000f2c5); break;
-    case 30187: afs_id = sdMergeGetFileInfo(0xf000f2c6); break;  case 30188: afs_id = sdMergeGetFileInfo(0xf000f2c7); break;
-    case 30189: afs_id = sdMergeGetFileInfo(0xf000f2c8); break;
+    case 10058: afs_id = sdMergeGetFileInfo(FILE_13011); break;  case 10059: afs_id = sdMergeGetFileInfo(FILE_13012); break;
+    case 10046: afs_id = sdMergeGetFileInfo(FILE_10046); break;  case 30064: afs_id = sdMergeGetFileInfo(FILE_32000); break;
+    case 30065: afs_id = sdMergeGetFileInfo(FILE_32001); break;  case 30066: afs_id = sdMergeGetFileInfo(FILE_32002); break;
+    case 30067: afs_id = sdMergeGetFileInfo(FILE_32003); break;  case 30068: afs_id = sdMergeGetFileInfo(FILE_32004); break;
+    case 30069: afs_id = sdMergeGetFileInfo(FILE_32005); break;  case 30070: afs_id = sdMergeGetFileInfo(FILE_32006); break;
+    case 30071: afs_id = sdMergeGetFileInfo(FILE_32007); break;  case 30072: afs_id = sdMergeGetFileInfo(FILE_32008); break;
+    case 30073: afs_id = sdMergeGetFileInfo(FILE_32009); break;  case 30074: afs_id = sdMergeGetFileInfo(FILE_32010); break;
+    case 30075: afs_id = sdMergeGetFileInfo(FILE_32011); break;  case 30076: afs_id = sdMergeGetFileInfo(FILE_32012); break;
+    case 30077: afs_id = sdMergeGetFileInfo(FILE_32013); break;  case 30078: afs_id = sdMergeGetFileInfo(FILE_32014); break;
+    case 30079: afs_id = sdMergeGetFileInfo(FILE_32015); break;  case 30080: afs_id = sdMergeGetFileInfo(FILE_32016); break;
+    case 30167: afs_id = sdMergeGetFileInfo(FILE_32103); break;  case 30168: afs_id = sdMergeGetFileInfo(FILE_32104); break;
+    case 30169: afs_id = sdMergeGetFileInfo(FILE_32105); break;  case 30170: afs_id = sdMergeGetFileInfo(FILE_32106); break;
+    case 30171: afs_id = sdMergeGetFileInfo(FILE_32107); break;  case 30172: afs_id = sdMergeGetFileInfo(FILE_32108); break;
+    case 30173: afs_id = sdMergeGetFileInfo(FILE_32109); break;  case 30174: afs_id = sdMergeGetFileInfo(FILE_32110); break;
+    case 30175: afs_id = sdMergeGetFileInfo(FILE_32111); break;  case 30176: afs_id = sdMergeGetFileInfo(FILE_32112); break;
+    case 30177: afs_id = sdMergeGetFileInfo(FILE_32113); break;  case 30178: afs_id = sdMergeGetFileInfo(FILE_32114); break;
+    case 30179: afs_id = sdMergeGetFileInfo(FILE_32115); break;  case 30180: afs_id = sdMergeGetFileInfo(FILE_32116); break;
+    case 30181: afs_id = sdMergeGetFileInfo(FILE_32117); break;  case 30182: afs_id = sdMergeGetFileInfo(FILE_32118); break;
+    case 30183: afs_id = sdMergeGetFileInfo(FILE_32119); break;  case 30184: afs_id = sdMergeGetFileInfo(FILE_32120); break;
+    case 30185: afs_id = sdMergeGetFileInfo(FILE_32121); break;  case 30186: afs_id = sdMergeGetFileInfo(FILE_32122); break;
+    case 30187: afs_id = sdMergeGetFileInfo(FILE_32123); break;  case 30188: afs_id = sdMergeGetFileInfo(FILE_32124); break;
+    case 30189: afs_id = sdMergeGetFileInfo(FILE_32125); break;
     default: afs_id = -1; break;
     }
     if (afs_id != -1) *pt = SD_PART_OTR;

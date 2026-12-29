@@ -1,8 +1,8 @@
 /* sh4/game/enemy/texture/en_tex_mucus.c: slime, and what is left of a crushed "hil" (leech; hiru in Japanese) */
 #include "en_texture.h"
 
-#define MUCUS_TEX_FILE     0xf00af06e                                           /* parts 10 and 11 of enemy_hil.bin */
-#define CRUSH_HIL_TEX_FILE 0xf00bf06e
+#define MUCUS_TEX_FILE     ARC(FILE_ENEMY_HIL, 10)
+#define CRUSH_HIL_TEX_FILE ARC(FILE_ENEMY_HIL, 11)
 
 static EnemyTexRectangle crush_hil_tex[5] = {                                   /* 0x2a9364 */
     { 64, 64, 64, 64 }, { 64, 0, 64, 64 }, { 0, 0, 64, 64 }, { 0, 64, 16, 64 }, { 16, 64, 16, 64 }

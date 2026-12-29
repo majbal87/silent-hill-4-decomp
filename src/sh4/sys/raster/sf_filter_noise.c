@@ -20,7 +20,7 @@ typedef struct {
 
 #define VIRT_MAX 16
 #define VERTEX_MAX 10240
-#define TEX_NOISE 0xf000f1df
+#define TEX_NOISE FILE_SYSTEM_LOAD
 
 static pcVertex vertex[VERTEX_MAX];         /* 137fa30 */
 static VirtWork vwork[VIRT_MAX];            /* 13c5a30 */

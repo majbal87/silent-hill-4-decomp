@@ -40,12 +40,12 @@ static void sdInitAfterSdbFileLoad(void);
 /* The lists of areas, by stage; 15 to 18 are those of the second visit to stages 2 to 5. 13, 14 and 19 to 23 are never asked for. The numbers are the
    same lists as files of data\, which the PC never reads (DataPathType is always 1). */
 static const struct { int id; char name[32]; } ss_sdb_info[24] = {
-    { 0xf000f290, "null_sdb" }, { 0xf000f001, "rl.sdb" }, { 0xf000f05c, "sb.sdb" }, { 0xf000f0a9, "fr.sdb" },
-    { 0xf000f197, "mz.sdb" }, { 0xf000f10c, "bd.sdb" }, { 0xf000f16a, "ie.sdb" }, { 0xf000f141, "hs.sdb" },
-    { 0xf000f0e2, "cm.sdb" }, { 0xf000f291, "ls.sdb" }, { 0xf000f292, "gt.sdb" }, { 0xf000f1dd, "st.sdb" },
-    { 0xf000f293, "test.sdb" }, { 0xf000f290, "null.sdb" }, { 0xf000f290, "null.sdb" }, { 0xf000f05d, "sb_lh.sdb" },
-    { 0xf000f0aa, "fr_lh.sdb" }, { 0xf000f198, "mz_lh.sdb" }, { 0xf000f10d, "bd_lh.sdb" }, { 0xf000f290, "null.sdb" },
-    { 0xf000f290, "null.sdb" }, { 0xf000f0e2, "cm.sdb" }, { 0xf000f290, "null.sdb" }, { 0xf000f293, "null.sdb" },
+    { FILE_NULL_SDB, "null_sdb" }, { FILE_RL_SDB, "rl.sdb" }, { FILE_SB_SDB, "sb.sdb" }, { FILE_FR_SDB, "fr.sdb" },
+    { FILE_MZ_SDB, "mz.sdb" }, { FILE_BD_SDB, "bd.sdb" }, { FILE_IE_SDB, "ie.sdb" }, { FILE_HS_SDB, "hs.sdb" },
+    { FILE_CM_SDB, "cm.sdb" }, { FILE_LS_SDB, "ls.sdb" }, { FILE_GT_SDB, "gt.sdb" }, { FILE_ST_SDB, "st.sdb" },
+    { FILE_TEST_SDB, "test.sdb" }, { FILE_NULL_SDB, "null.sdb" }, { FILE_NULL_SDB, "null.sdb" }, { FILE_SB_LH_SDB, "sb_lh.sdb" },
+    { FILE_FR_LH_SDB, "fr_lh.sdb" }, { FILE_MZ_LH_SDB, "mz_lh.sdb" }, { FILE_BD_LH_SDB, "bd_lh.sdb" }, { FILE_NULL_SDB, "null.sdb" },
+    { FILE_NULL_SDB, "null.sdb" }, { FILE_CM_SDB, "cm.sdb" }, { FILE_NULL_SDB, "null.sdb" }, { FILE_TEST_SDB, "null.sdb" },
 };
 
 /* what is heard on the radio in room 302: it stops in a pause as voices do, though the numbers are those of music. Nothing starts 10052 and 10054 to
