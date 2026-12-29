@@ -116,12 +116,12 @@ Scripts: `tools/xbox/textures.py` (counts, from the heads), `tools/xbox/texcmp.p
 ### Models of characters and things
 
 Script: `tools/xbox/models.py`. Table: `work/xbox/models.tsv`.
-How read: the PC side by the structures of the PC source (`Model` in `include/sg_renderer.h`, `pcFileMesh` in `include/pc_preload.h`). The Xbox has its own, shorter mesh record with no source, so the script does not trust a layout: it looks for each PC mesh's bytes inside the same Xbox part.
+How read: the PC side by the structures of the PC source (`Model` in `include/sg_renderer.h`, `pcFileMesh` in `include/pc_preload.h`). The Xbox has its own, shorter mesh record: `XboxFileMesh` in `xbox/src/sglib/renderer/TErender/model3_vu1.c`, 0x30 bytes against the PC's 0x5c. The script does not read by it: it looks for each PC mesh's bytes inside the same Xbox part.
 
 All 445 differing models (9,717 parts, 11,283 PC meshes, 1,003,211 points of 64 bytes, 1,248,270 indices):
 - **The head** is equal in all 445 but for one offset. **Everything in front of the parts** (bones, matrices, texture positions, hit shapes) is byte-equal in all 445. **Each part's own head** is equal in all 9,717.
 - **Indices:** every PC mesh's run of indices stands unchanged in the Xbox part (11,283 of 11,283).
-- **Points:** of a point's 16 numbers, 12 are bit-equal in every point: place, normal, texture coordinates, weights. The 4 that name its bones differ in every point: the two sides number the bone matrices differently (Xbox mostly -60, PC mostly 34, for the same point). The rule between them was not worked out.
+- **Points:** of a point's 16 numbers, 12 are bit-equal in every point: place, normal, texture coordinates, weights. The 4 that name its bones differ in every point: the two sides number the bone matrices differently (Xbox mostly -60, PC mostly 34, for the same point). The rule: the Xbox begins at -60 and counts through the part's own list, the PC begins at 34 and counts through the mesh's; [file-formats.md](../file-formats.md), "Models of figures and things" and "What differs on the Xbox".
 - **Pieces:** in 8,438 parts both have one mesh. In 1,279 parts the PC has 2 to 7 meshes where the Xbox has one, each with its own copy of the points. That, and the longer mesh record, is why the PC's models are 9.4 MB larger.
 
 ### Texts and font
@@ -129,7 +129,7 @@ All 445 differing models (9,717 parts, 11,283 PC meshes, 1,003,211 points of 64 
 - 84 `message_*` files are on both sides: 25 byte-equal, 59 not. In 36 of their 65 parts the first number, which seems to be the count of texts, differs (for example `message_common.bin`: 306 on the Xbox, 545 on the PC; `message_item_msg`: 413 against 405).
 - Two small ones seen in bytes: `message_subway0_f.bin` differs in one byte, `message_last0_e.bin` in two (the PC has one character fewer).
 - The two programs do not load the same English files. The Xbox's table names `message_*_e.bin` and `message_common.bin`; the PC's (`src/sh4/sys/storage/sf_filetable.c`) names `message_*_b.bin` and `message_common_eu.bin`, which only the PC has. Xbox `_e` against PC `_b`: 2 of 12 byte-equal.
-- What the edits say: [xbox-against-pc.md](xbox-against-pc.md), "Menus and options". `fontdata.bin` was not opened.
+- What the edits say: [xbox-against-pc.md](xbox-against-pc.md), "Menus and options". `fontdata.bin`: each of its four parts is one font, `sfMessageFontData` in `xbox/src/sh4/sys/apps/sf_message.c`, which `sfMessageLoadExec` reads. The layout, and the size of the glyphs in both versions: [file-formats.md](../file-formats.md), "Texts and the font", "What differs on the Xbox" and "What is not known".
 
 ## 3. Sound
 
@@ -139,7 +139,7 @@ Script: `tools/xbox/streams.py`. Table: `work/xbox/streams.tsv`.
 - **All 12 files are byte-equal on both sides** (section 1), so there is one set of data. The script still reads both and finds 1,141 of 1,141 entries equal.
 - How read: a `.sh4` is `SH4`, a count, then offset and size of each entry. An entry counts as a stream when its 12-byte head reads as the PC source reads it (`readHead` in `src/pc/sound/sound_stream.cpp`: channels, rate, length, loop flag, loop start) and the length fits the entry.
 - **696 streams: 625 with two channels at 48,000 Hz, 70 with one channel at 48,000 Hz, 1 with two channels at 44,100 Hz.** 181 loop. 278.6 minutes in all (13 bytes give 16 samples of a channel).
-- The other 445 entries: 263 are empty, 182 (494 MB) begin with the word `0x0001de30`; they lie beside the cutscenes' streams and were not opened.
+- The other 445 entries: 263 are empty, 182 (494 MB) are the cutscenes' animation tracks, which lie beside the cutscenes' streams. Each begins with `0xde30`, the mark of `sfSqtHeader` in `xbox/include/sf_geometry.h`, then its version (1 in 180 of them, 0 in two), and all 182 read as that head with its frames (`sfSqtFrame`); `sf_sqtanime.c` plays them. The script does not read them.
 - The files carry no format name. Others call this packing "XMD".
 
 | File | Entries | Streams | Minutes |
@@ -206,10 +206,9 @@ Read from its PE head and its strings. It was not run.
 
 - Whether the picture differences can be seen in the game. Only numbers and still pictures here.
 - Why four event pictures of room 302 are 2.1 to 2.5 times brighter on the PC, and what the other pairs below 25 dB are.
-- `snap_opening.bin` (3 pictures against 4) and `fontdata.bin` were not opened.
-- The rule between the two sides' bone numbers in the models.
+- `snap_opening.bin` (3 pictures against 4) was not opened.
 - Which side's films look better.
-- The 182 non-stream entries in `demo/*.sh4` are equal on both sides but were not opened.
+- The 182 animation tracks in `demo/*.sh4` (section 3) are equal on both sides; of their contents only the head and the marks of the frames were read here.
 - `default.xbe` against the PC program is not part of this page.
 
 ## The scripts
