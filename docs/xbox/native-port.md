@@ -2,7 +2,9 @@
 
 What stands between `xbox/src` and a native program: what a port has to replace, counted in the source, and what others have done on the same way. It is no plan. The order of work of a port stands in `docs/porting.md`, section 7, for the PC source; much there holds here too (the lists of the scenes, depth, half a pixel, stencil shadows). How the Xbox's sound is made is in [sound.md](sound.md), the files of songs, effects and films in [data-files.md](data-files.md).
 
-**No program was built for another system.** The counts are those of Dec 25, 2026, made in `xbox/src` and `xbox/include` with the commands shown.
+**There is no finished port, but a trial:** a script makes a changed copy of this source and builds it as a 64-bit program for a Mac with Apple's chip. All 629 files compile. A new game was begun in each of the 353 scenes of the game's lists, and 348 ran for 1,500 frames; there is no sound, no film and no saved game, and pictures only of single frames, without fog and shadows (Dec 29, 2026). How to build it: [port/README.md](../../port/README.md).
+
+The counts below are those of Dec 25, 2026, made in `xbox/src` and `xbox/include` with the commands shown.
 
 ## What a port has to replace
 
@@ -10,8 +12,8 @@ What stands between `xbox/src` and a native program: what a port has to replace,
 - **Direct3D is the largest part, and it is not in one place.** 33 source files name it: 10 in `xbox/src/pc`, 9 in `sglib/renderer`, and **14 elsewhere.**
 - **Sound, films and gamepads are in one place:** `xbox/src/pc`.
 - **18 short functions are x86 assembly.** Two headers hold 13 of them, and nearly every file includes one of the two. On Apple silicon none of them can stay.
-- **The lists of the scenes come out nearly empty with another compiler, if nothing is done,** on every system and for 32 bits too: in `scene_obj_data_tunnel.c` clang by itself keeps 8 bytes of 1,196, without a warning. Each entry is a static variable that nobody names, and only their order in memory makes them a list. For clang `scene_obj_data.h` therefore marks each entry `__attribute__((used))`, as the PC's header does. The PC's lists come out whole that way (`docs/porting.md`, "The compiler"); a build of the Xbox's with this mark was not tried. Another compiler needs a mark of its own, or macros that write an array, in the port's own copy: in this tree the number and order of the variables are what gives the bytes.
-- **With 64-bit pointers** 451 of 1,287 structures change their size, and 56 files are refused by the compiler. A program with 32-bit pointers avoids all of that.
+- **The lists of the scenes come out nearly empty with another compiler, if nothing is done,** on every system and for 32 bits too: in `scene_obj_data_tunnel.c` clang by itself keeps 8 bytes of 1,196, without a warning. Each entry is a static variable that nobody names, and only their order in memory makes them a list. For clang `scene_obj_data.h` therefore marks each entry `__attribute__((used))`, as the PC's header does. The PC's lists come out whole that way (`docs/porting.md`, "The compiler"); a build of the Xbox's with this mark was not tried. The trial above makes arrays of the lists in its own copy of the source. Another compiler needs a mark of its own, or such arrays, in the port's own copy: in this tree the number and order of the variables are what gives the bytes.
+- **With 64-bit pointers** 451 of 1,288 structures change their size, and 56 files are refused by the compiler. A program with 32-bit pointers avoids all of that.
 - **The byte order is no trouble** on today's processors: they are little-endian, as the Xbox's.
 
 ### Who calls the console directly
@@ -69,14 +71,14 @@ python3 -I work/xbox/port/tools/porting_places.py pointers sizes compiler       
 | Kind | How often |
 |---|---|
 | **Addresses in tables of numbers** (message programs, events, the texts of doors) | 208 functions in 12 files, 762 other addresses in 46 files. 56 files are refused by a 64-bit compiler because of them |
-| Structures that change their size | 451 of 1,287 |
+| Structures that change their size | 451 of 1,288 (counted again on Dec 29, 2026) |
 | Unions of a number and a pointer | `sfWork`, `McdData`, `sgQsortEasyData` |
 | An address made into a number | 70 places in 19 files; 16 more in 12 files for colour tables ("cbp"); 22 in 12 files that round an address up |
 | A number made into a pointer | 43 places in 22 files |
 | "Is this a pointer at all?", asked by its bits or size | 57 places in 13 files |
 | The distance of two pointers kept in an `int` | 15 places in 11 files |
 
-The tool was made for the PC source. It says NOT COMPLETE and names eleven structures that it does not find here. Nine belong to the PC's own files (`pcFileTexture`, `pcFileMesh`, `pcFileTexArc`, `pcFileTexBlock`, `pcFileMeshTable`, `pcFilePart`, `pcFileDrawBlock`, `pcFileDrawList`, `pcFileRoomModel`), which the Xbox version does not have, because its files are laid out differently; `PackHeader` and `SaveFileData` are the PC's too. The Xbox's own file structures were not checked this way: the next paragraph has what is known of them. And clang refuses some places of this tree for 32 bits too (it stops at `itof` in `sg_math.h` and in `save_file.cpp`). So the numbers are right to a few places, not to the last one.
+Two of the 762, a `LockDoor` inside a function of `doorfunc_mz.c`, the tool lists under "another address as a number": it prints 760, and 72 places in 20 files where the table has 70 in 19. The tool was made for the PC source. It says NOT COMPLETE and names eleven structures that it does not find here. Nine belong to the PC's own files (`pcFileTexture`, `pcFileMesh`, `pcFileTexArc`, `pcFileTexBlock`, `pcFileMeshTable`, `pcFilePart`, `pcFileDrawBlock`, `pcFileDrawList`, `pcFileRoomModel`), which the Xbox version does not have, because its files are laid out differently; `PackHeader` and `SaveFileData` are the PC's too. The Xbox's own file structures were not checked this way: the next paragraph has what is known of them. And clang refuses some places of this tree for 32 bits too: ten lines of `save_file.cpp`, at its wide-character texts and functions (Apple's clang 21 on Dec 29, 2026; it says nothing at `itof` in `sg_math.h`). So the numbers are right to a few places, not to the last one.
 
 **Addresses inside the data files.** The PC's files have room for some too; the Xbox does it its own way. The heads of textures, colour tables, vertex and index buffers lie in the files themselves: three words each (`XD3DResource` in `xbox_d3d_sg.h`), room for the library. The game writes the address of the contents into the second word, 32 bits, at 12 places in 3 files: `sg_texarc.c`, `model3_vu1.c`, `sg_emrender_vu1.c`. For what the graphics chip reads it takes the highest bit off (`& 0x7fffffff`), which is right only for the Xbox's own memory.
 `grep -rnE 'contents *(\+|&)?=' xbox/src`
@@ -89,8 +91,8 @@ The tool was made for the PC source. It says NOT COMPLETE and names eleven struc
 - It matters only for a big-endian machine. Apple silicon and PCs are little-endian.
 
 ### Not known
-- Whether a compiler of today builds this tree at all. For the PC tree 497 of 634 files passed a check for 64 bits, after some changes (`docs/porting.md`); for this one it was not tried.
-- How much else of the order of things rests on Microsoft's old compiler and linker, beside the lists of the scenes ("In short"). For the PC tree `docs/porting.md`, "The compiler", names three more tables; here it was not looked at.
+- Whether the trial's program (above) plays as the original does. Nobody compared the two since its scripts were written anew.
+- How much else of the order of things rests on Microsoft's old compiler and linker, beside the lists of the scenes ("In short"). For the PC tree `docs/porting.md`, "The compiler", names three more tables; here it was not looked at. In the trial's program every function and variable stands somewhere else than in the game, and it runs as far as said above.
 
 ## What others have done
 Read in December 2026 on the projects' own pages; what they say of themselves is their account. Nothing of theirs was built or run here.

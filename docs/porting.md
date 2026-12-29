@@ -1,7 +1,7 @@
 # Moving the game to another system
 
 For a programmer who wants these sources to run somewhere else, for example on a 64-bit Mac or Linux. What the game is and where things stand:
-[START-HERE.md](../START-HERE.md). Nobody here has made such a port.
+[START-HERE.md](../START-HERE.md). Nobody here has made such a port. Three trials on the way to one, with the scripts that build them, are in the folder `port/`: [port/README.md](../port/README.md).
 
 **Where the numbers come from.** `python3 -I tools/porting_places.py` counts and lists the places (`-v`: each with file and line). Its part `doors` reads the object files
 of `python3 -I tools/match.py` and stays empty until that has run once. Sizes and casts are Apple's clang's answer:
@@ -15,21 +15,25 @@ function pointers of another type allowed; the tests also want stand-ins for nam
 addresses as numbers; five use functions or constants of Windows itself (`save_data.cpp`, `timer.c`, `game_common.c`, `adx_file.c`, `sf_filepath.c`); three have inline assembly of their own (`libvu0.c`,
 `sg_math_custom.c`, `sf_animecontrol.c`). Sentences marked *(not tried)* are knowledge about the systems, not a test.
 
-**A second trial on the same kind of Mac went further.** 623 of the 634 files were compiled and linked to a 64-bit program, and it ran; the other 11 are Windows' side in `src/pc`. That took a copy again, with changes
-in 124 files that the sources here do not have: among others the addresses taken out of the tables of numbers by script, all memory kept in one window of 4 GB, and the assembly written as C. The headers of
-Windows and Direct3D were stand-ins, and so was Direct3D itself. A scene of the subway ran for 1,500 frames, as many as were asked for. Of the 353 starts in single scenes 348 ran as long and five crashed.
-It is a trial and no port: there was no picture, no sound, no gamepad or keyboard, no film and no saving; the program skipped the title and began in the scene; and nobody compared its play with the original's.
+**A second trial on the same kind of Mac went further, and it is here: [port/pc-on-mac](../port/README.md).** 622 of the 634 files are compiled and linked to a 64-bit program, and it runs; the other 12 are Windows' side in `src/pc`. A script makes
+the changes in a copy of the source, 1,562 places in 130 files: among others the addresses in the tables of numbers, all memory kept in one window of 4 GB, and the assembly written as C. The headers of
+Windows and Direct3D are stand-ins, and so is Direct3D itself. A new game was begun in each of the 353 scenes of the game's lists: 348 ran for 1,500 frames, as many as were asked for, and five stopped (Dec 29, 2026).
+It is a trial and no port: there is no picture, no sound, no gamepad or keyboard, no film and no saving; the program skips the title and begins in the scene; and nobody compared its play with the original's.
+
+**The same source as a 32-bit Windows program, compiled with clang of today: [port/modern-compiler](../port/README.md).** All 634 files, and no change in the source. What was tried with it stands there.
 
 ## 1. What depends on 32 bits
 
-First a choice. **On a 32-bit system (Windows, Linux) this whole section falls away**, and one can begin with the drawing. For 64 bits, one of two ways:
+First a choice. **On a 32-bit system (Windows, Linux) this section falls away but for one row**, and one can begin with the drawing. The row is "Calculating with addresses":
+`0xf0000000` as the end of all memory is right only while the game's memory lies below it, and the highest bit of an address as a mark only below `0x80000000`; whether a
+32-bit system other than Windows puts it there was not tried. For 64 bits, one of two ways:
 - The words stay 4 bytes, and where an address is kept in one stands a number: a place in the 64 MB of `sf_memorystack.c`, or in a table of functions and events.
 - The words grow to 8 bytes (`sfWork`, `McdData`), and every list and copy below is rewritten.
 
 | Kind | How often | Where, and what goes wrong |
 |---|---|---|
 | **The lists of the scenes** | 19 lists, about 26,000 entries, 5,400 of them addresses | `src/sh4/game/objs/scene_obj_data*.c`. Each entry is a variable of its own, and `game_objset.c` reads them as one row of 32-bit words. An entry with a pointer grows to 16 bytes; `set_sdata` also puts the address of an event through `.si`. **Not only a 64-bit matter:** see "The compiler" |
-| **Addresses in tables of numbers** | 971 in 57 files | A 64-bit compiler refuses these files. 208 are functions in message programs, the others the addresses of such programs and of events: `EV_TEXT` and `EV_ITEM` (`game_event.h`), the first word of `_EventDriver.val`, `LockDoor` in `access_data/doorfunc/` |
+| **Addresses in tables of numbers** | 971 in 57 files | A 64-bit compiler refuses these files. 208 are functions in message programs, the others the addresses of such programs and of events: `EV_TEXT` and `EV_ITEM` (`game_event.h`), the first word of `_EventDriver.val`, `LockDoor` in `access_data/doorfunc/`. The tool's two lines for them give 208 and 761, so 969. The two that are missing, in a `LockDoor` inside a function of `doorfunc_mz.c`, it counts under "another address as a number": 70 in 16 files there, 68 in 15 on this page |
 | **Message programs** | 761 in 13 files, most in `msg_ev_*.c` | Written as `unsigned int[]`, read as `McdData`, a union with a pointer (`message_ctrl_dt.c`). With 8 bytes every second word is skipped, and no compiler warns |
 | **A number or a pointer in one word** | `sfWork` (`sys_apps.h`), `McdData` (`game_message.h`) | `sfWork` is the memory of every object (`sfObj.fwork`), and `idata` and `dmy` of what it was placed with. Rows of numbers are copied into it whole: eight `memcpy` in `game_objset.c`, one in `game_get_item.c` |
 | **A color table's address as `u32`** ("cbp") | 16 casts in 12 files, and 69 calls of `sf2dGetCBP` in 35 | `sg_texarc.c`: `pcTexSetClut` makes a pointer of it again. Give both a pointer, and `sf2dBase.clut_data.cbp` too |
@@ -124,13 +128,22 @@ Outside `src/pc` only five files call Windows itself: `adx_file.c`, `sf_filepath
 
 - **The lists of the scenes are 26,000 static variables that nobody names,** and only their order in memory makes them a list. clang by itself leaves such
   variables out: of the 259,856 bytes in the twelve files `scene_obj_data*.c` 152 remain, without a warning. So `scene_obj_data.h` marks them `__attribute__((used))` for clang,
-  and then Apple's clang gives, for 32-bit Windows, the same bytes in the same order as the compiler of 2002. Another compiler needs a mark of its own, or macros that write an
-  array *(not tried)*. Three more tables are read past their ends: `labelTable`, `forest_words`, `test_kinds` ([changing-the-game.md](changing-the-game.md), "What can break").
+  and then Apple's clang gives, for 32-bit Windows, the same bytes in the same order as the compiler of 2002. Another compiler needs a mark of its own *(not tried)*, or macros that
+  write an array: the two trials for a 64-bit Mac do that, with clang (`scene_lists` in `port/shared/port64.py`). Three more tables are read past their ends: `labelTable`, `forest_words`, `test_kinds` ([changing-the-game.md](changing-the-game.md), "What can break").
 - **Inline assembly** in nine files. In the headers: `ftoi`, `sgSqrt`, `floatExp` (`sh4.h`), sine, cosine, tangent and arc tangent (`sg_math.h`); `ftoi` alone is used in 64
   files, the sine in 56. `libvu0.c` has each function in C beside it, and `sceVu0InitPointers` chooses; its head tells where the two differ. The others: `mem_copy.c`,
   `sg_utility.c` (copying), `sound_stream.cpp` (decoding; the formula stands above it), `sg_math_custom.c`, `sf_animecontrol.c`, `main.c` (cpuid).
 - **Rounding.** `ftoi(x)` is x - 0.49 to the **nearest** number, so nearly the next lower one (204 uses); `RoundF` the nearest; a cast cuts off. A cast of a number below 0 to
   `unsigned` or of one too large is not defined in C, and ARM answers otherwise than x86 *(not tried, not counted)*.
+- **Plain `char` that holds -1, and reads through a pointer of another type.** Microsoft's compiler takes plain `char` as signed, and the source uses it for small numbers
+  that can be -1. clang takes it as unsigned for Linux and Android on ARM (signed for a Mac, Windows and x86 Linux, so the trials above could not meet it). Then -1
+  reads as 255, and two loops never end: the one that deals out the hospital's rooms (`GameSceneLinkhs32DoorAssignedScene` in `game_scenelink.c`; `door_num` in
+  `gamemain.h`) and the one that finds a free spot for a new drip of a ghost's stain (`outbreak_drip` in `en_ghoststain.c`; `drip_table_copy` in `en_ghost.h`). clang with
+  `-funsigned-char` names 17 comparisons in 9 files that change their meaning: these two, and others in `en_anime.c` (`dir` in `enemy.h`), `eileen_event.c`,
+  `misc_memo.c`, `misc_itemicon.c`, `ev_3ldk0_etc.c`, `ev_building0_etc.c` and `ev_water0_etc.c`; the Xbox source has the same 17. It sees only some comparisons with a
+  constant, so build with signed `char` (`-fsigned-char`) and do not mend the 17 alone *(the build not tried)*. Some lines also read memory as another type than it was
+  written as: a float as an `int` in `en_hil.c` (`*(int *)&pm->pos[n][3] == 0`), four letters as one number in `game_dataset.c`. clang and GCC, when they optimize, may
+  assume that pointers of different types never name the same memory; `-fno-strict-aliasing` switches that off. All three trials in `port/` are built with it. They were not tried without it, and the places are not counted.
 - **x87.** The game calculates on the old floating point unit and keeps intermediate results in its registers. By Microsoft's documentation Direct3D 8 sets that unit to single
   precision unless asked not to, and `d3dStart` does not ask (`D3DCREATE_FPU_PRESERVE`) *(not measured)*. So SSE or ARM come close, but the last digits differ, also in sine
   and cosine.
@@ -141,6 +154,9 @@ Outside `src/pc` only five files call Windows itself: `adx_file.c`, `sf_filepath
   only for the match.
 - **Values never set.** clang suspects 100 places, Microsoft's compiler 110; the known ones are in [changing-the-game.md](changing-the-game.md). They read what the function
   before left on the stack, so another compiler gives another answer. [faults.md](faults.md) lists what the game reads past its tables (search for "behind").
+- **`GOG_EDITS`.** What was changed in the program after Konami (demos at 30 frames a second instead of 15, the wide sizes of the picture, hauntings that never came, the
+  volumes) stands in the C under `#ifdef GOG_EDITS`, 17 times in 11 files. Define it for a port: without it the source gives the game of 2004, as far as that can be known,
+  not the one GOG sells ([hand-edits.md](hand-edits.md#as-c), "As C").
 
 ## 6. What nobody needs to port
 
@@ -166,7 +182,7 @@ Each step can be tested before the next one begins.
 | Step | Files | How you see that it is right |
 |---|---|---|
 | 1. The four tests as native programs | `include/sh4.h`, `include/sg_math.h`; `tools/tests/`; it includes `md5.cpp`, `player_battle_hit.c`, `save_data.c` | They return 0. Then new ones: matrices, quaternions, `sg_intersect.c` |
-| 2. A reader for the game's files | `sf_filetable.c`, `sf_fileread.c`, `adx_file.c`, `sf_memorystack.c`; what a part is: `preloadKind` (`preload.c`) | In `data/` of GOG's version: 681 archives; in them 819 parts with textures, 451 models, 380 rooms, 132 shadow models, 249 maps of walls, 263 with lights, 1,156 animations, and 897 that `preloadKind` does not know |
+| 2. A reader for the game's files | `sf_filetable.c`, `sf_fileread.c`, `adx_file.c`, `sf_memorystack.c`; what a part is: `preloadKind` (`preload.c`); the formats: [file-formats.md](file-formats.md) | In `data/` of GOG's version: 681 archives; in them 819 parts with textures, 451 models, 380 rooms, 132 shadow models, 249 maps of walls, 263 with lights, 1,156 animations, and 897 that `preloadKind` does not know |
 | 3. One texture | `sg_texarc.c`, `resource_cache.cpp`, `d3d_wrap.c` | A picture |
 | 4. One flat picture | `sf_2d.c`, `gs_state.c`, `d3d_vshader.c` with `vs_2d.h`, `raster.c`; for example `misc_logo.c` | Place, color, half pixels |
 | 5. One room | `sglib/renderer/EMrender/`, `sg_camera.c`, `sg_screen.c`, `sf_camera.c`, `vs_room.h` | Depth, fog, see-through parts |
