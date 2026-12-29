@@ -71,10 +71,49 @@ So pictures alone miss mistakes. That is why sound, saved games and numbers are 
 
 **One thing on the console's disk differs from run to run, for one and the same program too:** four bytes, 4 to 7, in each `Partition*.fatx`, behind the letters `FATX`. They change with the time of the run. They are not the game's data, so `cmp.py` leaves them out.
 
-## A game with a change of your own
-**It can be built and run, for some changes.** In one trial Henry was made 20 % faster, and it showed: 13.0 units in a frame before, 15.6 after, with the same buttons. In another the brightness at the start was changed, and that showed too.
+## The moved program
+**`tools/xbox/link/free.py` lets the linker lay the whole game anew** (`xbox/README.md`, "Can it be changed?"). Made of the unchanged source, that is the original's program with everything at other addresses. So it has to do what the original does. On Dec 29, 2026 it was run beside the original, with the same buttons and the same places to begin as above:
 
-What `own.py` can put in is narrow, because every piece of the program stands at a fixed address (`xbox/README.md`, "Can it be changed?"): a function that becomes no longer than its room, with no new number, text, variable or table. It names what it leaves out, and changes nothing else. After a change in a header run it without file names, over the whole tree; with a file name it says that other files read the header too.
+| Run | Pictures the same | Sound: samples that differ | The game's numbers | Saved games |
+|---|---|---|---|---|
+| `options` | 132 of 132 | none of 6,330,266 | (Henry is not there) | the same |
+| `walk` | 168 of 168 | 263 of 8,058,190, by up to 124 | the same in 1,137 frames | the same |
+| `rooms` | 220 of 220 | 299,581 of 10,554,222, by up to 2 | the same in 1,057 | the same |
+| `fight` | 148 of 148 | 61,125 of 7,098,242, by up to 75 | the same in 1,178; damage 5 times, the same | the same |
+| `death` | 180 of 180 | 181 of 8,634,198, by up to 9 | the same in 336 | the same |
+| `eileen` | 168 of 168 | 86,152 of 8,058,304, by up to 1,329 | the same in 1,475; damage 11 times, the same | the same |
+| `sink` | 296 of 296 | 2,877 of 7,098,222, by up to 40 | the same in 608 | the same |
+| `save` | 152 of 152 | none of 7,290,238 | the same in 581 | the same |
+| `load`, each the other's saved game | 140 of 140 | none of 6,714,222 | (Henry is not there) | the same |
+| `bosswin` | 240 of 240 | 18,456 of 11,514,196, by 1 | the same in 2,553; damage twice, the same | the same |
+| `last` | 220 of 220 | 2,679,313 of 10,554,226, by up to 708 | the same in 897 | the same |
+| `ending` | 400 of 400 | none of 19,194,222 | the same in 22 | **one word differs** |
+
+**All 2,464 pictures and all numbers are the same, not all of the sound.** A sample goes up to 32,767, and the loudest ones here to 21,257. Where something differs, `pair.sh` says NOT THE SAME and ends with 1. What the two differences are:
+- **The sound** comes from the clock. The emulator's sound chip works in steps of 32 samples, two thirds of a thousandth of a second, and the emulator counts the time of the program's instructions in blocks; code that stands elsewhere is cut into other blocks. So a sound that begins just between two steps can begin a step earlier or later; that this is what happens is our reading of the emulator's source, not a measurement. **The original does the same with itself:** with 21 instructions more that do nothing (`nop`, in `mt_rand` and `MainStep`) 451 of 8,058,190 samples differ from the untouched original in `walk`, the first at second 61.03, by up to 126, while all pictures and numbers stay the same. The untouched original against itself: no difference.
+- **The word in the saved game** of `ending` is the fourth number of Henry's place, which nobody sets: in both programs it holds an address of `playerw`, and that is another one in each (and with it the file's signature). Whether anything reads it after loading was not looked at.
+
+**Three things had to be found before that came out.** At first the moved program was one picture ahead or behind, its random numbers were others, and one thing was missing in the picture. (A trial of Dec 26 had seen the first and not known why.)
+1. **The drive.** The emulator also counts the time that the console's drive needs, and lets it read the program itself first. The file of `free.py` is 86 KB longer than the original, because its parts are not laid as tightly. So `main` began 42 thousandths of a second later (912 against 870 thousandths after the start), and as the game waits for the screen, everything after that came exactly one of its pictures, 33.37 thousandths, later. The processor's clock was read at some 500 places in the first six seconds: the distance stayed the same to 3 millionths of a second. So only the loading takes longer. **In the runs of the table the drive takes no time, in both programs** (`XERMU_IDE_TIMING=instant`, a setting of the emulator, which `pair.sh` makes by itself for such a program). With the drive on, `walk` shows what the trial had shown: the sound differs from second 17.57 on, Henry's numbers in 300 of 903 frames, and 36 of 168 pictures.
+2. **The seed of the random numbers.** The game takes it from two variables that nobody has set (`ColdInit` in `main.c`). In the original there lie two addresses of the game's own start code (0x17f150 and 0x17f134), so it begins with 0x00180925 each time. In a moved program they were others, and with them the film grain and whatever else goes by chance. `tools/xbox/link/free_start.c` leaves the original's two numbers there.
+3. **A 16-byte line.** `sfCharacterDraw` leaves out, without a word, a character that does not begin on a 16-byte line. The characters of all objects lie in `sf_obj_work` (`sf_obj.c`). The original has it on such a line, but our source did not ask for one then, and in the first moved program it stood 8 bytes beside. So items that lie about were not drawn: in `eileen` the ampoule on the shelf was missing, in 47 of 168 pictures. Of 920 blocks of variables 462 stand in the original at an address that fits a larger line than our compiled files ask for, some of them surely by chance; `free.py` now gives each that line, up to 32 bytes, and says so if `sf_obj_work` is on none. The source asks for the line now (`sys_apps.h`, `sf_obj.c`).
+
+**Memory.** The program, its block of 28 MB for files, its sounds and the pictures it draws into take about 61 of the console's 67 million bytes. So there is little room for a program that takes more. Tried in the emulator with variables that nothing uses, in runs of seven seconds: with 768 KB more than the unchanged source needs it began as without them; with 1 MB more, and a smaller `STACK_SIZE`, it stopped in the first seconds. Why, and what a console would do, is not known. `free.py` says how much memory a program takes when it starts, and warns above what was tried.
+
+## A game with a change of your own
+**It can be built and run.** `python3 -I tools/xbox/link/free.py` takes changes of any size. On Dec 29, 2026 one program got a change of each kind, and each did what it should:
+
+| Change | What came of it |
+|---|---|
+| a new file with a new function, a new variable and a new table; `move_normal`, which calls it, grows from 182 to 245 bytes; three of the numbers the original's program does not have | Henry goes 19.53 and 29.72 in a frame by turns, where the original goes 13.0 |
+| a new global object, whose constructor must run before `main` (else he would stand still) | he walks |
+| a table changed: the dog's bite takes three times as much (`enemy_parameter.c`) | from 60 he falls to 32.9 at the first bite, in the original to 51.0 |
+| a text made longer: the saved game's name (`save_file.cpp`) | the console's file `SaveMeta.xbx` says `Name=GAME DATA OF MY OWN BUILD`; that game was saved, but not loaded again |
+| Henry's head almost twice as large: a new variable and two lines in `PlayerAnotherWorldNormalObj` | it shows at once |
+
+**A picture needs no build:** the pictures lie in the disc's `data/*.bin`, not in the program, and the first lines of `tools/xbox/texlib.py` say how they are stored. Write other colour numbers at the same place in a copy of the file, so that no length changes, and lay the copy into the game's folder in the emulator: so a picture of our own hung on a wall of the subway (`sb02.bin`).
+
+`own.py` puts single functions into the original's program instead, within narrow bounds; the runs in the first part of this page were made with it. Which of the two for what: `xbox/README.md`, "Can it be changed?".
 
 ## What these runs do not show
 - **A real console.** Nobody tried one. The emulator calls itself unfinished; that its pictures and sound are the console's is not known. Two programs were compared in the same emulator.
@@ -92,17 +131,23 @@ Run everything in the project's folder. You need the set-up of `xbox/README.md` 
    cd toolchain/emulator/xermu && git checkout 869c606 && git apply ../../../tools/xbox/play/xermu-mac.diff
    ```
    then the five lines of its `doc/design/building.md`, "macOS", and back to the project's folder.
-2. **Your program:** change a function in `xbox/src`, then
+2. **Your program:** change something in `xbox/src`, then
    ```
-   python3 -I tools/xbox/link/own.py
+   python3 -I tools/xbox/link/free.py
    ```
-   It says what it put in and what it left out, and writes `work/xbox/link/own.xbe`. Without a change it is the original's file, and there is nothing to compare.
+   It writes `work/xbox/link/free.xbe`. **To see it run,** copy the disc's files, put it in, and give the folder to `run.sh`:
+   ```
+   mkdir -p build/play && cp -Rc original/xbox-us/ build/play/mine && chmod -R u+w build/play/mine && cp work/xbox/link/free.xbe build/play/mine/default.xbe
+   zsh tools/xbox/play/run.sh try build/play/mine 900 -- --steps 100000000 --guest-seconds 60 --input-script tools/xbox/play/newgame.txt
+   ```
+   `run.sh` records, it is not for playing: it opens no window and takes its buttons from a file. This run covers 60 seconds of the game's time: the logos, the film, the title, and a new game chosen there. It leaves a picture for every two seconds in `build/play/try`, the sound in `build/play/try.wav` and a log in `build/play/try.log`. To begin somewhere in the game, with Henry there: the next two steps.
+   For the pairs of the first part, `python3 -I tools/xbox/link/own.py`: it says what it put into the original's program and what it left out, and writes `work/xbox/link/own.xbe`. Without a change it is the original's file, and there is nothing to compare.
 3. **The programs with another start:**
    ```
    F=tools/xbox/play/pairs
    python3 -I $F/start.py walk rooms hall fight death eileen sink save
    ```
-   For each name it makes two folders, `build/play/original-<name>` and `build/play/ours-<name>`, as copies of the disc's files (on a Mac's disk a copy takes no room). `options` and `load` need the two programs without another start:
+   For each name it makes two folders, `build/play/original-<name>` and `build/play/ours-<name>`, as copies of the disc's files (on a Mac's disk a copy takes no room). **With `--free` behind `start.py`** the second is `build/play/free-<name>`, a program of `free.py` with that start; everything below serves for it too, with `free` for `ours`. `start.py --free disc` makes the two without another start, `original` and `free`. (`start.py` always takes `xbox/`, not a copy of it that `free.py --tree` could read.) `options` and `load` need the two programs without another start:
    ```
    cp -Rc original/xbox-us/ build/play/original
    cp -Rc original/xbox-us/ build/play/ours && chmod -R u+w build/play/ours && cp work/xbox/link/own.xbe build/play/ours/default.xbe
@@ -127,11 +172,7 @@ Run everything in the project's folder. You need the set-up of `xbox/README.md` 
    python3 -I $F/start.py forest water building ghost ghost2 boss bosswin last ending eilforest haunt1 haunt2 bar bar2 memos memo2
    zsh $F/pair.sh forest original-forest ours-forest 84 $B/forest.txt        # and so on
    ```
-   `bosswin` needs stronger shots in both programs, before its pair: in `work/xbox/start-bosswin/src/sh4/game/enemy/en_battle.c` write `damage *= d * 20.0f;` for `damage *= d;`, then
-   ```
-   for w in original ours; do X=build/play/$w-bosswin/default.xbe
-   SH4_XBOX_TREE=work/xbox/start-bosswin python3 -I tools/xbox/link/own.py work/xbox/start-bosswin/src/sh4/game/enemy/en_battle.c -b $X -o build/play/bw.xbe && mv build/play/bw.xbe $X; done
-   ```
+   In `bosswin` Henry's shots do twenty times the damage, in both programs: the first line of `starts/bosswin.c` says so to `start.py`.
    Each prints how many frames, pictures, samples and files are the same, what damage was done to enemies, and how often each of the three functions was called. The last line says THE SAME or NOT THE SAME, and the exit status is 0 or 1. A change that is meant to show gives NOT THE SAME, and the lines above say where. The pictures are in `build/play/<run>-<folder>`, the sound beside it as `.wav`.
 5. **To look at a run:** in `build/play`, `python3 ../../tools/xbox/play/sheet.py out.png 8 3 walk-ours-walk/guest_*.png` joins its pictures into one.
 
@@ -140,7 +181,7 @@ Steps 3 and 4 were tried once more on Dec 27, 2026, with one run, `walk`, and wi
 ### The files for it
 | In `tools/xbox/play/pairs/` | What it is |
 |---|---|
-| `starts/<name>.c` | the start of a run, as C: stage and scene, Henry's place, what he carries, which events are over. `start.py` puts it in the place of `GameSpecialModeItemInit` (`game_misc.c`), the last function a new game calls |
+| `starts/<name>.c` | the start of a run, as C (a first line `// ALSO` changes another file too): stage and scene, Henry's place, what he carries, which events are over. `start.py` puts it in the place of `GameSpecialModeItemInit` (`game_misc.c`), the last function a new game calls |
 | `buttons/<name>.txt` | the buttons, one a line: `43000:a:100` holds A for 100 thousandths of a second from the game's 43rd second on; `ly-:3500` pushes the left stick all the way up or down for that long. The emulator's `src/frontend/input_script.hpp` lists all words |
 | `start.py`, `pair.sh`, `state.py` | make the programs; run and compare a pair; compare the game's numbers and the damage to enemies in the emulator's logs |
 
@@ -150,3 +191,4 @@ Steps 3 and 4 were tried once more on Dec 27, 2026, with one run, `walk`, and wi
 zsh tools/xbox/play/run.sh try build/play/original-walk 900 XERMU_BREAK=1318d0 XERMU_BREAK_LIMIT=1000000 XERMU_BREAK_MEM=cb5020:c -- --steps 100000000 --guest-seconds 60 --input-script tools/xbox/play/pairs/buttons/walk.txt
 grep 'mem 0x00CB5020' build/play/try.log | head
 ```
+These are the original's addresses. A program of `free.py` has everything elsewhere, and the list beside it (`free.tsv`) says where: `python3 -I tools/xbox/play/pairs/state.py --points work/xbox/link/free.tsv 1318d0,cb5020:c` prints the two for that program. A new variable or function of yours stands in the list with its name.

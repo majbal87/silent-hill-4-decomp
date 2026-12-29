@@ -10,8 +10,8 @@
 #include "sg_utility.h"
 #include <string.h>
 
-
-sfObj sf_obj_work[SF_OBJ_MAX] = { 0 };    /* Xbox: `= 0`, see sg_matrix_zero (sg_matrix.c) */
+/* sfCharacterDraw (sf_chara.c) draws no character that does not begin on a line of 16 bytes, and the objects' characters lie in here */
+__declspec(align(16)) sfObj sf_obj_work[SF_OBJ_MAX] = { 0 };    /* Xbox: `= 0`, see sg_matrix_zero (sg_matrix.c) */
 
 // XBOX 0x00151600 PC 0x00553820
 void sfObjInit(void)

@@ -1,0 +1,96 @@
+# What of the Xbox program is Microsoft's, and where that part leads into the game's. Read by tools/xbox/link/free.py. Made by tools/xbox/link/library_part.py --write out of the library source;
+# its first lines say what the kinds mean. The addresses are the program's.
+# kind	address	bytes	what
+stay	0x00172251	52907	.text
+stay	0x0017f160	65416	D3D
+stay	0x001929c0	115576	D3DX
+stay	0x001aed40	7808	XGRPH
+stay	0x001b0bc0	121636	DSOUND
+stay	0x001ce960	162356	XMV
+stay	0x001f63c0	25268	XPP
+stay	0x001fc680	1064	.rdata
+stay	0x001fcae4	2	.rdata
+stay	0x001fce14	4	.rdata
+stay	0x0020b224	4	.rdata
+stay	0x0020b7f0	12	.rdata
+stay	0x0020e9c6	5334	.rdata
+stay	0x0020fea0	20	.data
+stay	0x0020febc	68	.data
+stay	0x0032e7f8	10364	.data
+stay	0x00fb97e0	29036	DOLBY
+memory	0x0018f0f4	14528	D3D
+memory	0x001ce6e4	616	DSOUND
+memory	0x001f6398	8	XMV
+memory	0x00f98bc4	1192	.data
+memory	0x00fb9320	1212	.data
+number	0x001fcaa8	4	__real@00000000, read by 20 functions of Microsoft's
+number	0x001fcaac	4	__real@3f800000, read by 27 functions of Microsoft's
+number	0x001fcab0	4	__real@41800000, read by 2 functions of Microsoft's
+number	0x001fcab4	4	__real@3d800000, read by 1 function of Microsoft's
+number	0x001fcac4	4	__real@40400000, read by 3 functions of Microsoft's
+number	0x001fcac8	4	__real@40000000, read by 3 functions of Microsoft's
+number	0x001fcad0	4	__real@3fc00000, read by 1 function of Microsoft's
+number	0x001fcb00	4	__real@4f800000, read by 23 functions of Microsoft's
+number	0x001fcb04	4	__real@477fff00, read by 1 function of Microsoft's
+number	0x001fcb4c	4	__real@44fa0000, read by 2 functions of Microsoft's
+number	0x001fcb58	4	__real@3a03126f, read by 1 function of Microsoft's
+number	0x001fcb78	4	__real@3d888889, read by 1 function of Microsoft's
+number	0x001fcbec	4	__real@3f000000, read by 18 functions of Microsoft's
+number	0x001fcbfc	4	__real@447a0000, read by 1 function of Microsoft's
+number	0x001fcc04	4	__real@40a00000, read by 1 function of Microsoft's
+number	0x001fcc38	4	__real@43000000, read by 3 functions of Microsoft's
+number	0x001fcc40	4	__real@3c23d70a, read by 1 function of Microsoft's
+number	0x001fcd9c	4	__real@3727c5ac, read by 5 functions of Microsoft's
+number	0x001fcdb8	4	__real@bf000000, read by 2 functions of Microsoft's
+number	0x001fce1c	4	__real@38000000, read by 1 function of Microsoft's
+number	0x001fce20	4	__real@3b808081, read by 11 functions of Microsoft's
+number	0x001fce24	4	__real@437f0000, read by 8 functions of Microsoft's
+number	0x001fcedc	4	__real@3c000000, read by 2 functions of Microsoft's
+number	0x001fcf00	4	__real@3e800000, read by 2 functions of Microsoft's
+number	0x001fd138	4	__real@42b40000, read by 2 functions of Microsoft's
+number	0x001fd148	4	__real@40c90fdb, read by 2 functions of Microsoft's
+number	0x001fd154	4	__real@40800000, read by 3 functions of Microsoft's
+number	0x001fd160	4	__real@42700000, read by 1 function of Microsoft's
+number	0x001fd174	4	__real@3f4ccccd, read by 1 function of Microsoft's
+number	0x001fd188	4	__real@41000000, read by 3 functions of Microsoft's
+number	0x001fd19c	4	__real@43800000, read by 1 function of Microsoft's
+number	0x001fd208	4	__real@40c00000, read by 1 function of Microsoft's
+number	0x001fd258	4	__real@3e000000, read by 1 function of Microsoft's
+number	0x001fd354	4	__real@40200000, read by 1 function of Microsoft's
+number	0x001fd35c	4	__real@41700000, read by 1 function of Microsoft's
+number	0x001fd3a8	4	__real@4b7fffff, read by 1 function of Microsoft's
+number	0x001fd3e0	8	__real@3fe0000000000000, read by 4 functions of Microsoft's
+number	0x001fd3f0	8	__real@3ff0000000000000, read by 7 functions of Microsoft's
+number	0x001fd5c8	8	__real@0000000000000000, read by 6 functions of Microsoft's
+number	0x00200220	4	__real@7f7fffff, read by 1 function of Microsoft's
+number	0x00200674	4	__real@c4fa0000, read by 1 function of Microsoft's
+number	0x002008ec	4	__real@43340000, read by 1 function of Microsoft's
+number	0x00200c5c	4	__real@42340000, read by 2 functions of Microsoft's
+number	0x00205b78	4	__real@42e00000, read by 1 function of Microsoft's
+number	0x0020b448	4	__real@41f80000, read by 3 functions of Microsoft's
+call	0x00173f24	4	_main
+call	0x00194167	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x0019425c	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001942a5	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001943f4	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194430	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194706	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194753	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x0019478d	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001949ac	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001949f9	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194a40	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194e42	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00194e83	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x0019519d	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001951df	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001959c8	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00195a7a	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00195e08	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00195ebe	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x0019814e	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001996b3	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x00199da6	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+call	0x001f6bc9	4	??_H@YGXPAXIHP6EPAX0@Z@Z
+start	0x0020feb4	4	the start of a global object of the game
+start	0x0020feb8	4	the start of a global object of the game

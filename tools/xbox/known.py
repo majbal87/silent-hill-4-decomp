@@ -27,7 +27,7 @@ def essence(text):
 def only_xbox():
     """for a tool that looks at xbox/ and at no copy of it: it stops where SH4_XBOX_TREE names another folder, so that nobody takes its answer for one about the copy"""
     t = os.environ.get('SH4_XBOX_TREE')
-    if t and (R / t).resolve() != R / 'xbox': print(f'SH4_XBOX_TREE={t}: this tool looks at xbox/ only. A copy of the tree can be given to match.py, link/final.py, link/whole.py, link/own.py, offsets.py and unwritten.py', file=sys.stderr); sys.exit(2)
+    if t and (R / t).resolve() != R / 'xbox': print(f'SH4_XBOX_TREE={t}: this tool looks at xbox/ only. A copy of the tree can be given to match.py, link/final.py, link/whole.py, link/free.py, link/own.py, offsets.py and unwritten.py', file=sys.stderr); sys.exit(2)
 def headers(tree):
     """{'xbox/include/x.h': checksum} of a tree (a folder with src and include)"""
     return {'xbox/' + p.relative_to(tree).as_posix(): essence(p.read_text(errors='replace')) for d in ('include', 'src') for p in sorted((tree / d).rglob('*.h'))}

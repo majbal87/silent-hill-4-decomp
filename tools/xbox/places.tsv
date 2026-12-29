@@ -15015,7 +15015,7 @@ header	f20a793040782c9464fbf31f1e29dcade501fbdf	-	xbox/include/sg_utility.h	-	-
 header	757ea6a42b7670b6f7e2610b9fef2a5a7051f8b3	-	xbox/include/sh4.h	-	-
 header	4167164b64be7f98745eb2a461459fb0efa6891b	-	xbox/include/stage_picture.h	-	-
 header	cdf91dd0ba3be2a45cb1b9c9cc5a74b8bacdd179	-	xbox/include/sv_lost_tables.h	-	-
-header	8d89fd89956e49c97bfa104e5efda4b6878391fd	-	xbox/include/sys_apps.h	-	-
+header	297cc037c0d99614b01456ae6cf6d4c95de571bf	-	xbox/include/sys_apps.h	-	-
 header	025951185c3941c3753e07d1d12398b003558fca	-	xbox/include/sys_env.h	-	-
 header	ed405f4d4b5319eed82a81a6b677b70a858986f3	-	xbox/include/sys_sound.h	-	-
 header	c2531e3a60db964ef0fdf4fcb290ef744782ea40	-	xbox/include/sys_sound_index.h	-	-

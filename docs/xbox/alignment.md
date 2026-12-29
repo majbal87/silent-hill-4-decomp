@@ -18,6 +18,7 @@ The PC source asks for 16-byte alignment (`__declspec(align(16))`) in 10 lines o
 | the local `r` of `sceVu0RotMatrixX`, `Y`, `Z` | `src/pc/libvu0.c` | sure |
 | the camera's matrix, `sgMat4 m` of the macro `CAMERA_START`, in three sound functions | `src/pc/sound/sound_engine.cpp` | sure |
 | the tables of doors of eight scene files, the four rails of the wheelchairs | `scene_door_*.c`, `rail_data.c` | they match so |
+| the memory of all objects, `sf_obj_work` | `include/sys_apps.h`, `src/sh4/sys/apps/sf_obj.c` | the bytes cannot tell; the game needs it. The characters lie in it, and `sfCharacterDraw` draws none that does not begin on a 16-byte line ([first-run.md](first-run.md), "The moved program") |
 
 `python3 -I tools/xbox/apply_alignment.py` puts the first seven into a tree that lacks them.
 
@@ -104,7 +105,7 @@ Six files of the Xbox program (`sys/geometry/collision`) are built without optim
 | `sfPathPoint` (`sys_apps.h`) | not aligned | loses 10 functions (`en_search.c` 8, `eil_path.c` 2), wins none |
 | field `chara` of `PhenomObj` (`game_room.h`) | not needed | alone it wins 2 functions; with `sgBone` aligned the same two match without it, and it changes nothing more |
 | union `Q` (`sg_renderer.h`) | cannot be told | changes no function. A function with a local `Q`, or a structure that holds one behind an odd offset, would decide it |
-| `sf_obj_work` (`sys_apps.h`) | cannot be told | stands at 0xdc9140, on a line; one variable is one chance in four |
+| `sf_obj_work` (`sys_apps.h`) | cannot be told; aligned in the tree | stands at 0xdc9140, on a line; one variable is one chance in four. The tree asks for the line because `sfCharacterDraw` needs it |
 | `pc_scratchpad2` (`ps2_sys.h`) | cannot be told | stands at 0xfb52c0, on a line; the same |
 
 ### The 281 lines of the PC's `src/`

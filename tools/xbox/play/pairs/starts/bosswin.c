@@ -1,3 +1,4 @@
+// ALSO src/sh4/game/enemy/en_battle.c | damage *= d; | damage *= d * 20.0f;
     int p[4]; int i;
     p[0] = BITS(-600.0); p[1] = BITS(-10.0); p[2] = BITS(724.0); p[3] = BITS(1.0);
     GameSetNextStage(GAME_STAGE_SPIRAL, 7);

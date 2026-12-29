@@ -1,5 +1,6 @@
 """Write an Xbox program with OUR functions in it, also where their bytes are not the original's: to play a change, or the functions that are still open.
-link/final.py cannot do that: it puts the owner's bytes in the place of whatever differs. This tool goes the other way. It takes the owner's default.xbe, builds the source, and
+link/final.py cannot do that: it puts the owner's bytes in the place of whatever differs. (link/free.py can too, and without the bounds named here: it links the whole game anew. This tool changes as
+little as it can: all else stays the owner's, byte for byte.) This tool goes the other way. It takes the owner's default.xbe, builds the source, and
 puts every function whose code differs from the program's into the original's place, linked to the program's addresses. With xbox/ as it stands these are the open functions
 (tools/xbox/open.txt): today none, so the file it makes is the owner's again; with a change in xbox/ or in a copy of it (SH4_XBOX_TREE=<folder with src and include>, built with its own headers) the changed ones too.
 Where a function or variable stands, and how much room it has, comes from the lists in tools/xbox (places.tsv, matched.txt, open.txt, generated.tsv, rooms.tsv) and never from the changed

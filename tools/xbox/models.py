@@ -8,8 +8,8 @@ Prints  totals.
 
 How it reads them. The PC side is read by the structures of the PC source (include/sg_renderer.h `Model`, include/pc_preload.h `pcFilePart`,
 `pcFileMeshTable`, `pcFileMesh`): a model has a head with offsets, then "parts"; each part has meshes; each mesh has 16-bit indices and vertices.
-The Xbox side has the same head and the same parts, but its own, shorter mesh record, for which there is no source. So this script does not
-trust an Xbox layout: for each PC mesh it LOOKS for the PC's bytes inside the same Xbox part:
+The Xbox side has the same head and the same parts, but its own, shorter mesh record (XboxFileMesh in xbox/src/sglib/renderer/TErender/model3_vu1.c).
+This script does not read by it: for each PC mesh it LOOKS for the PC's bytes inside the same Xbox part:
   indices   the PC's index bytes, searched as one piece
   vertices  the first vertex's first 32 bytes (place, normal, texture coordinates) searched; from there the block is compared float by float
 It then says, for each of the 16 floats of a vertex, in how many vertices it differs.

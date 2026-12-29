@@ -47,7 +47,7 @@ typedef struct sfObj {
 
 #define SF_OBJ_MAX 300
 void sfObjFuncDummy(sfObj *obj);                /* an empty function */
-extern sfObj sf_obj_work[SF_OBJ_MAX];
+extern __declspec(align(16)) sfObj sf_obj_work[SF_OBJ_MAX];
 
 void sfObjInit(void);
 void sfObjExec(int thread_no);

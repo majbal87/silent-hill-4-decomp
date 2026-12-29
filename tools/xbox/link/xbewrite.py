@@ -1,7 +1,9 @@
 """Write an Xbox program file (default.xbe) from its sections. The step that Microsoft's kit does after the link, as a tool of ours.
   carried(original bytes) -> dict     everything that cannot come out of a link or a rule and is taken from the owner's own program file
-  write(sections, c, entry, kernel_table, tls, debug_record) -> (file bytes, marks)
-      sections: list of dict(name, size (in memory), data (its bytes from the start; zeros at the end may be left out), flags), in the file's order
+  write(sections, c, entry, kernel_table, tls, debug_record, placed=False) -> (file bytes, marks)
+      sections: list of dict(name, size (in memory), data (its bytes from the start; zeros at the end may be left out), flags), in the file's order.
+                With keep=True too: its zeros go into the file
+      placed: each section stands at its own `va`, and there may be room between them (free.py). Without it the writer finds the addresses, and a `va` that is given must be the same
       c: what carried() gave        entry, kernel_table, tls, debug_record: addresses, from the link
       marks: list of (file offset, end, 'rule' | 'carried' | 'section'): where each byte of the header region came from
 What is computed by rule (each rule holds for the owner's file; docs/xbox/whole-file.md lists them):
@@ -35,7 +37,7 @@ def carried(d):
                 path=z(u(d, 'I', 0x14c)[0]), file_name_16=d[uname:e], logo=d[logo - base:logo - base + logosz],
                 section_flags={s['name']: s['flags'] for s in sections_of(d)})
 
-def write(sections, c, entry, kernel_table, tls, debug_record):
+def write(sections, c, entry, kernel_table, tls, debug_record, placed=False):
     base = c['base']; n = len(sections); marks = []
     HEAD = 0x184                                                    # the size of the fixed header in this kit (5849); the certificate follows
     cert = HEAD; sec_at = cert + len(c['certificate']); cnt_at = sec_at + 0x38 * n; names_at = cnt_at + 2 * n
@@ -48,7 +50,8 @@ def write(sections, c, entry, kernel_table, tls, debug_record):
     va = base + up(headers, 0x1000); ra = up(headers, 0x1000); lay = []
     for s in sections:
         d = bytes(s['data']); assert len(d) <= s['size'], s['name']
-        if not s['flags'] & 8: d = d.rstrip(b'\0'); d += bytes(-len(d) % 4); d = d[:s['size']] if len(d) > s['size'] else d      # a file put in whole keeps its zeros
+        if not s['flags'] & 8 and not s.get('keep'): d = d.rstrip(b'\0'); d += bytes(-len(d) % 4); d = d[:s['size']] if len(d) > s['size'] else d      # a file put in whole keeps its zeros
+        if placed: va = s['va']
         if 'va' in s and s['va'] != va: raise SystemExit(f"{s['name']}: the rule puts it at {va:#x}, it is given at {s['va']:#x}")
         lay.append((s, va, ra, d)); va = up(va + s['size'], 32); ra = up(ra + len(d), 0x1000)
     image = va - base; out = bytearray(ra)

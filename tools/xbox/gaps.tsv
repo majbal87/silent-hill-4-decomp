@@ -19,7 +19,6 @@
 .bss	0x33113c	0x331150	20	no address in the program leads there; whose it is is not known. The next variable stands on a 16-byte line that ours does not ask for, which explains 4 of the 20
 .bss	0xba6510	0xba6520	16	no address in the program leads there but the end of light_hold. The next variable stands on a 32-byte line that ours does not ask for
 .bss	0xc8fe20	0xc8fe28	8	no address in the program leads there; whose it is is not known
-.bss	0xdc9134	0xdc9140	12	no address in the program leads there. The next variable stands on a line of 16 bytes or more that ours does not ask for
 .bss	0xf8f8a8	0xf99080	38872	Microsoft's variables, behind the game's last block: the library's code uses them
 .bss	0xfa022c	0xfa0240	20	no address in the program leads there; whose it is is not known. The next variable stands on a line of 16 bytes or more that ours does not ask for, which explains 4 of the 20
 .bss	0xfb9304	0xfb97dc	1240	Microsoft's variables, behind the game's last: only the library's code uses them
