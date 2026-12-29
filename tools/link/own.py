@@ -894,7 +894,7 @@ PLANTED = [
     ('src/sh4/game/effect/filter/planted_file.c', '', '', r"local variable 'b' may be used without", 'a variable that has no value'),
     ('src/sh4/sys/sound/sf_sound.c', 'SD_SEQ_MANAGER seqMan[8] = {', 'int planted_table[3] = { 1, 2, 3 };\nSD_SEQ_MANAGER seqMan[8] = {', r'labelTable: .*Now other bytes', 'something put behind a table that is read beyond its end'),
     ('src/sh4/game/misc/misc_title.c', '    return p->is_handle_end;', '    return 1;', r'a pointer is compared .*seq_draw_title_handling', 'a function whose address is compared, with the same code as another'),
-    (TWINS, 'METER(5.0f));\n        EnemyClAddMove(obj, vec);\n        break;\n    case 3:', 'METER(5.5f));\n        EnemyClAddMove(obj, vec);\n        break;\n    case 3:', r'^    EnemyTwinsControlEscape  .*a tie, but more than the order', 'another number in a tie, which is no mere matter of order'),
+    (TWINS, 'METER(5.0f));\n        EnemyClAddMove(obj, vec);\n        break;\n    case ESCAPE_LOOK:', 'METER(5.5f));\n        EnemyClAddMove(obj, vec);\n        break;\n    case ESCAPE_LOOK:', r'^    EnemyTwinsControlEscape  .*a tie, but more than the order', 'another number in a tie, which is no mere matter of order'),
     ('src/sh4/game/misc/misc_result.c', '{ 0x161, 0x162, 0x163, 0x164, 0x165, 0x169, 0x167, 0x168 }', '{ 0 }', r'^    id_result  .*other contents', 'a table set all to 0: the compiler puts it among the variables without contents'),
     ('src/sh4/game/enemy/effect/en_effect_flame.c', 'flame_width = 30.0f;', 'flame_width = 0.0f;', r'^    flame_width  .*other contents', 'a single number set to 0'),
     ('src/pc/main.c', 'int screen_size = 1;', 'int screen_size;', r'^    screen_size  .*other contents', 'a single number whose value is left out'),

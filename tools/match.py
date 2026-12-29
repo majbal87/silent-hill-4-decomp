@@ -91,6 +91,10 @@ files=[pathlib.Path(f).resolve() for f in A.files] or sorted([*(R/'src').rglob('
 for f in files:
   D=re.findall(r'//\s*PC(?:-EDITED)? (0x[0-9a-fA-F]+)[^\n]*\n([^\n(]*?)([\w:~]+)\s*\(',f.read_text()); per[f]=[(int(a,16),n) for a,_,n in D]
   mine[str(f.relative_to(R))]={n:int(a,16) for a,_,n in D}; addr.update({n:int(a,16) for a,q,n in D if not re.search(r'\bstatic\b',q)})   # a static function is known in its own file only
+if A.files:   # with file names, too, every function's place is known from its line in the other files; else a call of a wrong function would pass where neither names/*.tsv nor work/names2.tsv has its place
+  for f in {*(R/'src').rglob('*.c'),*(R/'src').rglob('*.cpp')}-set(files):
+    for a,q,n in re.findall(r'//\s*PC(?:-EDITED)? (0x[0-9a-fA-F]+)[^\n]*\n([^\n(]*?)([\w:~]+)\s*\(',f.read_text()):
+      if not re.search(r'\bstatic\b',q): addr.setdefault(n,int(a,16))
 import csv
 known={}
 if (R/'work/names2.tsv').exists():

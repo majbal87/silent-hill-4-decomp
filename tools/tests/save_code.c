@@ -27,10 +27,10 @@ int test(void)
     pcDecodeCommonSaveData(&data, sizeof(data));
     copy.c_key = data.c_key;                    /* the key itself lies open in the data */
     for (i = same = 0; i < sizeof(data); i++) same += a[i] == b[i];
-    CHECK(4, same >= sizeof(data) - 4);         /* all but the four bytes of the key come back */
+    CHECK(4, same == sizeof(data));             /* all the other bytes come back */
 
     pcEncodeCommonSaveData(&data, sizeof(data) - 1);        /* any other size: nothing happens */
     for (i = same = 0; i < sizeof(data); i++) same += a[i] == b[i];
-    CHECK(5, same >= sizeof(data) - 4);
+    CHECK(5, same == sizeof(data));
     return 0;
 }
