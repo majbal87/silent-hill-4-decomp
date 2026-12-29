@@ -77,7 +77,7 @@ Words in their output: *your copy of the game* is the program that the set-up co
 
 In the runs of Dec 27, 2026 both files came out equal in every byte:
 - **Xbox:** 85.63% of the file came from source. Of the rest, four fifths are pictures, which are never source, and nearly all else is filling between the pieces. All 1,820 library functions match.
-- **PC:** 98.37% came from source. 1,067 of 1,142 library functions match. 167 of these are not decompiled: they are Microsoft's own published source of the C runtime, compiled. The other 75 are all in eight files of D3DX that Microsoft built with Intel's compilers, whose bytes the compiler here cannot give. They are written too, but proven by what they do and not by their bytes (`libs/pc-by-behaviour/README.md`); in this build their bytes come from Microsoft's library file.
+- **PC:** 98.37% came from source. 1,067 of 1,142 library functions match. 167 of these are not decompiled: they are Microsoft's own published source of the C runtime, compiled. The other 75 are all in eight files of D3DX that Microsoft built with Intel's compilers, whose bytes the compiler here cannot give. They are written too, but tested by what they do and not proven by their bytes (`libs/pc-by-behaviour/README.md`); in this build their bytes come from Microsoft's library file.
 
 The functions are counted by `python3 -I libs/tools/judge.py -q` (Xbox) and `python3 -I libs/tools/judge_pc.py -q` (PC), in the line `total`. Their lines `WARNING`, `NOTE` and `EQUAL BUT`, and `1 in the list but not written`, are remarks for work on the libraries. The same line `total` also counts pieces of data: the 287 of the PC that do not match (4,416 bytes) are all in the row `D3DX8`, the library of those eight files. The 1799 places and 1918 times that the Xbox `complete.py` prints are another count.
 
@@ -111,6 +111,7 @@ The line with `--llvm` is the one that only Windows needs, once: it loads `llvm-
 - `src/`, in the developers' own folders: `sglib` (drawing and maths), `sh4` (the game), `pc` (what only the PC has; names and borders of these files are ours).
   `include/`: the headers. `names/`: names of addresses that no source line carries, with the reason for each.
 - `xbox/`: the Xbox version, with the same folders and files; `xbox/README.md` is its page, `tools/xbox/` its tools.
+- `port/`: three trials on newer systems, no finished port: [port/README.md](port/README.md).
 - `package/`: Konami's five small programs beside the PC game (settings of the keys, test of the computer and others), written back as C++ and proven in the same way: [package/README.md](package/README.md).
 - `docs/file-map.md`: which stretch of the PC program came from which file. `docs/tools.md`: every tool in one line.
 - To work on a function: `docs/how-to-do-a-file.md`. On a level's events: `docs/how-to-do-events.md`. On the link: `docs/final-link.md`,
@@ -135,7 +136,7 @@ All three in one command: `python3 -I tools/setup.py --check` (if you have set u
 **To change something in the game** these checks do not help: they put the game's bytes back. `python3 -I tools/link/own.py` builds a program with your change in it; it needs the
 original libraries, which `--fetch` brings: [docs/changing-the-game.md](docs/changing-the-game.md).
 In that program nothing stands at a fixed address any more, so its pieces may move; the few places that still lean on an order or an address
-are listed there under ["What can break"](docs/changing-the-game.md#what-can-break). (On the Xbox a change must fit into its place: [xbox/README.md](xbox/README.md#can-it-be-changed).)
+are listed there under ["What can break"](docs/changing-the-game.md#what-can-break). The Xbox version has such a tool too, `tools/xbox/link/free.py`: [xbox/README.md](xbox/README.md#can-it-be-changed).
 
 ## Rights
 The code in `src/`, `include/`, `xbox/`, `names/` and `package/konami/` was worked out from Konami's programs and from the debug data of Konami's PS2 prototype, and follows them closely. There is no permission from

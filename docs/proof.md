@@ -9,7 +9,8 @@ The numbers behind the first sentences of [README.md](../README.md). How to run 
 - **Inline assembly:** 25 small functions (1,978 bytes, 0.13% of the game's code), most likely as in the original. Eight short helpers (`ftoi`, square root, sine and others) are too; the compiler puts them into
   their callers.
 - **The tables and variables.** Their contents are proven by building the whole program (`tools/link/final.py`): it comes out equal in every byte. 87.2% of the file is
-  built from these sources (86.4% without Microsoft's own library files, see below). 132 of these bytes (19 numbers, two texts and a small function that removed code left) are put in from
+  built from these sources (86.4% without Microsoft's own library files, see below). 167,996 of these bytes are the 217 compiled shaders, which stand in `src/pc/shaders/` as readable machine code and not as
+  the developers' text: without them it is 81.2%. 132 of these bytes (19 numbers, two texts and a small function that removed code left) are put in from
   `tools/link/removed.tsv`, not from `src/`.
 - **How the equal file comes about.** Our own link tool makes it. It uses Konami's linker, but switches off its merging of identical functions, tells it which copy the game kept (4,810 links) and
   rebuilds the header. Left to merge freely, with the original libraries (`tools/link/konami.py`), the linker keeps another copy than Konami's in 110 of 217 places, and what stands behind each moves.

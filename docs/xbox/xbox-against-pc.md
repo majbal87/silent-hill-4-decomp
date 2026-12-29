@@ -295,7 +295,7 @@ The tables above say what is so. This part is a judgement, and the two were not 
 
 ## For a version with the best of both
 
-**Which source to start from.** The PC's can be built with any change in it (`tools/link/own.py`, `docs/changing-the-game.md`). A changed Xbox program can be built too, but only in narrow bounds (`xbox/README.md`, "Can it be changed?"). So the tables are written for the PC source as the start. If it ever begins from the Xbox source, the second table is the work.
+**Which source to start from.** Both can be built with any change in them: the PC's with `tools/link/own.py` (`docs/changing-the-game.md`), the Xbox's with `tools/xbox/link/free.py` (`xbox/README.md`, "Can it be changed?"). The tables were written when only the PC's could, so they take the PC source as the start. If it begins from the Xbox source, the second table is the work.
 
 - **How hard** is an estimate from reading both sources. Nothing here has been tried. *Easy:* some lines in the files named. *Medium:* a new piece in one or two files. *Hard:* much new code.
 - File names are the PC's, under `src`, unless "Xbox" stands before them.

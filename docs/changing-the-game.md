@@ -3,6 +3,8 @@
 For a programmer who has just found this project and wants to change something: a number, a rule, a function. [README.md](../README.md) says what the project is.
 **The program runs: tried on a Mac in CrossOver.**
 
+This page is about the PC version. For the Xbox version the tool is `tools/xbox/link/free.py`, and its page is [xbox/README.md](../xbox/README.md#can-it-be-changed). The two examples below serve there too: the files and functions are the same, and `free.py` reports the same names for them.
+
 `tools/link/final.py` and `konami.py` are not for this. They prove the sources against the game and put the game's bytes in wherever a function differs, so
 your change would vanish. `tools/link/own.py` builds a program out of the sources as they are and puts nothing back.
 

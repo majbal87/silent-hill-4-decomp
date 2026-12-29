@@ -35,11 +35,12 @@ different there: `xbox/README.md`.
 |---|---|---|
 | **understand something** | `docs/reading-the-game.md`: from the start of the program to one room, and a table "Where is ...?" | open the file it names; its first comment says what it is for |
 | **find a mistake of the original game** | `docs/faults.md`: more than 300, with what a player notices and how sure it is | search the source for `BUG (original)` |
-| **change something and build it** | `docs/changing-the-game.md` | `python3 -I tools/link/own.py`: it says by name what differs from the original |
+| **change something and build it** | `docs/changing-the-game.md`; for the Xbox version `xbox/README.md`, "Can it be changed?" | `python3 -I tools/link/own.py`, for the Xbox version `python3 -I tools/xbox/link/free.py`: they say by name what differs from the original |
 | **stay with the proven version** | `docs/style.md`, "The bytes" | after every change `python3 -I tools/match.py <file>`; before you share it the whole `match.py` and `python3 -I tools/link/final.py` |
 | **work on the Xbox version** | `xbox/README.md` | `python3 -I tools/xbox/match.py <file>`, then the whole `tools/xbox/match.py` and `tools/xbox/link/final.py` |
 | **read or change Microsoft's library code** | `libs/README.md` (Xbox), `libs/pc/README.md` (PC), after `--library-source` | `python3 -I libs/tools/judge.py`, `python3 -I libs/tools/judge_pc.py` |
-| **move the game to another system** | [docs/porting.md](docs/porting.md); in short "Moving it", below | `python3 -I tools/porting_places.py` lists the places |
+| **load the game's rooms, models, textures, animations, sound** | [docs/file-formats.md](docs/file-formats.md): the kinds of data files, how each is laid out, and what is not known | the source file it names for the kind |
+| **move the game to another system** | [docs/porting.md](docs/porting.md); in short "Moving it", below | [port/README.md](port/README.md): three trials to begin with; `python3 -I tools/porting_places.py` lists the places |
 
 ## How the game is put together
 - `src/sh4/` is the game, `src/sglib/` its drawing and maths library, `src/pc/` what only the PC has: window, Direct3D, DirectSound, input, films, save file.
@@ -65,7 +66,7 @@ the folders in `en_*.c`: how much health each has in `enemy_parameter.c`, how it
 How somebody looks is never code: `sfCharacterConstruct(character, model, texture)` puts a model file and a texture file together.
 
 ## Moving it
-Not done here. **[docs/porting.md](docs/porting.md) is the page for it:** every kind of place with counts, what must keep its size, what need not be ported, an order of work. `python3 -I tools/porting_places.py` lists the places; its part `doors` stays empty until `match.py` has run once. In short:
+There is no finished port here. **Three trials on the way to one are in `port/`, with the scripts that build them: [port/README.md](port/README.md).** One compiles the PC version with a compiler of today, two make 64-bit programs for a Mac. **[docs/porting.md](docs/porting.md) is the page for the work itself:** every kind of place with counts, what must keep its size, what need not be ported, an order of work. `python3 -I tools/porting_places.py` lists the places; its part `doors` stays empty until `match.py` has run once. In short:
 - **Direct3D 8 is the largest part, and it is not in one place.** 61 different calls (55 methods, one of which, Release, stands for four kinds of object, `Direct3DCreate8` and two functions of D3DX) stand at 226 places in `src/pc/` and at 524 in 21 files of `src/sglib/` and `src/sh4/`. The states too are set
   everywhere, only a third in `src/pc/gs_state.c`. Much is drawn without a pixel shader, by the old texture stages. The shaders are compiled tables in `src/pc/shaders/`, with their meaning in the comments.
 - **Behind few doors:** sound in `src/pc/sound/` (`include/pc_sound.h`), input in `src/pc/input.cpp`, films in `src/pc/movie*.cpp`, saving in `src/pc/save_file.cpp`, the window and the clock in `src/pc/main.c`. Reading files is in

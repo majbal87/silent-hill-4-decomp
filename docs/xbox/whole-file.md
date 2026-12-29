@@ -36,9 +36,9 @@ In all 2,261,409 bytes are ours: 67.8 % of the file. Behind the file, in memory,
 - The proof of the source is the judge, `tools/xbox/match.py`.
 - `python3 -I tools/xbox/prove_judge.py` plants errors in a copy of the tree and looks whether the tools name each one.
 
-**A changed program cannot be made with it.** `tools/xbox/link/own.py` does that, for functions that fit into the original's room (`xbox/README.md`, "Can it be changed?").
+**A changed program cannot be made with it.** `tools/xbox/link/free.py` does that (`xbox/README.md`, "Can it be changed?").
 
-**Every piece is nailed to its address.** The tool cuts the compiled files into pieces and gives the linker each one for its place in the game. So the equal file does not show that a file could grow, or that the pieces would still fit if one of them moved (`xbox/README.md`, "Can it be changed?", has what a trial showed).
+**Every piece is nailed to its address.** The tool cuts the compiled files into pieces and gives the linker each one for its place in the game. So the equal file does not show that a file could grow, or that the pieces would still fit if one of them moved. `free.py` shows that: there all of the game stands elsewhere, and it plays ([first-run.md](first-run.md), "The moved program").
 
 ## How the file is put together
 1. **Build.** `xbox/src` with compiler 13.10.3077 and `/O2 /arch:SSE`, into `build/xbox/link` (kept between runs).
