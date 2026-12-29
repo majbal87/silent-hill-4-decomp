@@ -21,8 +21,8 @@
 #define SE_FAT_HIT       0xecbd             /* it bumps into him */
 #define SE_FAT_DAMAGE_S  0xecbe
 #define SE_FAT_TWITCH    0xecbf
-#define SE_GHOST_WALL    0xf0a1             /* these two are stopped by the code itself */
-#define SE_GHOST_PINNED  0xf0a4             /* while the sword pins it down */
+#define SE_FAT_WALL      0xf0a1             /* these two are stopped by the code itself */
+#define SE_FAT_PINNED    0xf0a4             /* while the sword pins it down */
 
 #define FAT_ATTACK(kind) EnemyBattleAttackStart(obj, 0, kind, -1.0f, -1.0f, SF_CLD_TYPE_SPHERE, EN_ATTACK_DIR_NONE) /* damage, shock: the table's */
 
@@ -139,11 +139,11 @@ static EnemyGhostFloatParameter fat_float_parameter = {
     METER(0.7f), METER(0.4f), METER(0.2f), METER(0.2f), METER(1.5f), 2.0f, 1.0f, 0.005f, 0.98f
 };
 static EnemyGhostWallThroughParameter fat_into_wall_parameter = {
-    EN_FAT_ANM_NT, 0.0f, RAD(180.0f), METER(2.0f), METER(1.0f), METER(1.0f), SE_GHOST_WALL
+    EN_FAT_ANM_NT, 0.0f, RAD(180.0f), METER(2.0f), METER(1.0f), METER(1.0f), SE_FAT_WALL
 };
 static EnemyGhostInWallParameter fat_in_wall_parameter = { 0.5f, 0.005f, 0.1f, 0.0f, METER(5.0f), METER(2.0f), METER(0.7f) };
 static EnemyGhostAppearFromWallParameter fat_from_wall_parameter = {
-    EN_FAT_ANM_WA, GHOST_ANIME_IN_PLACE, EN_FAT_ANM_NT, 1, 0.0f, 24.0f, METER(0.5f), METER(2.0f), METER(1.0f), 0.1f, -FAT_HEIGHT, 200, SE_GHOST_WALL
+    EN_FAT_ANM_WA, GHOST_ANIME_IN_PLACE, EN_FAT_ANM_NT, 1, 0.0f, 24.0f, METER(0.5f), METER(2.0f), METER(1.0f), 0.1f, -FAT_HEIGHT, 200, SE_FAT_WALL
 };
 static float fat_idling_speed[5] = { RAD(540.0f), RAD(720.0f), RAD(1080.0f), RAD(1440.0f), RAD(1800.0f) };     /* by the game's level; only 1 to 3 exist */
 static void (*fat_jump_table[21])(sfObj *) = {
@@ -2073,7 +2073,7 @@ static void EnemyFatControlFinished(sfObj *obj)
 
     switch (EnemyObjSubStep(obj)) {
     case ENEMY_SUB_STEP_BEGIN:
-        EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
+        EnemyGhostCommonSoundCall(obj, SE_FAT_PINNED);
     /* fall through */
     case FINISHED_NOW:
         EnemyClSetType(obj, EN_CL_TYPE_NOMOVE);
@@ -2099,7 +2099,7 @@ static void EnemyFatControlFinished(sfObj *obj)
         break;
     case FINISHED_WRITHE:
         if (EnemyAnimeIsEnd(obj)) {
-            EnemyGhostCommonSoundCall(obj, SE_GHOST_PINNED);
+            EnemyGhostCommonSoundCall(obj, SE_FAT_PINNED);
             EnemyFatAnimeSet(obj, EN_FAT_ANM_DNTU + ew->falling_direction);
             EnemyObjNextSubStep(obj);
         }

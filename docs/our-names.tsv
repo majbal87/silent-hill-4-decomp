@@ -3279,8 +3279,8 @@ SE_FAT_MOVE	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known
 SE_FAT_HIT	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
 SE_FAT_DAMAGE_S	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
 SE_FAT_TWITCH	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
-SE_GHOST_WALL	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
-SE_GHOST_PINNED	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
+SE_FAT_WALL	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
+SE_FAT_PINNED	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
 FAT_ATTACK	src/sh4/game/enemy/fat/en_fat.c	macro	meaning known	damage and shock: the table's
 DASH_HIT	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
 DASH_PAST	src/sh4/game/enemy/fat/en_fat.c	constant	meaning known	
