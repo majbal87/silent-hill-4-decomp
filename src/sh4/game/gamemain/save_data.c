@@ -48,12 +48,12 @@ typedef struct {                                /* a saved game. The places of t
     __declspec(align(16)) _PutItemDisableData putitem_disable_data;     /* 2270 */
     __declspec(align(16)) _EnforceItemData enforce_item_data;           /* 36c0 */
     __declspec(align(16)) PlayerSaveData player_data;                   /* 46c0 */
-    __declspec(align(16)) unsigned char eileen_data[0x60];              /* 5170 */
+    __declspec(align(16)) unsigned char eileen_data[0x60];              /* 5170 an EileenSaveData (eileen.h) */
     __declspec(align(16)) MzStageRotInfo mz_rot_info;                   /* 51d0 */
-    __declspec(align(16)) unsigned char map_flag_data[0x5f0];           /* 51e0 */
-    __declspec(align(16)) unsigned char phenom_data[0x230];             /* 57d0 */
-    __declspec(align(16)) unsigned char hospital_door_data[0x20];       /* 5a00 */
-    __declspec(align(16)) unsigned char hr3ldk_another_data[0x10];      /* 5a20 */
+    __declspec(align(16)) unsigned char map_flag_data[0x5f0];           /* 51e0 a MapFlag, 0x5e6 bytes (misc_map.c) */
+    __declspec(align(16)) unsigned char phenom_data[0x230];             /* 57d0 a PhenomSave (game_room.h) */
+    __declspec(align(16)) unsigned char hospital_door_data[0x20];       /* 5a00 an Hs32RoomData, 0x16 bytes (gamemain.h) */
+    __declspec(align(16)) unsigned char hr3ldk_another_data[0x10];      /* 5a20 an _Hr3ldkAnotherData, 4 bytes (game_event.h) */
 } SaveData;
 typedef char SaveData_size_check[sizeof(SaveData) == SAVE_DATA_SIZE ? 1 : -1];
 #define SAVE_OFFSET(part) ((char *)&save_data.part - (char *)&save_data)

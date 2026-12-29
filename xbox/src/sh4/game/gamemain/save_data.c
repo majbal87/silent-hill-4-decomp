@@ -53,12 +53,12 @@ typedef struct {
     _PutItemDisableData putitem_disable_data;     /* 2264 */
     _EnforceItemData enforce_item_data;           /* 36b4 */
     PlayerSaveData player_data;                   /* 4434 */
-    unsigned char eileen_data[0x58];              /* 4bcc */
+    unsigned char eileen_data[0x58];              /* 4bcc an EileenSaveData (eileen.h) */
     MzStageRotInfo mz_rot_info;                   /* 4c24 */
-    unsigned char map_flag_data[0x5e8];           /* 4c34 */
-    unsigned char phenom_data[0x19c];             /* 521c */
-    unsigned char hospital_door_data[0x16];       /* 53b8 */
-    unsigned char hr3ldk_another_data[6];         /* 53ce */
+    unsigned char map_flag_data[0x5e8];           /* 4c34 a MapFlag, 0x5e6 bytes (misc_map.c) */
+    unsigned char phenom_data[0x19c];             /* 521c a PhenomSave (game_room.h) */
+    unsigned char hospital_door_data[0x16];       /* 53b8 an Hs32RoomData (gamemain.h) */
+    unsigned char hr3ldk_another_data[6];         /* 53ce an _Hr3ldkAnotherData, 4 bytes (game_event.h) */
 } SaveData;                                       /* 0x53d4 bytes */
 #define SAVE_OFFSET(part) ((char *)&save_data.part - (char *)&save_data)
 #define SAVE_PART(part) ((void *)((char *)&save_data + save_data.offset_##part))
