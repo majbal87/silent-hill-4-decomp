@@ -430,8 +430,9 @@ static void TaskQuit(int task_idx)
     work->current_task = -1;
 }
 
-/* Begins to read. If the file cannot be opened or read, the order is dropped and 0 returned: whoever waits for the data is not told, his
-   function is not called. The size is rounded up to whole sectors of the disc, whose size the system is asked for (the PC takes 2048). */
+/* Begins to read and returns 1. If the file cannot be opened or read, the game stops here for good: sysError is the disc error screen
+   (pc/disc_error.c), which never returns, so the two lines behind each call of it are never reached. On the PC sysError is empty; there the order
+   is dropped and 0 returned. The size is rounded up to whole sectors of the disc, whose size the system is asked for (the PC takes 2048). */
 // XBOX 0x00164ea0 PC 0x00568ea0
 static int TaskStart(int task_idx)
 {
@@ -598,7 +599,9 @@ static __inline void TaskCallbackExec(int task_idx)
    not the oldest.
 
    BUG (original): after a failure it means to begin the same order again, but TaskQuit has just set current_task to -1. So TaskStart takes what
-   lies in front of the list for an order, and the real one is lost: the game goes on as if the file had been read. */
+   lies in front of the list for an order. The file's name is empty there (it is in unknown_13c5cc8, which is only cleared), so no file can be opened
+   and the disc error screen comes up: a single failed reading ends the game, where a second try was meant. (On the PC the game goes on as if the
+   file had been read.) */
 // XBOX 0x00165290 PC 0x00569230
 void adxFileReadExecute(void)
 {

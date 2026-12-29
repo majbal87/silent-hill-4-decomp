@@ -1,8 +1,9 @@
 /* pc/disc_error.c (file and names ours; Xbox only): the screen "There's a problem with the disc you're using. It may be dirty or damaged."
 
    discErrorScreen is called from four functions of the sound (0x1b060, 0x1b1a0, 0x1b220, 0x1b390), four of the films (0x1f380, 0x1f420,
-   0x1f5b0, 0x1f6f0) and TaskStart; by the picture's words, when the disc cannot be read (the film player calls it when opening or reading
-   the film file fails; the other callers were not followed). It never returns: the console has to be switched off.
+   0x1f5b0, 0x1f6f0) and TaskStart (adx_file.c), which begins what adxFileRead has ordered: when a file cannot be opened or read. The sound
+   calls it too if a file's head is wrong or there is no memory or no voice for it, the film player if a film's sizes are wrong or it gets no
+   decoder or no voice. It never returns: the console has to be switched off.
    The callers still write the PC source's name for it, sysError (an empty function on the PC); ps2_sys.h makes that this function.
    The pictures are picture files of the kind .bmp that lie in the program's own data, so that no disc is needed to show them. They are not in
    this source: the whole-file link takes them from the owner's program file. Five are 512 x 64 with 256 colors, two 500 x 100 with 65536.

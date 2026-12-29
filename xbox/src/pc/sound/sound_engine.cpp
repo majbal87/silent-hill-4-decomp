@@ -164,7 +164,8 @@ void SoundEngine::end()
     pack.release();
 }
 
-/* At each start of the game; openDevice has been called before. If the effects cannot be loaded nobody is told but sysError.
+/* At each start of the game; openDevice has been called before. If the effects cannot be loaded the game stops for good at the disc error screen
+   (sysError, pc/disc_error.c).
    XBOX: the speakers follow `output`: mono 0, surround 2, else (stereo) 1. */
 // XBOX 0x0001b390 PC 0x0040c1c0
 void SoundEngine::start()
