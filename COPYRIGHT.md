@@ -12,7 +12,7 @@ Made by Majbal87 ([github.com/majbal87](https://github.com/majbal87)). Its home 
 - **Parts go back to others**: `src/pc/libvu0.c` and the names `sce...` to Sony; the names `ADX...` to CRI; `src/pc/movie_graph.cpp` and `include/pc_dshow_base.h` to Microsoft (sample Texture3D, DirectShow
   base classes, ATL; the base classes are under the MIT license, whose notice stands in that header, and for the ATL part there is no such licence), and in `src/pc/input.cpp` the lines that set the range of
   an axis, make and change the vibration and get a lost mouse back (DirectInput samples Joystick, FFConst and Mouse of the DirectX 8.1 SDK); `src/pc/md5.cpp` to Colin Plumb's public domain program.
-- **What is mine**: the tools (`tools/`, `package/tools/`), the pages (`README.md`, `START-HERE.md`, `docs/`, `package/README.md`), the comments, the names listed in `docs/our-names.tsv` and `tools/xbox/our-names.tsv`, and the
+- **What is mine**: the tools (`tools/`, `package/tools/`), the trials in `port/`, the pages (`README.md`, `START-HERE.md`, `docs/`, `xbox/README.md`, `package/README.md`), the comments, the names listed in `docs/our-names.tsv` and `tools/xbox/our-names.tsv`, and the
   work of putting it together. Copyright (C) 2026 Majbal87.
 - **The picture at the top of the README** (`docs/banner.png`) shows the door of room 302, from the art that comes with GOG's release, cut, darkened and with the title added. It is Konami's. No copyright is claimed on it and no
   licence is given for it.

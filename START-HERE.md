@@ -16,14 +16,14 @@ different there: `xbox/README.md`.
   `scene_door_...` and others; the same list has them). The list leaves out parameters and other local variables; `python3 -I tools/our_names.py` checks the rest (it needs the PS2 prototype: `docs/setting-up.md`).
 
 ## What you need from the second repository
-**To build or check anything: `README.md`, "Build it"; five lines for each version.** For reading alone you need none of it. What the last line, `python3 -I tools/setup.py --fetch ...`, does:
+**To build or check anything: `README.md`, "Build it".** For reading alone you need none of it. What the last line, `python3 -I tools/setup.py --fetch ...`, does:
 - **It brings** what the tools need, and what the game needs to start, and is not ours, so it lies in a repository of its own, [silent-hill-4-needed](https://github.com/majbal87/silent-hill-4-needed) (the tool reads its address from
   `tools/needed.txt`). It loads only what you ask for. With `--game`, for the PC version: Microsoft's compiler of 2002, the parts of Microsoft's libraries and headers that are used, a part of the compiler of 2003 for `package/`, and the files GOG
   laid beside the game; 403 files, 82 MB. With `--xbox`, for the Xbox version: the compilers of 2003 and 2002, whole; 2 files, 45 MB. All of it goes into `toolchain/`. (Many files come from GitHub in one archive of the whole second repository, about 76 MB; only what you asked for is kept.) Each file is used only if size
   and SHA-256 are right. Then the same command sets the project up and says what is still missing.
 - **With `--library-source`** it also brings the source of Microsoft's library code, into `libs/`, and what a build with it needs besides (the C runtime's published source, headers of Windows, three public libraries): 3,196 files, 65 MB. Nothing else needs these.
 - **From another copy of the second repository:** clone it with git and give its folder: `python3 -I tools/setup.py --fetch <that folder> ...`. The rest of the command stays as it is.
-- **It does not bring** the game and its data, which are in neither repository: you need your own copy, GOG's version "1.0 GOG v7 (87116)" or the American Xbox disc. Nor wibo, which runs the compilers: the two lines before it in "Build it" bring that.
+- **It does not bring** the game and its data, which are in neither repository: you need your own copy, GOG's version "1.0 GOG v7 (87116)" or the American Xbox disc. Nor wibo, which runs the compilers: the two lines before it in "Build it" bring that (Windows needs none).
 - GOG's files go to `toolchain/gog/`. No tool reads them. They belong beside the game's program, or beside one that you built, when you start it; in a copy of the game from GOG they are there already.
 - It serves `package/` too, where Konami's five small programs beside the game are written back. The same command copies them from your game to `work/package/`; then `python3 -I package/tools/check.py` builds and compares them.
 - **If the second repository is gone:** the command says so. Take the compilers from the places in `docs/setting-up.md`, the libraries from the places in `docs/libraries.md`, GOG's files from your own copy of the game, and run the

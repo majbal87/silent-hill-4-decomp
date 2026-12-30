@@ -4,7 +4,7 @@ What it does:
      same bytes at the same addresses, loaded at 0x10000) and Ghidra's own Windows loader takes that. A script then cuts each block to the
      section's true sizes, puts the Xbox header at 0x10000 and names the kernel imports (names as tools/xbox/kernel.py has them: from the public
      list of numbers, not from the file). With --raw the bytes are loaded plain and the memory is laid out by script instead.
-     Why the Windows file: both ways were run (December 2026). Memory, the functions of the game's range, their sizes and their callers
+     Why the Windows file: both ways were run. Memory, the functions of the game's range, their sizes and their callers
      came out the same; 22 of 7,649 C texts differed, all in what Ghidra knows of Microsoft's library: as a Windows program it uses its
      Microsoft types for the library functions it recognises (qsort's arguments by their names, operator_new where the plain way leaves
      ??2@YAPAXI@Z) and its list of Windows functions that never return (KeBugCheck, longjmp). Nothing was worse the Windows way.

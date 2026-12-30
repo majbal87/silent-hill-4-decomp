@@ -1,7 +1,6 @@
 # Evidence: notes on how single files were proven
 
-What the sources used to say about matching, memory layout and origin, moved here so that it does not stand between the reader and the code. One heading for each source file. The notes are the
-old comments, word for word unless something is added in brackets. In the source a short tag marks the place:
+Notes about matching, memory layout and origin, kept here so that they do not stand between the reader and the code. One heading for each source file. In the source a short tag marks the place:
 
 | Tag | Meaning |
 |---|---|
@@ -38,7 +37,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
   print_load_stat_s, `rep` in FileSelectSub, `left` and `right` in McSaveLevelChangeMode, `c` in get_disp_col; and the explanation of the steps 0x12c to 0x12e.
 - `unused_13d1ae8`: 8 bytes that nothing in the program uses, between this file's variables and those of sf_filepath.c, with sf_file_systemload.c between the two. Whose they are and what stood there is not
   known; the name is a placeholder of ours.
-- [The names MES_... were checked on Dec 22, 2026 against the texts in the game's own file data/message_common_eu.bin, file 7 (English).]
+- [The names MES_... were checked against the texts in the game's own file data/message_common_eu.bin, file 7 (English).]
 
 ## src/sh4/game/player/battle/player_battle_hit.c
 - `PlayerBattleHitHoldSet`: `pos_kind >= HOLD_AT_NECK + 1` has to stay. With `> HOLD_AT_NECK` two bytes differ (jg for jge). `pos_kind < HOLD_AT_HEART` in place of `<= 0` makes the function 4 bytes longer.
@@ -62,7 +61,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/player/battle/player_weapon.c
 - `PlayerWeaponAttack`, the block around `line` after `max_vert`: a block of its own: only so the compiler knows that max_vert cannot point into line.
-- [The texts of break_msg (pack 1, number 62) and bottle_msg (148) were read on Dec 22, 2026 from the game's own data/message_item_msg_b.bin; those of the curse and the candles from message_room0_b.bin and
+- [The texts of break_msg (pack 1, number 62) and bottle_msg (148) were read from the game's own data/message_item_msg_b.bin; those of the curse and the candles from message_room0_b.bin and
   message_item_msg_b.bin.]
 
 ## src/sh4/game/player/battle/player_battle_target.c
@@ -228,7 +227,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - HYENA_TURN_ON, HYENA_DAMAGE_ON: the machine code shows that choices stood here whose answers were known when the game was built: probably switches for testing. Names ours. Tested: HYENA_TURN_ON is needed;
   without the `if` EnemyHyenaControl comes out differently. Of HYENA_DAMAGE only the brackets are: `(point)` gives the game's bytes, `point` without brackets does not. So the bytes show no switch for the damage.
 - EnemyHyenaControlUpperLowerHalf: the brackets count: without them the compiler makes one sign of the two, and those above decide where root_rot's zeros are stored.
-- [Read from the game's enemy_hyena.bin on Dec 22, 2026: the skeleton, the lengths of the animations and which of them loop. DIEL and DIER have the same first and last keys.]
+- [Read from the game's enemy_hyena.bin: the skeleton, the lengths of the animations and which of them loop. DIEL and DIER have the same first and last keys.]
 
 ## src/sh4/game/player/player_normal.c
 - `c_anim`: 10a1d40. The prototype's, unused there too; the game has these 4 bytes and no other variable of this file.
@@ -330,7 +329,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/enemy/ghost/en_ghost_common_control.c
 - EnemyGhostCommonAnotherDestruct 0x485d70, EnemyGhostCommonAnotherDataPreserve 0x485250, EnemyGhostCommonAnotherExecuteWaiting 0x486150 (stood in en_ghost.h).
-- No scene has warp points. [Read by script on Dec 22, 2026: the fourth number (warp_point) of all 221 rows of the PathSet tables in game_dataset.c is 0. The ghost points in the game's ..._path.bin files are of
+- No scene has warp points. [Read by script: the fourth number (warp_point) of all 221 rows of the PathSet tables in game_dataset.c is 0. The ghost points in the game's ..._path.bin files are of
   attr 2 (552) or 3, thin wall (53).]
 
 ## src/sh4/game/eileen/eileen_save.c
@@ -353,8 +352,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/enemy/killer/en_killer_sub.c
 - `back` in EnemyKillerSetDamageMotion: name ours: the listing has lost it.
-- Bones: in enemy_killer.bin the IK goals 0x33 and 0x34 end in the bones 7 and 4; 0x34 and the right hand's goal 0x36 have x above 0, the other two below. [So KIL_BONE_FOOT_R is 4 and KIL_BONE_FOOT_L 7; until
-  Dec 22, 2026 the two names were exchanged.]
+- Bones: in enemy_killer.bin the IK goals 0x33 and 0x34 end in the bones 7 and 4; 0x34 and the right hand's goal 0x36 have x above 0, the other two below. [So KIL_BONE_FOOT_R is 4 and KIL_BONE_FOOT_L 7.]
 
 ## src/sh4/game/enemy/killer/en_killer_last.c
 - `boss_body` lies at 0xfd0fd0.
@@ -394,7 +392,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/enemy/kabe/en_kabe.c
 - `EnemyKabeDataExtract`, the local `hp`: not in the prototype's listing.
-- [Read from the game's enemy_kabe.bin on Dec 22, 2026: the skeleton (bone 0x10 is the right hand, 0x14 the left) and the lengths of the animations. LOOK and EVENT are the same file.]
+- [Read from the game's enemy_kabe.bin: the skeleton (bone 0x10 is the right hand, 0x14 the left) and the lengths of the animations. LOOK and EVENT are the same file.]
 
 ## src/sh4/game/enemy/kabe/en_kabe_boss.c
 - `set_true_boss`, the local `num`: not in the prototype's listing.
@@ -406,7 +404,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - Places of the tables: right_point 0x5bb730, left_point 0x5bb740, wheel_name1 0x5bb750, wheel_name2 0x5bb760, wheel_sound 0x5bb770, hitparts_localpos 0x5bb790, wheel_size 0x617d30, wheel_jump_table 0x617d40.
 - Squared distances cannot be written with METER(): the constants become 49742401, 43c80001, 45c80001.
 - en_wheel.h: EnemyWheelAnime is one byte on the PS2.
-- [Read from the game's enemy_wheel.bin on Dec 22, 2026: the model of type 0 has 5 bones (chair and wheels), that of type 1 has 14.]
+- [Read from the game's enemy_wheel.bin: the model of type 0 has 5 bones (chair and wheels), that of type 1 has 14.]
 
 ## src/sh4/game/enemy/wheel/rail_data.c
 - The names of the tables that en_rail.c uses are the developers'; all others and this file's name are ours. In the original these were four files of their own, probably not C: each begins at a multiple of 16, and the
@@ -464,7 +462,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
   - a unit matrix: whose is not known (sglib's sg_matrix_unit has its own place in the game);
   - eight times -1. LIKELY ktWaitSyncV_sid and ktWaitSyncV_hid of Konami's library "kt": the prototype's copy of that library has exactly these two arrays of four -1 each, in this order, right behind the pad part's zero_press (its symbols at 0x33d1b0 and 0x33d1c0), and the game's files just before this one are that library's (kt_libpad.c, kt_clamp.c, kt_scene.c). Not proven: values and size fit, no code is left that uses them;
   - the control registers of the PS2's ten DMA channels. The game's own copy, sglib's chcr_addrs, stands with sg_dmaqueue.c; the prototype has the table a second time as `dch`, in Sony's libdma. So LIKELY that one, from the PC's stand-in for Sony's library.
-- Behind the last table the game has 0x9875 and 0x9873 (0x6a2fa4). They were written here as `unknown[2]`. That was wrong: they are the C runtime's `_fltused` and `_ldused`, the first 8 of the 20 bytes of data of fpinit.obj, the first member of libcmt.lib in the program (read from the original library: toolchain/downloads, docs/libraries.md; the same member's code is the first library code, 0x575de0, and its 8 bytes without a value the first library memory, 0x13d5128). So the game's own data ends at 0x6a2fa4.
+- Behind the last table the game has 0x9875 and 0x9873 (0x6a2fa4). They are the C runtime's `_fltused` and `_ldused`, the first 8 of the 20 bytes of data of fpinit.obj, the first member of libcmt.lib in the program (read from the original library: toolchain/downloads, docs/libraries.md; the same member's code is the first library code, 0x575de0, and its 8 bytes without a value the first library memory, 0x13d5128). So the game's own data ends at 0x6a2fa4.
 - `unused_13d4b38`: 1,513 to 1,520 bytes that nothing in the program uses, between kt_libpad.c's variables and the C runtime's. Whose they are is not known: one of the last five files. PERHAPS this one: 1,520 bytes are five numbers for each of the 76 states above. The name is a placeholder of ours.
 
 ## src/pc/d3d_vshader.c
@@ -588,7 +586,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - other instruction numbers in it: 307 `e[1] = c[1] - 1.0f`, 324 `goto vertical`, 345 the label `turn`, and at the label `vertical`: 343: the normal is (0, 1, 0)
 
 ## src/sglib/renderer/EMrender/sg_emrender_ot.c
-- `sgEMRenderSotInit`: sgEMRenderSotInit is not in the PC program (nobody calls it, so the linker left it out) and cannot be compared; it is written after the prototype. The PC program has room between sot_work and sot_env_work for the buffers only this function uses (and 4 bytes more), so it was in the PC's source. As it never runs, sgEMRenderSotEnv always gives 0, and the list is reset and linked without ever having been set up. [In the program only sgEMRenderSot (0x422e20) names the address of sot_work, 0xf1884c: looked for on Dec 22, 2026.]
+- `sgEMRenderSotInit`: sgEMRenderSotInit is not in the PC program (nobody calls it, so the linker left it out) and cannot be compared; it is written after the prototype. The PC program has room between sot_work and sot_env_work for the buffers only this function uses (and 4 bytes more), so it was in the PC's source. As it never runs, sgEMRenderSotEnv always gives 0, and the list is reset and linked without ever having been set up. [In the program only sgEMRenderSot (0x422e20) names the address of sot_work, 0xf1884c.]
 - `sgEMRenderOtPacketBufferFix`: A TIE (docs/open-functions.md): the game loads `size` first and single_buffer_top second, the other way round than in its twin sfOtPacketBufferFix. Which comes first hangs on how many declarations stand in front of the function, not on its text (about 48 amounts of 64 give the game's order here). So it matches or not as the headers change.
 - `pkbuff`: 0xed8848
 
@@ -612,7 +610,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - the DMA and VIF macros: Sony's names, the macros are ours.
 - `vu_current_block_matrix` 0xf28b50, `vu0_current_backclip` 0xf28b54, `block_lighting_status`: 0xf28b58
 - `ExecShaderRender`: Called with a parameter it does not have, as in the prototype.
-- [Added Dec 22, 2026, from a scan of original/gog-v7/data for the head 0xfc030001: 380 room models; a third group with blocks is in em_test.bin and in 40 files of rooms (bd, hs, mz, rl, sb), 62 blocks. The first seven numbers of each such block's part are 0, so sgEMDrawPart.nloop would be read as 0.]
+- [From a scan of original/gog-v7/data for the head 0xfc030001: 380 room models; a third group with blocks is in em_test.bin and in 40 files of rooms (bd, hs, mz, rl, sb), 62 blocks. The first seven numbers of each such block's part are 0, so sgEMDrawPart.nloop would be read as 0.]
 
 ## src/sglib/renderer/EMrender/sg_emrender_vu1.c
 - pcFileRoomPartGetBuffers: pcFileRoomPartGetBuffers comes from pc_room_part.h (the linker kept this file's copy).
@@ -632,7 +630,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `xitop`: Four bytes (0xf3d990) that nothing uses. The prototype's file has one static of that size, xitop (the vector unit's counter register of that name); that it is the one here is a guess (docs/stand-ins.md).
 - `unused_xitop`: Not the developers' (docs/stand-ins.md): nobody calls it. A static that the source never mentions gets no place in the block; the prototype's functions that are not in the PC program (UpdateVUEnv, UpdateGSEnv) may have mentioned it.
 - `shadow_volume` 0xf2a880, `sv_buffer_page` 0xf3d994, `sv_vb` 0xf3d998, `sv_front_ib` 0xf3d9a0, `sv_back_ib` 0xf3d9a8, `sv_side_ib`: 0xf3d9b0
-- [Added Dec 22, 2026, from a scan of original/gog-v7/data for the head 0x0fc07000: 132 shadow models, at most 896 triangles and 1678 points (both sets) in one, at most 86 points in a mesh; one mesh of two triangles (eil.bin at 0xd9400).]
+- [From a scan of original/gog-v7/data for the head 0x0fc07000: 132 shadow models, at most 896 triangles and 1678 points (both sets) in one, at most 86 points in a mesh; one mesh of two triangles (eil.bin at 0xd9400).]
 
 ## src/sglib/renderer/TErender/light.c
 - bodies: The prototype's LightPointer, LightPos, LightDir, UpdateIntensity, UpdateFParam, UpdateSParam, LightSetFalloff and LightSetSpread sit inside their callers on the PC; LightReflectionColor is not in the program (nothing uses it). Whether the Update... functions are static cannot be seen: they take no arguments or keep them on the stack.
@@ -643,7 +641,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sglib/renderer/TErender/model3_env.c
 - the small functions: The other small functions of the prototype are inside Model3EnvReset and the like, or nothing calls them.
-- [Added Dec 22, 2026: test_kinds is at 0x6115f8; what Model3EnvSetTEST would read as entry -1, at 0x6115e8, is this file's ftoi_ofs, 0.49. As a kind that is a number Model3EnvApplyTEST does not know, so it would set nothing.]
+- [test_kinds is at 0x6115f8; what Model3EnvSetTEST would read as entry -1, at 0x6115e8, is this file's ftoi_ofs, 0.49. As a kind that is a number Model3EnvApplyTEST does not know, so it would set nothing.]
 
 ## src/sglib/renderer/TErender/model3_texture.c
 - bodies: sgModel3TextureData and sgModel3GlobalTextureData are inside their callers.
@@ -742,10 +740,10 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `gofu_monsho_alpha`, `cross_obj`: fd1f18: the prototype's, unused there too. That the game's 8 bytes are these is likely, not proven. `unused_okimono`: nobody calls it. A static that is mentioned nowhere gets no place.
 
 ## src/sh4/game/event/3ldk0/ev_3ldk0_peepdoor.c
-- [Who is in demos 45 to 150 (rl) and 34 to 39 (bd) was read on Dec 22, 2026 from the heads of the demos in the game's own demo/rl.sh4 and demo/bd.sh4 (places: rl_index and bd_index in sys_sound_index.h; layout: sfSqtHeader and sfSqtCharacterHead in sf_geometry.h). Characters of 300 and up: 56 501, 307; 58 307, 304; 59 507, 310; 61 506, 307, 310; 64 310, 516; 75 509, 307; 101 501, 307; 107 310; 131 535, 310; 132 to 134 310; 135 and 136 304; 137 315; 138 307; 139 322; bd: 34 613, 300; 35 505, 300, 304; 36 603, 602, 303, 505, 300, 304; 37 612, 303, 300, 313; 39 303, 317, 407. The file names (sf_filetable.c: ein, ric, jan, kl1, hen ...) and the subtitles say who they are.]
+- [Who is in demos 45 to 150 (rl) and 34 to 39 (bd) was read from the heads of the demos in the game's own demo/rl.sh4 and demo/bd.sh4 (places: rl_index and bd_index in sys_sound_index.h; layout: sfSqtHeader and sfSqtCharacterHead in sf_geometry.h). Characters of 300 and up: 56 501, 307; 58 307, 304; 59 507, 310; 61 506, 307, 310; 64 310, 516; 75 509, 307; 101 501, 307; 107 310; 131 535, 310; 132 to 134 310; 135 and 136 304; 137 315; 138 307; 139 322; bd: 34 613, 300; 35 505, 300, 304; 36 603, 602, 303, 505, 300, 304; 37 612, 303, 300, 313; 39 303, 317, 407. The file names (sf_filetable.c: ein, ric, jan, kl1, hen ...) and the subtitles say who they are.]
 
 ## src/sh4/game/event/3ldk0/ev_3ldk0_peeproom.c
-- [The texts of pack 4 named in this folder's comments (276 "It looks like Eileen is okay.", 277 "I can't see her...", 209 "BETTER CHECK ON YOUR NEIGHBOR SOON!", 268 the ceiling fan, 372 to 394 the radio) were read on Dec 22, 2026 from data/message_room0_e.bin. The first word of its table is the number of texts, so text n is entry n + 1.]
+- [The texts of pack 4 named in this folder's comments (276 "It looks like Eileen is okay.", 277 "I can't see her...", 209 "BETTER CHECK ON YOUR NEIGHBOR SOON!", 268 the ceiling fan, 372 to 394 the radio) were read from data/message_room0_e.bin. The first word of its table is the number of texts, so text n is entry n + 1.]
 
 ## src/sh4/game/event/3ldk0/ev_3ldk0_radio.c
 - Not on the PC under its own name: RadioLiquidCrystalDestruct (one with others that hand an object's work to sfCharacterDestruct).
@@ -757,7 +755,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - What the prototype does not have, and is named by us: the programs with the numbers 088, 093, 108, 1331, 1333, 1335, 1336, 142, 147, 167, 2219, 2310, 2320, 3069 to 3073, 3088, 3089 (after their events), Msg_1304_02, Msg_1324_02 to 04, Msg_1338_09 (after the numbers of their texts), Msg3ldk0_166_first and Msg3ldk0_plate_... (nobody uses these four).
 
 ## src/sh4/game/event/building0/ev_building0_demo.c
-- [What the demos show was read on Dec 22, 2026 from their characters (demo/bd.sh4) and their subtitles (pack 8, data/message_building0_e.bin, texts 0 to 36).]
+- [What the demos show was read from their characters (demo/bd.sh4) and their subtitles (pack 8, data/message_building0_e.bin, texts 0 to 36).]
 
 ## src/sh4/game/event/forest0/ev_forest0_demo.c
 - Not on the PC under their own names: ev_forest0_fr01_090_end (one with ev_building0_bd18_111_end), ev_forest0_fr06_jasper_init (one with ev_forest0_fr09_jasper_init).
@@ -788,14 +786,14 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - `CEIL_CAM_VIEW_ANGLE`: the prototype has it in a variable, ceilCamViewAngle. `CAGE_CAM_VIEW_ANGLE`: cageCamViewAngle in the prototype.
 - `if (obj->step == CEILING_STEP_QUAKE) {` in ev_hospital0_hs13_ceiling_fall_exec: the function's 7th `{`, as bQuake's place in memory shows (tools/order.py): so one `if` above has braces too.
 - `static float rot = 0.0f` in ev_hospital0_hs14_cage_fall_maphit_exec: with a value: the game has it behind all of this file's variables without one (fd331c).
-- What the things are (the eye, the hair, the trays with limbs or cloths, the corpse under a cloth, the spikes, the photo) was seen by drawing the models and textures of the game's own files hs01, hs09, hs13, hs14, hs20, hs21 and hs28.bin. The spikes' tips: the model reaches 169.5 below its middle, which stops at -519.5, so -350, 1.75 m above the floor. [added, not an old comment]
+- What the things are (the eye, the hair, the trays with limbs or cloths, the corpse under a cloth, the spikes, the photo) was seen by drawing the models and textures of the game's own files hs01, hs09, hs13, hs14, hs20, hs21 and hs28.bin. The spikes' tips: the model reaches 169.5 below its middle, which stops at -519.5, so -350, 1.75 m above the floor.
 
 ## src/sh4/game/event/pasthome0/ev_pasthome0_demo.c
 - Not on the PC under their own names, because the linker made them one with equal functions: cm24_reset_transparency (507240), ev_home0_cm24_2282_trg (returns 1).
 
 ## src/sh4/game/event/pasthome0/ev_pasthome0_etc.c
 - Not on the PC under their own names, because the linker made them one with equal functions: ev_pasthome_cm_father_draw, _cm03_chain_exec, _cm09_bdoor_exec, _cm24_bdoor_exec, _cm01_skbook_exec (return 1), ev_pasthome_cm_father_reset_transparency (507240), the draw and end functions of chain, bdoor and skbook (4e5d30, 4e5d50), those of th, wm and ob (4e56f0, 4e5710), ev_pasthome_cm11_wm_exec (one with _cm24_th_exec, 4e61c0: the list of the scene's objects points there).
-- What bdoor, skbook, cls, hiseki, ch00, th, wm, ob and the figures are was seen by drawing the models and textures of the game's own files cm01, cm02, cm03, cm09, cm11, cm12, cm16 and cm24.bin (the doors' textures carry the numbers 105 and 302). Which side of the line each set is on follows from the objects' places in scene_obj_data_pasthome.c and the models' sizes. [added, not an old comment]
+- What bdoor, skbook, cls, hiseki, ch00, th, wm, ob and the figures are was seen by drawing the models and textures of the game's own files cm01, cm02, cm03, cm09, cm11, cm12, cm16 and cm24.bin (the doors' textures carry the numbers 105 and 302). Which side of the line each set is on follows from the objects' places in scene_obj_data_pasthome.c and the models' sizes.
 
 ## src/sh4/game/event/spiral0/ev_spiral0_etc.c
 - Not on the PC under its own name (one with ev_goto_spiral_with_eileen_init, 4cde20): ev_spiral0_door_init.
@@ -1039,7 +1037,7 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 
 ## src/sh4/game/room/phenom_shadow.c
 - `// FLAGS /Z7`: (debug information, as Konami's build surely had it everywhere: the program names its .pdb file. Only here it changes the code: the beginning of PhenomShadowMain, which was built without optimization.)
-- The model of the character (data/phe_rl02.bin, file 3) has one part with four corners, a square of 20 x 20 units; its shadow model is file 4. [Read from the data file on Dec 22, 2026.]
+- The model of the character (data/phe_rl02.bin, file 3) has one part with four corners, a square of 20 x 20 units; its shadow model is file 4. [Read from the data file.]
 
 ## src/sh4/game/room/room_outside.c
 - `MoveView`, the locals: PC only. pad_x and pad_y are not used here; compare player_3ldk_ui.c
@@ -1175,7 +1173,6 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - No address lines: a file with nothing but merged functions has no place of its own in the code, and the link tools would take the lines for one; tools/match.py checks the three all the same, through game_overlay.c's code that calls them. [sfOverlayLoadStart 0x44bdd0, sfOverlayLoadWait 0x44bdd0, sfOverlayGetGroupAddress 0x401010.]
 
 ## include/: places that stood in the headers
-Taken out of the comments when the headers were made readable (Dec 22, 2026).
 - System and menus: sf_file_table 0x0069f698, sf_als_table 0x0069dc50, safe_graphics 0x1092248, particle_fog_order 0xfce010, frame_clear_color 0x13c5cbc.
 - Drawing: pc_scratchpad 0x13d8320, pc_scratchpad2 0x6a7d90, pcPrimNoZWrite 0x137f978, em_render_work 0xed83d0, pc_em_block_to_skip 0xed8840, pcEMTextureNow 0xf28b44, sg_packet_cur 0x13dc328, kt_scene_global_work
   0x13d6200, model3_junk 0xf4e680, model_common_work 0xf8d094, model3_env 0x13dc340, specular_texture 0xf8daa0, te_alpha_is_set 0xf8d610.

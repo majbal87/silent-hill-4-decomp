@@ -1,6 +1,6 @@
 # The whole Xbox program from source, the libraries included
 
-Read [whole-file.md](whole-file.md) first: it says how the game's part is linked. This page is about the next step, `tools/xbox/link/complete.py`, which needs the library source in `libs/` (`README.md`, "Build it with the library source"). The numbers are those of a run on Dec 27, 2026, with all 1,820 library functions matching (`python3 -I libs/tools/judge.py -q`). **Run it for today's.**
+Read [whole-file.md](whole-file.md) first: it says how the game's part is linked. This page is about the next step, `tools/xbox/link/complete.py`, which needs the library source in `libs/` (`README.md`, "Build it with the library source"). The numbers are those of a run with all 1,820 library functions matching (`python3 -I libs/tools/judge.py -q`). **Run it for today's.**
 
 ## In short
 - **`python3 -I tools/xbox/link/complete.py` builds `work/xbox/link/complete.xbe`, and it equals your file `original/xbox-us/default.xbe` in all 3,334,144 bytes.** It compiles the game (`xbox/`) and the libraries (`libs/xbox/`) and has Microsoft's own linker join them.

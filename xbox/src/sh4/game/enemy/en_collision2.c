@@ -527,4 +527,4 @@ void EnemyLocalHitTestPost(void)
 
 /* XBOX: the PC program has its real copy of sgVectorAbs (sg_math.h) with this file's functions (PC 0x45a410). The Xbox program has none:
    the only function of the game's code that begins with its instructions is sgVector3Abs of sg_vector.c at 0x28520, which copies the
-   fourth number (searched by bytes, Dec 24, 2026). */
+   fourth number (searched by bytes). */

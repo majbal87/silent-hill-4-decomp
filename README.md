@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/banner.png" width="900" alt="Silent Hill 4: The Room, the chained door of room 302"></p>
 
-This is a decompilation of Silent Hill 4: The Room (Konami, 2004). The programs of two versions are written back as C and C++, and compiled with the compilers of that time they give the original files again, byte for byte.
+This is a decompilation of Silent Hill 4: The Room (Konami, 2004). The programs of two versions are written back as C and C++. Compiled with the compilers of that time and linked by our own tool around Microsoft's linker, they give the original files again, byte for byte.
 
 | | Made from | Source | What comes out |
 |---|---|---|---|
@@ -35,7 +35,7 @@ cd silent-hill-4-decomp
 mkdir -p toolchain/wibo
 curl -fL -o toolchain/wibo/wibo https://github.com/decompals/wibo/releases/download/1.3.0/wibo-macos
 ```
-The set-up command (`tools/setup.py --fetch`, just below) downloads from the second repository by itself. If the tool cannot download it though git can reach GitHub, or you want a copy of your own, clone the second repository beside this one first (a clone is the whole of it, about 260 MB on the disk):
+The set-up command (`tools/setup.py --fetch`, just below) downloads from the second repository by itself. If you want a copy of your own, clone the second repository beside this one first (a clone is the whole of it, about 260 MB on the disk):
 ```
 git clone https://github.com/majbal87/silent-hill-4-needed ../silent-hill-4-needed
 ```
@@ -49,7 +49,7 @@ or for the **Xbox version**:
 ```
 python3 -I tools/setup.py --fetch --check --xbox "<the disc image, or default.xbe>"
 ```
-This command sets the project up, builds everything and compares it with your game; the first time that takes some minutes, and for most of them nothing moves on the screen: that is normal. It copies the game's program into the project (`work/sh4.exe`, `original/xbox-us/default.xbe`), and for the PC version the five small programs that lie beside it (`work/package/`); git ignores them there. It says so if yours is another version of the game. If you have both games, run both commands one after the other in the same folder. **It worked if it ends with exit status 0 and its last line begins**
+This command sets the project up, builds everything and compares it with your game. It copies the game's program into the project (`work/sh4.exe`, `original/xbox-us/default.xbe`), and for the PC version the five small programs that lie beside it (`work/package/`); git ignores them there. It says so if yours is another version of the game. If you have both games, run both commands one after the other in the same folder. **It worked if it ends with exit status 0 and its last line begins**
 
 - PC: `IT WORKED: work/link/final.exe is the game's file in all 2,793,472 bytes`. One step in between, `konami.py`, says `exit 1`: that is a measurement, not a failure.
 - Xbox: `IT WORKED: work/xbox/link/default.xbe is the Xbox game's file in all 3,334,144 bytes`.
@@ -62,7 +62,7 @@ The program then lies in the place that this line names. It is the same file as 
 Setting up without the second repository, other systems, and what the reading tools need: [docs/setting-up.md](docs/setting-up.md).
 
 ## Build it with the library source
-This is a second step and optional: nothing above needs it. Do "Build it" first. On Windows one command more comes before the build ([On Windows](#on-windows)); on Linux this step does not work yet ([docs/setting-up.md](docs/setting-up.md)). Then fetch the source of Microsoft's library code, which goes to `libs/`, and what a build with it needs besides (its list has 3,600 files; those that "Build it" fetched are not fetched again, which leaves about 3,200, 65 MB):
+This is a second step and optional: nothing above needs it. Do "Build it" first. On Windows one command more comes before the build ([On Windows](#on-windows)); on Linux this step does not work yet ([docs/setting-up.md](docs/setting-up.md)). Then fetch the source of Microsoft's library code, which goes to `libs/`, and what a build with it needs besides (3,196 files, 65 MB):
 ```
 python3 -I tools/setup.py --fetch --library-source
 ```
@@ -75,7 +75,7 @@ It worked if the command ends with exit status 0. Each prints a line that begins
 
 Words in their output: *your copy of the game* is the program that the set-up copied; *the judge* is the tool that compares every library function with the game's bytes (`libs/tools/judge.py`, `judge_pc.py`); *the last accepted run* is the count written down in `tools/link/accepted.tsv` and `tools/xbox/link/accepted.tsv`, so that a later run cannot quietly take fewer bytes from source; *the kit's source* is the C runtime's source that Microsoft published with its compiler; *SDK source*, which the line below the table calls *the DirectX kit's source*, is the source of the DirectShow base classes and of three sample files that Microsoft published with its DirectX 8.1 kit, and its bytes count as source; *by rule*, in the Xbox tool's table, are bytes that the tool works out by itself, such as the fields of the file's header and the table of kernel functions. Lines that begin `NOTE` are remarks, and so is `EQUAL BUT`, the judge's word for bytes that are right with something to say about them. `INLINE`, `LEFT OUT` and `FROM GAME` say what kind a library piece is that is not in the program: `INLINE` is a copy of an inline function that nothing calls, so the linker drops it; `LEFT OUT` is a piece of a public library's source that the linker left out; `FROM GAME` is a copy of a function that also stands in the game's part of the program, of which the linker keeps one. A fault has a line that begins `BUT` or `DIFFERENT`, and the exit status is then 1. The PC tool also links a second program by names alone, which is not equal to the game's and is not meant to be: the proof is the first. The Xbox tool's lines `left to itself ...` measure the same thing, how the linker lays the pieces when nothing tells it where; their low counts are no fault. In the PC tool's table the column `the game` is the game's source and `the file` is your copy of the game.
 
-In the runs of Dec 27, 2026 both files came out equal in every byte:
+Both files came out equal in every byte:
 - **Xbox:** 85.63% of the file came from source. Of the rest, four fifths are pictures, which are never source, and nearly all else is filling between the pieces. All 1,820 library functions match.
 - **PC:** 98.37% came from source. 1,067 of 1,142 library functions match. 167 of these are not decompiled: they are Microsoft's own published source of the C runtime, compiled. The other 75 are all in eight files of D3DX that Microsoft built with Intel's compilers, whose bytes the compiler here cannot give. They are written too, but tested by what they do and not proven by their bytes (`libs/pc-by-behaviour/README.md`); in this build their bytes come from Microsoft's library file.
 
@@ -125,8 +125,8 @@ These are the PC version's; the Xbox version has two: [xbox/README.md](xbox/READ
 
 | Command | What it does | What to look at |
 |---|---|---|
-| `python3 -I tools/match.py` | builds `src/` with Konami's compiler and compares every function; a few minutes | the last lines: how many match, and which do not |
-| `python3 -I tools/link/final.py` | makes the whole program and compares it, tables too; some minutes the first time | "EQUAL" with no line BUT behind it, the share that is **built**, and `names: nobody defines 0, defined twice 0` |
+| `python3 -I tools/match.py` | builds `src/` with Konami's compiler and compares every function | the last lines: how many match, and which do not |
+| `python3 -I tools/link/final.py` | makes the whole program and compares it, tables too | "EQUAL" with no line BUT behind it, the share that is **built**, and `names: nobody defines 0, defined twice 0` |
 | `python3 -I tools/link/konami.py` | links everything the way Konami did and says how far the result agrees by itself | how much agrees. **It ends with exit status 1 today, which is expected:** its figure is a measure and not the proof. Without the original libraries a stand-in takes their place, and the linker's choice between identical functions means nothing |
 
 All three in one command: `python3 -I tools/setup.py --check` (if you have set up both versions, it checks both).

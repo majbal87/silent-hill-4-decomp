@@ -1,4 +1,4 @@
-# Where it stands (Dec 29, 2026)
+# Where it stands
 
 **In short**
 | | Functions of the game's own code | The whole file | How much of the file comes from the game's source |
@@ -11,7 +11,7 @@
 - The 75 are all in eight files of D3DX that Microsoft built with Intel's compilers: its fast mathematics for processors with SSE (four files) and SSE2 (four). Microsoft's compiler gives other bytes for such code. So they are written as C that does the same (`libs/pc-by-behaviour/`), 56 whole functions, which the judge counts as 75 entries;
   each was called with the same inputs as Microsoft's, 200,000 of them (the two that only fill a table: once). 54 of the 56 gave the same in every bit. The two versions of `D3DXQuaternionRotationMatrix` (`sse_` and `sse2_`) differ in the bits of a NaN, in 29 and in 26 of the 200,000 inputs, and in nothing else. They are in the PC program and are chosen while it runs: the first time D3DX's mathematics is
   used it asks for the processor, and takes them on one that has SSE2 or SSE and no 3DNow! (`libs/pc/D3DX8/math/cpudetect.cpp`). Plain versions of most of them match by their bytes (`libs/pc/D3DX8/math/d3dxmath.cpp`), because D3DX has those too, for all other processors.
-- With this source in place of Microsoft's files, both programs come out equal as well (the PC's with the bytes of the 75 from Microsoft's library file): 98.37% of the PC file and 85.63% of the Xbox file came from source in the runs of Dec 27, 2026 (`tools/link/complete.py`, `tools/xbox/link/complete.py`).
+- With this source in place of Microsoft's files, both programs come out equal as well (the PC's with the bytes of the 75 from Microsoft's library file): 98.37% of the PC file and 85.63% of the Xbox file come from source (`tools/link/complete.py`, `tools/xbox/link/complete.py`).
 
 The rest of this page is about the PC version. The Xbox version's own page: [xbox/README.md](../xbox/README.md).
 
@@ -44,13 +44,13 @@ linker kept one of them, so the program shows only that one of them is called; w
   `unused_<address>` placeholders.
 - In the shared headers every name stands once, in the header of its file ([docs/how-to-do-a-file.md](how-to-do-a-file.md#structures-and-headers), "Structures and headers"). Small open
   questions: [docs/to-settle.md](to-settle.md).
-- Some numbers that stand for a thing have no name yet (counted on Dec 27, 2026, in both versions the same but for a few): 7 event flags in the code and the scenes' lists (the tables of the event flags not counted); 21 of about 2,500 `case` labels in 8 of the
+- Some numbers that stand for a thing have no name yet (in both versions the same but for a few): 7 event flags in the code and the scenes' lists (the tables of the event flags not counted); 21 of about 2,500 `case` labels in 8 of the
   about 570 `switch` statements over a step; 3 sounds in calls. Of the 7,459 `case` labels of the PC source 803 are plain numbers; 313 of these are the numbers of streams in `sd_merge.c`, which the PC never reaches, and
   78 are scenes in `misc_mapdata.c`. A data file has a name, `FILE_x` (`include/sys_storage_files.h`); the parts inside a file are numbers: `ARC(FILE_x, n)` stands about 3,600 times in each
-  source (counted on Dec 29, 2026), and what part n holds is said only where a macro or a comment says it.
+  source, and what part n holds is said only where a macro or a comment says it.
 - Functions that the linker removed and nobody has. What they left is listed: numbers and texts in `tools/link/removed.tsv`, names they asked the libraries for in
   `REMOVED` of `tools/link/libs.py`. Whoever finds one of them (another version of the game, another prototype) can take its line out.
-- `goto` stands 80 times in `src/` and 81 times in `xbox/src/`, and 127 and 133 times in the library source (`libs/pc`, `libs/xbox`; the statements `goto name;`, comments left out, counted on Dec 29, 2026). The 80 of `src/` were each held against the prototype: 74 are the developers' own, 3 are the vector unit's jumps, 3 are needed by the bytes ([docs/stand-ins.md](stand-ins.md), the row "`goto`: 80 in 17 files"). `xbox/src/` has as many in each of the same 17 files, and one more in `save_main.c`, marked `MATCH:`. For those of the libraries nobody has checked whether the bytes need each one.
+- `goto` stands 80 times in `src/` and 81 times in `xbox/src/`, and 127 and 133 times in the library source (`libs/pc`, `libs/xbox`; the statements `goto name;`, comments left out). The 80 of `src/` were each held against the prototype: 74 are the developers' own, 3 are the vector unit's jumps, 3 are needed by the bytes ([docs/stand-ins.md](stand-ins.md), the row "`goto`: 80 in 17 files"). `xbox/src/` has as many in each of the same 17 files, and one more in `save_main.c`, marked `MATCH:`. For those of the libraries nobody has checked whether the bytes need each one.
 - The PC source and the Xbox source are two copies of nearly the same code (`src/`, 217,325 lines; `xbox/src/`, 213,950 lines). One source for both is not begun.
 
 ## Where to read on

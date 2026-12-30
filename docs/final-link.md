@@ -16,7 +16,7 @@ Words used here:
 
 ## In short
 
-- **One command makes the program and compares it**: `python3 -I tools/link/final.py`. Konami's linker (LINK.EXE 7.0, through wibo) links
+- **One command makes the program and compares it**: `python3 -I tools/link/final.py`. The original linker (LINK.EXE 7.0, through wibo) links
   all our files and the original libraries' members with `/DEBUG` in the game's order, the header is rebuilt the way the unpacking tool left
   it, the changes by hand are put in last. Result (634 files, all ready; 296 members of the libraries): `final.exe` **equals the
   game's file in all 2,793,472 bytes** (same SHA-256). 87.2% come from our sources, 11.7% from Microsoft's files, 0.2% the linker makes, and 0.9%
@@ -491,7 +491,7 @@ not. The second number is the least that fits: the next file's block begins on a
    place (`tools/order.py`) speaks against the room; only sf_overlay.c's `overlay_work` (16 bytes) could be a part of 13d29f8. So the rooms are variables the
    PC version added, or of files the prototype does not have.
 3. *The rule of names* only tests a name. With one free place several names of a hundred fit by chance; it proves something only where many variables stand in a row.
-4. *Other games and builds* (public pages, Dec 22, 2026). Of Silent Hill 4 only the E3 prototype is known with names; nothing for the PC or the Xbox. The
+4. *Other games and builds* (public pages). Of Silent Hill 4 only the E3 prototype is known with names; nothing for the PC or the Xbox. The
    decompilation of Silent Hill 2 and 3 (github.com/dreamingmoths/memory-of-alessa, names from Silent Hill 2's own prototypes) has the library kt and a sound
    driver with other files; its variables of kt are `vif0_pkbuf`, `vif1_pkbuf`, their buffers and `kt_unit_matrix`. sglib and the sf_ files are not in it.
 5. *Libraries.* The C runtime, D3DX and the DirectShow base classes have their memory from 13d5128 on, as far as the original files' members could be placed.

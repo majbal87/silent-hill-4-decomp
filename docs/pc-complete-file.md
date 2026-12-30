@@ -1,6 +1,6 @@
 # The whole PC program from source, the libraries included
 
-Read [final-link.md](final-link.md) first ("In short" and "The tools"): it says how the game's files are linked with Microsoft's libraries. This page is about the next step, `tools/link/complete.py`: the same link with library files of our own, and with `--without` a build that does not open Microsoft's library files at all. It needs the library source in `libs/` (`README.md`, "Build it with the library source"). What that source is and how it is judged: [pc-library-part.md](pc-library-part.md) and `libs/pc/README.md`. The numbers are those of runs on Dec 27, 2026. **Run the tool for today's.**
+Read [final-link.md](final-link.md) first ("In short" and "The tools"): it says how the game's files are linked with Microsoft's libraries. This page is about the next step, `tools/link/complete.py`: the same link with library files of our own, and with `--without` a build that does not open Microsoft's library files at all. It needs the library source in `libs/` (`README.md`, "Build it with the library source"). What that source is and how it is judged: [pc-library-part.md](pc-library-part.md) and `libs/pc/README.md`. The numbers are what the tool printed. **Run it for today's.**
 
 ## In short
 - **`python3 -I tools/link/complete.py` links the PC program with library files of our own, and the result equals your program in all 2,793,472 bytes.** Of the 281 members that the linker takes, 273 are ours as a whole; 8 are Microsoft's and stay so, those made by Intel's compilers.
@@ -105,7 +105,7 @@ in all                                2,793,472  2,436,039    184,939     61,125
 
 So up to the end of the comparison no byte of the original's stands in the libraries' part of the linker's file, unless a member falls out of the link because something in it is wrong; then a line `BUT` says so. (The pictures and resources are given to the linker as before, and so are the bytes of the holes in the second link, that by names, of which nothing goes into the file: with 0xE5 everywhere the linker would take holes of one length for one function.)
 
-**The numbers** (Dec 27, 2026): the same table as with the files, number for number; the column `Microsoft` is called `holes` there: 14,900 bytes in 60 holes, all of them in the eight members made by Intel's compilers.
+**The numbers**: the same table as with the files, number for number; the column `Microsoft` is called `holes` there: 14,900 bytes in 60 holes, all of them in the eight members made by Intel's compilers.
 
 **Which files it opened.** The tool notes every file that it opens and every file that is named to the compiler, the assembler and the linker (`complete-opened.tsv`), says how many of each kind, and names a library file of Microsoft's if there is one, by its place or by its checksum. Of the headers that the compiler takes in by itself it knows only the folders. `prove_complete.py` therefore asks the system: it runs the build in a sandbox in which no program can read a file `.lib` of `toolchain/`.
 
@@ -117,7 +117,7 @@ So up to the end of the comparison no byte of the original's stands in the libra
 The list was made once by a script: which functions are taken, and under which names objects ask for them, from Microsoft's import libraries; the numbers from the program. Whoever adds a call of another Windows function to the game adds a line; without it the tool stops and names the function.
 
 ## Is it proven?
-`tools/link/prove_complete.py`, run on Dec 27, 2026: 78 checks, all as they must be, exit status 0.
+`tools/link/prove_complete.py`: 78 checks, all as they must be, exit status 0.
 - **Untouched tree:** status 0, and by a reader of its own: the file is the original, the table adds up, each member is whose the tool says (one called ours is the very file that the compiler made; one called Microsoft's is byte for byte Microsoft's), none of the import records is Microsoft's. With `--microsoft` the same program comes out and nothing counts as ours.
 - **Planted in the library sources:** wrong numbers in a table, an identifier and a function, a wrong letter, exchanged tables, a missing file, a file that does not compile, a missing and a wrong line in the list of the kit's sources: each named, nothing else named.
 - **Planted in the list of imports, in our objects after the judge had seen them, in the game's source, in the game's program, in a library file of Microsoft's:** each seen. One harmless change (two lines exchanged) is let pass.

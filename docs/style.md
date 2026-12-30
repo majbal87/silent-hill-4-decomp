@@ -9,7 +9,7 @@ status 1 when a name is missing, listed wrongly or gone from the source.
 - **What the tool cannot know.** The prototype's debug data has no macros and no typedefs: such a name counts as ours unless it is known in another way, even if the developers had it too. Of about 140 fields it
   cannot tell whose name they have (`--unsure` lists them). And it compares names: whether a developers' name stands on the right thing it does not see.
 - **Columns:** the name (a field as `Structure.field`), its file, what it is, how sure its meaning is, and the reason or a remark; no remark: the name says what the code shows. How sure: `meaning known`, `guess`, or
-  `from the code`: named after what the code does, and not looked at again when the row was added on Dec 23, 2026.
+  `from the code`: named after what the code does, and not looked at again when the row was added.
 - **A row for a whole file** is one of two kinds. `file, all ours`: every function, macro, constant, type and variable that the file defines is ours, and only those with a remark have a row of their own (the fields
   of its structures are not told apart there). `file, mixed`: it has names of both, ours have rows of their own, and the remark says what else is ours, often the file's own name.
 

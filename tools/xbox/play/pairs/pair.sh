@@ -2,8 +2,8 @@
 # The folders are in build/play and hold a default.xbe with the disc's files. The seconds are the game's, not the clock's: so both runs cover the same ground.
 # EVERY=250 in front: a picture every 250 thousandths of a second (500 without it). HDD_A=<folder> HDD_B=<folder>: the console's hard disk with which each
 # run begins; without them it is empty. What a run leaves on it lies in build/play/<name>-<folder>-hdd.
-# The breakpoints: 1318d0 Henry's own function, once a frame; 2f180, 49e30, 164fd0 DrawPartNoLight, EilMakeCursedTexture and PackedFileGetInfo, which
-# did not give the original's bytes when the runs of docs/xbox/first-run.md were made (today they do); 55bc0 and 55c30 EnemyBattleReduceHP and EnemyBattleReduceHPOnly, through which
+# The breakpoints: 1318d0 Henry's own function, once a frame; 2f180, 49e30, 164fd0 DrawPartNoLight, EilMakeCursedTexture and PackedFileGetInfo, whose
+# calls are counted; 55bc0 and 55c30 EnemyBattleReduceHP and EnemyBattleReduceHPOnly, through which
 # every loss of an enemy's life goes: the second of the numbers handed in is how much.
 # A program made by tools/xbox/link/free.py has all of the game at other addresses. build/play/<folder>.tsv, the list that free.py wrote with it, says where; state.py --points translates the
 # breakpoints with it, and state.py translates back what they wrote. start.py --free lays the list there. A folder without such a list has the original's addresses.

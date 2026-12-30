@@ -83,7 +83,7 @@ static __inline float sgLength2(float x, float y) { return sgMathSqrtF(x * x + y
    place line is in en_collision.c) and from the callers: the game's code has rsqrtss at 16 places, each between these loads and this
    multiplication. Not static and not forced: left to itself the compiler calls the copy where the Xbox program does. Written as assembly
    because C has no word for the instruction, and the compiler's own _mm_rsqrt_ss gives other bytes: it sets up a frame aligned to 16 bytes
-   and stores the whole register (tried in two wordings on the stand-alone copy, Dec 24, 2026). */
+   and stores the whole register (tried in two wordings). */
 __inline float sgMathDivSqrtF(float n, float d)
 {
     float r;
@@ -116,7 +116,7 @@ static __inline int sgMathClampI(int i, int min, int max) { return i < min ? min
    max, min and f on the stack, loads f, runs `maxss xmm0, min` and `minss xmm0, max` on the stored values and stores the result before it is
    used (TurnToTarget, 0x4d570). That is how this compiler lays an inline function with `__asm` into its caller; neither plain C (`? :`, `if`)
    nor the compiler's own _mm_max_ss and _mm_min_ss gave these bytes (tried on eileen.c and eil_sub.c), so it is written as assembly, like
-   sine and cosine above. With it 34 more functions matched and none was lost (tools/xbox/match.py, Dec 24, 2026). The Xbox program has no
+   sine and cosine above. With it the callers match (tools/xbox/match.py). The Xbox program has no
    copy of it that stands alone. If a caller shows compares after all, the PC's form (include/sg_math.h) is the twin to add. */
 static __inline float sgMathClampF(float f, float min, float max)
 {
@@ -190,7 +190,7 @@ static __inline void sgVectorCopyInline(float *dst, float *src) { dst[0] = src[0
 static __inline float sgVector3DotInline(float *a, float *b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 /* MATCH: the same with the products added from z to x. EnemyCalcLightColor and EnemyCalcVerticalVector, which ask whether a vector is as good as
    0 (v . v < EPSILON), have the Xbox program's instructions only so; with x first two instructions differ. Writing sgVector3DotInline itself
-   this way gives the same two and loses no function of the tree (tools/xbox/match.py, Dec 24, 2026): the program cannot tell which of the two
+   this way gives the same two and loses no function of the tree (tools/xbox/match.py): the program cannot tell which of the two
    the others use. The order x, z, y gives the same bytes in both. The name is ours. */
 static __inline float sgVector3DotZYX(float *a, float *b) { return a[2] * b[2] + a[1] * b[1] + a[0] * b[0]; }
 static __inline void sgVector3AddXYZInline(float *dst, float *a, float *b) { dst[0] = a[0] + b[0]; dst[1] = a[1] + b[1]; dst[2] = a[2] + b[2]; }   /* EnemyClAddMoveDirect, collide_nearest_chara, EnemyClFreeFall, EnemyClLanding, move_line_target */

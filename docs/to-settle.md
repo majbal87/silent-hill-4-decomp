@@ -1,7 +1,5 @@
 # Small open questions
 
-Whoever settles one removes its line.
-
 - 4095.0 (0x5b7aec) and its neighbors 65536, 6, 32768, 80, 1/128, -1000, 160 belong to a file before en_packet.c: they stand right before
   model3_vu1.c's first constant, and 1/128 is used by no other file near: most likely model3_vu1.c's own, from functions at its start that the
   linker removed (dead on the PC, so unwritten). The complete link lists 20 such constants with the files they can belong to: list 7 of

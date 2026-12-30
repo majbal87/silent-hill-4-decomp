@@ -13,7 +13,7 @@
    EnemyJinmenHandle is called in every frame and runs one step from jinmen_jump_table (EnemyJinmenStep in en_jinmen.h). What ends a step is mostly
    registered with en_eventdrive.c: "when the animation is nearly over, go to that step". */
 // TIE: EnemyJinmenControlWild (Xbox: two loads change places with the number of declarations in front of the file; docs/xbox/open-functions.md, "Ties",
-//      says what a tie is. EnemyJinmenControlApproach4 is another: two of its places on the stack change. With the headers as they are since Dec 25, 2026
+//      says what a tie is. EnemyJinmenControlApproach4 is another: two of its places on the stack change. With the headers as they are
 //      both match by their own text; one declaration more or less in a header can change that, and then the judge and the link put some in front of
 //      the file)
 #include "en_jinmen.h"

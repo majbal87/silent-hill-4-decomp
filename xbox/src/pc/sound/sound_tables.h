@@ -3,8 +3,8 @@
 /* The effects come in 29 groups. A group's sounds lie together in sound.xwb, and EffectData::sound counts from the group's first one.
    The place of a group also decides the channel of its effects (SoundEngine::channelOf): 0 and 27 general, 1 and 16 to 26 the stages' noises,
    2 to 15 the enemies', 28 mixed, there it goes by the number. The rows below stand in the order of the groups. So whoever adds an effect or a sound
-   adds it at the end of its group and counts it here, and in N_EFFECT_DATA or PACK_SOUNDS (pc_sound.h).
-   Many files of the game write the same numbers in hexadecimal: 0xc350 is 50000. */
+   adds it at the end of its group and counts it here, and in N_EFFECT_DATA or PACK_SOUNDS (pc_sound.h). A new sound also needs a new sound.xwb with
+   exactly PACK_SOUNDS sounds, or it is not loaded (SoundPack::load). Many files of the game write the same numbers in hexadecimal: 0xc350 is 50000. */
 #define GROUPS 29
 int sounds_in_group[GROUPS + 1] = {                                                     /* 0x293420 */
     110, 11, 9, 2, 7, 6, 4, 6, 11, 9, 6, 8, 7, 16, 16, 10, 4, 11, 5, 4, 4, 9, 11, 12, 9, 10, 1, 2, 35, 0

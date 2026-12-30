@@ -15,18 +15,21 @@ see its code (`tools/asmdiff.py`).
 
 ## How
 1. Work in a branch or a copy. The proven sources stay as they are, so that they can go on proving something. Build once
-   before your change (step 3), to compare: each run keeps the report of the run before as `work/own/sh4-own.before.txt`.
+   before your change (step 3): that run leaves the list of all variables, by which later runs name the ones you changed. Each run also keeps the report of the run before as `work/own/sh4-own.before.txt`.
 2. Change a file in `src/` or `include/`. Example, the film grain: `def_tbl` in `src/sh4/game/effect/filter/game_filter_noise.c`, a line for each stage; the first
    number is the strength of the stage's own grain. `def_tbl_latter` below it is the same for the second half of the game: change both. (Henry's death, the curse, a few story scenes and events ask for grain of their own through
    GameFilterNoiseSetTarget, an ordinary hit does not; title and loading take it through GameFilterNoiseDrawForce, the tunnel in GameFilterNoiseDraw itself: with 0 in the tables there is still grain there. To
    take all grain out, let `sfFilterNoiseSet` in `src/sh4/sys/raster/sf_filter_noise.c` only call `sfFilterNoiseSetState()` and return.
    The grain takes its numbers from the game's one `rand()`, the white noise 2,400 in each frame. So whatever leaves its drawing out, also a 0 in the tables, changes what comes after by chance; a lower
-   strength in `sfFilterNoiseSet` does not: [docs/porting.md](porting.md).) A new file in `src/` is found by itself. A new function goes into any file; it needs no `// PC` line.
+   strength in `sfFilterNoiseSet` does not: [docs/porting.md](porting.md).) A new file in `src/` is found by itself. A new function goes into any file; it needs no `// PC` line. Leave each `// PC` line directly above its function: put new things above the line.
    In the .c files the compiler knows only the old C: in each block all variables are declared before the first statement, and there is no `for (int i ...`. Otherwise it says C2143, missing ';' before 'type'. The 11 .cpp files allow both.
-3. `python3 -I tools/link/own.py` makes `work/own/sh4-own.exe`: about four and a half minutes the first time, half a minute after a change. With `--tree <folder>` it takes `src` and
+3. `python3 -I tools/link/own.py` makes `work/own/sh4-own.exe`. With `--tree <folder>` it takes `src` and
    `include` of another copy.
 4. Read what it says. WHAT DIFFERS lists every function and table that is not Konami's, by name; everything else is the same but for addresses. For the example:
-   `def_tbl` and `def_tbl_latter` with `... other contents`, and nothing more besides the 15 functions under GOG_EDITS, which stand there in every run. "CHECK FAILED" says what is wrong and where. `work/own/sh4-own.txt` has all lists in full.
+   `def_tbl` and `def_tbl_latter` with `... other contents`, and nothing more besides the 15 functions under GOG_EDITS, which stand there in every run; a change of yours inside `#ifdef GOG_EDITS` is not told apart from them.
+   Without the build of step 1 the variables are worked out from the game's program alone, which has no names: the report then says "Not certain which", and a neighbour can stand there in place of the changed variable.
+   In the lists of scenes a row is called by its kind and line; one taken out shows as bytes the game has more behind the row before it.
+   What nothing uses is not in the program, and so not in the report. "CHECK FAILED" says what is wrong and where. `work/own/sh4-own.txt` has all lists in full.
 5. Copy the game's folder, put `sh4-own.exe` into the copy beside `SILENT HILL 4.exe`, and start it there. Beside it, `sh4-own.pdb` gives a debugger the names of the
    functions that are not static; after a crash, `sh4-own.tsv` says which function an address belongs to. (The .pdb and .map hold your folder names. The program holds Konami's and Microsoft's work: do not pass it on.)
    If it answers "The game is not properly installed.", the game was never installed on this computer: its entry in the registry is missing. Make the key
@@ -52,7 +55,7 @@ what they want of it by names in its import tables, not by address, and `dshow.d
 
 ## What has been checked, and what has not
 - Checked at every build: all links lead where they should, header, sections, imports, resources, entry point, start-up lists; every function against the game's. wibo loads the
-  file and reads its imports. `own.py --test` plants sixteen changes and faults, and each is reported.
+  file and reads its imports. `own.py --test` plants twenty changes and faults, and each is reported.
 - With unchanged sources and `--without-edits` it says NOTHING DIFFERS, as far as it can be known.
 - `python3 -I tools/run-test/edits.py` calls the later changes one by one in the GOG build and in ours: they do the same.
 - The program runs: tried on a Mac in CrossOver.
@@ -72,7 +75,6 @@ what they want of it by names in its import tables, not by address, and `dshow.d
 | Four functions ([docs/open-functions.md](open-functions.md)) have a few instructions in another order when headers hold more or fewer names. It means nothing | shown as "ties" |
 | Notes in the sources about the order or the names of variables: they matter only for the proof, except for the three places above | nothing |
 
-**The proof and your change.** `tools/match.py` compares with the game and names a changed function as DIFFERENT; that is what it is for. Before you give a change of the
-proven sources back to the project (a better name, a comment), it must say what it said before.
+**The proof and your change.** `tools/match.py` compares with the game and names a changed function as DIFFERENT; that is what it is for.
 
 The altered copies of the compiler that `tools/compiler/` makes on your computer are Microsoft's work too: do not pass them on.

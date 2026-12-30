@@ -5,9 +5,10 @@ data of the game's program is put back in, so what you change in src/ is changed
                                                  and ole32.dll is imported, not GOG's dshow.dll): the program of 2004 with its faults, as far as it can be
                                                  known: of the 28 places changed since then 19 are inferred, and the manifest is the later one
   python3 -I tools/link/own.py --tree FOLDER     another copy of the project's src and include, for a trial
-  python3 -I tools/link/own.py --test            the check of the checks: plants sixteen changes and faults in a copy; each must be reported
+  python3 -I tools/link/own.py --test            the check of the checks: plants twenty changes and faults in a copy; each must be reported
 Beside it: .txt, the report with all lists in full, and .tsv, every function: where it is now, where the game has it. Those of the run before are
 kept as sh4-own.before.txt and sh4-own.before.tsv, so that two runs can be compared: diff work/own/sh4-own.before.txt work/own/sh4-own.txt
+A run in which nothing differs also leaves sh4-own.same.tsv, the list of its variables: by it a later run tells which variable was changed.
 
 final.py and konami.py are another thing: they build Konami's program to prove the sources, and give the game's bytes to whatever differs.
 
@@ -24,10 +25,13 @@ Then the result is read back and checked; any of this ends with "CHECK FAILED" a
   - every link in every piece of code and data leads to the thing whose name stands in the object; none leads into nowhere
   - each function is laid beside the game's, addresses masked and followed (a link must lead to the same thing in both). What is not the same
     is listed by name: changed by GOG_EDITS, changed by you, new, no longer there. All others are the same but for addresses.
+  - the variables: by name against the list that a run without changes left (listed, by_name). Without that list the game's program alone has to
+    tell, which has no names: then the report says "Not certain which". A change inside #ifdef GOG_EDITS is not told apart from GOG_EDITS itself.
   - sections, header, resources, entry point, the lists of functions that run before WinMain, the imports
   - wibo loads a copy that ends at its first instruction: so the file can be loaded and its tables of imports read. The game is NOT started.
   - the places where the sources lean on something that moving things about could break (LEANS below, and numbers used as addresses)
-Exit status 0: made, and all checks passed. 1: made, but look at what a check says. 2: not made. That the program RUNS is shown by none of this."""
+Exit status 0: made, and all checks passed. 1: made, but look at what a check says (--test: something was not reported). 2: not made.
+That the program RUNS is shown by none of this."""
 import sys, os
 if os.name == 'nt' and __name__ == '__main__' and not hasattr(sys, 'sh4_windows'): import subprocess, pathlib; sys.exit(subprocess.run([sys.executable, '-I', pathlib.Path(__file__).resolve().parents[2] / 'tools/windows.py', *sys.argv]).returncode)   # on Windows: through tools/windows.py
 import sys, os, re, struct, subprocess, pathlib, collections, shutil, hashlib, tempfile, atexit, time
@@ -61,7 +65,7 @@ def stop(msg): raise Stop(msg)
 # 1. the sources, compiled
 def copy_of(tree):
     F_ = B.F; F_.mkdir(parents=True, exist_ok=True)
-    for d in ('src', 'include'): subprocess.run(['rsync', '-a', '--delete', str(tree / d), str(F_) + '/'], check=True)
+    for d in ('src', 'include'): subprocess.run(['rsync', '-a', '--checksum', '--delete', str(tree / d), str(F_) + '/'], check=True)
     if not (F_ / 'toolchain').exists(): (F_ / 'toolchain').symlink_to(R / 'toolchain')
     (F_ / 'WHEN').write_text(time.strftime('%Y-%m-%d %H:%M:%S') + '\n')
 
@@ -205,11 +209,28 @@ def link(M, L, edits, switch, name, say):
     return K
 
 # ---------------------------------------------------------------------------------------------------------------------------------
+# words for the report
+CONTENT = ('__real@', '??_C@')          # a number or a text of the code: its name is made from its contents, so another one has another name
+QUOTE = '"'
+def few(L, n=4): return ', '.join(L[:n]) + (f' and {len(L) - n} more' if len(L) > n else '')
+def number(b):
+    """the shortest decimal that is these 4 or 8 bytes"""
+    f = {4: '<f', 8: '<d'}[len(b)]; v = struct.unpack(f, b)[0]; return next((repr(float(t)) for t in (f'{v:.{k}g}' for k in range(1, 18)) if v == v and abs(v) != float('inf') and struct.pack(f, float(t)) == b), str(v))
+def text(b, wide):
+    """in quotes, up to its end mark, 60 letters at the most"""
+    t = b[:len(b) // 2 * 2].decode('utf-16le', 'replace') if wide else b.decode('latin1'); t = t.split('\0', 1)[0]
+    return QUOTE + ''.join(c if ' ' <= c <= '~' else c.encode('unicode_escape').decode() for c in t[:60]) + QUOTE + ' ...' * (len(t) > 60)
+def said(name, data): return number(data) if name[0] == '_' and len(data) in (4, 8) else text(data, name[5:7] == '_1') if name[0] == '?' else None
+def said_at(e, name, a):
+    """what a program has at a, read as the same kind of thing"""
+    n = len(name) // 2 - 3 if name[0] == '_' else 122; b = e.rd(a, n); return said(name, b) if len(b) == n else None
+
+# ---------------------------------------------------------------------------------------------------------------------------------
 # the result, read back
 class Reader:
     """where things are in the new program and in the game's, and whether two pieces are the same but for addresses"""
     def __init__(s, M, K):
-        s.M = M; s.K = K; KON.read_result(M, K); s.out = K.out; s.exe = M.exe; s.q = {}; s.memo = {}; s.begin = {}; s.last = {}
+        s.M = M; s.K = K; KON.read_result(M, K); s.out = K.out; s.exe = M.exe; s.q = {}; s.memo = {}; s.begin = {}; s.last = {}; s.starts = []
         s.abs = {y.name: y.value for un in K.units for y in un.obj.symbols if y and y.sec == -1 and y.cls == 2}          # names that are plain numbers (the C runtime's __except_list)
         for un in K.units:                          # each piece of the new program and its twin in the model of the switched-off sources
             u_ = K.twin[id(un)]
@@ -320,9 +341,8 @@ class Reader:
 
     def right(s, e, where, un, y, to, depth=0):
         """does an address in program e hold what the symbol names? Either it is where that thing is, or an identical copy that the linker kept in its place"""
-        a = where(un, y)
-        if a == to: return True
-        p = un.bysec.get(y.sec) if y.sec > 0 else None
+        a = where(un, y); p = un.bysec.get(y.sec) if y.sec > 0 else None
+        if a == to: return not (e is s.exe and p is not None and p.name.startswith(CONTENT) and p.data is not None) or s.bytes_at(e, p, to - y.value)          # (the place of a new number is known only from the link that is asked about)
         if p is None and y.name in s.M.defs and s.M.defs[y.name][0][1].comdat: un, p, y = s.M.defs[y.name][0]
         if p is None or p.kind == '.bss' or p.size > 4096 or depth > 6 or not p.comdat and p.group in ('.data', '.rdata') and not any(z.name.startswith('$') for z in p.syms): return False
         k = (id(e), id(p), to - y.value)
@@ -345,13 +365,36 @@ class Reader:
                 if q is not None and q.addr is not None and s.bytes_at(s.exe, p, q.addr) and not s.links(s.exe, s.old, p, q.addr): return None
             return 'not in the game'
         if bss and any(s.exe.rd(g, p.size)): return 'other contents'          # all zeros here, and the game has values there
-        lo, hi, sure, more = s.stretch(q) if block else (g, g + p.size, True, False); room = hi - g - p.size          # behind the block only the way to the next one's line, or it is longer or shorter
+        lo, hi, sure, more = s.stretch(q) if block else (g, g + p.size, True, False)
+        if lo is None: return 'other variables'          # nothing shows where the block is: Block.rows says so of each
+        if block: hi = next((a for a in s.moved(q.group) if g + p.size <= a < hi), hi)          # behind it stood a variable that is in another section now: that room is not this block's
+        room = hi - g - p.size          # behind the block only the way to the next one's line, or it is longer or shorter
         fits = lo <= g and room >= 0 and (more or room < (min(hi & -hi, 64) if bss else 16) and not any(s.exe.rd(g + p.size, room)))
         if bss: return None if q.size == p.size and len(q.votes) < 2 and fits else 'other variables'          # without contents: only the places of the variables and the room can tell
-        if q.size != p.size or not s.bytes_at(s.exe, p, g): return f'{q.size:,} bytes before, {p.size:,} now' if q.size != p.size and q is not p else 'other instructions' if p.kind == '.text' else 'other contents'
+        if q.size != p.size or not s.bytes_at(s.exe, p, g): return f'{q.size:,} bytes before, {p.size:,} now' if q.size != p.size and q is not p else 'other instructions' + s.length(p, g) if p.kind == '.text' else 'other contents'
         bad = s.links(s.exe, s.old, p, g)
-        if bad: return 'uses something else: ' + ', '.join(sorted({plain(n) for o, n, t in bad})[:4])
+        if bad: return s.others(p, bad)
         return 'other contents' if not fits else 'other variables' if block and len(q.votes) > 1 else None          # (links that do not agree where the block begins)
+
+    def moved(s, k):
+        """where the game has, in section k, variables that stand in another section now (one that got a value, a table set all to 0, a const taken away): by the links of matching code"""
+        if ('moved', k) not in s.begin: lo, hi = BLOCKS[k]; s.begin['moved', k] = sorted({a for q in s.blocks if q.group != k for c in q.symvotes.values() for a, n in c.most_common(1) if lo <= a < hi})
+        return s.begin['moved', k]
+
+    def length(s, p, g):
+        """in words, if the game's function at g is longer or shorter than ours: it ends where the next one begins"""
+        if not s.starts: s.starts = sorted({z.addr for un in s.M.units for z in un.pieces if z.kind == '.text' and z.addr is not None})
+        i = bisect.bisect_right(s.starts, g); n = s.starts[i] - g if i < len(s.starts) else p.size
+        return f', {n:,} bytes before, {p.size:,} now' if n != p.size and n < 1 << 16 and p.funcs else ''
+
+    def others(s, p, bad):
+        """in words: the links of a piece that do not lead where the game's do"""
+        un = p.unit; at = {off: un.obj.symbols[k] for off, k, t in p.relocs}; W = []; X = set()
+        for off, n, to in bad:
+            v = said(n, un.bysec[at[off].sec].data) if n.startswith(CONTENT) and at[off].sec in un.bysec else None; o = said_at(s.exe, n, to) if v else None
+            if v is None: X.add(plain(n))
+            elif (v, o) not in W: W.append((v, o))
+        return '; '.join(([f'uses something else: {few(sorted(X))}'] if X else []) + ([f'another {"text" if W[0][0][0] == QUOTE else "number"}: ' + few([v + f' (the game has {o})' * bool(o) for v, o in W])] if W else []))
 
     def unseen(s, q):
         """the names of the variables of a block that no link of matching code places, though code uses them that is changed or new"""
@@ -374,7 +417,7 @@ class Reader:
         """(from, to, sure, open): the game's bytes that can be the block q: from the end of what stands before it to where the next thing begins. sure: that end is
         known. open: the next thing is a changed block and may begin earlier; then that one reports what is left between"""
         k = q.group; S, B = s.things(k); T = s.M.trios if k == '.data' else (); lo, hi = BLOCKS[k]; mine = lambda i: B[S[i]][2] == id(q); where = collections.Counter()
-        for a, n in [c.most_common(1)[0] for c in q.symvotes.values()] or [(q.addr, 1)]:
+        for a, n in [v for c in q.symvotes.values() for v in c.most_common(1) if lo <= v[0] < hi] or [(q.addr, 1)]:          # (a variable that got a value: links lead to its old place among those without)
             if a is None or not lo <= a < hi: continue
             i = bisect.bisect_right(S, a) - 1
             while i > 0 and mine(i) and S[i] not in T: i -= 1
@@ -413,6 +456,7 @@ class Reader:
                 if q.data is not None: q.seen = (q.addr, False, b.says())
             if laid == M.laid: break
             M.laid = laid; M.settle(); s.begin = {}; s.memo.clear(); s.own_places()
+        s.newcomers()
 
     def own_places(s):
         """Where links name a function, a text or a number at several places of the game, or at one that is not its own, some code or table uses another one now than the
@@ -423,6 +467,21 @@ class Reader:
             if M.is_same(p, a): continue
             p.addr = p.addr if p.how == 'pc' else next((b - o for b in (M.extvotes[n] if n else p.votes) if M.is_same(p, b - o)), a)
             if n: M.ext[n] = p.addr + o
+
+    def newcomers(s):
+        """A function that no // PC line places, whose code is another than the game's at the place where links seem to have it, while a function of ours or of the libraries is
+        there with the game's code: it is a new one, and what leads to it leads somewhere else than in the game. Sets instead {id(the new one): the game's function there}"""
+        M = s.M; s.instead = {}; there = collections.defaultdict(list); lines = collections.defaultdict(set)
+        for un in M.units:
+            for a, n in un.pc: lines[a].add(n)
+            for p in un.pieces:
+                if p.kind == '.text' and p.funcs and p.addr is not None and M.is_same(p, p.addr): there[p.addr].append(p)
+        for un in M.units:
+            for p in () if un.lib else un.pieces:
+                if p.kind != '.text' or not p.funcs or p.addr is None or p.how == 'pc' or p.nice() in lines[p.addr] or M.is_same(p, p.addr): continue
+                z = [z for z in there[p.addr] if z.name != p.name and (p.comdat != 2 or z.unit.lib)]
+                if z or lines[p.addr]: s.instead[id(p)] = min(lines[p.addr], default=None) or z[0].nice(); p.addr = None; p.votes.clear(); p.symvotes = {}; M.ext.pop(p.name, None)
+        if s.instead: s.memo.clear()
 
 def variables(p):
     """the variables of a block: [(name, from, to, symbol)]"""
@@ -467,7 +526,7 @@ class Block:
         s.between(0, e, s.lo, b, s.lo, s.sure); s.slide(row)
         # ---- where variables stand in the game that are not in this block any more, but in another one
         mine = {id(y) for y in p.syms}; there = [Rd.old(un, y) for y in un.obj.symbols if y and y.cls in (2, 3) and id(y) not in mine and (y.sec == 0 or y.sec in un.bysec and un.bysec[y.sec].kind in BLOCKS)]
-        s.stops = [a for a in there if a and s.lo <= a < s.hi]
+        s.stops = [a for a in [*there, *Rd.moved(p.group)] if a and s.lo <= a < s.hi]
 
     def size(s, i): return s.V[i][2] - s.V[i][1]
     def rd(s, a, b): return s.Rd.exe.rd(a, b - a).ljust(b - a, b'\0') if b > a else b''
@@ -527,7 +586,7 @@ class Block:
 
     def alike(s, i, a, b, whole):
         """is variable i, though it has other contents, what the game has at a? Likely, if half of the bytes are the same from the beginning on (and, if that is all up to b, from the end)"""
-        d = s.p.data[s.V[i][1]:][:s.c[i]]; g = s.rd(a, b).rstrip(b'\0') if whole else s.rd(a, min(b, a + len(d))); n = min(len(d), len(g)); same = lambda *v: len(os.path.commonprefix(v)); m = same(d, g)
+        d = s.p.data[s.V[i][1]:][:s.c[i]]; g = s.rd(a, b).rstrip(b'\0') if whole else s.rd(a, min(b, a + len(d))); n = min(len(d), len(g)); same = lambda v, w: next((i for i, (x, y) in enumerate(zip(v, w)) if x != y), min(len(v), len(w))); m = same(d, g)
         return not s.fits(i, a) and 0 < n <= 2 * (m + (same(d[m:][::-1], g[m:][::-1]) if whole else 0))
 
     def slide(s, fixed):
@@ -565,18 +624,20 @@ class Block:
         if s.lo is None: return [(n, x, None, hidden) for n, x, y, z in V]
         G = sorted({s.hi, *s.stops, *(g for g in s.at.values() if s.lo <= g < s.hi)}); e = G[0]; a = s.lo if s.sure else e          # a to e: what the game has behind the last one that has a place, up to the next
         what = lambda a, b: 0 if bss else len(s.rd(a, b).rstrip(b'\0')); line = lambda v: min(v & -v, s.p.align) if v else s.p.align          # the line something that begins at v can need
+        behind = max((m for m, g in s.at.items() if s.lo <= g < s.hi), default=-1)          # the last variable that the game has in this stretch
         for i, (n, x, y, z) in enumerate(V):
             g = s.at.get(i); o = y - x; c = s.c[i]; last = i + 1 == len(V); how = None
             if g is None:
-                twin = [f' (or {nice(V[m][0])}, which holds the same)' for m in (i - 1, i + 1) if not bss and m in s.at and s.fits(i, s.at[m])]
+                twin = [f' (or {nice(V[m][0])} is, which stands where the game has these bytes)' for m in (i - 1, i + 1) if not bss and m in s.at and s.fits(i, s.at[m])]
                 if bss: how = 'new' if a == e else hidden + f', or {prev} has another size' * bool(prev)
                 else: how = f'new or other contents: the game has {what(a, e):,} other bytes ' + (f'behind {prev}' if prev else 'here') if what(a, e) else 'new' + ''.join(twin[:1])
             elif not s.lo <= g < s.hi:
                 if not s.same(i, g, o if bss else c): how = 'other contents'
                 elif not bss or g < BSS0: how = 'the same contents, but in another section or file'
             else:
-                front = what(a, g) if i == 0 else 0; e = G[bisect.bisect_right(G, g)]; r = e - g; c = c if c <= r else s.end[i]; more = what(g + c, e); direct = e == (s.hi if last else s.at.get(i + 1))
-                here, there = (1, min(e & -e, 64 if bss else 16)) if last else (min(line(e), line(y)),) * 2 if direct else (line(y), line(e))
+                front = what(a, g) if i == 0 else 0; e = G[bisect.bisect_right(G, g)]; r = e - g; c = c if c <= r else s.end[i]; more = what(g + c, e)
+                end = last or e == s.hi and i >= behind; direct = e == (s.hi if end else s.at.get(i + 1))          # end: the game has none of the block behind it (those that follow here are new, or stand in another section there)
+                here, there = (1, min(e & -e, 64 if bss else 16)) if end else (min(line(e), line(y)),) * 2 if direct else (line(y), line(e))
                 room = max(c, o - here + 1, r - there + 1) <= min(o, r); same = c <= r and s.same(i, g, c)          # room: the difference is only the way to the next one's line
                 whole = room and not more and c <= r and s.same(i, g, c, None); s.room[i] = g, g if whole else g + what(g, e) + -what(g, e) % 4 - s.c[i], whole
                 if n in s.unseen: how = hidden
@@ -720,7 +781,9 @@ def compare(M, K, Rd, edits):
                 if w is None: K.count['same functions'] += 1; continue
                 by_switch = un is not base and (q is None or q.data != p.data or [(o, un.obj.symbols[k].name.split('$')[0], t) for o, k, t in p.relocs] != [(o, base.obj.symbols[k].name.split('$')[0], t) for o, k, t in q.relocs])
                 mine = q is None or q.addr is None or Rd_same(Rd, q) is not None
-                if g is None: N['switch' if by_switch and not mine else 'new'].append((un.rel, n, a, g, 'new' if not by_switch or mine else w)); continue
+                if g is None:
+                    other = Rd.instead.get(id(q)) if q is not None else None; line = f' (if the "// PC" line above {other} is this function\'s, put {other} above that line)' if other in {f for a_, f in base.pc} else ''
+                    N['switch' if by_switch and not mine else 'new'].append((un.rel, n, a, g, 'new' + f', used where the game uses {other}' * bool(other) + line if not by_switch or mine else w)); continue
                 order = n in ties and mine and only_order(Rd, p, g)
                 if order: K.rows[-1] = (*K.rows[-1][:3], 'the same, in another order', *K.rows[-1][4:])
                 elif n in ties and mine: w += '; a tie, but more than the order of its instructions is another' if order is False else '; a tie: whether only the order of its instructions is another cannot be said without xcrun llvm-objdump (xcode-select --install)'
@@ -734,7 +797,7 @@ def compare(M, K, Rd, edits):
                 N['variables'] += L or [(un.rel, p.nice(), a, g, w + ', but where in this block could not be found out')] * (w != 'other variables' and not b.stops)          # (then only links do not agree, and the code that has them is reported; stops: a variable went elsewhere, and is reported there)
             elif w is None: K.count['constants'] += 1
             elif p.comdat == 5: tables.append((un, p, (un.rel, p.nice()[:60], a, g, w)))          # goes with a function: its table of exceptions
-            elif g is None: K.count['new constants'] += 1
+            elif g is None or p.name.startswith(CONTENT): K.count['new constants'] += 1          # (another number or text: what uses it is reported)
             else: N['constants'].append((un.rel, p.nice()[:60], a, g, w))
     # ---- globals without a value, which the linker places one by one
     ends = sorted({*M.ext.values()}); room = lambda a: next(iter(ends[bisect.bisect_right(ends, a):]), 1 << 32) - a
@@ -742,6 +805,7 @@ def compare(M, K, Rd, edits):
         if n in K.cname and n not in M.ext and n not in M.defs: N['variables'].append(('', nice(n), K.cname[n][0], None, 'new'))
         elif n in K.cname and n not in M.defs and any(M.exe.rd(M.ext[n], size)): K.count['variables'] += 1; N['variables'].append(('', nice(n), K.cname[n][0], M.ext[n], 'other contents'))          # it has a value in the game
         elif n in K.cname and n not in M.defs and size > room(M.ext[n]): N['variables'].append(('', nice(n), K.cname[n][0], M.ext[n], f'{room(M.ext[n]):,} bytes at the most before, {size:,} now'))
+        elif n in K.cname and n not in M.defs and size + 32 <= room(M.ext[n]) < 1 << 24: N['variables'].append(('', nice(n), K.cname[n][0], M.ext[n], f'{room(M.ext[n]):,} bytes before, up to the next one that is known, {size:,} now'))
     # ---- what the game has and the new program does not
     have = {(un.rel, p.name) for un in K.units for p in un.pieces if id(p) in K.landed or id(p) in K.named} | {('', n) for n in K.cname}
     def twin_there(un, p):          # another function of the file with the same bytes and links is in the program: the linker kept one, and it is all the same which
@@ -883,6 +947,8 @@ def leans(M, K, Rd, fail, say):
 # the report, what it is)
 NOISE = 'src/sh4/game/effect/filter/game_filter_noise.c'
 TWINS = 'src/sh4/game/enemy/twins/en_twins.c'
+CLOCK = 'src/sh4/game/room/phenom_clock.c'
+KINDS = 'src/sh4/game/enemy/en_kind.c'
 PLANTED = [
     (NOISE, '{ 32, 0, 0, 0, 0 }', '{ 16, 0, 0, 0, 0 }', r'^    def_tbl  .*other contents', 'a number in a table: the grain in the flat'),
     (NOISE, '(100, 100, 32, 1, 128)', '(60, 60, 32, 1, 128)', r'^    GameFilterNoiseDraw  .*other instructions', 'a number in a function: the grain in the tunnel'),
@@ -898,6 +964,10 @@ PLANTED = [
     ('src/sh4/game/misc/misc_result.c', '{ 0x161, 0x162, 0x163, 0x164, 0x165, 0x169, 0x167, 0x168 }', '{ 0 }', r'^    id_result  .*other contents', 'a table set all to 0: the compiler puts it among the variables without contents'),
     ('src/sh4/game/enemy/effect/en_effect_flame.c', 'flame_width = 30.0f;', 'flame_width = 0.0f;', r'^    flame_width  .*other contents', 'a single number set to 0'),
     ('src/pc/main.c', 'int screen_size = 1;', 'int screen_size;', r'^    screen_size  .*other contents', 'a single number whose value is left out'),
+    (CLOCK, 'static int clock_last_frame;', 'static int clock_last_frame = 3;', r'^    clock_last_frame  .*other contents', 'a value for a variable that had none: it goes among those with contents'),
+    (CLOCK, 'speed / 12.0f', 'speed / 13.0f', r'^    PhenomClockMain  .*another number: 0\.07', 'another number with a point in a function: its instructions stay the same'),
+    (KINDS, '0, EnemyCellDataPreserve, EnemyMushDataPreserve,', '0, EnemyCellDataPreserve, planted_preserve,', r'^    preserve_func  .*other contents', 'a table that leads to a new function'),
+    (KINDS, 'static void (*preserve_func[', 'void planted_preserve(sfObj *obj) { EnemyMushDataPreserve(obj); obj->step = 3; }\nstatic void (*preserve_func[', r'^    planted_preserve  .*new', 'the new function of that table'),
     (None, None, None, r'has other bytes than its object', 'a byte of the finished program changed'),
     (None, None, None, r'GameFilterNoiseInit, link at .* it leads to', 'a call in the finished program that leads elsewhere')]
 def plant(T):
@@ -913,28 +983,37 @@ def spoil(K):
     struct.pack_into('<i', b, i + 1, struct.unpack_from('<i', b, i + 1)[0] + 16); b[e.off(pub['_GameFilterNoiseSetTarget'][0])] ^= 1; (K.D / 'out.exe').write_bytes(b)
 
 def test():
-    T = OUT / 'test'; T.mkdir(parents=True, exist_ok=True); plant(T); import io, contextlib; log = io.StringIO(); global spoiled; spoiled = True
-    with contextlib.redirect_stdout(log): code = main(['--tree', str(T)])
-    t = (OUT / 'test.txt').read_text(); bad = code != 1
-    for f, a, b, words, what in PLANTED: ok = re.search(words, t, re.M) is not None; bad |= not ok; print(('reported: ' if ok else 'NOT REPORTED: ') + what)
-    n = re.search(r'FUNCTIONS CHANGED BY YOU: (\d+)', t); ok = n is not None and n[1] == '5'; bad |= not ok; print(('' if ok else 'NOT RIGHT: ') + f'{n and n[1]} functions reported as changed; 5 were')
-    shutil.rmtree(T); [(OUT / ('test' + x)).unlink() for x in RESULT]
+    T = OUT / 'test'; T.mkdir(parents=True, exist_ok=True); import io, contextlib; log = io.StringIO(); global testing; left = [T, *(OUT / ('test' + x) for x in (*RESULT, '.same.tsv'))]; left[-1].unlink(missing_ok=True)
+    try:
+        with contextlib.redirect_stdout(log): testing = 'unchanged'; main([]); plant(T); testing = 'planted'; code = main(['--tree', str(T)])          # first the sources as they are: that leaves the list of their variables
+        both = (OUT / 'test.txt').read_text().split(AGAIN); bad = code != 1
+    except BaseException: print(log.getvalue()); raise
+    finally: shutil.rmtree(T, ignore_errors=True); [f.unlink(missing_ok=True) for f in left[1:]]
+    if len(both) == 1: print('The sources here are not the unchanged ones, so there is no list of their variables: tried only without it')
+    for again, t in enumerate(both):          # the second time only the rows of the lists
+        P = [q for q in PLANTED if not again or q[3][0] == '^']; lost = [q[4] for q in P if not re.search(q[3], t, re.M)]; n = re.search(r'FUNCTIONS CHANGED BY YOU: (\d+)', t); ok = n is not None and n[1] == '6'; bad |= bool(lost) or not ok
+        if again: print(f'The same as if there were no list of the unchanged sources\' variables: {len(P) - len(lost)} of {len(P)} reported' + ''.join('\nNOT REPORTED then: ' + w for w in lost) + ('' if ok else f'\nNOT RIGHT then: {n and n[1]} functions reported as changed; 6 were'))
+        else: print('\n'.join(('NOT REPORTED: ' if q[4] in lost else 'reported: ') + q[4] for q in P) + '\n' + ('' if ok else 'NOT RIGHT: ') + f'{n and n[1]} functions reported as changed; 6 were')
     return bad
-spoiled = False          # set by test()
+testing = False          # set by test(): 'unchanged', then 'planted'
 RESULT = ('.exe', '.pdb', '.map', '.txt', '.tsv')
+AGAIN = 'THE SAME AGAIN, as if there were no list of the unchanged sources\' variables:'
 
 def main(A):
     switch = '--without-edits' not in A; tree = R
-    if '--tree' in A: tree = pathlib.Path(A[A.index('--tree') + 1]).resolve()
+    if '--tree' in A:
+        t = A[A.index('--tree') + 1:][:1]
+        if not t or t[0].startswith('--'): stop('--tree needs a folder behind it: another copy of the project, with its src and include')
+        tree = pathlib.Path(t[0]).resolve()
     if [a for i, a in enumerate(A) if a not in ('--without-edits', '--tree') and A[i - 1:i] != ['--tree']]: stop('not understood. The first lines of tools/link/own.py say how it is used')
     if not (tree / 'src').is_dir() or not (tree / 'include').is_dir(): stop(f'{tree} has no src and include')
-    name = 'test' if spoiled else 'sh4-own' if switch else 'sh4-own-2004'; OUT.mkdir(parents=True, exist_ok=True)
+    name = 'test' if testing else 'sh4-own' if switch else 'sh4-own-2004'; OUT.mkdir(parents=True, exist_ok=True)
     for x in ('.txt', '.tsv'):                                        # the report of the run before stays, to compare with
-        if (OUT / (name + x)).exists() and not spoiled: (OUT / (name + x)).replace(OUT / (name + '.before' + x))
+        if (OUT / (name + x)).exists() and not testing: (OUT / (name + x)).replace(OUT / (name + '.before' + x))
     for x in RESULT: (OUT / (name + x)).unlink(missing_ok=True)       # an old result must not pass for a new one
     if not (R / 'work/sh4.exe').exists(): stop('work/sh4.exe is not there: your copy of the game\'s program (README.md, "Build it")')
     L = LB.find()
-    if L is None: stop('the original libraries are needed here, and not all are there:\n' + '\n'.join('   ' + w for w in LB.why()) + '\nWhere they come from: README.md, "The original libraries", and docs/libraries.md.\n'
+    if L is None: stop('the original libraries are needed here, and not all are there:\n' + '\n'.join('   ' + w for w in LB.why()) + '\npython3 -I tools/setup.py --fetch brings them. Where they come from: docs/setting-up.md, "The original libraries", and docs/libraries.md.\n'
                        'Without them you can still change a function and look at its code (tools/asmdiff.py) or build Konami\'s program (tools/link/final.py), but not a program with your change in it.')
     text = []; faults = []
     def say(s): print('  ' + s, flush=True); text.append('  ' + s)
@@ -942,18 +1021,38 @@ def main(A):
     print(f'THE SOURCES AS THEY ARE, {"with" if switch else "WITHOUT"} the changes made after Konami ({SWITCH})' + (f', from {tree}' if tree != R else ''), flush=True)
     compile_all(tree, say); model.removed = lambda: {}
     M = Sources(L); K = link(M, L, compile_with_switch(M) if switch else {}, switch, name, say)
-    if spoiled: spoil(K)
-    Rd = Reader(M, K); compare(M, K, Rd, switch); N = K.lists; c = K.count
+    if testing == 'planted': spoil(K)
+    Rd = Reader(M, K); compare(M, K, Rd, switch); N = K.lists; c = K.count; N['variables'] = in_one(N['variables'])
     for l in K.bad[:200]: fail(l)
     if len(K.bad) > 200: fail(f'... and {len(K.bad) - 200} more of this kind')
     say(f'inside: {c["pieces"]:,} pieces of code and data stand in the file as compiled, and all {c["links"]:,} links in them lead where their names say' if not K.bad else f'inside: {len(K.bad)} faults')
     idiff = whole_file(M, K, Rd, switch, fail, say); load(K, fail, say); leans(M, K, Rd, fail, say)
-    # ---- what differs from the game
-    lines = []; p_ = lines.append; short = lambda a: '' if a is None else f'{a:#x}'
+    # ---- what differs from the game; the variables by name, if a run in which nothing differed left their list
+    same = OUT / (name + '.same.tsv'); T = listed(M, K, Rd); old = read_list(same); lines, mine = report(M, K, N, switch, idiff, False); alone = None
+    if not mine and not faults:
+        if old != {k: v[:5] for k, v in T.items()}: write_list(same, T)
+    elif old is not None:
+        alone = lines; N = collections.defaultdict(list, N); rows, N['gone variables'], blind = by_name(T, old); N['variables'] = [q for q in N['variables'] if q[0] in blind] + rows; lines, mine = report(M, K, N, switch, idiff, True)
+    changed = sorted({r for k in ('yours', 'new') for r, *x in N[k]}); W_ = warnings_of(changed, switch) if changed and len(changed) <= 40 else []
+    if W_: lines += ['THE COMPILER SAYS about the files with changed functions (some of it is true of Konami\'s lines too):'] + ['    ' + x for x in W_]
+    if K.messages: lines += ['THE LINKER SAYS:'] + ['    ' + x[:300] for x in K.messages]
+    if faults: lines += [f'CHECK FAILED: {len(faults)}'] + ['    ' + x for x in faults]
+    more = ['', AGAIN, *alone] if testing and alone else []          # --test: also as it is for somebody who has no such list
+    (OUT / (name + '.txt')).write_text('\n'.join([f'{name}.exe, {time.strftime("%Y-%m-%d %H:%M")}, sources: {tree}'] + text + [''] + lines + more) + '\n')
+    short = lambda a: '' if a is None else f'{a:#x}'
+    (OUT / (name + '.tsv')).write_text('address\tbytes\tin_the_game\tstate\tname\tfile\n' + ''.join(f'{a:#x}\t{z}\t{short(g)}\t{w}\t{n}\t{r}\n' for a, z, g, w, n, r in sorted(K.rows, key=lambda q: q[0])))
+    for s, d in (('out.pdb', '.pdb'), ('out.map', '.map'), ('out.exe', '.exe')): shutil.copyfile(K.D / s, OUT / (name + d))
+    print('\n'.join(l if len(l) <= 230 else f'{l[:190]} ... (the whole line: work/own/{name}.txt)' for l in lines[:90]) + (f'\n... {len(lines) - 90} more lines in work/own/{name}.txt' if len(lines) > 90 else ''))
+    e = OUT / (name + '.exe'); print(f'MADE: work/own/{name}.exe, {e.stat().st_size:,} bytes, sha256 {hashlib.sha256(e.read_bytes()).hexdigest()[:16]}...  Lay it into a copy of the game\'s folder, beside SILENT HILL 4.exe.')
+    return 1 if faults else 0
+
+def report(M, K, N, switch, idiff, named):
+    """-> (the lines of WHAT DIFFERS, how many things are not the game's and not changed by GOG_EDITS). named: the variables were compared by name, or can be"""
+    c = K.count; lines = []; p_ = lines.append; short = lambda a: '' if a is None else f'{a:#x}'
     def table(title, L):
         p_(f'{title}: {len(L)}')
-        for rel, n, a, g, w in sorted(L, key=lambda q: (q[0], q[3] or 0, q[1])): p_(f'    {n}  ({rel})  {w}' + (f'; {short(g)} in the game' if g else '') + (f', {short(a)} now' if a and g else f'; at {short(a)}' if a else ''))
-    mine = sum(len(N[k]) for k in ('yours', 'new', 'gone', 'variables', 'constants', 'library')) + len(idiff) + hasattr(K, 'start_diff')
+        for rel, n, a, g, w in sorted(L, key=lambda q: (q[0], q[3] or 0, q[1])): p_(f'    {n}  ({rel or "a global"})  {w}' + ('; ' * bool(w) + f'{short(g)} in the game' if g else '') + (f', {short(a)} now' if a and g else f'; at {short(a)}' if a else ''))
+    mine = sum(len(N[k]) for k in ('yours', 'new', 'gone', 'variables', 'gone variables', 'constants', 'library')) + len(idiff) + hasattr(K, 'start_diff')
     p_('WHAT DIFFERS from Konami\'s program (the game\'s, the changes by hand taken back):')
     places = [e[3] for e in M.exe.edits if e[1].strip(b'\xcc\0')]          # the changed places, without the new code in spare bytes
     if not mine and not N['switch']:
@@ -961,25 +1060,72 @@ def main(A):
         p_('  Every function, variable and table is the game\'s; only the addresses are others')
     if N['switch']: table(f'  functions changed by {SWITCH} (docs/hand-edits.md)', N['switch'])
     if N['gone by switch']: p_('    no longer in the program, because only those used them: ' + ', '.join(q[1] for q in N['gone by switch']))
-    if switch and not mine: p_('  Nothing else differs.')
-    for k, t in (('yours', '  FUNCTIONS CHANGED BY YOU'), ('new', '  NEW FUNCTIONS'), ('gone', '  functions of the game that are NOT in the program any more'), ('variables', '  VARIABLES AND TABLES that are new or have other contents'), ('constants', '  constants with other contents')):
+    if switch and not mine: p_(f'  Nothing else differs. (A change of yours inside #ifdef {SWITCH} is not told apart from the functions above.)')
+    for k, t in (('yours', '  FUNCTIONS CHANGED BY YOU'), ('new', '  NEW FUNCTIONS'), ('gone', '  functions of the game that are NOT in the program any more'), ('variables', '  VARIABLES AND TABLES that are new or have other contents'),
+                 ('gone variables', '  variables and tables of the game that are NOT in the program any more'), ('constants', '  constants with other contents')):
         if N[k]: table(t, N[k])
+        if N[k] and k == 'variables' and not named: lines.extend(['    (Not certain which: the game\'s program has no names and no borders between variables, so one beside the changed variable can stand here in its place,',
+            '     also one of another file. To have them by name, run this once on unchanged sources (--tree FOLDER, a fresh copy of the project), then on yours again.)'])
     if N['library']: p_(f'  of the libraries, not in the game or not the same: {len(N["library"])}'); lines += ['    ' + x for x in N['library']]
     if idiff: p_('  imports: ' + '; '.join(idiff))
     if hasattr(K, 'start_diff'): p_('  start-up lists: ours ' + str([n[0] for a, n in K.start_diff[0]]) + ', the game\'s ' + str([n[0] for a, n in K.start_diff[1]]))
     if N['ties']: table('  ties: the same instructions, some in another order or with other places on the stack (docs/open-functions.md), no change', N['ties'])
     p_(f'  All others are the same but for addresses: {c["same functions"]:,} of {c["functions"]:,} functions of the game\'s own code, {c["library functions"] - sum(1 for x in N["library"]):,} of the libraries, {c["variables"] - len(N["variables"]):,} variables and tables, {c["constants"]:,} constants and other tables.')
-    changed = sorted({r for k in ('yours', 'new') for r, *x in N[k]}); W_ = warnings_of(changed, switch) if changed and len(changed) <= 40 else []
-    if len(N['yours']) > 1: p_('  (A function you did not touch may be among those changed, when you added names to a header it uses: the compiler then orders a few instructions\n   another way, or because the compiler put a function you changed into it. docs/changing-the-game.md, "What can break".)')
-    if W_: p_('THE COMPILER SAYS about the files with changed functions (some of it is true of Konami\'s lines too):'); lines += ['    ' + x for x in W_]
-    if K.messages: p_('THE LINKER SAYS:'); lines += ['    ' + x[:300] for x in K.messages]
-    if faults: p_(f'CHECK FAILED: {len(faults)}'); lines += ['    ' + x for x in faults]
-    for s, d in (('out.exe', '.exe'), ('out.pdb', '.pdb'), ('out.map', '.map')): shutil.copyfile(K.D / s, OUT / (name + d))
-    (OUT / (name + '.txt')).write_text('\n'.join([f'{name}.exe, {time.strftime("%Y-%m-%d %H:%M")}, sources: {tree}'] + text + [''] + lines) + '\n')
-    (OUT / (name + '.tsv')).write_text('address\tbytes\tin_the_game\tstate\tname\tfile\n' + ''.join(f'{a:#x}\t{z}\t{short(g)}\t{w}\t{n}\t{r}\n' for a, z, g, w, n, r in sorted(K.rows, key=lambda q: q[0])))
-    print('\n'.join(l[:230] for l in lines[:90]) + (f'\n... {len(lines) - 90} more lines in work/own/{name}.txt' if len(lines) > 90 else ''))
-    e = OUT / (name + '.exe'); print(f'MADE: work/own/{name}.exe, {e.stat().st_size:,} bytes, sha256 {hashlib.sha256(e.read_bytes()).hexdigest()[:16]}...  Lay it into a copy of the game\'s folder, beside SILENT HILL 4.exe.')
-    return 1 if faults else 0
+    if len(N['yours']) > 1: lines.extend(['  (A function you did not touch may be among those changed: when you added names to a header it uses, the compiler orders a few instructions another way;',
+        '   when the compiler put a function you changed into it; or when a table no longer holds the address of a static function, or now does. docs/changing-the-game.md, "What can break".)'])
+    return lines, mine
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# The variables by name. The game's program has neither names nor borders between its variables, so from it alone it often cannot be told WHICH variable was
+# changed: one beside it can be named in its place (class Block does what can be done). So a run in which nothing differs from the game leaves a list of its
+# variables, work/own/<name>.same.tsv: file, name, section, bytes up to the next one, how many of them it needs at the least, a checksum of contents and links,
+# place in the game. A later run compares its variables with that list by name. The game's program is then asked only about the lists of scenes
+# (scene_obj_data.h), where a row is called by its line and one row more or less gives all rows behind it other names.
+# (A static variable that no code uses has room in the compiled file but no name: its bytes count to the one before it, "up to the next one that is used".)
+LINES = re.compile(r'_[A-Z][A-Z_0-9]*_\d+$')
+THREE = {'_float_log2e', '_float_one', '_ftoi_ofs'}          # sh4.h gives them to every file
+def listed(M, K, Rd):
+    """{(file, name): (section, bytes, the least, checksum, place in the game or None, place now)} for the variables of the program as linked. File '': a global without a value"""
+    T = {}
+    for un in K.units:
+        for p in () if un.lib else un.pieces:
+            a = K.landed.get(id(p)); q = Rd.q.get(id(p)); g = q.addr if q is not None else None
+            if p.comdat or p.group not in BLOCKS or a is None: continue
+            V = variables(p); L = sorted(p.relocs)
+            for (n, x, y, z), nxt in zip(V, V[1:] + [None]):
+                line = min(nxt[1] & -nxt[1], p.align) if nxt else 1          # so many bytes less one, in front of the next variable, can be only the way to its line
+                d = (p.data[x:y] if p.data is not None else b'').rstrip(b'\0'); l = [(off - x, t, un.obj.symbols[k].name) for off, k, t in L if x <= off < y]
+                T[un.rel, n] = (p.group, y - x, max(y - x - line + 1, len(d), *(o + 4 for o, t, m in l), 1), hashlib.sha256(repr((d, l)).encode()).hexdigest()[:12] if d or l else '', g + x if g is not None else None, a + x)
+    for n, size in M.common.items():
+        if n in K.cname and n not in M.defs: T['', n] = ('.bss', size, size, '', M.ext.get(n), K.cname[n][0])
+    return T
+
+def in_one(rows):
+    """the three numbers of sh4.h in a new file: one row"""
+    for r in {q[0] for q in rows}:
+        three = [q for q in rows if q[0] == r and '_' + q[1] in THREE and q[4].startswith('new')]
+        if len(three) == 3: rows = [q for q in rows if q not in three] + [(r, 'float_log2e, float_one, ftoi_ofs', min(q[2] for q in three), None, 'new: sh4.h gives them to every file')]
+    return rows
+
+def write_list(path, T): path.write_text(''.join('\t'.join(map(str, (*k, *v[:4], '' if v[4] is None else hex(v[4])))) + '\n' for k, v in sorted(T.items())))
+def read_list(path):
+    try: return {(q[0], q[1]): (q[2], int(q[3]), int(q[4]), q[5], int(q[6], 16) if q[6] else None) for q in (l.split('\t') for l in path.read_text().split('\n') if l)}
+    except (OSError, ValueError, IndexError): return None
+
+def by_name(T, old):
+    """the variables of this run (T) against those of the run in which nothing differed (old) -> the rows for the report; those that are gone; the files where names do not tell"""
+    now = collections.defaultdict(dict); was = collections.defaultdict(dict); rows = []; new = []; gone = {}
+    for (r, n), v in T.items(): now[r][n] = v
+    for (r, n), v in old.items(): was[r][n] = v
+    F = {r for r in {*now, *was} if {n: v[:4] for n, v in now[r].items()} != {n: v[:4] for n, v in was[r].items()}}; blind = {r for r in F if any(LINES.match(n) for n in (*now[r], *was[r]))}
+    how = lambda v, o: ', '.join(['other contents'] * (v[3] != o[3]) + ['the same contents, but in another section or file'] * (v[3] == o[3] and v[0] != o[0]) + [f'{o[1]:,} bytes before, {v[1]:,} now (up to the next one that is used)'] * (max(v[2], o[2]) > min(v[1], o[1])))
+    for r in sorted(F - blind):
+        rows += [(r, nice(n), v[5], was[r][n][4], how(v, was[r][n])) for n, v in now[r].items() if n in was[r]]; new += [(r, n, v) for n, v in now[r].items() if n not in was[r]]
+        gone.update({(r, n): o for n, o in was[r].items() if n not in now[r]})
+    for r, n, v in new:          # was it in another file, or a global without a value?
+        k = next((k for k in gone if k[1] == n), None); o = gone.pop(k) if k else None
+        rows.append((r, nice(n), v[5], o[4] if o else None, (how(v, o) or 'the same contents, but in another section or file') if o else 'new'))
+    return in_one([q for q in rows if q[4]]), [(r, nice(n), None, o[4], f'{o[1]:,} bytes (up to the next one that is used)') for (r, n), o in gone.items()], blind
 
 if __name__ == '__main__':
     atexit.register(shutil.rmtree, coff.WORK / 'link', ignore_errors=True)
@@ -988,3 +1134,5 @@ if __name__ == '__main__':
     except SystemExit as x:
         if isinstance(x.code, str): print('NOT MADE:', x.code); sys.exit(2)
         raise
+    except Exception:          # a fault of this tool
+        import traceback; traceback.print_exc(); print('NOT MADE: own.py itself failed (above), which is no fault of your change. There is no new program in work/own'); sys.exit(2)

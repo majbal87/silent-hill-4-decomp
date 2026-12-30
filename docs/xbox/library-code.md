@@ -2,7 +2,7 @@
 
 Konami's linker put ready-made code of Microsoft into the Xbox program, behind the game's own. This page says how the list of its functions was made (`libs/xbox/functions.tsv`), how sure that list is, and how the settings were found with which our compiler gives the libraries' bytes.
 
-Both were measured on Dec 26, 2026, on `original/xbox-us/default.xbe`, before the library source was written. What the source has shown since is said in its place. **No file of Microsoft's Xbox kit was used for this:** no header, no library, no symbol list.
+Both were measured on `original/xbox-us/default.xbe` alone, without the library source. What the source shows is said in its place. **No file of Microsoft's Xbox kit was used for this:** no header, no library, no symbol list.
 
 `libs/` is the library source. It lies in the second repository and comes with `python3 -I tools/setup.py --fetch --library-source` (`libs/README.md`).
 

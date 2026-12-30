@@ -2,7 +2,7 @@
 a place, and not which. The PS2 prototype has them apart. This tool asks it: does its function of the same name call the same one as ours?
 Usage: python3 -I tools/same_bytes_calls.py        the counts, and every call where the prototype speaks for another function
        python3 -I tools/same_bytes_calls.py -v     all calls that the prototype does not confirm, one by one
-Needs the objects of the last build (python3 -I tools/link/build.py) and the prototype (README.md). It changes nothing.
+Needs the objects of the last build (python3 -I tools/link/build.py) and the prototype (docs/setting-up.md). It changes nothing.
 
 This is evidence and not proof. The prototype is three months older than the game and made for another machine, so its function can call another one than
 the PC's did. And it is compared function by function: that our function and the prototype's both call X, not that they do so at the same line.

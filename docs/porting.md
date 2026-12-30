@@ -17,7 +17,7 @@ addresses as numbers; five use functions or constants of Windows itself (`save_d
 
 **A second trial on the same kind of Mac went further, and it is here: [port/pc-on-mac](../port/README.md).** 622 of the 634 files are compiled and linked to a 64-bit program, and it runs; the other 12 are Windows' side in `src/pc`. A script makes
 the changes in a copy of the source, 1,562 places in 130 files: among others the addresses in the tables of numbers, all memory kept in one window of 4 GB, and the assembly written as C. The headers of
-Windows and Direct3D are stand-ins, and so is Direct3D itself. A new game was begun in each of the 353 scenes of the game's lists: 348 ran for 1,500 frames, as many as were asked for, and five stopped (Dec 29, 2026).
+Windows and Direct3D are stand-ins, and so is Direct3D itself. A new game was begun in each of the 353 scenes of the game's lists: 348 ran for 1,500 frames, as many as were asked for, and five stopped.
 It is a trial and no port: there is no picture, no sound, no gamepad or keyboard, no film and no saving; the program skips the title and begins in the scene; and nobody compared its play with the original's.
 
 **The same source as a 32-bit Windows program, compiled with clang of today: [port/modern-compiler](../port/README.md).** All 634 files, and no change in the source. What was tried with it stands there.
@@ -182,7 +182,7 @@ Each step can be tested before the next one begins.
 | Step | Files | How you see that it is right |
 |---|---|---|
 | 1. The four tests as native programs | `include/sh4.h`, `include/sg_math.h`; `tools/tests/`; it includes `md5.cpp`, `player_battle_hit.c`, `save_data.c` | They return 0. Then new ones: matrices, quaternions, `sg_intersect.c` |
-| 2. A reader for the game's files | `sf_filetable.c`, `sf_fileread.c`, `adx_file.c`, `sf_memorystack.c`; what a part is: `preloadKind` (`preload.c`); the formats: [file-formats.md](file-formats.md) | In `data/` of GOG's version: 681 archives; in them 819 parts with textures, 451 models, 380 rooms, 132 shadow models, 249 maps of walls, 263 with lights, 1,156 animations, and 897 that `preloadKind` does not know |
+| 2. A reader for the game's files | `sf_filetable.c`, `sf_fileread.c`, `adx_file.c`, `sf_memorystack.c`; what a part is: `preloadKind` (`preload.c`); the formats: [file-formats.md](file-formats.md) | In `data/` of GOG's version: 681 archives; in them 819 parts with textures (781, and 38 paths that `preloadKind` takes for textures), 451 models, 380 rooms, 132 shadow models, 249 maps of walls, 263 with lights, 1,156 animations, and 897 that `preloadKind` does not know |
 | 3. One texture | `sg_texarc.c`, `resource_cache.cpp`, `d3d_wrap.c` | A picture |
 | 4. One flat picture | `sf_2d.c`, `gs_state.c`, `d3d_vshader.c` with `vs_2d.h`, `raster.c`; for example `misc_logo.c` | Place, color, half pixels |
 | 5. One room | `sglib/renderer/EMrender/`, `sg_camera.c`, `sg_screen.c`, `sf_camera.c`, `vs_room.h` | Depth, fog, see-through parts |

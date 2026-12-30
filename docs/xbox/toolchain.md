@@ -1,6 +1,6 @@
 # How the Xbox program was compiled and linked
 
-What is known about the compiler, its settings and the linker of `default.xbe`, and how. "Tried here" means: run with the compilers in `toolchain/`, under `toolchain/wibo/wibo`. What a web page says is the report of that page, read in December 2026. For this page nothing of Microsoft's Xbox kit was downloaded or read.
+What is known about the compiler, its settings and the linker of `default.xbe`, and how. "Tried here" means: run with the compilers in `toolchain/`, under `toolchain/wibo/wibo`. What a web page says is the report of that page. For this page nothing of Microsoft's Xbox kit was downloaded or read.
 
 ## In short
 - **Compiler:** Microsoft C 13.10.3077 (Visual C++ 7.1, `toolchain/msvc7.1`) with `/O2 /arch:SSE`. All 7,853 functions of the game match with it.
@@ -9,7 +9,7 @@ What is known about the compiler, its settings and the linker of `default.xbe`, 
 - **No sign of whole-program optimisation** (`/GL`, `/LTCG`): [program-facts.md](program-facts.md), part 6.
 
 ## The compiler
-- **Found by trial.** On the first copy of the tree, the PC source without its 16-byte alignment, 4,494 functions came out byte-equal with 7.1 and `/O2 /arch:SSE` before one line was changed. `/O1`, `/Os`, `/Ob0`, `/Ob1`, `/Oa`, `/Op`, `/Gr`, `/G7` and the PC's compiler 7.0 all give fewer.
+- **Found by trial.** With the PC source without its 16-byte alignment, before one line was changed, 4,494 functions came out byte-equal with 7.1 and `/O2 /arch:SSE`. `/O1`, `/Os`, `/Ob0`, `/Ob1`, `/Oa`, `/Op`, `/Gr`, `/G7` and the PC's compiler 7.0 all give fewer.
 - **The files here:** `cl.exe`, `c1.dll`, `c1xx.dll`, `c2.dll` carry file version 13.10.3077.0, `link.exe` 7.10.3077.0.
 - **The kit had the same one, by the reports of others:**
   - Two projects that build with kit 5849 say that `cl` in its folder `bin\vc71` is 13.10.3077: Halo 2 (github.com/kirklandsig/halo2-decompiled) and PCSXBox (github.com/liujiny/pcsxbox-ogxbox).

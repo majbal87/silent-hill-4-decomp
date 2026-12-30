@@ -9,10 +9,10 @@ system, or wants the reading tools as well. All of it was done and tested on a M
 3. Before the build with the library source, once: `python -I tools/windows.py --llvm`. It loads `llvm-objdump.exe`, a part of LLVM that reads instructions (50 MB, from the Rust project's server).
 4. A tool that README.md does not name is started through that file: `python -I tools/windows.py tools/order.py ...`.
 
-Tried on Dec 28, 2026 on one computer, Windows 10 with Python 3.13, the project on drive C: the four builds of README.md ended as that page says, and the four files were equal to the games' in every byte. Not tried: Windows 11, a folder on another drive or with a space in its name, `own.py`, the small programs of `package/`, and the tools for reading.
-While a program is linked, a folder `\tmp` stands on the drive; it goes away at the end.
+On Windows the four builds of README.md were run; `own.py`, the small programs of `package/` and the tools for reading were not.
+While a program is linked, a folder `\tmp` stands on the drive; it is removed at the end if it is empty.
 
-**Linux:** tried once, in Ubuntu inside Windows, with `wibo-x86_64` of the same release of wibo. The PC command of README.md ended as that page says. The Xbox program came out equal to the game's in every byte too (`tools/xbox/link/final.py` passed), but the check of its functions over the whole tree (`tools/xbox/match.py`) ran longer than the ten minutes it was given, twice, and its end was not seen; with the files named one by one, every function matched. The build with the library source and the tools that show instructions do not work there yet: they call Apple's `xcrun llvm-objdump`. You need rsync, and the commands are those of README.md with two changes: in the `curl` line write `wibo-x86_64` in the place of `wibo-macos`, and before the first of them run `python3 -I tools/setup.py --other-wibo` once (it allows that wibo; it ends with exit status 1 then, because the rest is not there yet). In Ubuntu inside Windows the project must not lie on the Windows drive (`/mnt/c`): everything is many times slower there.
+**Linux:** you need rsync, and the commands are those of README.md with two changes: in the `curl` line write `wibo-x86_64` in the place of `wibo-macos`, and after that line run `python3 -I tools/setup.py --other-wibo` once (it allows that wibo; it ends with exit status 1 then, because the rest is not there yet). Both programs came out equal to the games' in every byte there, in Ubuntu inside Windows. For the Xbox version the check of all functions in one run (`tools/xbox/match.py`) was not seen to its end there; with the files named one by one, every function matched. The build with the library source and the tools that show instructions do not work there yet: they call Apple's `xcrun llvm-objdump`. In Ubuntu inside Windows the project must not lie on the Windows drive (`/mnt/c`): everything is many times slower there.
 
 **The short way:** `python3 -I tools/setup.py --fetch` loads the compilers and the original libraries from the second repository, [silent-hill-4-needed](https://github.com/majbal87/silent-hill-4-needed): [START-HERE.md](../START-HERE.md#what-you-need-from-the-second-repository). The game's
 program and wibo you bring as the table says.
@@ -30,7 +30,7 @@ program and wibo you bring as the table says.
 
 `--game` and `--xbox` may stand in one command. With neither, the command takes what is set up already, and the PC version if nothing is.
 
-**If your network does not let the tool load from GitHub,** or you want another copy of the second repository (a fork, or a private one): clone it with git, beside this project, and name the folder. No file has to be changed:
+**To use another copy of the second repository** (a fork, or a private one), clone it with git, beside this project, and name the folder. No file has to be changed:
 ```
 git clone https://github.com/majbal87/silent-hill-4-needed ../silent-hill-4-needed
 python3 -I tools/setup.py --fetch ../silent-hill-4-needed --check --game "<the folder with SILENT HILL 4.exe>"
@@ -47,7 +47,7 @@ The rest of this page is the way by hand.
 | For the Xbox version: Microsoft C 13.10.3077 with its linker 7.10 and headers (Visual Studio .NET 2003), 33,368,894 bytes | `toolchain/downloads/msvc7.1.tar.gz` | github.com/OmniBlade/decomp.me, release "msvcwin9x". The file is called `msvc7.0.tar.gz` there, but it holds 7.1 | `49eba7f9f72644f6f872a4176baeac544e8b5dfb2be1f47bb4d439b1136ffeac` |
 | wibo 1.3.0, which runs these compilers without Windows | `toolchain/wibo/wibo` | github.com/decompals/wibo, release 1.3.0, file `wibo-macos` | `2fc6f818520bc722cddac353c4b5d4c6fa6d5650417299fed2def3831e05ed89` |
 
-Also Python 3.9 or later and Apple's command line tools (`xcode-select --install`); on Apple's chip wibo needs Rosetta (`softwareupdate --install-rosetta`).
+On a Mac, also Python 3.9 or later and Apple's command line tools (`xcode-select --install`); on Apple's chip wibo needs Rosetta (`softwareupdate --install-rosetta`). Windows and Linux: the top of this page.
 
 Commands, in the project's folder:
 ```

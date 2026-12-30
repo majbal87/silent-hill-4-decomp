@@ -12,7 +12,7 @@ repository; they lie in the second one. They are Microsoft's, and nobody here ca
 | `SH4Config.exe` | the window in which the player sets his keys; writes `input.ini` |
 | `drc.dll` | reads `input.ini` for the game and for `SH4Config.exe` |
 
-**The 12 program files in GOG's folder** (its subfolders not counted), whose each is, and whether it is source here:
+**The 12 program files in GOG's folder** (its subfolders not counted), whose they are, and whether each is source here:
 
 | File | Bytes | Whose | Source here |
 |---|---:|---|---|

@@ -2,7 +2,7 @@
 stop: which function it was, who called it, what was handed in, and the bytes of the variables below.
   at 0x1318d0                Henry's own function, once a frame: so the variables are compared in every frame in which he is there
   at 0x55bc0 and 0x55c30     EnemyBattleReduceHP and EnemyBattleReduceHPOnly: every loss of life of every enemy, with the amount
-  at 0x2f180, 0x49e30 and 0x164fd0: DrawPartNoLight, EilMakeCursedTexture and PackedFileGetInfo. They did not give the original's bytes when the runs of docs/xbox/first-run.md were made; today they do
+  at 0x2f180, 0x49e30 and 0x164fd0: DrawPartNoLight, EilMakeCursedTexture and PackedFileGetInfo: how often each is called
 Printed: how many differ and the first that does; the damage done to enemies; how often each of these three functions was called.
 A program made by tools/xbox/link/free.py has the game at other addresses: then <run>.tsv, free.py's list of them, lies beside the log (pair.sh puts it there), and every address of such a program,
 also of a caller and of what is handed in, is turned into the original's before anything is compared: a place in a function or variable into the same place of it there. Of one that you changed only

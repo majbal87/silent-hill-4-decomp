@@ -1,6 +1,6 @@
 # The whole Xbox program file, rebuilt
 
-How `tools/xbox/link/final.py` puts the file together, and what an equal file proves. Read `xbox/README.md` first. The numbers are those of Dec 27, 2026; the tool prints today's.
+How `tools/xbox/link/final.py` puts the file together, and what an equal file proves. Read `xbox/README.md` first. The tool prints today's numbers.
 
 ## The result
 **`python3 -I tools/xbox/link/final.py` writes `work/xbox/link/default.xbe`, and it equals your file `original/xbox-us/default.xbe` in all 3,334,144 bytes** (SHA-1 `b1de953b8a85c99a60442ab9c3e0a5e60c8823f9`). It takes about a minute when nothing is built yet. It is linked by the stock linker of Visual C++ 7.1 (`toolchain/msvc7.1`, LINK 7.10.3077, `/SUBSYSTEM:XBOX`, through wibo). Nothing of Microsoft's kit is used.
@@ -69,7 +69,7 @@ In all 2,261,409 bytes are ours: 67.8 % of the file. Behind the file, in memory,
 - **Run only in an emulator.** The file is equal to the original, signature included, and that one ran in an emulator on a Mac ([first-run.md](first-run.md)). Nobody tried a console.
 - **`final.py` gives the linker the pieces in the game's order.** So it does not test the order of the files, which of several identical functions survives, or the linker's own removal of unused functions.
 - **`python3 -I tools/xbox/link/whole.py` gives it the whole objects** (the PC project's `konami.py` does that for the PC), all 629, with nothing from your file and in the order of the game's addresses: 188 names stay open, all Microsoft's (20 of them only because the compiler also writes the setter of Direct3D's states into 16 files as a function of its own, which nothing calls); in 478 of 513 files the functions come out in the program's order, in 35 they do not (`tools/xbox/order.tsv` lists them); 7,283 of 7,500 neighbouring functions (97.1 %) stand at the program's distance. It looks at names and functions, not at the data. The order of the files is still given, not found.
-- **The data in such a link** was compared once, by a script that is not kept (Dec 25, 2026): the game's `.data` came out in its full length, and all 756,236 bytes that could be compared were equal.
+- **The data in such a link** was compared once, by a script that is not kept: the game's `.data` came out in its full length, and all 756,236 bytes that could be compared were equal.
 - **The kernel table's order** was not tried: the table is in carried bytes.
 - **The linker's first section stands 0x80 bytes lower than in Konami's lost file** (ours has fewer sections in its header). A piece that asks for an alignment above 32 bytes would land wrong by that. None of today's pieces does; the tool prints a note if one appears.
 - **The tool takes the judge's word for which functions are right:** only functions in `tools/xbox/matched.txt` are tried.

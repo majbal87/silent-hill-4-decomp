@@ -1,7 +1,5 @@
 # What is worded for the bytes in the Xbox tree
 
-Counted on Dec 27, 2026. For whoever asks: "How many of the functions that match are natural source, and how many only give the right bytes?"
-
 A function *matches* when the compiler of 2003 turns our text into the same bytes as the game's program. Often several wordings would do. Sometimes only one does, and it is odd. This page says how many such places there are, what kinds, and which of them others would call a fake match. The full list is [forms-for-the-bytes.tsv](forms-for-the-bytes.tsv). The reason for each stands in the source, in a comment that begins with `MATCH:`, `STAND-IN` or `ORDER:`.
 
 ## The answer in short

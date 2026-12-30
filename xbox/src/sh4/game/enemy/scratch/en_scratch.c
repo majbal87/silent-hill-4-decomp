@@ -13,7 +13,7 @@
    steps SEIZE, IN_WALL, FINISHED and EVENT, the curse, and is hurt by what is holy. (WARP brings back either of them if it has fallen out of the
    scene.) */
 // TIE: EnemyScratchControlBackAttack (Xbox: 4 bytes, `ew` and `pos` change places on the stack with the number of declarations in front of the file.
-//      With the headers as they are since Dec 25, 2026 it matches by its own text. docs/xbox/open-functions.md, "Ties", says what a tie is)
+//      With the headers as they are it matches by its own text. docs/xbox/open-functions.md, "Ties", says what a tie is)
 #include "en_scratch.h"
 #include "en_hit_effect.h"
 #include "game_effect.h"

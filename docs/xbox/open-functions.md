@@ -1,4 +1,4 @@
-# The Xbox source: no function is open, and what is not known about the text
+# The Xbox source: all functions match, and what is not known about the text
 
 **All 7,853 functions give the program's bytes,** each by its own text. `tools/xbox/open.txt`, the list of functions that are known to differ, is empty. Eight functions can come to need help when a shared header changes: see "Ties". Run the judge for today's state: `python3 -I tools/xbox/match.py`.
 

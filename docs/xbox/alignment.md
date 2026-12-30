@@ -2,7 +2,7 @@
 
 The PC source asks for 16-byte alignment (`__declspec(align(16))`) in 10 lines of `include/` and 281 lines of `src/`. The Xbox source began as a copy of it with all of them taken out. This page says which of them the Xbox program really has, and how that is known. The result is in `xbox/`; today's aligned places: `grep -rnE 'align\(16\)' xbox/src xbox/include`.
 
-**The counts on this page were measured on Dec 24, 2026,** on the first copy of the tree, when 4,494 functions matched and 7,300 had a known place. They show how much each choice wins or loses. All 7,853 functions match now (`xbox/README.md`).
+**The counts on this page were measured on that copy,** in which 4,494 functions matched and 7,300 had a known place. They show how much each choice wins or loses. All 7,853 functions match now (`xbox/README.md`).
 
 ## The answer
 **The Xbox program aligns almost nothing. The two vector types are plain float arrays there.** What it does align:

@@ -114,9 +114,9 @@ def fetch_with(folder, which, address):
                 try: L = the_lists(whole, digests); bases = [whole] if no else [whole, base]
                 except Stop:
                     if no: raise no          # the first answer tells more
-                    print('         the archive came without the right lists; loading the files one by one, which takes some minutes', flush=True)
+                    print('         the archive came without the right lists; loading the files one by one', flush=True)
             elif no: raise no
-            elif base.startswith('https://raw.githubusercontent.com/'): print('         the archive did not come; loading the files one by one, which takes some minutes', flush=True)
+            elif base.startswith('https://raw.githubusercontent.com/'): print('         the archive did not come; loading the files one by one', flush=True)
     except Stop as e: return [('WRONG', f'{e}. {ELSE}')], False
     there = elsewhere(L); say = []; yours = []; new = old = size = 0; lost = False
     for r in L:

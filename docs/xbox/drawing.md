@@ -1,8 +1,8 @@
 # The Xbox's Direct3D as this game uses it
 
 For whoever reads the Xbox program's drawing code without Microsoft's kit.
-Every number below has a public page behind it (address and the words on it, read in December 2026) or a command that shows it in the program.
-For this page nothing of Microsoft's kit was downloaded. The pages are open emulators (Cxbx-Reloaded, xemu, PCSX2), an open toolkit (nxdk), a wiki, two papers and a chip's datasheet.
+Every number below has a public page behind it (address and the words on it) or a command that shows it in the program.
+For this page nothing of Microsoft's kit was downloaded. The pages are open emulators (Cxbx-Reloaded, xemu, PCSX2), an open toolkit (nxdk), a wiki and a chip's datasheet.
 
 ## Results
 
@@ -188,19 +188,12 @@ Step 3: brightness 0x7c is 4 below 0x80. Corner colour 4 doubled = 8, no texture
 - **What the filters do to the picture.** The first Xbox models carry the Conexant CX25871 (https://xboxdevwiki.net/Video_Encoder : v1.0 to 1.3 Conexant CX25871, v1.4 Focus FS454, v1.6 Xcalibur).
   Its datasheet (https://static.datasheets.com/doc/8651488-conexant-cx25871-ds.pdf , section 1.3.18): `The Conexant standard flicker-filter works by applying a mathematically weighted averaging algorithm to the incoming pixels of data from different lines.`
   and `Vertical resolution is therefore sacrificed and text clarity suffers`. The chip also has a `Luma Initial Horizontal Low Pass filter`.
-  - **Not found on any page opened:** which chip setting the kernel changes for option 14, and how strong it is. "Luma filter" (Cxbx) and "soften filter" (nxdk) are the only public names.
+  - Which chip setting the kernel changes for option 14 is not known. "Luma filter" (Cxbx) and "soften filter" (nxdk) are the only public names.
 - **Antialiasing is off:** the device is made with multisample type 0x11 (0x125b6; Cxbx `X_D3DMULTISAMPLE_NONE = 0x0011`). Dithering is turned off at start (command 0x310 = 0 at 0x12674; xemu `NV097_SET_DITHER_ENABLE 0x00000310`).
 
 ### Soft shadows
 
-- **Public descriptions of the two usual ways on this chip family.**
-  - Shadow maps filtered by the chip. NVIDIA, "Hardware Shadow Mapping" (Everitt, Rege, Cebenoyan), https://developer.download.nvidia.com/assets/gamedev/docs/shadow_mapping.pdf :
-    `If linear filtering is enabled, the comparison is performed at the four neighboring shadow map samples, and the results are bilinearly filtered just as if they had been colors.` (written about the PC's GeForce3, the Xbox chip's relative.)
-    The Xbox's library has a state for it: Cxbx `X_D3DRS_SHADOWFUNC = 157, // D3DCMPFUNC (Xbox extension)`; xemu `NV097_SET_SHADOW_DEPTH_FUNC 0x00001E6C`.
-    Beyond3D (https://www.beyond3d.com/content/reviews/2/4): the filtering `has been popularised by its implementation within the original XBOX`.
-  - Shadow volumes counted in the stencil buffer. Matt Godbolt on SWAT: Global Strike Team for the Xbox, https://old-dog.xania.org/201003/swat-xbox-renderer :
-    `the original geometry of the shape was distorted and extruded away from the light into being the shadow volume of that object` (and elsewhere `In this instance we used shadow buffers`).
-- **This program uses shadow volumes and blurs the result itself.** It does not use the chip's shadow compare: the library function that sends command 0x1e6c (0x181e90) has no direct caller in the game (`calls.py --to 0x181e90` prints nothing).
+- **This program uses shadow volumes and blurs the result itself.** The chip can filter shadow maps by itself, and the library has a state for it (Cxbx `X_D3DRS_SHADOWFUNC = 157, // D3DCMPFUNC (Xbox extension)`; xemu `NV097_SET_SHADOW_DEPTH_FUNC 0x00001E6C`). The game does not use it: the library function that sends command 0x1e6c (0x181e90) has no direct caller in the game (`calls.py --to 0x181e90` prints nothing).
   - 0x15b340 stands at the PC's `ShadowDraw` place. `python3 -I tools/xbox/dis.py 0x15b340 0x420`.
   - It first draws the stencil result into one of the game's 640 × 480 work textures (0x12b60(1)), one rectangle (4 corners at 0x324da0) with the stencil test on.
     The darkness is a constant picked by a switch on the value at 0xf9bed0 (probably the stage; not checked): 0x16, 0x20, 0x15, 0x0a, 0x18, 0x08, 0x12, 0x30 or 0 of 255 in the alpha byte (pushed to 0x182010, which fills the constant colours, command 0xa60).

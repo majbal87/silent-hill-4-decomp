@@ -1,4 +1,4 @@
-"""Build the Xbox program file from our objects and compare it with the owner's (original/xbox-us/default.xbe). A first trial.
+"""Build the Xbox program file from our objects and compare it with the owner's (original/xbox-us/default.xbe).
 What it does:
   1. builds xbox/src with the Xbox program's compiler and settings (as tools/xbox/match.py does), into build/xbox/link;
   2. takes PIECES from our objects, each as the compiler made it, with its links:

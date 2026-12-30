@@ -12,7 +12,7 @@
       film, the flat, a level, a fight, the item menu, the map, the notes, the options, changing the screen size, saving, loading, the end of a
       game, the result.
    4. Leave the game in the normal way. A window says what was found, and in the same folder there is a new text file, rooms_watch-<date>.txt.
-      Attach that file to an issue on the project's page; it holds nothing about you or your computer.
+      It holds what was found, and nothing about you or your computer.
    To take it away again, delete rooms_watch.exe and the text files. No file of the game is changed: only the memory of the running game is.
 
    WHAT A RESULT MEANS
@@ -488,7 +488,7 @@ static void Summary(int ran)
     Format(line, "%d of %d places were used in %lu minutes and %lu seconds. Only what was played was tested.\r\n", used, (int)N_ROOMS, s / 60, s % 60);
     Put(line);
     if (mark_seen) Put("The game crashed with one of our marks in hand: it reads a place.\r\n");
-    Format(text, "%s%d of %d places were used while you played (%lu minutes).\n\nPlease attach the newest text file rooms_watch-... from this folder to an issue on the project's page.",
+    Format(text, "%s%d of %d places were used while you played (%lu minutes).\n\nThe newest text file rooms_watch-... in this folder has the details.",
               mark_seen ? "The game crashed with one of our marks in hand: it reads a place.\n" : "", used, (int)N_ROOMS, s / 60);
     MessageBoxA(0, text, "rooms_watch", MB_OK | MB_ICONINFORMATION);
 }

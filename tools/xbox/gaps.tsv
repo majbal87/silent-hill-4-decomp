@@ -1,6 +1,6 @@
 # Room in the program's data and memory that nothing of ours fills and that the alignment of the next variable does not explain: the known gaps, each with the reason.
 # tools/xbox/link/final.py reads the list. A gap that is not here is a BUT line (a variable of ours is too small, or one is missing), and so is a line here that no longer fits.
-# "No address in the program leads there": looked for in the whole file at every byte (Dec 25, 2026). The addresses are the program's; to is the first byte behind the gap.
+# "No address in the program leads there": looked for in the whole file at every byte. The addresses are the program's; to is the first byte behind the gap.
 # part	from	to	bytes	why
 .rdata	0x1fc680	0x1fcaa8	1064	the kernel table (tools/xbox/kernel.py)
 .rdata	0x1fcae4	0x1fcae8	4	a number between the game's files that only Microsoft's D3D reads

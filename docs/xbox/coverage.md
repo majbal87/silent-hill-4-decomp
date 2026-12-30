@@ -1,6 +1,6 @@
 # What covers the Xbox program, and what is really used
 
-Two questions: is every byte of the game's code accounted for, and is every function of the source reached by something in the program? The numbers are those of Dec 27, 2026; "To repeat" says how to get today's.
+Two questions: is every byte of the game's code accounted for, and is every function of the source reached by something in the program? "To repeat" says how to get today's numbers.
 
 ## Is every byte accounted for?
 **No byte of the game's code is unknown.** It runs from 0x11000 to 0x172251, 1,446,481 bytes, and four small functions of the game stand behind it, among Microsoft's library code. `python3 -I tools/xbox/unwritten.py` prints this (without the four):

@@ -28,7 +28,7 @@ static EnemyAnimeLocalWork en_anime_work;   /* 0xbe51a4 */
 
 /* XBOX: the PC program has real copies of sgMathMaxF and sgMathEqualF (sg_math.h) with this file's functions (PC 0x44dbb0, 0x44dbd0). The Xbox
    program has neither. How that is known: none of its 161 maxss instructions stands in a small function of its own, and no function of the
-   game's code begins with the instructions of sgMathEqualF (searched by bytes, Dec 24, 2026). */
+   game's code begins with the instructions of sgMathEqualF (searched by bytes). */
 
 // XBOX 0x00053a80 PC 0x0044dc00
 void EnemyAnimeWorkInit(void)

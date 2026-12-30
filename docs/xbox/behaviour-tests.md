@@ -23,7 +23,7 @@ toolchain/unicorn-venv/bin/python -I tools/xbox/behave/prove.py                 
 - **`tools/xbox/behave/`:** `machine.py` (the program in memory, the stops), `ours.py` (our function, built and linked), `behave.py` (running, comparing, counting), `cases.py` (the inputs), `prove.py`.
 
 ## The tests that are there
-28 tests of 26 functions, those that resisted longest. In a run of Dec 27, 2026 all came out SAME. *Instructions run* and *jumps both ways* count the original's code: a conditional jump that only ever went one way was tested only on that way.
+28 tests of 26 functions, those that resisted longest. All came out SAME. *Instructions run* and *jumps both ways* count the original's code: a conditional jump that only ever went one way was tested only on that way.
 
 | Function | Place | Inputs | Instructions run | Jumps both ways |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ What a test itself answers instead of running it is said in `tools/xbox/behave/c
 
 **They have found real mistakes.** Four functions came out DIFFERENT while they did not match (`SendMeshVU1`, `sdGetBgmPage`, `SoundEngine::setListener`, `SoundEngine::exec`): a length doubled, a field at the PC's place, a test that the Xbox does not have, a quotient kept too exact. With texts that give the program's bytes all four are the SAME. And the last three functions without equal bytes, `PackedFileGetInfo`, `DrawPartNoLight` and `EilMakeCursedTexture`, were the SAME before their bytes were found.
 
-**How sharp the inputs are** (`--changes`): in our function one place after the other is changed (a jump turned round, a border moved, a store left out, a number changed by one, a float constant by a thousandth), and the same inputs have to show it. Over 22 functions 1,878 of 1,999 such changes were noticed (Dec 25, 2026). `--changes -v` prints the others. Most have no effect (a store that is written over before anyone reads it, a border at which both ways give the same number, a color that is capped at 255 anyway); some are borders that no input hit exactly, most of them in `CameraEngine_CalcCameraMatrix`, `PlayerAnotherWorldNormalObj` and `draw_one_ptcl`.
+**How sharp the inputs are** (`--changes`): in our function one place after the other is changed (a jump turned round, a border moved, a store left out, a number changed by one, a float constant by a thousandth), and the same inputs have to show it. Over 22 functions 1,878 of 1,999 such changes were noticed. `--changes -v` prints the others. Most have no effect (a store that is written over before anyone reads it, a border at which both ways give the same number, a color that is capped at 255 anyway); some are borders that no input hit exactly, most of them in `CameraEngine_CalcCameraMatrix`, `PlayerAnotherWorldNormalObj` and `draw_one_ptcl`.
 
 ## Limits
 1. **Inputs are made up,** from the source's structures, the program's tables, borders and random numbers with a fixed seed. They are not states of a played game.

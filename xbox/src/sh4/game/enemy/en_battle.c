@@ -1133,4 +1133,4 @@ float EnemyBattleGetFinishSoundDelay(sfObj *obj)
 /* XBOX: the PC program has its real copies of sgVectorNormalize, sgMathMinF and sgMathIsZeroF with this file's functions (PC 0x44f2a0,
    0x44f340, 0x44f360). On the Xbox sgVectorNormalize is a function of sg_vector.c and has its place there. The other two have no real copy
    in the Xbox program: none of its 177 minss instructions stands in a small function of its own, and no function of the game's code
-   begins with the instructions of sgMathIsZeroF (searched by bytes, Dec 24, 2026). */
+   begins with the instructions of sgMathIsZeroF (searched by bytes). */

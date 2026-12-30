@@ -1,11 +1,8 @@
-# The Xbox's sound as this game uses it: what public sources say
+# The Xbox's sound as this game uses it
 
 For `original/xbox-us/default.xbe` and the files in `original/xbox-us/movie/`. For this page nothing of Microsoft's kit was fetched or read.
 
-Each point says how it is known:
-- **page**: a public page says it (read in December 2026); the quoted words are on it. Links stand at the end, by number. For the hobby projects among them that does not mean that the project is right.
-- **run here**: a command shows it on the program or the disc's files. Most are in `python3 -I tools/xbox/sound_checks.py`, which only reads.
-- **not checked**: there are two such points, both marked.
+Where a point rests on a public page, its number stands in brackets and the link at the end; for the hobby projects among them that does not mean that the project is right. **Run here** means that a command shows it on the program or the disc's files; most are in `python3 -I tools/xbox/sound_checks.py`, which only reads.
 
 ## Results in short
 
@@ -42,12 +39,11 @@ Each point says how it is known:
 
 ## 2. `movie/dsstdfx.bin`
 
-**What public sources say (pages):**
+**Public sources:**
 - The sound chip has two programmable processors. The first, "GP", is "intended for general-purpose audio processing (programmable audio effects for example)". "DirectSound allows to load custom GP DSP code for a filter / effects chain." [7]
 - The open emulator Cxbx-Reloaded handles the function that loads such a file (`CDirectSound_DownloadEffectsImage`; there is also `XAudioDownloadEffectsImage(pszImageName, pImageLoc, dwFlags, ppImageDesc)`). Its comments: "This function is relative to DSP for Interactive 3-D Audio Level 2 (I3DL2)"; "ImageBuffer header starts from offset ox800 and ends in offset 0x817. actual DSP code segment starts from offset 0x818"; "ImageDesc is appended after code segments"; "The dsp image is encrypted". [6]
 - The description at the end of the file, as Cxbx declares it: a count of effects, "the total amount of space required by effects that use scratch space for delay lines", then for each effect the code, state, Y-memory and scratch segments. [6] Cxbx's comment gives these sizes in 4-byte words. In this disc's file the code and state sizes are bytes: each part begins where the one before it ends. The delay memory is taken as bytes too; its addresses step by the same numbers, but no page says the unit.
 - Two small hobby projects that rebuild single Xbox games describe the file by name. One: "The first effect in the XDK DirectSound effects image, `dsstdfx.bin`, is the I3DL2 listener reverb. It reads mixbin 10 (`DSMIXBIN_I3DL2`) and adds its output into bins 6..9." [14] Another, for a different game: "GunValkyrie's image: 20 effects", and its tool "decrypts the image (dsstdfx.bin) the way the game's DirectSound does while downloading it". [15] **How far to trust these:** they are texts of small projects about other games, so they count as hints. They agree with each other and with Cxbx. Both put the echo first in their games' files (effect 0); on this disc it would be effect 3.
-- No page of Microsoft's that describes the file was found.
 
 **What this disc's file holds (run here, `sound_checks.py fx`):** it fits Cxbx's layout exactly.
 - 18,608 bytes. The first 0x800 are zero. Head at 0x800. Code from 0x818: 2,020 words, random-looking (7.93 bits a byte), so encrypted, as Cxbx says. State: 2,022 words, plain, every word a 24-bit number.
@@ -59,7 +55,7 @@ Each point says how it is known:
 
 ## 3. Mixbins and speaker numbers
 
-**Public sources (pages):**
+**Public sources:**
 - Cxbx's header: `XDSMIXBIN_FRONT_LEFT 0`, `FRONT_RIGHT 1`, `FRONT_CENTER 2`, `LOW_FREQUENCY 3`, `BACK_LEFT 4`, `BACK_RIGHT 5`. A voice holds up to 8 pairs of mixbin number and volume; Cxbx fills unused ones with volume −10000. [6]
 - Cxbx's default for a 3D buffer that names no mixbins: bins **6, 8, 7, 9, 10**, in that order. For a plain one: bins 0 and 1. [6]
 - Hobby projects: "front 0/1, rear 4/5 and the 3D pairs (6/8 left, 7/9 right) keep their sides" and "bins 10 and up, 10 being the I3DL2 reverb send" [16]; "3D buffers created without mixbins now get DirectSound's default ones (... 3D bins 6, 8, 7, 9 and the I3DL2 send)" [15]; the echo "reads mixbin 10 ... and adds its output into bins 6..9" [14].
@@ -84,14 +80,14 @@ Each point says how it is known:
 ## 4. The formats
 
 ### XWB, the wave bank of this kit (version 1)
-**The open reader (page):** vgmstream's `xwb.c` lists this very game: "Project Gotham Racing 2 (Xbox)-v01, Silent Hill 4 (Xbox)-v01". For version 1 it reads: count at 0x0c, name at 0x10, entries from 0x50, 0x14 bytes each, data right after the entries; an entry is format word, offset, size, loop start, loop length; format word: bit 0 codec (0 PCM, 1 Xbox ADPCM), bits 1 to 3 channels, bits 4 to 30 rate, bit 31 "bits per sample" (0 means 8-bit, 1 means 16-bit); loop values are in bytes; an entry loops when the loop length is above 0. [10] (vgmstream reads the name from 0x11. On this disc it begins at 0x10: "sound", "seq0".)
+**The open reader:** vgmstream's `xwb.c` lists this very game: "Project Gotham Racing 2 (Xbox)-v01, Silent Hill 4 (Xbox)-v01". For version 1 it reads: count at 0x0c, name at 0x10, entries from 0x50, 0x14 bytes each, data right after the entries; an entry is format word, offset, size, loop start, loop length; format word: bit 0 codec (0 PCM, 1 Xbox ADPCM), bits 1 to 3 channels, bits 4 to 30 rate, bit 31 "bits per sample" (0 means 8-bit, 1 means 16-bit); loop values are in bytes; an entry loops when the loop length is above 0. [10] (vgmstream reads the name from 0x11. On this disc it begins at 0x10: "sound", "seq0".)
 
 **The game's own loader agrees (run here, `python3 -I tools/xbox/dis.py 0x165c0 0x130`):** 0x165c0 reads 0x50 bytes, then checks that the first 4 are `WBND` (0x444e4257), that the number at 4 is 1, and that the number at 0x0c equals a count handed in by its caller; then it reads 20 bytes for each entry. The caller 0x1b390 hands in 0x163 = 355, the number of entries in `sound.xwb`. So the game reads the bank itself, with the layout vgmstream gives.
 
 **What an exact reader needs:** exactly that. **`sound.py` does all of it the same way.** (Run here, `sound_checks.py xwb`: in all 7 banks there are no bytes between entries and none after the last; every size and loop value is a whole number of blocks.)
 
 ### Xbox ADPCM
-**Public descriptions (pages), and where they disagree:**
+**Public descriptions, and where they disagree:**
 - Format code 0x0069; blocks of 36 bytes for one channel, 72 for two; head of 4 bytes a channel (first sample, step number, one empty byte); then 4 bytes for each channel in turn, low half-byte first; "Aside from what was mentioned, there are no known differences to IMA ADPCM"; step and index tables as in IMA ADPCM. [8]
 - **How many samples a block: sources disagree.** The wiki: "there will be 65 samples / channel output per block" [8]. vgmstream: "outputs an even number of samples per frame (skips last nibble) ... unlike MS-IMA must skip the last nibble" [11]. FFmpeg decodes 65 and then drops one (`frame->nb_samples--`) [13]. Cxbx: "Number of samples per encoded block. It must be 64." [6] The emulator xemu: `#define ADPCM_SAMPLES_PER_BLOCK 64 // FIXME: Should be 65? Check interpolation` [12].
 - **The step formula: sources disagree.** vgmstream and xemu add shifted steps ("Original IMA expansion, using shift+ADDs") [11] [12]. FFmpeg multiplies: `diff = ((2 * delta + 1) * step) >> shift` [13]. The two round differently.
@@ -103,7 +99,7 @@ Each point says how it is known:
 2. It clamps a step number above 88 instead of reporting it (FFmpeg treats that as an error [13]). No block here has one, and the fourth head byte is 0 in all 282,274 channel heads.
 
 ### XMV
-**The open reader (page):** FFmpeg's `xmv.c` [17].
+**The open reader:** FFmpeg's `xmv.c` [17].
 - Head: next packet size, this packet size, largest packet size, "xobX", version (it knows 2 and 4), width, height, length in ms, **number of sound streams as 16 bits, then 2 bytes "Unknown (padding?)"**; for each stream 12 bytes: format tag, channels, rate, bits, flags. Flags 1, 2 and 4 mean a 5.1 sound split over three ADPCM streams.
 - Packet: 4 bytes size of the next packet; 8 bytes video head (low 23 bits size, next 8 bits number of pictures, top bit "extra data follows"; **the second 4 bytes are read and not used**); 4 bytes for each sound stream (low 23 bits size). Video size "keeps you 4 bytes short for every audio track", so FFmpeg takes 4 bytes a track off the video size. Sound data follows the video data.
 - Picture: 4 bytes head, low 17 bits (size / 4 − 1), high 15 bits a time value. FFmpeg adds it to a running clock **before** stamping the picture: `video->last_pts = frame_timestamp + video->pts`.
@@ -120,14 +116,13 @@ Each point says how it is known:
 
 ## 5. Dolby Digital 5.1
 
-**How it worked (pages):**
+**How it worked:**
 - Coded in the console while the game runs. Brian Schmidt, then "the Xbox Audio Program Manager": "the Dolby Digital 5.1 encoder is inside the Xbox itself"; "we decided to add an entire second programmable DSP, fully dedicated to the new low-latency Dolby algorithm"; in "what would eventually be called the MCPx chip, manufactured by nVidia"; "we got the total latency--encoding plus decoding-- down to about 45ms". [18]
 - The wiki names the parts: "EP: A programmable DSP, it is intended for audio encoding (5.1 AC3 encoding for example)". The first processor hands on six channels; "The EP then AC3 encodes the audio data" (marked citation needed) and sends it to the digital output. "The EP code is loaded by DirectSound. The EP is not programmable using DirectSound APIs." [7]
-- Dolby's name for it: "the Dolby Interactive Content Encoder enables real-time Dolby Digital encoding in game", in "a dedicated digital signaling processing unit within the Xbox Media Communications Processor". [19]
-- The user's side: the console's audio setting has the bits Surround, Enable AC3, Enable DTS [9]. The optical output needs a better cable: "TOSLINK requires either of the two" (Advanced AV Pack or High Definition AV Pack) [20]. In the dashboard: "As soon as digital output is activated, its three submenu items also become active" [21].
+- The user's side: the console's audio setting has the bits Surround, Enable AC3, Enable DTS [9].
 - A hobby project's reading of DirectSound: the speaker setting is used "only to choose the encoder chip's program: the Dolby Digital encoder, a mono mix or a stereo mix"; "The Xbox gives 5.1 only through Dolby Digital." [15] (One source of the weak kind; see section 2.)
 
-**What a game had to do (pages):** no coding of its own. Schmidt: "We did not want Digital Surround Sound to be an optional feature" and "We didn't want developers having to learn new ways of doing things" [18]. A game placed its sound: on the six speaker bins, or as 3D voices. Example from the source of another Xbox game, Jedi Academy, as it stands in a public repository: a film's four sound tracks are put on `DSMIXBIN_FRONT_LEFT` and `FRONT_RIGHT`, `FRONT_CENTER`, `LOW_FREQUENCY`, `BACK_LEFT` and `BACK_RIGHT` [22].
+**What a game had to do:** no coding of its own. Schmidt: "We did not want Digital Surround Sound to be an optional feature" and "We didn't want developers having to learn new ways of doing things" [18]. A game placed its sound: on the six speaker bins, or as 3D voices. Example from the source of another Xbox game, Jedi Academy, as it stands in a public repository: a film's four sound tracks are put on `DSMIXBIN_FRONT_LEFT` and `FRONT_RIGHT`, `FRONT_CENTER`, `LOW_FREQUENCY`, `BACK_LEFT` and `BACK_RIGHT` [22].
 
 **In this program (run here):**
 - A section `DOLBY` of 29,036 bytes. All 7,259 of its 4-byte words are 24-bit numbers, as words of this chip's processors are [7], and only the DSOUND library points at it (0x1bb597; the code at 0x1bb3c8 to 0x1bb42c holds six more addresses inside the section, which fits [15]: the loader picks one of six parts by the speaker setting). The game never calls into it. This fits "the encoder's program, loaded by DirectSound". (`sound_checks.py dolby`)
@@ -140,30 +135,26 @@ Each point says how it is known:
 3. **What DirectSound's 3D code does with the centre and subwoofer entries** of the placed-effect list.
 4. **What the console's chip plays from the 64th half-byte of an ADPCM block.** Public sources disagree (64 or 65 samples); the disc's data fits 64.
 5. **Whether an open WMV2 decoder gives the console's exact pixels.**
-6. **How the dashboard's choices map to the setting's bits** (for example whether "Dolby Digital" always sets the surround bit too). One hobby project says the answer for surround with Dolby Digital is 0x00010002 [23]; not confirmed elsewhere.
+6. **How the dashboard's choices map to the setting's bits** (for example whether "Dolby Digital" always sets the surround bit too).
 
 ## Links
 
-1. IASIG, "Interactive 3D Audio Rendering Guidelines Level 2.0", revision 1.0a, September 20, 1999 (archived copy of the publisher's file): https://web.archive.org/web/20060512015900/http://www.iasig.org/pubs/3dl2v1a.pdf
-2. Wine, `include/dsound.h`: https://github.com/wine-mirror/wine/blob/master/include/dsound.h
-3. mingw-w64, `dsound.h`: https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-headers/include/dsound.h
-4. FAudio, `include/FAudioFX.h`: https://github.com/FNA-XNA/FAudio/blob/master/include/FAudioFX.h
-5. OpenMPT, `sounddsp/Reverb.cpp`: https://github.com/OpenMPT/openmpt/blob/master/sounddsp/Reverb.cpp
-6. Cxbx-Reloaded (open Xbox emulator), folder `src/core/hle/DSOUND`: `DirectSound/DirectSound.cpp`, `DirectSound/DirectSound.hpp`, `DirectSound/DirectSoundInline.hpp`, `XbDSoundTypes.h`: https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/tree/master/src/core/hle/DSOUND
-7. Xbox dev wiki, APU: https://xboxdevwiki.net/APU
-8. Xbox dev wiki, Xbox ADPCM: https://xboxdevwiki.net/Xbox_ADPCM
-9. Xbox dev wiki, EEPROM: https://xboxdevwiki.net/EEPROM (also MCPX: https://xboxdevwiki.net/MCPX)
-10. vgmstream, `src/meta/xwb.c`: https://github.com/vgmstream/vgmstream/blob/master/src/meta/xwb.c
-11. vgmstream, `src/coding/ima_decoder.c`: https://github.com/vgmstream/vgmstream/blob/master/src/coding/ima_decoder.c
-12. xemu (open Xbox emulator), `hw/xbox/mcpx/apu/apu_regs.h` and `hw/xbox/mcpx/apu/vp/adpcm.h`: https://github.com/xemu-project/xemu/tree/master/hw/xbox/mcpx/apu
-13. FFmpeg, `libavcodec/adpcm.c`: https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/adpcm.c
-14. Hobby project, pull request: https://github.com/sp00nznet/xboxrecomp/pull/412
-15. Hobby project, pull requests: https://github.com/wootbeer/gvrecomp/pull/14 and https://github.com/wootbeer/gvrecomp/pull/15
-16. Hobby project, pull request: https://github.com/sp00nznet/xboxrecomp/pull/218
-17. FFmpeg, `libavformat/xmv.c`: https://github.com/FFmpeg/FFmpeg/blob/master/libavformat/xmv.c (short format page: https://wiki.multimedia.cx/index.php/XMV)
-18. Brian Schmidt, "The Road to Dolby Digital 5.1 on the OG Xbox": https://www.gamesoundcon.com/post/the-road-to-dolby-digital-5-1-onthe-og-xbox
-19. Game Developer, "Dolby invades Xbox": https://gamedeveloper.com/game-platforms/dolby-invades-xbox-
-20. Wikipedia, Xbox technical specifications: https://en.wikipedia.org/wiki/Xbox_technical_specifications
-21. Tom's Hardware, Xbox audio settings: https://www.tomshardware.com/reviews/modding-xbox-ultimate-multimedia-center,807-11.html
-22. Jedi Academy source in a public repository, `code/client/BinkVideo.cpp`: https://github.com/jedis/jediacademy/blob/master/code/client/BinkVideo.cpp
-23. Hobby project, pull request: https://github.com/NoRain211/doa2u-re/pull/22
+- [1] IASIG, "Interactive 3D Audio Rendering Guidelines Level 2.0", revision 1.0a, September 20, 1999 (archived copy of the publisher's file): https://web.archive.org/web/20060512015900/http://www.iasig.org/pubs/3dl2v1a.pdf
+- [2] Wine, `include/dsound.h`: https://github.com/wine-mirror/wine/blob/master/include/dsound.h
+- [3] mingw-w64, `dsound.h`: https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-headers/include/dsound.h
+- [4] FAudio, `include/FAudioFX.h`: https://github.com/FNA-XNA/FAudio/blob/master/include/FAudioFX.h
+- [5] OpenMPT, `sounddsp/Reverb.cpp`: https://github.com/OpenMPT/openmpt/blob/master/sounddsp/Reverb.cpp
+- [6] Cxbx-Reloaded (open Xbox emulator), folder `src/core/hle/DSOUND`: `DirectSound/DirectSound.cpp`, `DirectSound/DirectSound.hpp`, `DirectSound/DirectSoundInline.hpp`, `XbDSoundTypes.h`: https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/tree/master/src/core/hle/DSOUND
+- [7] Xbox dev wiki, APU: https://xboxdevwiki.net/APU
+- [8] Xbox dev wiki, Xbox ADPCM: https://xboxdevwiki.net/Xbox_ADPCM
+- [9] Xbox dev wiki, EEPROM: https://xboxdevwiki.net/EEPROM (also MCPX: https://xboxdevwiki.net/MCPX)
+- [10] vgmstream, `src/meta/xwb.c`: https://github.com/vgmstream/vgmstream/blob/master/src/meta/xwb.c
+- [11] vgmstream, `src/coding/ima_decoder.c`: https://github.com/vgmstream/vgmstream/blob/master/src/coding/ima_decoder.c
+- [12] xemu (open Xbox emulator), `hw/xbox/mcpx/apu/apu_regs.h` and `hw/xbox/mcpx/apu/vp/adpcm.h`: https://github.com/xemu-project/xemu/tree/master/hw/xbox/mcpx/apu
+- [13] FFmpeg, `libavcodec/adpcm.c`: https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/adpcm.c
+- [14] Hobby project, pull request: https://github.com/sp00nznet/xboxrecomp/pull/412
+- [15] Hobby project, pull requests: https://github.com/wootbeer/gvrecomp/pull/14 and https://github.com/wootbeer/gvrecomp/pull/15
+- [16] Hobby project, pull request: https://github.com/sp00nznet/xboxrecomp/pull/218
+- [17] FFmpeg, `libavformat/xmv.c`: https://github.com/FFmpeg/FFmpeg/blob/master/libavformat/xmv.c (short format page: https://wiki.multimedia.cx/index.php/XMV)
+- [18] Brian Schmidt, "The Road to Dolby Digital 5.1 on the OG Xbox": https://www.gamesoundcon.com/post/the-road-to-dolby-digital-5-1-onthe-og-xbox
+- [22] Jedi Academy source in a public repository, `code/client/BinkVideo.cpp`: https://github.com/jedis/jediacademy/blob/master/code/client/BinkVideo.cpp

@@ -2,9 +2,9 @@
 
 What stands between `xbox/src` and a native program: what a port has to replace, counted in the source, and what others have done on the same way. It is no plan. The order of work of a port stands in `docs/porting.md`, section 7, for the PC source; much there holds here too (the lists of the scenes, depth, half a pixel, stencil shadows). How the Xbox's sound is made is in [sound.md](sound.md), the files of songs, effects and films in [data-files.md](data-files.md).
 
-**There is no finished port, but a trial:** a script makes a changed copy of this source and builds it as a 64-bit program for a Mac with Apple's chip. All 629 files compile. A new game was begun in each of the 353 scenes of the game's lists, and 348 ran for 1,500 frames; there is no sound, no film and no saved game, and pictures only of single frames, without fog and shadows (Dec 29, 2026). How to build it: [port/README.md](../../port/README.md).
+**There is no finished port, but a trial:** a script makes a changed copy of this source and builds it as a 64-bit program for a Mac with Apple's chip. All 629 files compile. A new game was begun in each of the 353 scenes of the game's lists, and 348 ran for 1,500 frames; there is no sound, no film and no saved game, and pictures only of single frames, without fog and shadows. How to build it: [port/README.md](../../port/README.md).
 
-The counts below are those of Dec 25, 2026, made in `xbox/src` and `xbox/include` with the commands shown.
+The counts below were made in `xbox/src` and `xbox/include` with the commands shown.
 
 ## What a port has to replace
 
@@ -71,14 +71,14 @@ python3 -I work/xbox/port/tools/porting_places.py pointers sizes compiler       
 | Kind | How often |
 |---|---|
 | **Addresses in tables of numbers** (message programs, events, the texts of doors) | 208 functions in 12 files, 762 other addresses in 46 files. 56 files are refused by a 64-bit compiler because of them |
-| Structures that change their size | 451 of 1,288 (counted again on Dec 29, 2026) |
+| Structures that change their size | 451 of 1,288 |
 | Unions of a number and a pointer | `sfWork`, `McdData`, `sgQsortEasyData` |
 | An address made into a number | 70 places in 19 files; 16 more in 12 files for colour tables ("cbp"); 22 in 12 files that round an address up |
 | A number made into a pointer | 43 places in 22 files |
 | "Is this a pointer at all?", asked by its bits or size | 57 places in 13 files |
 | The distance of two pointers kept in an `int` | 15 places in 11 files |
 
-Two of the 762, a `LockDoor` inside a function of `doorfunc_mz.c`, the tool lists under "another address as a number": it prints 760, and 72 places in 20 files where the table has 70 in 19. The tool was made for the PC source. It says NOT COMPLETE and names eleven structures that it does not find here. Nine belong to the PC's own files (`pcFileTexture`, `pcFileMesh`, `pcFileTexArc`, `pcFileTexBlock`, `pcFileMeshTable`, `pcFilePart`, `pcFileDrawBlock`, `pcFileDrawList`, `pcFileRoomModel`), which the Xbox version does not have, because its files are laid out differently; `PackHeader` and `SaveFileData` are the PC's too. The Xbox's own file structures were not checked this way: the next paragraph has what is known of them. And clang refuses some places of this tree for 32 bits too: ten lines of `save_file.cpp`, at its wide-character texts and functions (Apple's clang 21 on Dec 29, 2026; it says nothing at `itof` in `sg_math.h`). So the numbers are right to a few places, not to the last one.
+Two of the 762, a `LockDoor` inside a function of `doorfunc_mz.c`, the tool lists under "another address as a number": it prints 760, and 72 places in 20 files where the table has 70 in 19. The tool was made for the PC source. It says NOT COMPLETE and names eleven structures that it does not find here. Nine belong to the PC's own files (`pcFileTexture`, `pcFileMesh`, `pcFileTexArc`, `pcFileTexBlock`, `pcFileMeshTable`, `pcFilePart`, `pcFileDrawBlock`, `pcFileDrawList`, `pcFileRoomModel`), which the Xbox version does not have, because its files are laid out differently; `PackHeader` and `SaveFileData` are the PC's too. The Xbox's own file structures were not checked this way: the next paragraph has what is known of them. And clang refuses some places of this tree for 32 bits too: ten lines of `save_file.cpp`, at its wide-character texts and functions (Apple's clang 21; it says nothing at `itof` in `sg_math.h`). So the numbers are right to a few places, not to the last one.
 
 **Addresses inside the data files.** The PC's files have room for some too; the Xbox does it its own way. The heads of textures, colour tables, vertex and index buffers lie in the files themselves: three words each (`XD3DResource` in `xbox_d3d_sg.h`), room for the library. The game writes the address of the contents into the second word, 32 bits, at 12 places in 3 files: `sg_texarc.c`, `model3_vu1.c`, `sg_emrender_vu1.c`. For what the graphics chip reads it takes the highest bit off (`& 0x7fffffff`), which is right only for the Xbox's own memory.
 `grep -rnE 'contents *(\+|&)?=' xbox/src`
@@ -91,11 +91,11 @@ Two of the 762, a `LockDoor` inside a function of `doorfunc_mz.c`, the tool list
 - It matters only for a big-endian machine. Apple silicon and PCs are little-endian.
 
 ### Not known
-- Whether the trial's program (above) plays as the original does. Nobody compared the two since its scripts were written anew.
+- Whether the trial's program (above) plays as the original does. Nobody compared the two.
 - How much else of the order of things rests on Microsoft's old compiler and linker, beside the lists of the scenes ("In short"). For the PC tree `docs/porting.md`, "The compiler", names three more tables; here it was not looked at. In the trial's program every function and variable stands somewhere else than in the game, and it runs as far as said above.
 
 ## What others have done
-Read in December 2026 on the projects' own pages; what they say of themselves is their account. Nothing of theirs was built or run here.
+From the projects' own pages; what they say of themselves is their account. Nothing of theirs was built or run here.
 
 **Three decompiled Xbox games run as native programs.** Two of them went the same way: the decompiled source stays as it is, or nearly, and native code stands in for every library function that the game calls.
 - **Halo 2** (github.com/kirklandsig/halo2-decompiled, GPL 3 or later) is the nearest relative: the same compiler (`cl` 13.10.3077) and the same kit version (5849) as here. "The game and Havok call about 432 SDK functions directly"; its graphics layer answers 89 names. The port is a 32-bit program, built by clang with Microsoft's object layout. The game there also writes to the graphics chip past the library, and the port reads those words. Its own caveat: "Never compared with a console."
