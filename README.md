@@ -2,15 +2,15 @@
 
 <p align="center"><img src="docs/banner.png" width="900" alt="Silent Hill 4: The Room, the chained door of room 302"></p>
 
-This is a decompilation of Silent Hill 4: The Room (Konami, 2004). The programs of two versions are written back as C and C++. Compiled with the compilers of that time and linked by our own tool around Microsoft's linker, they give the original files again, byte for byte.
+This is a decompilation of Silent Hill 4: The Room (Konami, 2004). The game's own code is written in C and C++, with a little inline assembly. With your copy of the game, the compilers of that time and our own tools around Microsoft's linker, you can rebuild either program byte for byte.
 
-| | Made from | Source | What comes out |
+| Version and source | Game's own functions | Microsoft's library functions | What else is in the file |
 |---|---|---|---|
-| **PC** | the GOG release, version "1.0 GOG v7": `SILENT HILL 4.exe` | `src/`, `include/` | the program in all its 2,793,472 bytes. 87.2% come from this source, 11.7% from Microsoft's own library files, 0.9% are copied from your own copy of the game, 0.2% are written by the linker |
-| **Xbox** | the American disc: `default.xbe` | `xbox/` | the program in all its 3,334,144 bytes. 67.8% come from this source; nearly all the rest is Microsoft's library code and pictures, copied from your own copy of the game |
+| **PC**<br>GOG release, version "1.0 GOG v7"<br>`SILENT HILL 4.exe`<br>`src/`, `include/` | 100% written. All 7,937 match in our checks. | 93% match by their bytes (1,067 of 1,142). The other 75 are written and tested by behaviour: Microsoft built them with Intel's compilers, which we do not have. | Pictures, error texts, the icon, the mouse pointer and a few later changes to the program, from your own copy. |
+| **Xbox**<br>American disc<br>`default.xbe`<br>`xbox/` | 100% written. All 7,853 match. | 100% match by their bytes (1,820 of 1,820). | Pictures and padding, from your own copy. |
 
-**Microsoft's library code** inside both programs (the C runtime, Direct3D's helpers, sound, films) is decompiled too (all of it for the Xbox, nearly all for the PC: the numbers are [below](#build-it-with-the-library-source)), and kept apart: it lies in a second repository, and a build can take it from there in place of Microsoft's files or your copy's bytes: ["Build it with the library source"](#build-it-with-the-library-source).
-What is proven and what is not, with all numbers: [docs/proof.md](docs/proof.md) for the PC version, [xbox/README.md](xbox/README.md#the-proof) for the Xbox version.
+The programs for the graphics chip (shaders) are kept as compiled instructions. The source for Microsoft's libraries is in a second repository: ["Build it with the library source"](#build-it-with-the-library-source).
+What is proven and what is not, with the figures for each version: [PC](docs/proof.md) and [Xbox](xbox/README.md#the-proof).
 
 It is not a playable game: none of the game's files are in here, no sound, no film, and no picture but the one at the top of this page, which is Konami's ([COPYRIGHT.md](COPYRIGHT.md)).
 Every person brings their own copy of the game.

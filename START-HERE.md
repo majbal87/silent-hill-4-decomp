@@ -7,7 +7,7 @@ different there: `xbox/README.md`.
 ## What this is
 - The programs of Silent Hill 4: The Room (Konami, 2004) for the PC and for the Xbox, written back as C and C++. Compiled with the compilers Konami used, these sources give the games' bytes.
   **PC:** the whole file comes out equal with our own link tool, which tells Konami's linker which of several identical functions the game kept, and takes 0.9% of the file from your copy of the game: `docs/proof.md`.
-  **Xbox:** the whole file comes out equal too; 67.8% of it are from the source, the rest is nearly all Microsoft's library code and pictures, from your copy: `xbox/README.md`, "The proof".
+  **Xbox:** the whole file comes out equal too; besides the game it holds Microsoft's library code and pictures, from your copy: `xbox/README.md`, "The proof".
 - Microsoft's library code in both programs is decompiled as well. It is not in this repository but in the second one (below), as `libs/`. Only a build with the library source needs it: `README.md`, "Build it with the library source".
 - It is the program only: how everything behaves. What the program itself holds as tables is here as source: what stands where in each scene, doors, damage, the cameras' areas, the parts and marks of the maps, sounds by number, 217 shaders. Models, pictures, sounds, films and texts are data files of the game. They are not here; you bring your own copy. Comments quote
   single lines of the game's English texts, to say which one is meant; what Eileen says on her way is there nearly whole (not the diary she reads in the forest).
