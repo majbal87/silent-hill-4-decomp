@@ -316,3 +316,7 @@ All in `tools/xbox/`, all read only, run with `python3 -I`. Each begins with a c
 | `i3dl2.py` | echo settings in the data (`--pc` for the PC program) |
 | `header.py` | the header: times, libraries, certificate, sections, `.XTLID` |
 | `peek.py` | a piece of either program as bytes and text |
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

@@ -830,3 +830,4 @@ int ev_forest0_fr03_futa_init(sfObj *obj)
     _evCmnBgObjData dat = { ARC(FILE_FR03, 5), ARC(FILE_FR03, 6), ARC(FILE_FRGB, 0) };
     return ev_cmn_bg_obj_init(obj, &dat);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

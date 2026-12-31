@@ -283,3 +283,4 @@ static int ev_subway0_sb23_2701_end(sfObj *obj)
     return ev_movie_end(obj);
 }
 _EventDriver ev_subway0_sb23_2701 = { 2701, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_subway0_sb23_2701_end, 0, { MOVIE_ENFAST } };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

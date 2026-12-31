@@ -21,3 +21,4 @@ static int _11[1] = { FILE_LIST_END };
 int *scene_files_gt[13] = {
     stage_file, _01, _02, _03, _04, _05, _06, _07, _08, _09, _10, _11, 0,
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

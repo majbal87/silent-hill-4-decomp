@@ -121,3 +121,4 @@ def main():
 if __name__ == '__main__':
     if set(sys.argv[1:]) - {'--keep'}: print('not understood. The first lines of tools/link/build.py say how it is used', file=sys.stderr); sys.exit(2)
     main()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

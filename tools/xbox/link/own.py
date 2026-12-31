@@ -451,3 +451,4 @@ print(f'{len(files)} files: {same} functions are the original\'s in every byte; 
 print(f'{out.resolve().relative_to(R) if R in out.resolve().parents else out}: {len(D)} bytes, {d} other than in the owner\'s file, SHA-1 {hashlib.sha1(D).hexdigest()}')
 if bad and done: print('Some of your changes are missing (NOT IN IT above). If they share a structure or a number with what was put in, this program will not work: look at what is named before you play.')
 sys.exit(1 if bad or older else 0)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -144,3 +144,4 @@ def judge(ob,ad,name=None):
   if m<SIZE[ad] or not ends(a,m): return 'different',d,m,'the game function is longer'
   l=links(ob,y,a,*q[2:])
   return ('proven' if not l else 'not checkable' if l[0]=='?' else 'wrong link'),0,m,l
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

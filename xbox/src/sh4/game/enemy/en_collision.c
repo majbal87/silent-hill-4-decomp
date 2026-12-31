@@ -4206,3 +4206,4 @@ int EnemyClCheckHitCamera(sfObj *obj, int part)
    sgVector3Abs has its copy here too, PC 0x451090; on the Xbox that is a function of sg_vector.c at 0x28520 and has its line there.) */
 // XBOX 0x00056df0 PC 0x004510e0
 int sgMathIsNearZeroF(float f);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

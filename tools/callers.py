@@ -25,3 +25,4 @@ for q in sys.argv[1:]:
     n=sum(x.endswith(':'+q) for x in r[1:])
     if n:
       t=by.get(r[0]); print('  ',r[0],n,(t['name'],t['score'],ps2calls(int(t['ps2_address'],16))) if t else '?')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

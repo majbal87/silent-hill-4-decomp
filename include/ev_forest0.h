@@ -120,3 +120,4 @@ extern unsigned int MsgForest0_025[], MsgForest0_091[], MsgForest0_092[], MsgFor
                     MsgForest0_712_20[], MsgForest0_712_21[], MsgForest0_712_22[], MsgForest0_712_23[], MsgForest0_712_24[],
                     MsgForest0_806_01[], MsgBuilding0_GetSpadeMashy[];
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

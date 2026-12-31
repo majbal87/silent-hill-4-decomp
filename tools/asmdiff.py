@@ -106,3 +106,4 @@ for i,r in enumerate(rows):
   if i!=prev+1: print('      ...')
   prev=i; f=lambda x:f'{x[0]:4x}: {x[1]}' if x else ''
   print(f'{r[0]} {f(r[1]):54} {f(r[2])}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -359,3 +359,4 @@ sfSqtHeader *sfSqtAnimeDataControlGetHeader(sfSqtAnimeDataControl *data_ctrl);  
 sfSqtFrame *sfSqtAnimeDataControlGetFrame(sfSqtAnimeDataControl *data_ctrl, int offset);    /* offset 0: the oldest */
 void sfSqtAnimeDataControlDiscardCurrent(sfSqtAnimeDataControl *data_ctrl);            /* the oldest frame is not needed any more */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

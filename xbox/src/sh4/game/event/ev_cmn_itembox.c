@@ -139,3 +139,4 @@ static unsigned int ev_cmn_itembox_file[] = { EVENT_FILE_END };
 _EventDriver ev_itembox = {
     3016, ev_cmn_itembox_trgchk_072, ev_cmn_itembox_init, ev_cmn_itembox_exec, ev_cmn_itembox_draw, ev_cmn_itembox_end, ev_cmn_itembox_file
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

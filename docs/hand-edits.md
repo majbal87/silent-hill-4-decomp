@@ -93,3 +93,7 @@ Also only suspected: the size of the picture at the start. d3d_width and d3d_hei
 (0x414173, 0x41417d), while screen_size starts as 1. In Konami's list size 1 is 640x480, in the changed list it is 1024x768. So the four numbers fit the changed list and not Konami's: either they were
 changed too, or Konami's program started with 1024x768 while its menu said 640x480. Such a change leaves no trace in the code around it, and the game's ReadMe names no start size. Another copy of
 the program of 2004 would settle it. In the sources the numbers stand as they are in the program.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

@@ -4205,3 +4205,4 @@ void sgVector3Abs(float *dst, float *v);
 
 // PC 0x004510e0
 int sgMathIsNearZeroF(float f);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -67,3 +67,7 @@ None of this is in the program or changes a byte of it; the judge names it all w
 ## To look further
 `python3 -I libs/tools/judge_pc.py -v` names everything that is not equal, `-d <name>` shows it beside Microsoft's. Whoever changes a file of `libs/xbox` that the PC uses too (`from-xbox.tsv`) runs both judges, and then `python3 -I tools/link/complete.py`.
 If a missing compiler turns up: 13.00.9176 came with the Windows XP driver kit (build 2600), by what others write (not checked); it takes a line in `judge_pc.py` to try it. With Intel's, the sources in `libs/pc-by-behaviour/` would be a beginning, and one of the two compilers gives only its four.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

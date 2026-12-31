@@ -64,3 +64,7 @@ That says little for the headers: their number of names is one of several counts
 - **An included file counts as a name too,** even an empty one: one `#include` more in `gamemain.h` loosened EnemyJinmenControlWild. So `sys_storage_files.h` is included by the files that need it and not by `gamemain.h`.
 
 If one comes loose, the judge tries made-up declarations by itself, counts the function as matching and names it in its last lines ("Today only with made-up declarations in front").
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

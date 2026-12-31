@@ -66,3 +66,4 @@ void PlayingInfoSetMapZoom(PlayingInfoMapZoomM zoom) { playing_info.map_zoom = z
 void PlayingInfoSetBulletAdjust(int adjust) { playing_info.bullet_adjust = adjust; }
 void PlayingInfoSetSubtitles(PlayingInfoSubtitlesM subtitles) { playing_info.subtitles = subtitles; }
 void PlayingInfoSetNoiseEffect(PlayingInfoNoiseEffectM mode) { playing_info.noise_effect = mode; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

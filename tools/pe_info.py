@@ -34,3 +34,4 @@ while u('I',p+12)[0]:
 if dd[6][0]:
   q=off(dd[6][0]); print('debug',[u('IIHHIIII',q+28*i) for i in range(dd[6][1]//28)])
 print('strings',[m.group().decode()[:150] for m in re.finditer(rb'[ -~]*(?:\.pdb|\.cpp|\.c\b|Visual C|SecuROM|SafeDisc|StarForce|BoG_)[ -~]*',b)][:60])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

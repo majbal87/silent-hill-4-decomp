@@ -284,3 +284,7 @@ Names are from the public descriptions above, judged by arguments and by what ea
 - Instructions: `python3 -I tools/xbox/dis.py <address> <bytes>`. Who calls an address: `python3 -I tools/xbox/calls.py --to <address>`. Who names an address: `python3 -I tools/xbox/refs.py <address>`.
 - A jump table of the layer: read the byte table with `Xbe().rd(0x14180, 0xab)` and the addresses with `Xbe().rd(0x140c4, 4 * 47)` (class in `tools/xbox/xbe.py`); the PS2 value indexes the bytes, the byte indexes the addresses.
 - The vertex shaders: search by exactly the rules written in section 5, with `tools/xbox/xbe.py`. Their instructions, written readably, are in `xbox/src/pc/shaders`.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

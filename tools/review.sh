@@ -10,3 +10,4 @@ grep -nE "__asm|_emit|naked|#pragma|param_[0-9]|FUN_[0-9a-f]{8}|DAT_[0-9a-f]{8}|
 echo "-- comment lines / all lines:"; for f in "$@"; do printf "%s %s/%s\n" ${f:t} $(grep -cE "/\*|//" $f) $(wc -l < $f); done | head -30
 echo "-- the whole program:"; python3 -I tools/link/final.py | grep -E "LOST|ELSEWHERE|NAMES|BUT|EQUAL|DIFFER|FAILED|^built|ready" | cut -c1-200; f=${pipestatus[1]}
 exit $(( m || f ))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

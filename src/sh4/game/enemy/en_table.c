@@ -49,3 +49,4 @@ static EnemyKindTable enemy_kind_tbl[24] = {        /* 0x615348: every frame, co
 /* kind: an EnemyKind, or for effects EnemyEffectKind + 18 */
 // PC 0x00470050
 EnemyKindTable *EnemyKindTableGetAddress(int kind) { return &enemy_kind_tbl[kind]; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

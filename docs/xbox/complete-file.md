@@ -166,3 +166,7 @@ Names and sections do not. What does:
 
 ## How a constant can be right for the judge and wrong for the linker
 The judge compares what a link leads to. The linker goes by names. Where the two disagree, the tool says `names that two pieces in the program define at two places`. The example is **64.0 in `LazySetPointParams`** (`libs/xbox/D3D8/lazystate.cpp`). The program reads it at 0x18e280, among D3D8's own tables. Written as `64.0f` it would be a constant that the compiler makes, `__real@42800000`; the game has the same one at 0x1fcf10, and the linker keeps one of two. So in the original it had a name of its own. Here it has one of ours (`g_MaxPointSize`), and so has 8192.0 behind it (`g_FogScaleWithoutRange`). **A number constant that the program has inside a library's own section, and not in `.rdata`, must have had a name:** the compiler puts its own into `.rdata`.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

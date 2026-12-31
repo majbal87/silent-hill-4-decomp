@@ -9,3 +9,4 @@
 /* 0x172250. No address line: a file with nothing but merged functions has no place of its own in the code, and the link tools
    would take the line for one; tools/xbox/match.py checks the function all the same, through the code that calls it. */
 void sfPrintfEXT(char *format, ...) {}
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

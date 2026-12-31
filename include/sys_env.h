@@ -89,3 +89,4 @@ float sfSysEnvSPF(void);                        /* seconds a frame */
 /* as many frames as take the time of f frames at 30 a second */
 static __forceinline int sfFrame30(int f) { if (sfSysEnvFPS() == 30) return f; return ftoi(sfSysEnvFPS() * (f / 30.0f)); }
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

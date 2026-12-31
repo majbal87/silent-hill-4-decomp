@@ -32,3 +32,4 @@ int movieGraphGetPicture(MovieGraph *movie, int wait);                  /* 0x413
 void movieGraphSetPictures(MovieGraph *movie, BYTE *pictures[2]);       /* 0x4131c0 where the last filter writes */
 #endif
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

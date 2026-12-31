@@ -118,3 +118,4 @@ def all(make):
     import hashlib
     for name, src, hooks, v in (('bin_xj', 'xjlog.c', XJ, False), ('bin_xjv', 'xjlog.c', XJ, True), ('bin_ord', 'ordlog.c', ORD, False), ('bin_il', 'illog.c', IL, False), ('bin_expr', 'exprlog.c', EXPR, False), ('bin_tie', 'tielog.c', TIE, False)):
         print(f'toolchain/patched/{name}: C2.DLL {hashlib.sha256(build(make, name, src, hooks, v)).hexdigest()[:16]}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

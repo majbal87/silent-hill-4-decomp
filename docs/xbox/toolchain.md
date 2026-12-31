@@ -59,3 +59,7 @@ This is the shape of our program: `.text` with the game's code and behind it the
 1. The version of the kit's `link.exe`.
 2. Whether the game was built with `/GS`. It was not looked for.
 3. A rule for which folded copy survives.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

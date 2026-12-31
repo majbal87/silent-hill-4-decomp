@@ -58,3 +58,7 @@ The kinds of places that change, with counts, and an order of work: [docs/portin
 - `modern-compiler/`: `build.py`; `resources.py` takes icon, mouse pointer and error texts out of your copy of the game.
 - `shared/`: what both 64-bit trials use. `port64.py` has the changes that both versions need, each with its reason; if a text of the source is gone or stands there more often than expected, it stops and says where. `trial.py` builds and counts, `start.c` begins a scene and reports, `system.c` answers for files, memory and clock.
 - `pc-on-mac/`, `xbox-on-mac/`: `changes.py` has the changes of the one version; the C files answer for Windows or the console. The headers in `include/` are written for these trials from the calls that the game makes; none is Microsoft's.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

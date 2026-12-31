@@ -396,3 +396,4 @@ void ObjHitSetData(sfObj *obj)
 int ObjHitType(sfObj *obj) { return ((_ObjHitData *)obj->objhit_work)->type; }
 // PC 0x0052c2f0
 unsigned int ObjHitAttr(sfObj *obj) { return ((_ObjHitData *)obj->objhit_work)->attr; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

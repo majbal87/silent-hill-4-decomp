@@ -75,3 +75,4 @@ void PlayerManageMakeData(PlayerSaveData *save_data)
     save_data->add_data.wp_last = playerw[0].wp_last;
     save_data->add_data.curse_step = PlayerCurseStepGet();
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

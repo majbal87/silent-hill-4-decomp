@@ -75,3 +75,4 @@ void PhenomShoeInit(int n)
     PhenomSetOne(n, PHENOM_FILE(30), PHENOM_FILE(12), SHOE_FOOTPRINT);
     PhenomSetOne(n, PHENOM_FILE(26), PHENOM_FILE(8), SHOE_MOVED);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

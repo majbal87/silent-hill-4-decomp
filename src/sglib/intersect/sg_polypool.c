@@ -144,3 +144,4 @@ sgPolygon *sgPolyPoolTestResultPolygon(int idx) { return hit_work.hit_polygons[i
 /* The program's one copy of this inline function (sg_math.h) is the one the compiler made for this file. */
 // PC 0x00420920
 __inline void sgVector3Mul(float *dst, float *a, float *b);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

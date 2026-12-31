@@ -42,3 +42,4 @@ for s, o in sorted(slots, key=lambda t: t[1] & 0x7fffffff):
     n = o & 0x7fffffff; U = use[s]; c = sum(k == 'call' for _, _, k in U); secs = collections.Counter(nm for nm, _, _ in U)
     print(f'{s:#x}  {n:5}  {NAMES.get(n, "?"):32} {c:3} / {len(U) - c:3}   ' + ', '.join(f'{k} {v}' for k, v in secs.most_common()))
     if '-v' in sys.argv: [print(f'            {nm} {at:#x} {k}') for nm, at, k in U]
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

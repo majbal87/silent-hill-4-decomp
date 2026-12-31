@@ -367,3 +367,4 @@ void sfShadowReflectResultDistAlphaRefer(float ratio)
         IDirect3DDevice8_Clear(d3d_device, 0, NULL, D3DCLEAR_STENCIL, 0, 0.0f, 0);
     }
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

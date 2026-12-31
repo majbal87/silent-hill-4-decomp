@@ -23,3 +23,4 @@ static SceneStartPos rl06[] = { { 0 } };
 SceneStartPos *scene_start_rl[] = {
     0, rl01, rl02, rl03, rl04, rl05, rl06
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

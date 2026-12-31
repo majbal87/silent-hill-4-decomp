@@ -76,3 +76,4 @@ u32 EnemyTexMadeTEX0(EnemyTexMadePage page)
     if (!tex) return 0;
     return (u32)sgTextureTEX0(tex, TCC_ALPHA, TFX_MODULATE);     /* u64 on the PS2 */
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

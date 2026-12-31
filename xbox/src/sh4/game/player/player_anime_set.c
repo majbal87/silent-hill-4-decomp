@@ -94,3 +94,4 @@ int PlayerAnimeGetDullMotion(_PLAYER_WORK *p)
     p->dull_motion = (wp < 0 ? dulls_normal : dull_motions[wp])[p->dulls];
     return p->dull_motion;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

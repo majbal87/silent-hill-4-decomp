@@ -20,3 +20,4 @@ float EnemyFramePerSecond(void) { return en_delta_time.frame_per_second; }
 float EnemySecondPerFrame(void) { return en_delta_time.second_per_frame; }
 // XBOX 0x00063180 PC 0x0045e8a0
 float EnemyReverseDT(void) { return en_delta_time.reverse_delta_time; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -339,3 +339,4 @@ def main():
     print('The list is true, as far as this tool sees.' if not bad else 'The list is NOT true: ' + ', '.join(f'{n} {k}' for k, n in bad.most_common()) + '. The words are explained at the top of this tool.')
     return 1 if bad else 0
 if __name__ == '__main__': sys.exit(main())
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

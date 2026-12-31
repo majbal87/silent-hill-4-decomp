@@ -172,3 +172,4 @@ static int ev_home0_ie06_gun_init(sfObj *obj)
     }
     return ev_cmn_init_mcd_val0(obj);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

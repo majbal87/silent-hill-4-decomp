@@ -86,3 +86,4 @@ static char *stage_state_names[] = {
 
 /* STAND-IN: 1,520 bytes that nothing uses; what stood here, and whether in this file, is not known (docs/evidence.md) */
 static u32 unused_13d4b38[5][76] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

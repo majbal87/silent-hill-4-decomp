@@ -53,3 +53,4 @@ void GameTunnelSceneEnd(void)
     gamew.stage_data_save = 1;
     if (HoleStageToGo() == GAME_STAGE_3LDK) gamew.pause_disable_contine = 1;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

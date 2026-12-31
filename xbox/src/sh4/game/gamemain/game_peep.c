@@ -222,3 +222,4 @@ static void HoleDraw(int which_peep)
 /* ORDER: 4 bytes that nothing uses (0xc91cc0; the number in the name is the PC's place). Whose they are and what stood there is not
    known (docs/evidence.md). */
 static int unused_107c078 = 0;
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -69,3 +69,4 @@ def mend(it,r,**k):
     q=build(n,**k); r.update(q)
     for a,y,e in n: T[a]=(y,e)
   return {a:t for a,(t,_) in T.items()}
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

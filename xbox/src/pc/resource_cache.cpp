@@ -15,3 +15,4 @@
      source have a place in the Xbox program (work/xbox/call-differences.tsv), and none of them has a call to a game function in its stead.
    - tools/xbox/map.py finds no function of the Xbox program like any of the twelve (work/xbox/map.tsv: NO PLACE).
    The other callers (cacheRelease..., cacheReleaseAll, cacheEnd) were not looked at one by one. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

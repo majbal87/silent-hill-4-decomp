@@ -553,3 +553,7 @@ path in the `RSDS` record (0x5d2a90, 0x5d2aa4), the five header fields named abo
   variables and sound_pack.cpp's, so it is save_file.cpp, timer.c or save_data.cpp.
 - What the unpacking tool was, and where its three odd header numbers come from.
 - Whether the PC files at the end (`kt_*`) and the first group were folders of the same project or separate; only their place is known.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

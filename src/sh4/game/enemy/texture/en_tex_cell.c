@@ -31,3 +31,4 @@ void EnemyTexCellParameterSet(EnemyTexParameter *ptex, int id)
     EnemyTexParameterSetSTAndRegionClampByUV(ptex, u, v, u + 64, v + 32);
     EnemyTexParameterRotate(ptex, EN_TEX_ROT_RIGHT90);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

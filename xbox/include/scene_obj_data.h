@@ -148,3 +148,4 @@ enum { EVCAM_TYPE_ANG, EVCAM_TYPE_WATCHPOS };           /* the same as in event_
 #define ID2(id) OBJSET_ENTRY(ObjsetInt, ID2, 1, id)
 #define SERIAL(n) OBJSET_ENTRY(ObjsetInt, SERIAL, 1, n)
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

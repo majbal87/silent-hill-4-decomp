@@ -66,3 +66,4 @@ void pcMessageUpdate(void)
 
 /* STAND-IN: 12 bytes that nothing uses, only to keep their place in memory */
 static int unused_6e8e8c[3] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

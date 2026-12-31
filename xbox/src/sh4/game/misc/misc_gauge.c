@@ -530,3 +530,4 @@ void miscGaugeDraw(void)
 /* pcGaugeDispOff (PC 0x0050ee20), which the PC's main.c calls before the game goes back to the title, is not in the Xbox program: miscGaugeDispOff
    (0x1105a0, 141 bytes) is the last function of this file there, and what follows at 0x110630 is stepSet of misc_iexplanation.c (called only by
    miscItemExplExec_Menu and miscItemExplExec_Box). */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

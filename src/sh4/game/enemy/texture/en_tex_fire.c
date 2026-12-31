@@ -84,3 +84,4 @@ void EnemyTexToachParameterSet(EnemyTexParameter *ptex, int id)
     v = id % 4 * 64;
     EnemyTexParameterSetSTAndRegionClampByUV(ptex, u, v, u + 32, v + 64);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

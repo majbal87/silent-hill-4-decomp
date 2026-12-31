@@ -30,3 +30,4 @@ for tag, i, j, a, b in difflib.SequenceMatcher(None, [norm(x[1]) for x in X[:k]]
             if v and w and u: T[v[1], int(u[1], 16) - (int(d[1]) if d else 0), int(w[1], 16) - (int(d[1]) if d else 0)] += 1
 print('variable, size, our place, the Xbox\'s, how often')
 for (v, a, b), n in sorted(T.items(), key=lambda x: x[0][1:]): print(f'  {v:24} {var.get(v, (0, 0))[1]:4}  S{a:+#x} -> S{b:+#x}  {n}{"" if a == b else "   *"}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

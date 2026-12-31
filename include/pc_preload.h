@@ -145,3 +145,4 @@ static __forceinline void pcFileMeshGetVertexBuffer(pcFileMesh *mesh, IDirect3DV
     PC_FILE_MAKE_VERTEX_BUFFER(*vb, &mesh->vertex, mesh->n_vertices, mesh->vertex_size, mesh->vertex_offset)
 }
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

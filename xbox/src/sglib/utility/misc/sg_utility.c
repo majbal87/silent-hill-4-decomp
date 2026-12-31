@@ -103,3 +103,4 @@ void sgQsortEasy(sgQsortEasyData *data, int n)
         if (n - left > 1) sgQsortEasy(lo, n - left);
     }
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

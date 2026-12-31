@@ -285,3 +285,4 @@ static int ev_spiral0_st07_door_open_exec(sfObj *obj)
 _EventDriver ev_spiral0_st07_door_open = {
     3167, ev_cmn_trgchk_mcd, ev_cmn_init_mcd_val0, ev_spiral0_st07_door_open_exec, 0, 0, 0, { (int)MsgSpiral0_st07_OpenKey }
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

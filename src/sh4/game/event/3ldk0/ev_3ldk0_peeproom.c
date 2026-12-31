@@ -926,3 +926,4 @@ _EventDriver ev_peeproom = {
 const _EventDriver ev_peeproom_const = {
     0, ev_peeproom_trgchk, ev_peeproom_init, ev_peeproom_exec, ev_peeproom_draw, ev_peeproom_end, ev_peeproom_room_file
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -313,3 +313,4 @@ if __name__=='__main__':
   if there.exists():
     old=[tuple(l.split('\t')) for l in there.read_text().splitlines() if l and l[0]!='#']; d=sorted(set(old)^set(L))
     print('the same list as libs/xbox/functions.tsv' if old==L else f'not the list of libs/xbox/functions.tsv: {len(d)} lines differ, the first {d[:6]}'); sys.exit(old!=L)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

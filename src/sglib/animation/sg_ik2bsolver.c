@@ -118,3 +118,4 @@ float sgVector3Length(float *v);
 
 // PC 0x0041ac30
 void sgVector3Normalize(float *dst, float *src);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

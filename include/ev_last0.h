@@ -19,3 +19,4 @@ int ev_last0_ls02_toge_end(sfObj *obj);
 sfObj *ev_last0_ls02_toge_construct_for_demo(void);             /* its object for a demo */
 void ev_last0_ls02_toge_destruct_for_demo(sfObj *obj);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

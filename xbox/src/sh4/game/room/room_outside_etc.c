@@ -194,3 +194,4 @@ static void RoomOutSideKubiControl(sfObj *obj)
     }
     if (chara) sfCharacterDraw(chara);          /* XBOX: asked for; while it waits to fall (KUBI_STEP_WAIT) and after (KUBI_STEP_GONE) there is none */
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

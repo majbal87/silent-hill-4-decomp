@@ -47,3 +47,4 @@ if __name__ == '__main__':
     for k, s, w, p in sorted(A, key=lambda x: -x[3]):
         print(('  parameter' if p else f'  S+{at:#04x}   ') + f' size {s:3} count {k:3}  {k * 1000 // s:5}  {w}' + ('' if n <= 0x80 else f'   (was number {B.index((k, s, w, p)) + 1})')); at += 0 if p else (s + 3) & ~3
     if n > 0x80 and [x[:2] for x in order(B)] != [x[:2] for x in A]: print('the rule above does not give this order')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -122,3 +122,4 @@ for s, p, to, k in INSIDE[:20]: print(f'    {k} at {p:#x} in {label(s)} -> {to:#
 for a in none: print(f'NOTHING   {a:#010x} {", ".join(dict.fromkeys(n for n, _ in names[a]))}  {names[a][0][1]}')
 for a, n, f in UN: print(f'UNNAMED   {a:#010x} {n}  {f}: ' + (f'the place is used under the name {", ".join(dict.fromkeys(m for m, _ in names[a] if m != n))}' if any(m != n for m, _ in names[a]) else 'the only name of ours at this place; used by ' + '; '.join(dict.fromkeys(label(s) for s, _, _ in REF[a][:3]))))
 for a in dead: print(f'UNREACHED {a:#010x} {", ".join(dict.fromkeys(n for n, _ in names[a]))}  {names[a][0][1]}: from ' + '; '.join(dict.fromkeys(label(s) for s, _, _ in REF[a][:4])))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

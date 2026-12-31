@@ -43,3 +43,4 @@ PhenomData phenom_data[PHENOM_MAX] = {
       0, 0, 400, PHENOM_IN_LIVING_ROOM, PHENOM_AFTER_FOREST,
       "\x8e\xd6\x8c\xfb\x8c\x8c" },                         /* blood from the tap */
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

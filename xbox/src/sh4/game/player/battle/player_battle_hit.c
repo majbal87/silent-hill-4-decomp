@@ -668,3 +668,4 @@ int PlayerBattleHitGetMotion(int player_type)
     if (dam_dir[player_type] != HIT_FROM_FRONT) return dam_tbl[dam_type[player_type]].back;
     else return dam_tbl[dam_type[player_type]].front;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

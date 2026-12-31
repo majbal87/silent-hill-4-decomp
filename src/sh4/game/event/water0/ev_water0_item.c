@@ -73,3 +73,4 @@ int ev_3ldk0_trgchk_mcd_afterprologue() { return 1; }
 _EventDriver ev_3ldk0_rl02_get_stungun = {
     0, ev_3ldk0_trgchk_mcd_afterprologue, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgCommon_QustionGetStangun }
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

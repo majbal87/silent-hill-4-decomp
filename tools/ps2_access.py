@@ -42,3 +42,4 @@ with open(R/'work/typed/ps2-access.tsv','w') as w:
         if now: G[2]=(f'r:{now:08x}',0)
     for l in dict.fromkeys(out): w.write(l+'\n')
 print('functions read',n)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

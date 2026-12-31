@@ -196,3 +196,4 @@ static int make_water_floor_packet(float Wld2ScrMat[4][4], int UseTexMode, float
     }
     return 1;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

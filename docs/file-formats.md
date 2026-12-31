@@ -271,3 +271,7 @@ Rooms, shadow models, animations, walls, lights, fog, paths, sound areas and eve
   the corners of the boxes are the other way round. No code asks for these three files.
 - **The shadow model not read** is Eileen's (`eil.bin`): a mesh of two triangles has wrong numbers, and the game mends them (`SendMeshVU1`).
 - What the words called `unknown_...` in the structures mean, and `relative` in the animations. Nothing reads them.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

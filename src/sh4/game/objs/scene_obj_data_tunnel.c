@@ -62,3 +62,4 @@ SCENE(11)   /* gt11 */
         POS(0.0f, 0.0f, 0.0f) ROT(0.0f)
     OBJ(EVHIT) HIT(ALWAYS) EVENT(ev_tunnel0_gt11_camera_demo)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

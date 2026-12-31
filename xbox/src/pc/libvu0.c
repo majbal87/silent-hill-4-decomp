@@ -353,3 +353,4 @@ void sceVu0DropShadowMatrix(float m[4][4], float *lp, float a, float b, float c,
     }
 }
 
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

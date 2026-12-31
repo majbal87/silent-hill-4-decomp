@@ -851,3 +851,4 @@ if __name__ == '__main__':
     except SystemExit: raise
     except BaseException as e:
         import traceback; traceback.print_exc(); print('FAILED, NO RESULT:', type(e).__name__, e, flush=True); sys.exit(2)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

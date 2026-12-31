@@ -113,3 +113,4 @@ int DemoEventDuringTime(int start_time, int end_time)
     if ((float)end_time > old_time && (float)start_time <= current_time) return 1;
     return 0;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

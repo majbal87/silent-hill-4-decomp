@@ -98,3 +98,4 @@ extern unsigned int MsgWater0_100[], MsgWater0_101[], MsgWater0_224[], MsgWater0
                     MsgWater0_805_after[], MsgWater0_use_mz_generator_rooms_key[], MsgWater0_use_mz_upper_key[],
                     MsgWater0_get_mz_upper_key[];
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

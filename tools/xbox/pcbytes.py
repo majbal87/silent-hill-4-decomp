@@ -27,3 +27,4 @@ if __name__ == '__main__':
     for fn in a[1:]:
         c = trial.Case(a[0], fn); r = compare(c, form or c.func)
         print(f'{fn}: ' + ('does not build with 7.0' if r is None else f'{r[1]} bytes with 7.0, {r[0]} differ from the PC program' + (': EQUAL' if r[0] == 0 else '')))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

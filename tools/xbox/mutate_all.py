@@ -27,3 +27,4 @@ if __name__ == '__main__':
         return x[1]
     with cf.ThreadPoolExecutor(A.j) as ex:
         for n in ex.map(one, L): print(f'{time.time() - t0:.0f} s: {n}', flush=True)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

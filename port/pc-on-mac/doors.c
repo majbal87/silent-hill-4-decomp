@@ -37,3 +37,4 @@ NOTHING(xbSaveHasDrive) NOTHING(xbSaveCheckDrive) NOTHING(xbSaveOpen) NOTHING(xb
 NOTHING(DataPathType) NOTHING(SoftResetEnable) NOTHING(SoftResetDisable) NOTHING(gameRestartMemory)
 IDirect3DDevice8 *d3d_device; IDirect3DSurface8 *d3d_screen_target, *d3d_depth, *d3d_back_buffer; DWORD d3d_width = 640, d3d_height = 480;          /* start.c gives them what d3dStart would */
 int sys_fps = 30, pcFrameSkipEnable = 1, pcFrameSkip, pcSavedPlaceWaits, screen_size_wanted = 1, cpu_has_sse; unsigned int cpu_class = 4; HWND main_window; char movie_path[260];
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

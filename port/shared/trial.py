@@ -59,3 +59,4 @@ def main(doc, trial, tree, make, left_out, own, flags=()):
     if a.run and not (pathlib.Path(a.run).expanduser() / 'data').is_dir(): sys.exit(f'There is no folder data in {a.run}: this must be the game\'s folder')
     make(tree, out / 'tree').report(); program = build(trial, out, left_out, own, list(flags), a.jobs)
     if a.run and not run(program, str(pathlib.Path(a.run).expanduser().resolve()), out, a.all, a.jobs): sys.exit(1)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

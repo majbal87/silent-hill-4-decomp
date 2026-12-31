@@ -1835,3 +1835,4 @@ void McCheckStart(void)
 
 /* 8 unused bytes in memory; not known what they were (docs/final-link.md) */
 static int unused_13d1ae8[2] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

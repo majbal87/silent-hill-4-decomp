@@ -28,3 +28,4 @@ if __name__=='__main__':
     elif rs in hi and op in(9,32,33,35,36,37,40,41,43,49,57,30,31,55,63): 
       t=(hi[rs]+im)&0xffffffff; print(f' {x-a:4x}',{9:'addr',43:'sw',35:'lw',49:'lwc1',57:'swc1'}.get(op,f'op{op}'),nm(t),hex(t))
       if op==9 and rt==rs: hi.pop(rs)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

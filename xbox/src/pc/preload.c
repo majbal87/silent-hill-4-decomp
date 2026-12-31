@@ -11,3 +11,4 @@
    - preloadFile asks the file reader with GetBucketValue. The Xbox program has no such function to call: its file reader has it only in place
      inside sfFileArcGetAddress and sfFileArcCheck (sf_fileread.c).
    - tools/xbox/map.py finds no function of the Xbox program like any of them (work/xbox/map.tsv: NO PLACE). */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

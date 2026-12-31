@@ -79,3 +79,4 @@ void logger(int tag, int *r)
     if (tag >= 5 && r[7]) out("@X rule %d at %x -> %x\n", tag, r[4] & 0xffffff, r[7] & 0xffffff, 0, 0, 0);
     flush();
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

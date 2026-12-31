@@ -256,3 +256,4 @@ if __name__ == '__main__':
     if not A.check and not run_ghidra(x, W, A.raw, A.fresh): sys.exit(1)
     if not (W / 'functions.tsv').exists(): sys.exit(f'{W.relative_to(R)}/functions.tsv is not there: run without --check')
     ok = check(x, W, B, N); print(f'done in {time.time() - t0:.0f} seconds'); sys.exit(0 if ok else 1)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

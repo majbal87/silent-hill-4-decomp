@@ -112,3 +112,7 @@ From the projects' own pages; what they say of themselves is their account. Noth
 Whoever takes code from one of them has to follow its licence.
 
 **What makes this game easier:** the PC version of the same game has a Direct3D 8 layer of its own (`src/pc`), and most of the game's code is the same in both. **What makes a Mac harder:** 32 bits, Metal, and the assembly in the source; a 32-bit x86 program does not run on Apple's chips as it is.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

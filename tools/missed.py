@@ -37,3 +37,4 @@ while i<n:
   i=j
 with open(R/'work/pc/missed.tsv','w') as f: f.write('address\tsize\treached\n'); [f.write(f'{a:08x}\t{s}\t{h}\n') for a,s,h in out]
 sure=[x for x in out if x[2]!='not seen' and x[0]%16==0]; print('stretches of code outside every known function',len(out),sum(x[1] for x in out),'bytes; of these start on a 16-byte line and are pointed to:',len(sure),sum(x[1] for x in sure),'bytes'); print(collections.Counter(x[2] for x in out)); print(sorted(out,key=lambda t:-t[1])[:12]); print([x for x in out if x[0] in(0x426240,0x426280,0x4262c0,0x426a90,0x425700)])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

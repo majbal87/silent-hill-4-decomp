@@ -71,3 +71,4 @@ float EnemyRailGetJunctionDirection(int junction, int index);       /* ... and t
 float EnemyRailGetNearPoint(float *point, int *junction, float *pos);
 float EnemyRailGetNearPointWithDirection(float *point, int *junction, float *pos, float direction);     /* rather one that lies ahead */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

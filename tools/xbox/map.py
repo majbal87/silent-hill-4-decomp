@@ -494,3 +494,4 @@ def report(seq, G, claimed, sym, consts):
     print(f'after the game\'s range, up to the end of .text ({G.end:#x}): {len(after)} beginnings: Microsoft\'s libraries, and whatever of the game was linked behind its last known function')
     print(f'PC functions without a place: {c["NO PLACE"]}; symbols.tsv: {len(sym)} other names (library functions, functions of headers, variables) with their Xbox address')
 if __name__ == '__main__': sys.exit(main())
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

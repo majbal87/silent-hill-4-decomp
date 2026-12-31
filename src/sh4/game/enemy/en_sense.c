@@ -260,3 +260,4 @@ EnemySenseData *EnemySenseDataWorkGet(void) { return sfAllocateList2Allocate(&en
 void EnemySenseDataWorkFree(EnemySenseData *pwork) { sfAllocateList2Free(&en_sense.sense_data, pwork); }
 // PC 0x0046e720
 void EnemySenseDataWorkAllDestruct(void) { sfAllocateList2AllDestruct(&en_sense.sense_data); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

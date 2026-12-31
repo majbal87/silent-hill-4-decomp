@@ -24,3 +24,4 @@ void frameSetLimit(int frames)
 
 /* STAND-IN: 24 bytes that nothing uses, likely three more times (docs/evidence.md) */
 static int unused_ecb1e8[6] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

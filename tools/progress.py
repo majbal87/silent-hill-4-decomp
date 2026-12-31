@@ -133,3 +133,4 @@ Among the right ones, not proven like the rest:
 
 '''+(''.join(f'- 0x{a} {n}, {z} bytes: '+re.sub(r'^\d+ bytes, \d+ links ?','',next(l for l in o.split('\n') if l.startswith('DIFFERENT') and n in l.split()).split(n+' ',1)[1]).strip()+'\n' for a,n,z in openf) or (f'Nothing but the {len(ties)} ties above, which count as open.\n' if ties else 'Nothing.\n'))+''.join(f'- {x}\n' for x in missing+bad)+'\nWhat is known about the open functions: docs/open-functions.md.\n'
 (R/'docs/progress.md').write_text(t); print(t); [print(f'in no function: {a:#x}, {n} bytes') for a,n in gaps]
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

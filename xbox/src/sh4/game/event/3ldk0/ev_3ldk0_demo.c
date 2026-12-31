@@ -871,3 +871,4 @@ static int ev_3ldk0_rl04b_217_end(sfObj *obj)
 _EventDriver ev_3ldk0_rl04b_217 = {
     217, ev_demo_trgchk, ev_demo_init, ev_demo_exec, ev_demo_draw, ev_3ldk0_rl04b_217_end, ev_3ldk0_rl04b_217_file, { 60 }
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

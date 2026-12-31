@@ -28,3 +28,4 @@ typedef struct {                                /* offsets on the PS2, pointers 
 } StageDoors;
 #define SCENE_DOORS(n) struct { unsigned char n_doors; SceneDoor doors[n]; }      /* a SceneDoors with n doors */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

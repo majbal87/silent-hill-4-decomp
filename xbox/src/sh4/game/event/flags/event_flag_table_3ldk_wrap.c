@@ -182,3 +182,4 @@ EventFinishTable event_finish_3ldk[] = {
     EVENT(3189), FLAG_ON(1671), EVENT(3190), FLAG_ON(1672), EVENT(3191), FLAG_ON(1673), EVENT(3192), FLAG_ON(1674),
     EVENT(1331), FLAG_ON(1679) | TABLE_END
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

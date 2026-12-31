@@ -157,3 +157,4 @@ if want('program'):
     p = R / 'work/xbox/planted-complete.xbe'; d = bytearray(ORIG); d[0x180000] ^= 1; p.write_bytes(d); r = run(SH4_XBOX_XBE='work/xbox/planted-complete.xbe'); p.unlink(); m = re.search(r'NOT THE RIGHT PROGRAM[^\n]*', r.stdout + r.stderr); say(m and r.returncode == 2, 'a wrong default.xbe', (m[0][:120] if m else 'nothing is said') + f' (exit status {r.returncode})')
 for d in LINK.glob('complete-planted-*'): shutil.rmtree(d, ignore_errors=True)
 print('all found' if not bad else f'{bad} FAULTS'); sys.exit(bool(bad))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

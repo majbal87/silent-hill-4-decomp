@@ -18,3 +18,4 @@ void sgSpkReset(sgSpkWork *pk_work);
 void *sgSpkOpenDGiftag(sgSpkWork *pk_work, u64 giftag1, u64 giftag2);
 int sgSpkCloseGiftag(sgSpkWork *pk_work);     /* 1: the tag was empty and has been taken back */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

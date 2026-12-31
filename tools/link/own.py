@@ -1136,3 +1136,4 @@ if __name__ == '__main__':
         raise
     except Exception:          # a fault of this tool
         import traceback; traceback.print_exc(); print('NOT MADE: own.py itself failed (above), which is no fault of your change. There is no new program in work/own'); sys.exit(2)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

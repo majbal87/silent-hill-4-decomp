@@ -43,3 +43,4 @@ test('b', '/DEBUG with /MERGE:.CRT=.data, linked twice into one .pdb', [iat, pla
 test('c', 'the same without /DEBUG', [iat, plain, rtti, xd, crt, dat], ['/MERGE:.CRT=.data'])
 test('d', 'resources as .rsrc$01 and .rsrc$02, and a section .data1', [plain, dict(name='.rsrc$01', flags=RDATA, align=4, data=bytes(16)), dict(name='.rsrc$02', flags=RDATA, align=4, data=b'RSRC' * 8), dict(name='.data1', flags=DATA, align=16, data=b'DATA1...')])
 test('e', 'resources under the plain name .rsrc', [plain, dict(name='.rsrc', flags=RDATA, align=4, data=b'RSRC' * 8)])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

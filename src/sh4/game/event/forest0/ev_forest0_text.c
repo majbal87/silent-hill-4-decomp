@@ -332,3 +332,4 @@ _EventDriver ev_forest0_msg_712_22 = EV_TEXT(0, MsgForest0_712_22);
 _EventDriver ev_forest0_msg_712_23 = EV_TEXT(0, MsgForest0_712_23);
 _EventDriver ev_forest0_msg_712_24 = EV_TEXT(0, MsgForest0_712_24);
 _EventDriver ev_forest0_msg_candle_stand = EV_TEXT(0, MsgForest0_CandleStand);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

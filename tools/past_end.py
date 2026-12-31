@@ -31,3 +31,4 @@ for x in json.load(open(O/'pc_types.json'))['functions']:
   if a not in have and (O/f'c/{a}.c').exists() and rd(O/'c')-rd(O/'control/c'): more.append(a)
 with open(L,'a') as w: [w.write(a+'\n') for a in more]
 print('signatures to leave: parameters come in registers',len(more),more[:8])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

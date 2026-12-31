@@ -579,3 +579,4 @@ float SubTitleMessageAlphaFromPos(float near_, float far_, float *target_pos);
 u64 EilMakeCursedTexture(float po);
 void effectMakeTextures(void);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

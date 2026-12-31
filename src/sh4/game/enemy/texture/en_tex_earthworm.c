@@ -675,3 +675,4 @@ static void draw_tex(void)
     IDirect3DDevice8_DrawIndexedPrimitive(d3d_device, D3DPT_TRIANGLESTRIP, 0, skin_vertices, 0, skin_indices - 2);
     shaderSetVertex(0xffffffff);                /* changes nothing: no vertex shader has this number */
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

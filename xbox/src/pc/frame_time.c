@@ -5,3 +5,4 @@
    How it is known: its only caller is WinMain (pc/main.c), which has no place in the Xbox program either, and tools/xbox/map.py, which looks
    for each PC function among the Xbox program's functions by its instructions, finds none like it (work/xbox/map.tsv: NO PLACE). In the PC
    program it stands between the film code and the options; in the Xbox program the film code is followed at once by sg_anime.c (0x1f930). */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

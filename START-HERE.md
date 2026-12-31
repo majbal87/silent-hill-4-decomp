@@ -86,3 +86,7 @@ There is no finished port here. **Three trials on the way to one are in `port/`,
 ## What nobody knows
 - What the four functions called ties hang on (`docs/open-functions.md`), and what stood in 53 places of memory that nothing uses, most of them a few bytes, the largest 8,476 (`docs/final-link.md`, "The rooms").
 - Comments say what the code shows. No tool can prove them. If you find a wrong one, the code is right.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](COPYRIGHT.md#required-attribution).

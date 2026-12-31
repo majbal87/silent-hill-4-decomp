@@ -52,3 +52,4 @@ if __name__ == '__main__':
     for i, s in enumerate(stretches(log(c, f))):
         o = [x[0] for st in s['steps'] for x in st[2]]
         if '-a' in sys.argv or o != sorted(o): print(f'stretch {i + 1}: {len(s["nodes"])} instructions'); show(s)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

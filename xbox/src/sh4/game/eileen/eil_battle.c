@@ -810,3 +810,4 @@ float EilBattleAttackRange(EileenWork *eil)
 /* She begins the last attacks on an enemy that lies on the floor. */
 // XBOX 0x00046d90 PC 0x0043fa50
 void EilBattleFinishReport(EileenWork *eil) { finish_target_entry(eil->battle_target); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

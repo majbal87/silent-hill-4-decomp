@@ -42,3 +42,4 @@ if __name__ == '__main__':
         for b in range(a + 1, k):
             s = ''.join('<' if x[a] < x[b] else '>' for x in N)
             if len(set(s)) > 1: print(f'{V[a][0]:>20s} : {V[b][0]:20s} {s}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

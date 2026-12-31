@@ -436,3 +436,4 @@ SCENE(25)   /* cm25 */
     OBJ(EFFECT) FUNCS(PlayerCandleEffectObjFunc, PlayerCandleEffectObjConstruct, PlayerCandleEffectObjDestruct, PlayerCandleEffectObjRender)
         POS(-476.2596f, -172.4741f, -290.6371f) KIND(7)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

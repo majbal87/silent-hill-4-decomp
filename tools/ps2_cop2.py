@@ -12,3 +12,4 @@ for l in out.split('\n'):
         if w>>26==0x12 and w>>25&1: print(l.rstrip(),'   ',vu.upper(w)[0] if (w&63)<0x30 or (w&63)>=0x3c and (w>>6&31)<12 else vu.lower((w&0x1ffffff)|0x80000000,0))
         else: print(l.rstrip())
     elif l.strip(): print(l.rstrip())
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

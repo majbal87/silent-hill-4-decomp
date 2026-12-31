@@ -170,3 +170,4 @@ void sgPacketDmaTagClose(void)
     dmatag_addr[0] |= (u128 *)sg_packet_cur - (u128 *)dmatag_addr - 1;
     dmatag_addr = 0;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

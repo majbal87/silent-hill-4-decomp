@@ -89,3 +89,4 @@ SCENE(7)    /* st07 */
     OBJ(TEXTEVENT) HIT(ALWAYS) EVENT(ev_spiral0_st07_door_open)
     OBJ(EVHIT) HIT(ALWAYS) EVENT(ev_spiral0_st07_2705)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

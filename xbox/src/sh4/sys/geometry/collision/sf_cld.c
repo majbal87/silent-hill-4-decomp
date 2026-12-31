@@ -306,3 +306,4 @@ sfCldObject *sfCldTestResultObject(int idx) { return HitWorkObject(idx); }
 int sfCldTestResultNParts(void) { return hit_work.n_parts; }
 // XBOX 0x0015cb40 PC 0x00561330
 sfCldPart *sfCldTestResultPart(int idx) { return HitWorkPart(idx); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

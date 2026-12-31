@@ -149,3 +149,4 @@ _EventDriver ev_sp_chainsaw = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 
 /* never finished, and nothing uses it: it is the pipe's text and item, and the line below still points to the pipe's */
 static unsigned int MsgSp_GetHundgun[] = MSG_GET_ITEM(MES_PACK_ITEM, 47, 48, ITEM_IRON_PIPE);
 _EventDriver ev_sp_hundgun = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgSp_GetPipe } };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

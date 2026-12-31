@@ -705,3 +705,4 @@ void MessageHandle(void)
 /* The answer the bar is on; the chosen one when the status is MES_STATUS_SELECT_END. The first is 0. */
 // XBOX 0x0010d4c0 PC 0x0050c210
 int MessageNowSelect(void) { return m_handle_work.select; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -408,3 +408,4 @@ int sgOBBCollideOBB(sgOBB *box1, sgOBB *box2)
 {
     return ktOBBIntersect(box1->mat, box1->half_w, box2->mat, box2->half_w) != 0;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

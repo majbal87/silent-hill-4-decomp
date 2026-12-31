@@ -1156,3 +1156,4 @@ float PlayerWeaponGetAnimSpeed(GameItem weapon)
     if (weapon != ITEM_EMPTY) ret = wp_param[WEAPON_NUM(weapon)].anim_speed;
     return ret;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

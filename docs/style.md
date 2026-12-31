@@ -63,3 +63,7 @@ When a stranger could take it over: the file tells what this part does in the ga
   [docs/stand-ins.md](stand-ins.md). Leave them.
 - **Never touch:** the `// PC 0x...` line (nothing may stand between it and the function), `// TIE:`, `// PC-EDITED`, `// FLAGS`, `#define NO_PC_FLOATS`, `#pragma`, tools/, names/.
 - After each file: `python3 -I tools/match.py <file>`; every function must match as before, "0 variables wrong". Before you share a change: the whole `match.py` and `tools/link/final.py`. A comment is not covered by any check: read the code twice.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

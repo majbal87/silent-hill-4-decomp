@@ -496,3 +496,4 @@ SCENE(5)    /* rl04 */
     OBJ(ITEM) POS(-285.5081f, -224.772f, -685.3232f) HIT(FOCUS) HIT_ATTR(BUTTON) ITEM_SERIAL(2) EVENT(ev_3ldk0_rl04_199)
     OBJ(FIGURE) FUNCS(WalterBodyExec, WalterBodyConstruct, WalterBodyDestruct, WalterBodyDraw)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -78,3 +78,4 @@ int DoorCheckAtSb22Door35(void)
     else rtv = 1;
     return rtv;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -552,3 +552,4 @@ static void RoomOutSideWindow_FrameDraw(sfObj *obj)
         WINDOW_DRAW(tex_data, PRIM_UV | PRIM_BLEND | PRIM_TEXTURE | PRIM_TRIANGLE_FAN, -1.0f);
     }
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

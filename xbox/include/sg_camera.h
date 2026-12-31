@@ -60,3 +60,4 @@ void sgCameraGetPos(sgCamera *cam, float *pos);
 void sgCameraGetDirY(sgCamera *cam, float *v);
 void sgCameraGetDirZ(sgCamera *cam, float *v);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

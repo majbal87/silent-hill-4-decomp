@@ -12,3 +12,4 @@
    - A game built from this source alone, for another computer, would write a saved game with an empty picture. It has to read the 0x1000 bytes from
      the player's own default.xbe (at 0x281510 there) into save_image before the first saving. The game itself never reads the picture. */
 static unsigned char save_image[0x1000] = { 'X', 'P', 'R', '0' };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

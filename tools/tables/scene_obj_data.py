@@ -218,3 +218,4 @@ for tag, L, prefix, shift in FILES:
         o += ['', *body(a, e, prefix if name != S('') else '', shift, f'{"LIST" if i else "LIST_FIRST"}({name}, '), 'LIST_END']
     o += ['']
     (OUT / fn).write_text('\n'.join(o)); print(fn, len(o), 'lines', 'declared here:' if late else '', *nowhere)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -30,3 +30,4 @@ void ev_3ldk0_stage_main(void) { ev_radio_waittimer_update(); }
 /* The flag is set by ev_tunnel0_init_common. */
 // PC 0x004d25e0
 void ev_3ldk0_stage_end(void) { EVENT_FLAG_OFF(EVENT_CAME_THROUGH_HOLE); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

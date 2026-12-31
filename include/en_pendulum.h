@@ -61,3 +61,4 @@ void EnemyFeetMove(EnemyFeet *pef, float (*crotch_pos)[4], float *waist_rot, flo
 void EnemyFeetSetTarget(EnemyFeet *pef, float (*target_pos)[4]);
 void EnemyFeetGetPosAndRot(EnemyFeet *pef, float (*heel_pos)[4], float (*foot_rot)[4]);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

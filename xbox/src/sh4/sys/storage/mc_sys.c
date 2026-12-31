@@ -233,3 +233,4 @@ int sfMcDel(int port, int fn, int file_no)
    its functions call this place, and in one file with them the compiler would have put its one call there instead. */
 // XBOX 0x0016b510 PC 0x004d27b0
 int xbSaveMakeRoom(int blocks) { return xbSaveLeaveToFreeBlocks(blocks); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -29,3 +29,7 @@ Each folder's main file says the same in its first lines, with how that characte
 
 People who only appear in scenes of the story have no folder: `src/sh4/game/gamemain/demo/` plays their finished animations, and `src/sh4/game/event/<stage>/` begins the scenes.
 More on how the pieces hang together: [START-HERE.md](../START-HERE.md#the-characters) and [reading-the-game.md](reading-the-game.md).
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

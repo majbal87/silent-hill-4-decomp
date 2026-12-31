@@ -22,3 +22,4 @@ extern __inline int miscOptionGetRealtimeShadow(void) { return miscOptionGetPtr(
 extern __inline int miscOptionGetCamReverse(void) { return miscOptionGetPtr()->cam_reverse; }
 extern __inline int miscOptionGetMoveParallel(void) { return miscOptionGetPtr()->move_parallel; }
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

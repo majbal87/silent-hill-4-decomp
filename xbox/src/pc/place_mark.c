@@ -60,3 +60,4 @@ void placeMarkSetStage(int stage) { place_mark = stage + 2; }
 void placeMarkSave(void) { place_mark_saved = place_mark; }
 // XBOX 0x00012380
 void placeMarkRestore(void) { place_mark = place_mark_saved; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

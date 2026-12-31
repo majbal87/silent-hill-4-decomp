@@ -82,3 +82,4 @@ unsigned int MsgBuilding0_GetPutter[] = MSG_GET_ITEM(MES_PACK_ITEM, 137, 138, IT
 unsigned int MsgHome0_use_key_of_superintendant[] = MSG_TEXT(MES_PACK_HOME, 30);
 unsigned int MsgHome0_use_key_with_doll[] = MSG_TEXT(MES_PACK_HOME, 229);
 unsigned int MsgHome0_use_master_key[] = MSG_TEXT(MES_PACK_HOME, 38);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

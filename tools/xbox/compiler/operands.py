@@ -20,3 +20,4 @@ if __name__ == '__main__':
     a = sys.argv[1:]; c = trial.Case(a[0], a[1]); f = pathlib.Path(a[a.index('--text') + 1]).read_text().rstrip('\n') if '--text' in a else c.func
     for op, x, y in sorts(log(c, f)):
         if x != y or '-a' in a: print(f'{OPS.get(op, hex(op)):4} {x}' + (f'   ->   {y}' if x != y else ''))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

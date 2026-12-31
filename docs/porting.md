@@ -212,3 +212,7 @@ what is a mistake of the original stays one: before you call something broken, l
 ## What was not looked into
 What GOG's three DLLs do to picture, sound and input on the way; how fast anything is; other versions of the game's files; systems with the
 bytes the other way round.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

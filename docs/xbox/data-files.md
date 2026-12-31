@@ -227,3 +227,7 @@ Read from its PE head and its strings. It was not run.
 | `films.py` | film heads, own reading and ffprobe | `films.tsv` |
 
 `texcmp.py --all` takes about five minutes on eight processes; the others seconds to a minute.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

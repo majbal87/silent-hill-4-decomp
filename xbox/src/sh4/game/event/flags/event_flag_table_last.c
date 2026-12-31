@@ -18,3 +18,4 @@ EventFinishTable event_finish_last[] = {
     EVENT(3132), FLAG_ON(2054),
     EVENT(52), FLAG_ON(2055), EVENT(3133), FLAG_ON(2056) | TABLE_END
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

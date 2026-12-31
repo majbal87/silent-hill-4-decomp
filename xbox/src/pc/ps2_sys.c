@@ -180,3 +180,4 @@ int ktMtapBusy(int port) { return 0; }
        pcSoundSetOutput: nothing in the Xbox tree calls it.
      How the callers were looked at: `python3 -I tools/xbox/calls.py --to 0x172250`, and the instructions of each function named.
      No file of the Xbox tree calls any of the five any more, and ps2_sys.h does not declare them. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

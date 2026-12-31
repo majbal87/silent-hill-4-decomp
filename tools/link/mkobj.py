@@ -36,3 +36,4 @@ def obj_bytes(sections, symbols):
         sh += struct.pack('<IIIIIIHHI', 0, 0, size, ro, rp, 0, len(rel), 0, fl)
     struct.pack_into('<I', strtab, 0, len(strtab))
     return struct.pack('<HHIIIHH', 0x14c, len(sections), 0, pos, k, 0, 0) + sh + body + symrec + strtab
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

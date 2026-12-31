@@ -54,3 +54,4 @@ unsigned int MsgHospital0_1207_20[] = MSG_TEXT(MES_PACK_HOSPITAL, 91);
 unsigned int MsgHospital0_1207_21[] = MSG_TEXT(MES_PACK_HOSPITAL, 92);
 unsigned int MsgHospital0_1207_22[] = MSG_TEXT(MES_PACK_HOSPITAL, 93);
 unsigned int MsgHospital0_1207_23[] = MSG_TEXT(MES_PACK_HOSPITAL, 94);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -106,3 +106,4 @@ def main():
     link(clang); e = OUT / 'sh4-modern.exe'; print(f'BUILT: {e.relative_to(R)}, {e.stat().st_size:,} bytes. How to start it: port/README.md')
 
 if __name__ == '__main__': main()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

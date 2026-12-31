@@ -1399,3 +1399,4 @@ void miscItemmenuCursorForceSet(int menu_id)
 /* pcItemmenuDispOffNoCursor (PC 0x00517550), which the PC's main.c calls when the player goes back to the title, is not in the Xbox program:
    miscItemmenuUpdate_Box (0x1194e0, 99 bytes) is the last function of this file there, and kcnf_GamePadSetKeyAssign of misc_keyconf.c follows at
    0x119550. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

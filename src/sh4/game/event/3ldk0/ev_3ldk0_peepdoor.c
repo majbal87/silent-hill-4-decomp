@@ -792,3 +792,4 @@ _EventDriver ev_peepdoor = {
 const _EventDriver ev_peepdoor_const = {
     0, ev_demo_trgchk, ev_peepdoor_init, ev_peepdoor_exec, ev_peepdoor_draw, ev_peepdoor_end, ev_peepdoor_hallway_file
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

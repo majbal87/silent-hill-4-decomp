@@ -17,3 +17,4 @@ extern int gameInAnotherWorld(void);
 int gamePrevStage(void) { return gamew.prev_stage; }
 // XBOX 0x00029340 PC 0x00413c20
 int gamePrevScene(void) { return gamew.prev_scene; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

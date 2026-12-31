@@ -237,3 +237,4 @@ static int ev_3ldk0_rl01_wakedemo_init(sfObj *obj)
     return 1;
 }
 _EventDriver ev_3ldk0_rl01_wakedemo = { 0, ev_3ldk0_rl01_wakedemo_trgchk, ev_3ldk0_rl01_wakedemo_init, 0, 0, 0, blank_loadfiles };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

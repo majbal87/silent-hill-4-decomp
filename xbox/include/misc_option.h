@@ -22,3 +22,4 @@ extern __inline int miscOptionGetBloodColor(void) { return miscOptionGetPtr()->b
 extern __inline int miscOptionGetNoiseEffect(void) { return miscOptionGetPtr()->noise_eff; }
 extern __inline int miscOptionGetIsWalk(void) { return miscOptionGetPtr()->is_walk; }
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

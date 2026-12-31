@@ -127,3 +127,4 @@ extern unsigned int MsgPasthome0_202[], MsgPasthome0_203_01[], MsgPasthome0_203_
                     MsgPasthome0_msg_1117_13[], MsgPasthome0_msg_1117_14[], MsgPasthome0_msg_1117_15[], MsgPasthome0_msg_1117_16[],
                     MsgPasthome0_msg_1117_17[], MsgPasthome0_msg_1117_19[], MsgPasthome0_msg_1117_20[];
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

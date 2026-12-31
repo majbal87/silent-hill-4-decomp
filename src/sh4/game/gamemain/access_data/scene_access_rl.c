@@ -16,3 +16,4 @@ static SceneAccess rl05[] = { { 0 } };
 SceneAccess *scene_access_rl[] = {
     0, rl01, rl02, rl03, rl04, rl05
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

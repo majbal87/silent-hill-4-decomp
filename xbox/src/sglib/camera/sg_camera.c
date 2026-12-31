@@ -230,3 +230,4 @@ void sgCameraGetDirZ(sgCamera *cam, float *v) { UpdateView(cam); sgVectorCopy(v,
 /* The PC program has a copy of sgMathClampF (sg_math.h) as a function behind this file's functions (PC 0x0041c7a0). The Xbox program has none:
    its clamp is two SSE instructions at each place of use (sgMathClampF), and no function of the game is made of them alone (searched from
    0x11050 to 0x172250). */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

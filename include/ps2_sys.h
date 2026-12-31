@@ -79,3 +79,4 @@ int waitScreenNeeded(int *what);                /* returns 0: the wait screen ne
 extern char pc_scratchpad[0x4000];                              /* the enemies'. MATCH: declared without the 16-byte alignment it has */
 extern __declspec(align(16)) char pc_scratchpad2[0x40000];      /* everybody else's, 16 times as large (src/pc/place_mark_lost.c) */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -13,3 +13,4 @@ def frames(file,pc,V,pre=''):
     try: F=cmp.ours(cmp.build(d))
     except SystemExit: print(k,'does not build'); continue
     A,B,G2,size,gs,sm=cmp.compare(F[n],int(pc,16)); print(k,show(F[n]),f'{size} {1.0 if A==B else sm.ratio():.3f}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

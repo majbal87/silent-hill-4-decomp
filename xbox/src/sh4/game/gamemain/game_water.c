@@ -754,3 +754,4 @@ void GameWaterMain(void)
 /* ORDER: 20 bytes that nothing uses (0xc91d64; on the PC 24 at the place in the name). Whose they are and what stood there is not known
    (docs/evidence.md). */
 static int unused_107c138[5] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

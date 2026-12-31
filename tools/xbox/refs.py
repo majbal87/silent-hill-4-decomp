@@ -20,3 +20,4 @@ for arg in sys.argv[1:]:
     for nm, va, vs, ra, rs, fl in x.sec:
         d = x.b[ra:ra + rs]; p = d.find(k)
         while p >= 0: print(f'  {nm} {va + p:#x} ' + (fn(va + p) if nm == '.text' else '')); p = d.find(k, p + 1)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

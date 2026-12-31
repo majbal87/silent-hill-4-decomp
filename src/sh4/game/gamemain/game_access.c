@@ -7,3 +7,4 @@
 SceneAccess **scene_access_tbl[10] = {          /* GAME_STAGE_... */
     0, scene_access_rl, scene_access_sb, 0, 0, 0, scene_access_ie, scene_access_hs, 0, 0
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

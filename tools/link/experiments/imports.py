@@ -47,3 +47,4 @@ print('m1 uses g2 f3 f1 h2, m2 uses f5 g1 f2, m3 uses f7 g5 (f: aaa.dll, g: Bbb.
 show('t1', ['m1.obj', 'm2.obj', 'm3.obj', 'aaa.lib', 'Bbb.lib', 'ccc.lib'])
 show('t2', ['m1.obj', 'm2.obj', 'm3.obj', 'ccc.lib', 'Bbb.lib', 'aaa.lib'])
 show('t3', ['m3.obj', 'm2.obj', 'm1.obj', 'aaa.lib', 'Bbb.lib', 'ccc.lib'])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

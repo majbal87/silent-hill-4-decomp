@@ -35,3 +35,4 @@ if __name__=='__main__':
     t=re.sub(r'_?DAT_([0-9a-f]{8})',con,t)
     t=re.sub(r'/\*.*?\*/','',t,flags=re.S); t=re.sub(r'\n\s*\n+','\n',t)
     print('//',a,names.get(a)); print(t)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

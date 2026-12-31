@@ -75,3 +75,4 @@ u32 sf_filter_sepiaclut[256] = {
     0x8088bce1, 0x8089bde2, 0x8089bde3, 0x808abee4, 0x808abfe5, 0x808bc0e6, 0x808bc0e7, 0x808cc1e8,
     0x808dc2e9, 0x808dc3ea, 0x808ec4eb, 0x808ec4ec, 0x808fc5ed, 0x808fc6ee, 0x8090c7ef, 0x8091c8f0,
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

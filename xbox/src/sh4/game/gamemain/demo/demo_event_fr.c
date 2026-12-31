@@ -88,3 +88,4 @@ static void DemoEventExecFR018(sfObj *obj)
 
 // XBOX 0x00172250 PC 0x00401000
 static void DemoEventEndFR018(sfObj *obj) {}
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

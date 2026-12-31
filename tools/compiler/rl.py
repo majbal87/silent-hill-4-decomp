@@ -126,3 +126,4 @@ if __name__ == '__main__':
     if r is not None:
         only = int(sys.argv[sys.argv.index('-r') + 1]) if '-r' in sys.argv else None
         show(r, blocks='-b' in sys.argv, only=only)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

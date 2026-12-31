@@ -1640,3 +1640,4 @@ void EileenEventBD12StandUpDown(void)
     pos[1] = pl_pos[1];
     sfCharacterSetTrans(eil->chara, pos);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

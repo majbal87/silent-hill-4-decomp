@@ -121,3 +121,4 @@ else:
   tb=sum(P[p]['n'] for p in PS); lv=[p for p in final if 'level' in Q[final[p]]]
   print('first pass',len(known),'out of order',lost,'| now named',len(final),'of',len(PS),f"= {sum(P[p]['n'] for p in final)/tb:.0%} of the code | 0.9 or better",sum(prob[p][0]>=.9 for p in final),'| level functions',len(lv))
   print(collections.Counter(prob[p][1] if not prob[p][1].startswith('first') else 'first pass' for p in final).most_common(12)); print([(hex(p),info[q]['name'],old[p][1]) for p,q in known.items() if p not in chain(known)][:12])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

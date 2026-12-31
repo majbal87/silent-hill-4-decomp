@@ -64,3 +64,4 @@ void sgABTTestLineFirstBackHit(sgABTCell *node, sgLine *line)
     sgPolyPoolTestLineFirstBackHit(&node->poly_pool, line);
     for (i = 0; i < node->n_children; i++) sgABTTestLineFirstBackHit(sgABTChild(node, i), line);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

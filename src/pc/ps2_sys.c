@@ -120,3 +120,4 @@ int waitScreenNeeded(int *what) { return 0; }
    STAND-IN: that it asks xbSaveHasDrive is our choice; it could be another function that returns 1. */
 // PC 0x004d27b0
 int xbSaveMakeRoom(int blocks) { return xbSaveHasDrive(); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

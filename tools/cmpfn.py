@@ -85,3 +85,4 @@ def main():
     if want and '-b' not in fl and (A!=B or '-a' in fl): show(F[n],A,B,G,s,sm,'-a' in fl,'-d' in fl)
   for r,v in sorted(out,reverse=True)[:25]: print(v)
 if __name__=='__main__': main()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -93,3 +93,4 @@ def mixed(d, pieces):
         for y in o.symbols:                             # the section's own record holds a checksum of its bytes
             if y and y.cls == 3 and y.naux and y.sec == num and y.value == 0 and y.name == x.name and struct.unpack_from('<I', y.aux, 8)[0]: struct.pack_into('<I', b, struct.unpack_from('<I', b, 8)[0] + 18 * (y.idx + 1) + 8, crc(data))
     return bytes(b)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

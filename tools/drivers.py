@@ -48,3 +48,4 @@ if len(sys.argv)>3:
       if any(lo<=v<hi for v in f[1:6]): print(f"{a:06x} {f[0]:5} {' '.join(map(nn,f[1:6]))} | {nn(f[6])} | {' '.join(nn(v) if data(v) or code(v) else str(v) for v in f[7:])}")
       a+=44
     else: a+=4
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

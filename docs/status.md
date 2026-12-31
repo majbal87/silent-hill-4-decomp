@@ -59,3 +59,7 @@ linker kept one of them, so the program shows only that one of them is called; w
 - [docs/final-link.md](final-link.md), [docs/how-to-make-a-file-ready.md](how-to-make-a-file-ready.md): the link. [docs/how-to-do-events.md](how-to-do-events.md): the levels' events. [docs/tools.md](tools.md): all tools.
 - [docs/hand-edits.md](hand-edits.md): what somebody changed in the program after Konami. [docs/file-map.md](file-map.md): which file stands where.
 - `tools/compiler/`: altered copies of the compiler that print why it orders instructions, assigns registers and inlines functions as it does (they never prove a match).
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

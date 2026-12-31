@@ -58,3 +58,4 @@ void sgInterpQuatS15Squad(float *val, sgQuatS15SquadKey *key0, sgQuatS15SquadKey
 void sgInterpQuatS15Boehm(float *val, sgQuatS15BoehmKey *key0, sgQuatS15BoehmKey *key1, float u);
 void sgInterpQuatS15Linear(float *val, sgQuatS15LinearKey *key0, sgQuatS15LinearKey *key1, float u);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

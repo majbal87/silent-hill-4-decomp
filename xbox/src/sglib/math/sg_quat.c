@@ -110,3 +110,4 @@ void sgQuatSlerp(float *ab, float *a, float *b, float t)
 /* a smooth curve from a to b; a_out and b_in give its direction */
 // XBOX 0x00028370 PC 0x00421ef0
 void sgQuatSquad(float *ab, float *a, float *a_out, float *b_in, float *b, float t) { ktVu0QuatSquad(ab, a, a_out, b_in, b, t); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

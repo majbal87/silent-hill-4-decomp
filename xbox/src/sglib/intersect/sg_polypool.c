@@ -143,3 +143,4 @@ sgPolygon *sgPolyPoolTestResultPolygon(int idx) { return hit_work.hit_polygons[i
 
 /* The PC program's copy of sgVector3Mul (PC 0x00420920) stands here, because the PC header has it as an inline function. On the Xbox it is an ordinary
    function of sg_vector.c. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

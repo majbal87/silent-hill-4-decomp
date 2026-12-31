@@ -342,3 +342,4 @@ BattleAttackAttribute battle_attack_attribute[BAK_MAX_NUMBER] = {
     BAA_HIT,              /* 6c BAK_KILLER_BLOWOFF */
     BAA_HIT,              /* 6d BAK_GHOSTSTAIN_FLICK */
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

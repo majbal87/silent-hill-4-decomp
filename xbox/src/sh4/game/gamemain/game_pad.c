@@ -543,3 +543,4 @@ void GamePadSet(int key, unsigned int val)
 {
     if (key >= 0 && key < GAME_KEY_MAX) g_pad[key] = val;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

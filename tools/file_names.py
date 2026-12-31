@@ -53,3 +53,4 @@ def main():
         else: bad = 1; print(f'{tree + LIST}: ' + ('does NOT agree with' if p.exists() else 'is missing; it is made from') + f' {tree + TABLE}. python3 -I tools/file_names.py --write makes it anew.')
     return bad
 if __name__ == '__main__': sys.exit(main())
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -37,3 +37,4 @@ if __name__ == '__main__':
     L = run(a[0], a[1], reps, bindir='toolchain/patched/bin_xjv' if '-V' in sys.argv else 'toolchain/patched/bin_xj')
     if '-v' not in sys.argv and '-V' not in sys.argv: L = [l for l in L if not l.startswith('@d')]
     pretty(L)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

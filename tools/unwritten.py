@@ -29,3 +29,4 @@ while i<len(cov):
     print(f'{a+s:#x}..{LO+i+e:#x} {e-s:5d} bytes  after {prev and prev[2]}, before {nxt and nxt[2]}'); tot+=e-s
   i=j
 print('total',tot)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

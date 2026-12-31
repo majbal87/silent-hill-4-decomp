@@ -33,3 +33,4 @@ EventFinishTable event_finish_hospital[] = {
     EVENT(45), FLAG_ON(EVENT_HS06_DEMO_OVER),
     EVENT(170), FLAG_ON(1313), EVENT(2290), FLAG_ON(1326), EVENT(2291), FLAG_ON(1327), EVENT(2561), FLAG_ON(1329) | TABLE_END
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

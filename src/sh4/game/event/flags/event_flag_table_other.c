@@ -17,3 +17,4 @@ EventFinishTable event_finish_other[] = {
     EVENT(3135), FLAG_ON(3), EVENT(3015), FLAG_OFF(0), EVENT(73), FLAG_OFF(0), EVENT(1400), FLAG_ON(EVENT_ST05_DIARY_TAKEN),
     EVENT(3167), FLAG_ON(EVENT_ST07_DOOR_OPEN) | TABLE_END
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -300,3 +300,4 @@ if __name__ == '__main__':
         if d.name in sys.argv[1:]: print(f'{d.file}:{d.line}: {"static " if d.static else ""}{show(d.type, d.name)}{"   (defined here)" if d.body else ""}')
     if '--odd' in sys.argv:
         for o in S.odd: print('ODD', *o)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

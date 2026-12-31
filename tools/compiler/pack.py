@@ -49,3 +49,4 @@ def show(name,events,decl):
 if __name__=='__main__':
     ev='D inv_w|D full|D dis|U full|U dis|D dar|D mdy|D dist|U dist|D axz|U mdy|U axz|D edge|D s|D t|U dar|U edge|D alpha|D sx|D sy|U alpha|U sx|U sy|U s|U t|D ang|U ang|U inv_w|U sx|U sy|U s|U t'.split('|')
     show('proto-order',ev,'inv_w ang dar edge full dis mdy dist axz sx sy s t alpha'.split())
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

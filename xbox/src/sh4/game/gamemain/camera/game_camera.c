@@ -24,3 +24,4 @@ void CameraMain(sfObj *obj)
 
 // XBOX 0x00101900 PC 0x004ff930
 float *CameraGetPos(void) { return gamew.current_camera_mtx[3]; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -41,3 +41,4 @@ if __name__ == '__main__':
         if body != prev or '-a' in sys.argv:
             print(f'--- stage {tag:#x}'); print('\n'.join('   ' + b for b in body))
         prev = body
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

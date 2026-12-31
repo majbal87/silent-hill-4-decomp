@@ -433,3 +433,4 @@ SCENE(24)   /* ie24 */
     OBJ(TEXTEVENT) HIT(DOOR) DOOR(20) HIT_ATTR(FRONT) TRIGGER_ITEM(ITEM_KEY_WITH_DOLL) EVENT(ev_home0_ie24_key)
     OBJ(TEXTEVENT) HIT(DOOR) DOOR(19) HIT_ATTR(FRONT) TRIGGER_ITEM(ITEM_MASTER_KEY_TO_APART) EVENT(ev_home0_iexx_key_19)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -105,3 +105,4 @@ float sfCameraFarZ(void) { return sgCameraFarZ(camera_work.current); }
 int sfCameraScreenZMin(void) { return sgScreenZMin(&camera_work.scr); }
 // XBOX 0x00158de0 PC 0x0055c080
 int sfCameraScreenZMax(void) { return sgScreenZMax(&camera_work.scr); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -32,3 +32,4 @@ for top in ('src', 'include'):
         t = re.sub(r'^[ \t]*typedef char \w+\[[^\n\]]*\? 1 : -1\];[^\n]*\n', '', t, flags=re.M)
         o.write_text(t, errors='surrogateescape')
 print(f"xbox/src and xbox/include written: {n['place']} functions with a confirmed place, {n['guess']} with a guessed one, {n['none']} without, {n['unknown']} the map does not know")
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

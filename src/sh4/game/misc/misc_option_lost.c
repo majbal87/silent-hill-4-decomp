@@ -2,3 +2,4 @@
    its functions were not needed and the linker left them out, or it never had any. That a file stood here is known from its numbers in the
    program (0x6550c4), between those of misc_option.c and misc_result.c. The prototype has no file in this place, so what it was is not known. */
 #include "sh4.h"
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

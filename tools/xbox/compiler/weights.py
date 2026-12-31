@@ -63,3 +63,4 @@ def show(S, blocks=False, only=None):
 if __name__ == '__main__':
     a = sys.argv[1:]; c = trial.Case(a[0], a[1]); f = pathlib.Path(a[a.index('--text') + 1]).read_text().rstrip('\n') if '--text' in a else c.func
     show(rounds(order.log(c, f, 'weights')), '-b' in a, int(a[a.index('-r') + 1]) if '-r' in a else None)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -175,3 +175,4 @@ void sgVectorFromS15(float *dst, short *src)
 {
     dst[0] = itof(src[0]) * (1.0f / 32768.0f); dst[1] = itof(src[1]) * (1.0f / 32768.0f); dst[2] = itof(src[2]) * (1.0f / 32768.0f); dst[3] = itof(src[3]) * (1.0f / 32768.0f);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

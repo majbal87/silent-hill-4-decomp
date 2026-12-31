@@ -3190,3 +3190,4 @@ void EileenCommandTurnFace(float *pos)
 
 /* ORDER: fills a gap in memory (0xbe4ff8; the number in the name is the PC's place); what the game has there is not known */
 static int unused_fce6b8[2] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

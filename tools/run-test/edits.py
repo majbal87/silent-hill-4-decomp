@@ -94,3 +94,4 @@ def main():
 if __name__ == '__main__':
     try: sys.exit(main())
     except own.Stop as x: print('NO RESULT:', x); sys.exit(2)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

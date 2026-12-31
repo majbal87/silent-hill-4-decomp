@@ -99,3 +99,4 @@ if __name__ == '__main__':
     print(f'the headers ({hdr:#x} bytes): {k.get("rule", 0)} bytes by rule, {k.get("carried", 0)} carried from the file, {hdr - k.get("rule", 0) - k.get("carried", 0)} zero filler')
     print('given to the writer as addresses, which a link gives: entry point, kernel table, thread-local storage table, debug record (16 bytes of the header)')
     sys.exit(0 if same else 1)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

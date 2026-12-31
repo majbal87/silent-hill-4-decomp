@@ -47,3 +47,4 @@ for e in sorted({ext(n) for n in both}): L = [n for n in both if ext(n) == e]; p
 if '-v' in sys.argv:
     for n in both:
         if px[n] != pp[n]: print(f'  {n}: Xbox size {px[n][0]} index {px[n][1]}, PC size {pp[n][0]} index {pp[n][1]}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

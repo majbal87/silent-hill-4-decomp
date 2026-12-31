@@ -106,3 +106,4 @@ int sgAnmKeysFindKeyNo(sgAnmKeys *data, int time)
     n0 = FindKey((sgAnmTimeTable *)((u8 *)data + data->time_table_offset), nb_keys, time);
     return n0;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

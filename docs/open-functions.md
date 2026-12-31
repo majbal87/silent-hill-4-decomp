@@ -58,3 +58,7 @@ one thing missing from a header they share cannot be the answer for all.
 
 sgScreenWindowAspect (0x41d600, src/sglib/camera/sg_screen.c): 22 of its 23 bytes were overwritten after Konami. What we compare it with is what our own source
 gives, so it matches itself. Its length and what the callers do with the result are all the evidence there is ([docs/hand-edits.md](hand-edits.md)).
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

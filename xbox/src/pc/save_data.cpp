@@ -12,3 +12,4 @@
    file that includes the header has its own copy; that the second file is this one and not the first of the sound code is a guess: the PC
    program has this file between save_file.cpp and the sound, and it too is about saved games. */
 #include "xbox_save_image.h"
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

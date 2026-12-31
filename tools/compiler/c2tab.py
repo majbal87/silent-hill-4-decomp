@@ -12,3 +12,4 @@ if __name__=='__main__':
     print('units per cpu 10853708',rd(0x10853708,'8h'))
     for cpu in range(4):
         print('cpu',cpu,'prio shifts',rd(0x10853750+cpu*0x12,'9h'),' unit pairs',rd(0x10853710+cpu*0x10,'8h'))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

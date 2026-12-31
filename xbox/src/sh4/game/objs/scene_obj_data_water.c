@@ -1098,3 +1098,4 @@ SCENE(43)   /* mz43 */
     OBJ(EVCAMERA) POS(-2.0f, 0.0f, -442.0f) HIT(CUBE) CUBE(265.0f, 140.0f, 350.0f) HIT_ROT(0.0f) CAM_POS(503.0f, -665.0f, -327.0f)
         CAM_TYPE(EVCAM_TYPE_ANG) CAM_ANG(-45.1f, -92.6f)
 LIST_END
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

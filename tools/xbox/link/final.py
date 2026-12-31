@@ -614,3 +614,4 @@ if A.rooms:
         ROOMLIST.write_text('# Where the Xbox program has the block of variables of each file, and how large it is: .data and .rdata with values, .bss without; `common x`: the variable x of a C file, neither static\n# nor written with =, which the linker places by itself. Made by tools/xbox/link/final.py --rooms, which compares it in every other run; tools/xbox/link/own.py reads it too.\n# file\tpart\taddress\tbytes\n'
                             + ''.join(f'{f}\t{k}\t{a:#010x}\t{n}\n' for (f, k), (a, n) in sorted(ROOMS.items()))); print(f'tools/xbox/rooms.tsv: {len(ROOMS)} blocks')
 sys.exit(0 if same and not WRONG and X.right else 1)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

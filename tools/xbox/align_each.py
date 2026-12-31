@@ -50,3 +50,4 @@ S=[l.strip() for l in sys.stdin if l.strip()]
 with cf.ThreadPoolExecutor(jobs) as ex:
     for s,nf,w,l,ca,cb,ex_ in ex.map(one,enumerate(S)):
         print(f'{s}\t{nf} files\twins {w}\tloses {l}\tclashes {ca}->{cb}\t{ex_}',flush=True)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

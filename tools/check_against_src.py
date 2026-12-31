@@ -36,3 +36,4 @@ with open(O/'src-check.tsv','w') as o:
   for n,s,k,no,w,to in res:
     o.write(f"{n}\t{where[n]}\t{ver.get(n,'')}\t{s}\t{k}\t{no}\t{'; '.join(w)}\t{to}\n"); r='cannot compare' if s is None else 'same' if s and not w else 'differs'; C[ver.get(n,'?'),r]+=1; f['same']+=k; f['elsewhere']+=len(w) if s is not None else 0
 print('structures both have',len(res),dict(C)); print('fields',dict(f)); [print(n,ver.get(n),'size same' if s else 'size differs',k,'same;',w[:5]) for n,s,k,no,w,to in res if s is not None and (not s or w)]
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

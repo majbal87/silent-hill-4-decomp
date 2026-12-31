@@ -119,3 +119,4 @@ if __name__=='__main__':
         lo,up=prog[pc]; us,fl=upper(up)
         low=f"I = {struct.unpack('<f',struct.pack('<I',lo))[0]:g}" if up>>31 else lower(lo,pc)   # with the I bit the lower word is a number
         print(f'{pc:4} {us:34} | {low:30} {fl}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

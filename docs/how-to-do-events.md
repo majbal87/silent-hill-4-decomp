@@ -59,3 +59,7 @@ to your tsv. After a build, `python3 -I tools/same_code.py <file.c> <function>` 
   `tools/events/ps2_file.py <file.c> <level>` prints each function's size, locals and lines from it. Most functions of 3ldk0 matched on the first
   build that way.
 - The levels share addresses on the PS2, so a call from the main program into a level can be named after the wrong level.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

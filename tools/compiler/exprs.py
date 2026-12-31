@@ -37,3 +37,4 @@ if __name__ == '__main__':
     T = table(sys.argv[1], sys.argv[2], [tuple(x.split('=', 1)) for x in sys.argv[3:]])
     for n, op, ty, a in T: print(f'e{n:<4d} {op:20s} {ty:6s} {a:60s} mod 4: {n % 4}')
     if not T: print('no such function in the file, or it is put inline everywhere')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

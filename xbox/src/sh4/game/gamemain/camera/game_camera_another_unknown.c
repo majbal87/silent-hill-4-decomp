@@ -18,3 +18,4 @@ void GameCameraUnknown_ChangeTypeInit(CamDriveArea *pArea, int JumpFlag)
 
 // XBOX 0x00108460 PC 0x00506ea0
 void GameCameraUnknown_Main(CamDriveArea *pArea) { GameCameraMatrixSet(CameraEngine_CalcCameraMatrix(0)); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

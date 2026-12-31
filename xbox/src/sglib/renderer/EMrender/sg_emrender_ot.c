@@ -71,3 +71,4 @@ void sgEMRenderSotInit(void)
 sgSot *sgEMRenderSot(void) { return &sot_work; }
 // XBOX 0x00029cc0 PC 0x00422e30
 sgSotEnv *sgEMRenderSotEnv(void) { return sot_env_work; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

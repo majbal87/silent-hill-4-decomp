@@ -90,3 +90,4 @@ if __name__ == '__main__':
         for q in ('C1.DLL', 'CL.EXE', 'CL.EXE.CONFIG', 'msobj10.dll', 'mspdb70.dll', 'MSVCR70.DLL'): shutil.copy(BIN / q, d / q)
         (d / 'C2.DLL').write_bytes(b); print(f'toolchain/patched/{name}: C2.DLL {hashlib.sha256(b).hexdigest()[:16]}')
     import sys; sys.path.insert(0, str(HERE)); import hooks; hooks.all(sys.modules[__name__])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

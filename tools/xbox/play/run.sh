@@ -23,3 +23,4 @@ export XERMU_HDD_DIR="${XERMU_HDD_DIR:-$PWD/build/play/$N-hdd}" XERMU_AUDIO_WAV=
 E=$(grep RESULT "build/play/$N.log" | cut -c1-230)
 case "$E" in ''|*boot-failed*|*vulkan-failed*) echo "$N: IT DID NOT RUN. ${E:-No result}; the end of build/play/$N.log: $(tail -n 2 "build/play/$N.log" | cut -c1-300)" >&2; exit 1;; esac
 echo "$N: $E"
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

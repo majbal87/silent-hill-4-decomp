@@ -107,3 +107,4 @@ static void DemoEventInitMZ088(sfObj *obj)
     WaterRipple_Btm_mz31(1);
     DemoSetLightEffectPow(0);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

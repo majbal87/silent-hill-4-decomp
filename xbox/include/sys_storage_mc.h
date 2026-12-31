@@ -144,3 +144,4 @@ int McCheckIsNeeded(void);                      /* 1: McCheckStart has not run y
 void McCheckStart(void);
 void McCheckAtBoot(void);                       /* Xbox only: the check while Konami's logo stands */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

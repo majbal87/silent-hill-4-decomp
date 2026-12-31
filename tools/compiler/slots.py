@@ -24,3 +24,4 @@ for l in t.split('\n'):
         mm=re.match(r'sub esp, (0x[0-9a-f]+|\d+)',x)
         if mm: sp+=int(mm[1],0)
 for a,sp,y in out: print(f'{a-s:5x} {sp:4x}  {y}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

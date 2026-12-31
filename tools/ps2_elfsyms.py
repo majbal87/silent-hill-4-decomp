@@ -7,3 +7,4 @@ sho=u('I',32)[0]; S=[u('10I',sho+40*i) for i in range(u('H',48)[0])]; t=next(x f
 for i in range(0,t[5],16):
   n,v,z,inf,_,sh=u('IIIBBH',t[4]+i)
   if n and inf&15 in(1,2): print(f'{v:08x} {inf&15} {z} {cs(st+n)}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

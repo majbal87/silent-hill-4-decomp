@@ -139,3 +139,4 @@ if __name__ == '__main__':
     todo = sys.argv[1:] or ['presets', 'fx', 'dolby', 'xwb', 'xmv']
     for t in todo:
         print('== ' + t); {'presets': presets, 'fx': fx, 'dolby': dolby, 'xwb': xwb, 'xmv': xmv}[t]()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

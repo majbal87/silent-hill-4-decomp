@@ -37,3 +37,4 @@ for l in off:
     if mine(l.split(':')[0]): print('ELSEWHERE', l[:220])
 elsewhere = {l.split(':')[0] for l in off}
 print(f"{sum(f not in bad and f not in elsewhere for f in files)} of {len(files)} of these files are ready; first reasons only: a file can have more (see {WORK.relative_to(R)}/report.txt)")
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

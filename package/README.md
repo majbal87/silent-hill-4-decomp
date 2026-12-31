@@ -107,3 +107,7 @@ have the same bytes the linker then keeps another copy. Konami's project very li
 Not known, and nothing here can show it:
 - Konami's names for functions, variables and files, but for those above.
 - Whether Konami or somebody later mixed up the third and fourth axis (above).
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

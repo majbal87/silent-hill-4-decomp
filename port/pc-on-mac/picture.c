@@ -108,3 +108,4 @@ D3DXMATRIX *D3DXMatrixTranspose(D3DXMATRIX *to, const D3DXMATRIX *from)
     for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) to->m[i][j] = m.m[j][i];
     return to;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

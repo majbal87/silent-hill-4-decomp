@@ -105,3 +105,4 @@ end:
         dst[0] = b[0] * -1.0f; dst[1] = b[1] * -1.0f; dst[2] = b[2] * -1.0f; dst[3] = b[3] * -1.0f;
     }
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

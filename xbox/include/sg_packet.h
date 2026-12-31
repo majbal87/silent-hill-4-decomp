@@ -48,3 +48,4 @@ void sgPacketDmaTagClose(void);
 #define GS_TEX0_LOAD_CLUT(cbp)  (((u64)(cbp) << 37) | ((u64)1 << 61) | ((u64)GS_PSMT8 << 20))
 #define GS_CLAMP_BOTH   5       /* CLAMP: do not repeat the texture, in either direction */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

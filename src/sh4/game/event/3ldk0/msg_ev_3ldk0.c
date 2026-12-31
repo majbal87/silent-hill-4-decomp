@@ -520,3 +520,4 @@ unsigned int Msg_1338_06[] = MSG_TEXT(MES_PACK_3LDK, 402);
 unsigned int Msg_1338_07[] = MSG_TEXT(MES_PACK_3LDK, 403);
 unsigned int Msg_1338_08[] = MSG_TEXT(MES_PACK_3LDK, 404);
 unsigned int Msg_1338_09[] = MSG_TEXT(MES_PACK_3LDK, 405);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

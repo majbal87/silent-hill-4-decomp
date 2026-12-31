@@ -524,3 +524,4 @@ void EnemyLocalHitTestPost(void)
 /* the program's one copy of this inline function is the one made for this file; this line lets match.py prove it */
 // PC 0x0045a410
 void sgVectorAbs(float *dst, float *v);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

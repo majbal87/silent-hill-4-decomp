@@ -663,3 +663,4 @@ TwinData twin_data[N_TWIN_DATA] = {                                             
     { "sb.sh4", 29, "bgm.sh4", 124 },
     { "sb.sh4", 30, "bgm.sh4", 125 },
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

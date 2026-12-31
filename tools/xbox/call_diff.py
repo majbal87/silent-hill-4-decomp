@@ -62,3 +62,4 @@ print('THE XBOX CALLS IT, OURS DOES NOT (functions):')
 for k, c in lack.most_common(60): print(f'  {c:5} {nm(k):50} ' + ' '.join(ex_l[k][:5]))
 print('OURS CALLS IT, THE XBOX DOES NOT (functions):')
 for k, c in extra.most_common(70): print(f'  {c:5} {nm(k):50} ' + ' '.join(ex_e[k][:5]))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

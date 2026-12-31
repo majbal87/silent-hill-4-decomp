@@ -75,3 +75,4 @@ unsigned __int64 sgTextureTEX02(sgTexture *tex, int tcc, int tfx, int cbp, int c
 {
     return SET_TEX0(tex->base, tex->buffer_w / 64, tex->psm, tex->w2, tex->h2, tcc, tfx, cbp, cpsm, cld);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

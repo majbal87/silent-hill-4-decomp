@@ -11,3 +11,4 @@ static sfAllocateList2 en_ai_work;          /* 0xfce864; EnemyAiWork in the prot
 void EnemyAiWorkInit(void) { sfAllocateList2Construct(&en_ai_work, 0x18); }
 // PC 0x0044dba0
 void EnemyAiWorkAllDestruct(void) { sfAllocateList2AllDestruct(&en_ai_work); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

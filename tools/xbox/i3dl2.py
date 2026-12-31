@@ -21,3 +21,4 @@ for nm, va, d in secs:
         v = struct.unpack_from('<iifffififfff', d, o)
         if ok(v): n += 1; print(f'{nm} {va + o:#x}: ' + ', '.join(f'{q:g}' if isinstance(q, float) else str(q) for q in v))
 print(f'{n} places')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

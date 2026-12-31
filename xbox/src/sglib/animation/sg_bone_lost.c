@@ -5,3 +5,4 @@
    The Xbox program has one function between sg_bone.c's and sg_ik2bsolver.c's that the PC program lacks, a float's size without its sign
    (0x22360). It may be this file's; it is written in sg_ik2bsolver.c (sgMathAbsF). */
 #include "sh4.h"
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

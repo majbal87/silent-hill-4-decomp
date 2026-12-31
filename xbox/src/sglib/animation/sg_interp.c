@@ -251,3 +251,4 @@ void sgInterpQuatS15Linear(float *val, sgQuatS15LinearKey *key0, sgQuatS15Linear
 
 /* The PC program has copies of the inline functions sgVector3Add, sgVectorScale and sgVector3Scale behind this file's functions. The Xbox program
    has none here: they are functions of sg_vector.c (0x28640, 0x287e0, 0x28830), and this file calls them there. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

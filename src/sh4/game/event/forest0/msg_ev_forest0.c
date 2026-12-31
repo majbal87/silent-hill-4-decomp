@@ -171,3 +171,4 @@ unsigned int MsgForest0_712_23[] = MSG_TEXT(MES_PACK_FOREST, 221);
 unsigned int MsgForest0_712_24[] = MSG_TEXT(MES_PACK_FOREST, 222);
 unsigned int MsgForest0_806_01[] = MSG_TEXT(MES_PACK_COMMON, 362);
 unsigned int MsgBuilding0_GetSpadeMashy[] = MSG_GET_ITEM(MES_PACK_ITEM, 95, 96, ITEM_SPADE_MASHY);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

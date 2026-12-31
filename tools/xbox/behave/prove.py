@@ -132,3 +132,4 @@ if __name__ == '__main__':
     for n, f in (('known', known), ('spoiled', spoiled), ('twin', twin), ('matched', matched)):
         if not a or n in a: print(f'--- {n}'); f(*([int(a[a.index(n) + 1])] if n == 'matched' and n in a and a.index(n) + 1 < len(a) and a[a.index(n) + 1].isdigit() else []))
     print(f'{len(bad)} WRONG' if bad else 'all ok'); sys.exit(bool(bad))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

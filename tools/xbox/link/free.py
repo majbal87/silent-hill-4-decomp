@@ -675,3 +675,4 @@ if __name__ == '__main__':
     try: sys.exit(test() if sys.argv[1:] == ['--test'] else main(sys.argv[1:]))
     except Stop as x: print('NOT MADE:', x, file=sys.stderr); sys.exit(2)
     except Exception: import traceback; traceback.print_exc(); print('NOT MADE: the tool itself failed, as the lines above say', file=sys.stderr); sys.exit(2)      # not 1: that says a program was made
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

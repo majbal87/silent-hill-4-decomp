@@ -73,3 +73,4 @@ CHECKSPEC_API void CheckSoundDevice(CheckSoundResult *sound);
 CHECKSPEC_API void CheckDirectX(CheckDirectXResult *directx);
 CHECKSPEC_API void CheckOS(CheckOSResult *os);
 CHECKSPEC_API void CheckVideoAccelerator(CheckVideoResult *video);
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

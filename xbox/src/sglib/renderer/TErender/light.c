@@ -478,3 +478,4 @@ int LightNValidExtras(void) { return light_work.n_valid_extras; }
 Light *LightNthValidExtra(int n) { return n < light_work.n_valid_extras ? light_work.valid_extras[n] : 0; }
 // XBOX 0x0002d530 PC 0x00426b80
 void LightInit(void) { memset(&light_work, 0, sizeof(light_work)); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

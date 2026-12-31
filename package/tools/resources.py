@@ -52,3 +52,4 @@ def lay_out(E, at, code_page=1252, major=4):
     for k in keys:
         heads += struct.pack('<IIII', at + pos + len(body), len(E[k]), code_page, 0); body += E[k]; body += b'PA'[:-len(body) % 4] if -len(body) % 4 <= 2 else b'PAD'
     return out + heads + body
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

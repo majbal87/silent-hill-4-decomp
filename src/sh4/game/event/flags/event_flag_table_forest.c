@@ -84,3 +84,4 @@ EventFinishTable event_finish_forest[] = {
     EVENT(3203), FLAG_ON(EVENT_FR_LAKE_SEEN_LATE),
     EVENT(3204), FLAG_ON(569) | TABLE_END
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -47,3 +47,4 @@ void GameFilterLightFogDraw(void);
 int FillAllFrameBufferWithSameSizeSplite(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int ZbufVal, u64 alpha_reg,
                                          u64 test_reg);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

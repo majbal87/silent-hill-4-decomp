@@ -1294,3 +1294,4 @@ int Input::update()
 
 // PC 0x00407c00
 extern "C" void pcPadUpdate(void) { Input::get()->update(); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

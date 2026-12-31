@@ -25,3 +25,4 @@ for w in sys.argv[1:]:
         if rt==rs: hi.pop(rs)
     s=re.sub(r'0x([0-9a-f]{6,})$',lambda m:'+%x'%(int(m[1],16)-a) if 0<=int(m[1],16)-a<=sz else m[0],s)
     print(f"{','.join(L.get(x,[])):>8} {x-a:4x} {s}")
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

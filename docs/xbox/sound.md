@@ -158,3 +158,7 @@ Where a point rests on a public page, its number stands in brackets and the link
 - [17] FFmpeg, `libavformat/xmv.c`: https://github.com/FFmpeg/FFmpeg/blob/master/libavformat/xmv.c (short format page: https://wiki.multimedia.cx/index.php/XMV)
 - [18] Brian Schmidt, "The Road to Dolby Digital 5.1 on the OG Xbox": https://www.gamesoundcon.com/post/the-road-to-dolby-digital-5-1-onthe-og-xbox
 - [22] Jedi Academy source in a public repository, `code/client/BinkVideo.cpp`: https://github.com/jedis/jediacademy/blob/master/code/client/BinkVideo.cpp
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

@@ -89,3 +89,4 @@ static void dump(int tag, int *func)
     flush();
 }
 void logger(int tag, int *r) { dump(tag, *(int **)0x108a9128); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

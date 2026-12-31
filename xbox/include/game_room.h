@@ -237,3 +237,4 @@ void OutSideLights(sfObj *obj);                 /* the street's lamps */
 void OutSideLightsDraw(sfObj *obj);
 sfCharacter *RoomOutSideCarCreateAmbulance(void);               /* its animation is left to the caller */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

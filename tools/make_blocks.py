@@ -22,3 +22,4 @@ for (f,k),(v,n) in sorted(N.items()):
     else: left.append(f'{f} {k} {n}')
 (R/'tools/blocks.tsv').write_text('# Made by tools/make_blocks.py: where the game has the block of variables of a file when nothing in the code points at any of them.\n# The place is the link\'s (order of the files, sizes); tools/match.py compares the whole block there.\nfile\tsection\tfirst variable\taddress\n'+'\n'.join(out)+'\n')
 print(len(out),'blocks,',len(left),'without a place:',*left[:20],sep='\n   ')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

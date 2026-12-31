@@ -20,3 +20,4 @@ void ktVu0InverseQuatVector(sgQuatTrans *dst, sgQuatTrans *src);
 void ktVu0QuatSlerp(float *dst, float *q0, float *q1, float t);     /* merged with sgQuatSlerp */
 void ktVu0QuatSlerp2(float *dst, float *q0, float *q1, float t);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

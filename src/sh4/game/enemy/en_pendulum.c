@@ -325,3 +325,4 @@ void EnemyFeetGetPosAndRot(EnemyFeet *pef, float (*heel_pos)[4], float (*foot_ro
     sgQuatCopy(foot_rot[0], pef->foot_rot[0]);
     sgQuatCopy(foot_rot[1], pef->foot_rot[1]);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

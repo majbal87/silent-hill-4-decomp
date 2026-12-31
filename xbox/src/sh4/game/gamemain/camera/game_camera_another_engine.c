@@ -916,3 +916,4 @@ static void make_vector_from_invade_dist_to_two_walls(float *EscMvVec, float L_W
     sgVector3Scale(Vec, L_AngDir, R_WallInvadeDist * TransCoff);
     sgVector3Add(EscMvVec, EscMvVec, Vec);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -56,3 +56,4 @@ if __name__=='__main__':
             ok=sum(1 for ev,res,decl in DATA if sim(ev,key,fit,d,decl)==res)
             okg=sum(1 for ev,res,decl in DATA if set(sim(ev,key,fit,d,decl))==set(res))
             if okg>=10: print(k1,k2,fit,d,'exact',ok,'groups',okg,'of',len(DATA))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

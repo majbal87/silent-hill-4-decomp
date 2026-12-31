@@ -20,3 +20,4 @@ NOTHING(IDirectSoundStream_SetVolume) NOTHING(IDirectSoundStream_SetMixBinVolume
 NOTHING(Direct3D_SetPushBufferSize) NOTHING(Direct3D_CheckDeviceFormat) NOTHING(D3DDevice_Reset) NOTHING(D3DDevice_SetSoftDisplayFilter) NOTHING(D3DDevice_SetFlickerFilter) NOTHING(D3DDevice_KickPushBuffer)
 NOTHING(D3DDevice_EnableOverlay) NOTHING(D3DDevice_SetShaderConstantMode) NOTHING(D3DDevice_SetRenderState_Simple) NOTHING(D3DResource_Release) NOTHING(D3DResource_IsBusy) NOTHING(D3DResource_BlockUntilNotBusy)
 NOTHING(D3DXCreateTextureFromFileInMemoryEx)
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

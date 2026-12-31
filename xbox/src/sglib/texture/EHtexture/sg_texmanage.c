@@ -324,3 +324,4 @@ sgTexture *sgTexManageTexture(void *texture_id)
     if (texture == 0) return 0;
     return &texture->tex_page;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

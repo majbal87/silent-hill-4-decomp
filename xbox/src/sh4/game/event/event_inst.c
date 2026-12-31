@@ -156,3 +156,4 @@ void EventInstSetGuiDispOn(_EventInst *inst, int flag)
 /* how long the picture takes to get dark before the event and to come back after it, in seconds; one value for all events */
 void EventFadeSetFadeOutTime(float time) { EventHandlerGet()->fade_out_time = time; }
 void EventFadeSetFadeInTime(float time) { EventHandlerGet()->fade_in_time = time; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

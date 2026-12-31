@@ -109,3 +109,4 @@
     XVS_INS(2, 3, a, b, c, (XVS_DMASK(d2) << 16) | (XVS_REG(d2) << 20) | (XVS_DMASK(d) << 12) | (1 << 11) | (XVS_DADDR(d) << 3))
 #define LAST(instruction) instruction | 1       /* marks the shader's last instruction: the bit goes into its last word */
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

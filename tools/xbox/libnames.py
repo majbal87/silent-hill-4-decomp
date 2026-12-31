@@ -190,3 +190,4 @@ if __name__ == '__main__':
         for s in ('D3D', 'DSOUND', 'XMV', 'XPP', 'D3DX', 'XGRPH', '.text'):
             for a in sorted(tg.get(s, ())): print(f'{s}\t{a:#x}\t' + (' | '.join(f'{n} ({h})' for n, h in named[a]) if a in named else '?'))
     if '--kernel' in sys.argv: kernel_check()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

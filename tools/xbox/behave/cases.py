@@ -425,3 +425,4 @@ def _(c):
     e = A('sound_engine'); m = c.m; m.clock_step = max(m.clock_step, 1)
     for k in range(m.r32(e + SE.e_n_effects)): m.w32(e + SE.e_effects + k * SE.x_size + SE.x_number, 30000)
 again('SoundEngine::setListener (time passes, no door or lift in the list)', 'SoundEngine::setListener', _)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

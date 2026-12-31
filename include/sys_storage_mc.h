@@ -153,3 +153,4 @@ void McLoadMain(void);                          /* one frame of the load screen 
 int McCheckIsNeeded(void);                      /* 1: McCheckStart has not run yet; not in the PS2 prototype */
 void McCheckStart(void);
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

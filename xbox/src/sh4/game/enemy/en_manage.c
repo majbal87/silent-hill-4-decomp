@@ -1018,3 +1018,4 @@ void EnemyGhostIgnoreFinishAndRemove(sfObj *obj)
     if (enemy_manage.finished_ghost == obj) enemy_manage.finished_ghost = 0;
     if (enemy_manage.released_ghost == obj) enemy_manage.released_ghost = 0;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

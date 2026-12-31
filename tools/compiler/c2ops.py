@@ -23,3 +23,4 @@ if __name__=='__main__':
     for i,n in enumerate(names):
         lat,dur,unit=rd(T+i*12,'iii')
         print(f'{i:#5x} {n:12} lat={lat} dur={dur} unit={unit&0xff} raw={unit:#x}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

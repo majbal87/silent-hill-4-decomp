@@ -529,3 +529,4 @@ _EventDriver ev_sb14_map_train_on = { 0, 0, train_on };
 /* for a camera in scene 7: only until Henry has got a horsewhip */
 // XBOX 0x000f1e40 PC 0x004eeff0
 int cam_horsewhip_trgchk(sfObj *obj) { return !GameItemFlagGet(ITEM_HORSEWHIP); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

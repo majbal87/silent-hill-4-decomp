@@ -22,3 +22,4 @@ int EnemyCheckEventHappen(EnemyEventID event) { return (event_status & (1 << eve
 
 /* empty, in the prototype too; by the names, a ghost was to come out at water_ghost_appear_pos */
 static void water_ghost_appear(void) {}
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

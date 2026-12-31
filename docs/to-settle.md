@@ -11,3 +11,7 @@
 - gamePrevStage and gamePrevScene (src/pc/options.c) may be functions of a header, as misc_option.h's fifteen behind them are: then options.c was
   not a file of its own, only the start of main.c.
 - libvu0.h leads the calls to the `pfn_sceVu0...` pointers by macros; they could be called directly.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

@@ -20,3 +20,4 @@ for order in (['a.obj', 'b.obj', 'm.obj'], ['m.obj', 'b.obj', 'a.obj']):
     for l in open('t.map').read().splitlines():
         q = l.split()
         if len(q) >= 4 and re.match(r'000[0-9]:', q[0]): print('  ', q[2], q[1][:44], q[-1])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

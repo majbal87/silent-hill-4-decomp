@@ -27,3 +27,4 @@ void sgQuatTransRotTransVector3(float *dst, sgQuatTrans *qt, float *src)
 
 // PC 0x00421f80
 void sgQuatTransInverse(sgQuatTrans *dst, sgQuatTrans *src) { ktVu0InverseQuatVector(dst, src); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

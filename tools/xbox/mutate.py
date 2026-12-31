@@ -507,3 +507,4 @@ if __name__ == '__main__':
             if s != S.base: K.setdefault(l[0][0], []).append((s, l[0][1]))
         for k, v in sorted(K.items()): print(f'{k}: {len(v)} change the code'); [print(f'    {s[1]:5} bytes, far {s[0]:4}: {w}') for s, w in sorted(v)[:8]]
     out = R / (A.o or 'build/search/' + A.function.replace('::', '.')); print('\n'.join(S.write(out))); print(f'in {out.relative_to(R)}')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -1796,3 +1796,4 @@ static int get_dummy_ext_003(void) { return val_dummy_ext_003; }
    - for words that need more room: is_mono_wide, is_dolby_wide, is_resolution_wide, is_on_off_wide, is_on_off_wide_id, is_two_rows,
      is_from_two_rows_id, is_after_two_rows;
    - language_check, and for the menu's background pcOptionTexLoad and pcOptionBgDraw. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

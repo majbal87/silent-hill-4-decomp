@@ -87,3 +87,7 @@ main program of the E3 trial version (build of April 16, 2004), and its debug da
 `53a471109cb09b448b7b885fcdfdff3bc9105ed943ce193cb4608cba48b6ee07`) into `original/ps2-e3-prototype/`, and the folder `SLUS_208_73` beside it there as
 `original/ps2-e3-prototype/dwarf2cpp` (546 files). Then run `python3 -I tools/setup.py` again: it makes the lists the reading tools want. The PS2's instructions
 need LLVM (`brew install llvm`); Ghidra's text of the game's functions needs Ghidra (`brew install ghidra`) and once `python3 -I tools/setup.py --ghidra`.
+
+---
+
+Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

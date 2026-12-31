@@ -280,3 +280,4 @@ void pcTextureMove(void *from, void *to, int move_offset)
     fileTexMap.move(from, to, move_offset);
     fileVbMap.move(from, to, move_offset);
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

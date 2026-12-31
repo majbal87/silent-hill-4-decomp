@@ -94,3 +94,4 @@ extern unsigned int MsgHome0_041[], MsgHome0_118[], MsgHome0_118_red[], MsgHome0
                     MsgBuilding0_GetPutter[], MsgHome0_use_key_of_superintendant[], MsgHome0_use_key_with_doll[],
                     MsgHome0_use_master_key[];
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

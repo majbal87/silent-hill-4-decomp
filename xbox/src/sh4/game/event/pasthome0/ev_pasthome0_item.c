@@ -61,3 +61,4 @@ int ev_get_uniform_trgchk(sfObj *obj)
 }
 
 static int ev_pasthome0_get_uniform_trgchk(sfObj *obj) { return ev_get_uniform_trgchk(obj); }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

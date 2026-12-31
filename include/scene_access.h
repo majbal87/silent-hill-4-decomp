@@ -27,3 +27,4 @@ typedef struct { float x, y, z, rot; } SceneStartPos;           /* rot: where th
 extern SceneAccess *scene_access_rl[], *scene_access_sb[], *scene_access_ie[], *scene_access_hs[];
 extern SceneStartPos *scene_start_rl[], *scene_start_sb[], *scene_start_ie[];
 #endif
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

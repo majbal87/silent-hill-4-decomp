@@ -138,3 +138,4 @@ void sfOtReset(void)
 /* On the PS2 it sends the frame's packets. Empty on the PC, but the main loop still calls it. */
 // PC 0x00401000
 void sfOtSendAll(void) {}
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

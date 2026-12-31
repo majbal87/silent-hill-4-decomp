@@ -28,3 +28,4 @@ void logger(int tag, int *r)
     for (a = (int **)0x1086fd8c; *a; a++) opd(*a);
     out("\n", 0, 0, 0, 0, 0, 0); flush();
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

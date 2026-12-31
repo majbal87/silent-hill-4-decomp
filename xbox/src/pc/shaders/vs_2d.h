@@ -35,3 +35,4 @@ static VertexShader vs_2d[3] = {       /* 269b84 */
     { -1, decl_2d, vs_2d_1, 0x1c },
     { -1, decl_2d, vs_2d_2, 0x1c },
 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

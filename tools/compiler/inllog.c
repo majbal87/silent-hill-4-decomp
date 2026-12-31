@@ -48,3 +48,4 @@ __asm__(
     ".globl stubW\nstubW:\n  pushal\n  pushl %esp\n  pushl $5\n  call logger\n  addl $8, %esp\n  popal\n  cmpl 0x1086f5a4, %eax\n  ret\n"
     ".globl stubT\nstubT:\n  pushal\n  pushl %esp\n  pushl $4\n  call logger\n  addl $8, %esp\n  popal\n  movl 0x1086f5a8, %eax\n  ret\n"
 );
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

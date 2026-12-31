@@ -394,3 +394,4 @@ if __name__ == '__main__':
     if not names: sys.exit(__doc__)
     o = order(names)
     print('\n'.join(f'{key(n):4}  {n}' for n in o) if keys else ' '.join(o))
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -743,3 +743,4 @@ int ev_cam_126_127_trgchk(sfObj *obj)
     if (EVENT_FLAG_CHECK(EVENT_IE_RED_PAPER_TAKEN) && EVENT_FLAG_CHECK(EVENT_IE_ALL_KEYS_TAKEN)) return 0;
     return 1;
 }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

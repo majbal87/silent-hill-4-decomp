@@ -52,3 +52,4 @@ void sfStepRestore(void) { sf_step_work = reserved_step; }
 
 /* ORDER: 120 bytes that nothing uses; origin unknown (docs/evidence.md). */
 static char unused_1236d88[120] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

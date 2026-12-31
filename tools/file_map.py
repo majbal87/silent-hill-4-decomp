@@ -32,3 +32,4 @@ variables stand: `work/link/order.tsv`, after `python3 -I tools/link/image.py`.
 """+'\n'.join(L)+'\n'
 if far: t+='\nFunctions of a file that stand outside its stretch (the kept copy of a merged or inline function):\n\n'+''.join(f'- {x:08x} {rel(f)}\n' for f,x in sorted(far,key=lambda t:t[1]))
 (R/'docs/file-map.md').write_text(t); print(len(order),'files placed,',len(none),'without a // PC line,',len(merged),'with merged functions only,',len(far),'functions elsewhere')
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

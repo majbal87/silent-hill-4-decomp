@@ -149,3 +149,4 @@ void sfFilterNoiseSet(int mode, int depth)
 
 /* The PC's sfFilterNoiseSetState (0x567850), which sets Direct3D's states for the noise and draws nothing, is not in the Xbox program:
    sfFilterSharpLow (0x163c30) follows at once, and its only caller, noise_draw (0x3a570), has no call in its place. */
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

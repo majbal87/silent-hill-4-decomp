@@ -426,3 +426,4 @@ int sfDebugRead(char *name, void *addr, unsigned int size)
 /* STAND-IN: 8,476 bytes that nothing uses, 0xf8d768 (13d29f8 is the PC's place). What they were, and
    whether they are this file's, is not known (docs/final-link.md). */
 static char unused_13d29f8[8476] = { 0 };
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

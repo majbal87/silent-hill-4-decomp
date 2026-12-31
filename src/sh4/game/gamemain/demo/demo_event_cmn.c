@@ -78,3 +78,4 @@ sfObj *DemoEventSetOkimono(unsigned int mdl, unsigned int tex, unsigned int sdw,
 
 // PC 0x00507470
 sfCharacter *DemoEventGetOkimonoChara(sfObj *obj) { return obj->work->pt; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

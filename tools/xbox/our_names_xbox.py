@@ -90,3 +90,4 @@ if __name__ == '__main__':
     for r in rows:
         if not r[3]: print('no word on what it rests on:', *r[:3]); bad = 1
     sys.exit(bad)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

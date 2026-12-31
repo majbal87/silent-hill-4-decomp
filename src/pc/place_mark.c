@@ -11,3 +11,4 @@ int place_mark = 0;                         /* 6a7d88  PLACE_MARK_TITLE, or a st
 void placeMarkSet(int place) { place_mark = place; }
 // PC 0x004025a0
 void placeMarkSetStage(int stage) { place_mark = stage + 2; }
+/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -81,3 +81,4 @@ def main():
             if bytes_[k]: print(f'   {k:22}{count[k] or "":>6}{bytes_[k]:>10,}{bytes_[k] / total:>8.1%}')
 
 if __name__ == '__main__': main()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

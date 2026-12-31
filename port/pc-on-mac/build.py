@@ -10,3 +10,4 @@ HERE = pathlib.Path(__file__).resolve().parent; R = HERE.parents[1]; sys.path +=
 # Windows' side, answered by doors.c, picture.c, start.c and shared/system.c. save_data.cpp would compile, but it is built on save_file.cpp
 LEFT_OUT = ['src/pc/' + n for n in 'd3d_device.c input.cpp main.c movie.cpp movie_graph.cpp resource_cache.cpp save_data.cpp save_file.cpp sound/sound.cpp sound/sound_engine.cpp sound/sound_pack.cpp sound/sound_stream.cpp'.split()]
 if __name__ == '__main__': trial.main(__doc__, HERE, R, changes.make, LEFT_OUT, ['doors.c', 'picture.c', 'start.c'])
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

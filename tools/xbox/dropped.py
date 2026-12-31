@@ -104,3 +104,4 @@ def look(root, files, deps, done, extra, named, hnamed, jobs=4):
     finally: shutil.rmtree(TMP, ignore_errors=True)
     KEEP.parent.mkdir(parents=True, exist_ok=True); t = KEEP.with_suffix(f'.{os.getpid()}.tmp'); t.write_text(json.dumps({**kept, **got})); os.replace(t, KEEP)
     pick = lambda v: [(rel, n) for rel, n, *_ in TODO if got[f'{rel} {n}'][0] is v]; return pick(False), len(TODO), pick(None)
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

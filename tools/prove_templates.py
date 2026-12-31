@@ -208,3 +208,4 @@ def main():
   for x in bad: print(x)
   print('PROVEN' if not bad else f'NOT PROVEN: {len(bad)} problems'); sys.exit(bool(bad))
 if __name__=='__main__': main()
+# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).
