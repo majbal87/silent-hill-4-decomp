@@ -24,4 +24,3 @@ def show(p,func,v,a=14,b=45):
     """the differing instructions of one version"""
     mv(p,func,{'shown':v},True)
     print('\n'.join(x[:100] for x in subprocess.run(['python3','-I','tools/sbs.py','-a',MV,func],cwd=R,capture_output=True,text=True).stdout.split('\n')[a:b]))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

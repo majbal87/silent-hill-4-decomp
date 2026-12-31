@@ -29,4 +29,3 @@ P = [struct.unpack_from('<II', x.rd(0xfc3160, 0x4e8), o) for o in range(0, 0x4e8
 print(f'.XTLID: {len(P)} pairs (number, address), the first is {P[0][0]:#x}, {P[0][1]:#x}; the addresses of the rest by section: ' + ', '.join(f'{k} {v}' for k, v in collections.Counter(x.where(a) for i, a in P[1:]).most_common()) + f'; lowest address in .text {min(a for i, a in P[1:] if x.where(a) == ".text"):#x}')
 for nm, va, vs, ra, rs, fl in x.sec:
     print(f'  {nm:10} {va:#08x} {vs:#8x} flags {fl:#x}: ' + ' '.join(w for b, w in ((1, 'writable'), (2, 'preload'), (4, 'executable'), (8, 'inserted-file'), (0x10, 'head-read-only'), (0x20, 'tail-read-only')) if fl & b))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

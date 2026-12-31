@@ -637,4 +637,3 @@ void PlayerBattleStungunEffectSet(void)
 
 /* 16 unused bytes in memory (0xcb6bb4; the number in the name is the PC's place); not known what they were (docs/evidence.md) */
 static int unused_10a3340[4] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

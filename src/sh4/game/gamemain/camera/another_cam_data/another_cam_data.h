@@ -1790,4 +1790,3 @@ CamSceneData AllCamSceneData[208] = {
     { 9, 1, { ls01_CamDriveAry }, 1, CSD_DIRECT },
     { 9, 2, { ls02_CamDriveAry }, 8, CSD_DIRECT }
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

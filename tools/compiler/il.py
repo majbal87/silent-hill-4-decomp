@@ -39,4 +39,3 @@ def show(lines, caller):
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     show(log((R / sys.argv[1]).read_text()), sys.argv[2])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

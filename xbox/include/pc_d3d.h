@@ -96,4 +96,3 @@ void shaderInitVertex(void);                    /* 0x145a0 */
 #define SHADING_PHONG       2                   /* lit, with a highlight (phong_param_a and _b: how strong, and what is added everywhere) */
 #define SHADING_BLINN       3                   /* lit, with a highlight from specular_texture (blinn_param: how small it is) */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -9,4 +9,3 @@ static int unknown[7] = { 4, 4, 18, 8, 24, 1, 2 };
    They can also have stood in front of misc_frame.c's variables. (1,720 is ten times 172, the size of a MessageHandleWork; that may be chance.) The
    name is ours. */
 static char unused_ca19a0[1720] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

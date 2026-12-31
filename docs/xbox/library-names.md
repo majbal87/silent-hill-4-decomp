@@ -43,7 +43,3 @@ The names of the 98 imports were compared, number by number, with three lists: n
 ## Links
 - https://github.com/XboxDev/nxdk , https://xboxdevwiki.net/Kernel , https://github.com/Cxbx-Reloaded/Cxbx-Reloaded
 - https://github.com/Cxbx-Reloaded/XbSymbolDatabase , https://github.com/XboxDev/xtlid
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

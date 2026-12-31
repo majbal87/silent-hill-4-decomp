@@ -807,4 +807,3 @@ _EventDriver ev_forest0_fr16_047 = {
 
 /* a film, on the second visit */
 _EventDriver ev_forest0_fr06_2702 = { 2702, 0, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { MOVIE_ENFLA } };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -398,7 +398,3 @@ Each row names the file and the function in the source; the order means nothing.
 
 ## In Microsoft's library code
 One mistake was found that is not Konami's: `sse_D3DXVec2TransformCoord`, a function of Microsoft's D3DX inside the PC program, takes the wrong part of a calculation as 1 / w, which makes the result less exact. By name nothing calls it, neither the game's source nor the D3DX sources, so a player notices nothing. It is described with the library source, in `libs/pc-by-behaviour/README.md` of the second repository ("Found on the way").
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

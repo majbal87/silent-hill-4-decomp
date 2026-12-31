@@ -78,7 +78,3 @@ what they want of it by names in its import tables, not by address, and `dshow.d
 **The proof and your change.** `tools/match.py` compares with the game and names a changed function as DIFFERENT; that is what it is for.
 
 The altered copies of the compiler that `tools/compiler/` makes on your computer are Microsoft's work too: do not pass them on.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

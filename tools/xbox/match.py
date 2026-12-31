@@ -440,4 +440,3 @@ own_=ok-len(NEED)
 print(f'{ok} of {tot} functions with a place match, {sum(PLACE.values())} bytes at {len(PLACE)} places of the program (identical functions share a place); {noplace} more have no place yet (// XBOX none)'+f'; {own_} by their own text alone'+(f'; BUT {len(broken)} FILE{"S DO" if len(broken)>1 else " DOES"} NOT COMPILE (the lines BUILD FAILED above)' if broken else ''))
 if not X.right: print(X.wrong)
 sys.exit(ok!=tot or not X.right or bool(broken) or bool(dl) or bool(lost) or bool(filler) or bool(STRAY) or bool(LOOK) or bool(CHANGED) or not A.files and (bool(hid) or bool(ABSENT)) or not named)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -75,4 +75,3 @@ for L in LIBS:
   print(f'{pathlib.Path(L).name}: {st["found"]} of its {st["tot"]} code pieces are in the program ({st["small"]} too small to tell); {len(inprog)} members have code in the program, {len(differ)} of them DIFFER')
   for k in differ: print(f'   differs: {k[1]}: {M[k][0]} pieces found, not found: '+', '.join(f'{n} ({z} bytes)' for n,z in M[k][1][:6])+(' ...' if len(M[k][1])>6 else ''))
 print(f'{len(ok)} places in all, {nsmall} of them pieces too small to tell by themselves')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

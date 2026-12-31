@@ -21,4 +21,3 @@ open('ua3.c','w').write('static float never_used = 0.49f;\nint a_var = 0x1111;\n
 subprocess.run([W,B+'/CL.EXE','/nologo','/c','/O2','/GS','ua3.c'],capture_output=True,text=True)
 print('ua3.obj (same, static __inline):',[(x.name,x.size) for x in Obj('ua3.obj').sections if x.name in('.data','.text')])
 link('unused',['mm.obj','ua2.obj','ub.obj'])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

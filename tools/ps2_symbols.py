@@ -34,4 +34,3 @@ print('functions with a source file',len(R),'bytes',sum(r[1]-r[0] for r in R)); 
 d=collections.Counter()
 for r in R: d['/'.join(r[3].replace('\\','/').split('/')[:-1])]+=1
 print(d.most_common(40))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

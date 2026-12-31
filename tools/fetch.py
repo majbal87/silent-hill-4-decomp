@@ -140,4 +140,3 @@ def fetch_with(folder, which, address):
     kept = [('kept', f'{len(yours)} files of libs/ are other ones than in the second repository (changed here, or of another day) and were left as they are: {", ".join(yours[:3])}{" ..." * (len(yours) > 3)}. For its own: move libs/ away and run this again')] * bool(yours)
     if say: return kept + say + [('MISSING', f'{len(say)} of {len(L)} files, named above; the others are here.' + f' {ELSE}' * lost)], False
     return kept + [('ok', f'the second repository: {"both" if len(L) == 2 else f"all {len(L)}"} files are here ({new} loaded now, {size:,} bytes; {old + len(yours)} here already)')], True
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

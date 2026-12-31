@@ -87,7 +87,3 @@ are worked out later); u0, v0 used again for the spots. Not known: the names of 
   not found. Of 720 plain sets of names one gives the game's order: fileTexMap, fileIbMap, fileVbMap, lastingTexMap, lastingIbMap, lastingVbMap. They are ours. Another
   such object, or another order of definition, needs new names.
 - Which of its identical functions the linker keeps differs from the game in a few places and depends on the whole program: [docs/final-link.md](final-link.md#resource_cachecpp-the-piece-kept-and-the-piece-dropped), "resource_cache.cpp".
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

@@ -299,4 +299,3 @@ void sgVu0SinCos(float *vec, float a);                          /* the reverse: 
 /* Stands somebody who is turned by q upright on a plane. He looks where he looked, laid down onto the plane. */
 void sgVu0QuatAdjustToNormal(float *dst, float *q, float *normal);
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

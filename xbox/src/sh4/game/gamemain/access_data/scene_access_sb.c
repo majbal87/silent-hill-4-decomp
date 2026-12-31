@@ -141,4 +141,3 @@ SceneAccess *scene_access_sb[] = {
     0, sb01, sb02, sb03, sb04, sb05, 0, sb07, sb08, sb09, sb10, sb11, sb12, sb13, sb14, sb15, sb16, sb17, sb18, sb19,
     sb20, sb21, sb22, 0, 0, 0
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

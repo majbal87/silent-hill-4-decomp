@@ -28,4 +28,3 @@ wait $a; ra=$?; wait $b; rb=$?; [ $ra -eq 0 ] && [ $rb -eq 0 ] || exit 1
 python3 -I "$H/state.py" "build/play/$L-$A" "build/play/$L-$B"; s=$?
 cd build/play && python3 ../../tools/xbox/play/cmp.py "$L-$A" "$L-$B"; c=$?
 if [ $s -eq 0 ] && [ $c -eq 0 ]; then echo "$L: THE SAME in numbers, pictures, sound and saved games"; else echo "$L: NOT THE SAME, see above"; exit 1; fi
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

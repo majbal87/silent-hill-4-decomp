@@ -79,7 +79,3 @@ So all but D3D8 looked built for size. The 40 functions of D3D8 that begin on no
 - **What the trial did not show:** the functions were chosen because they are small and easy to read, 0.6% of the code. Some are commonly known (`wcslen`, `rand`, `atexit`), and their wording follows the known forms, not only the instructions.
 
 **What the source has shown since:** all 1,820 functions match. The settings of each library stand in its `flags.txt` under `libs/xbox/`: `/O1 /Oi`, in Direct3D `/O2`, and in XAPILIB, D3D8, DSOUND and XPP also `/Gz`, by which a function without a word about it is `__stdcall`. Besides the four files above, one file of D3D8 has settings of its own (`convert.cpp`, the only one with `/arch:SSE`), and `qsort.c` of LIBCMT is built for speed.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

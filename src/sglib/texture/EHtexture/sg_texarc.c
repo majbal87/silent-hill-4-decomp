@@ -136,4 +136,3 @@ void pcTexGetSize(sgTexData *tex_data_addr, int *w, int *h)
     *w = tex_data->w;
     *h = tex_data->h;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -31,4 +31,3 @@ void sfFilterMosaicPlus(int size, u64 rgbaq, int mode)
     pcPrimDraw(ALPHA_MIX, PRIM_RECT_TEX_GOURAUD, TEST_NONE, 0, tex, w, h, NULL, 0.0f, filter, PC_SPACE_640);
     pcPrimTexAlphaOn();
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

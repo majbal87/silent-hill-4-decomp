@@ -3479,4 +3479,3 @@ static void EnemyEDJinmenExciteSoundCall(void *obj, int result)
 {
     if (EnemyObjAnimeNum(obj) != EN_JIN_ANM_ATT1) EnemySoundCallT(obj, SE_JIN_EXCITE);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

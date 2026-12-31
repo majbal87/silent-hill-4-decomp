@@ -60,4 +60,3 @@ public class XboxLayout extends GhidraScript {
     println("LAYOUT " + a[0] + " blocks=" + mem.getBlocks().length + " kernel=" + n);
   }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

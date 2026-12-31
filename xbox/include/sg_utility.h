@@ -19,4 +19,3 @@ void *sgMalloc(int heap, int size);                           /* the C library's
 void sgFree(int heap, void *ptr);
 void sgQsortEasy(sgQsortEasyData *data, int n);               /* by value, smallest first */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

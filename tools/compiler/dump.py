@@ -62,4 +62,3 @@ def presched(src_text,fn,suffix='.c',extra=(),bindir='bin_nosched'):
         m=re.match(r'\s+([0-9a-f]+): ((?:[0-9a-f]{2} )+)\s*(.*)',l)
         if m and on: out.append(re.sub(r'\s+',' ',m[3].replace('dword ptr ','').replace('byte ptr ','b ')))
     return out
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

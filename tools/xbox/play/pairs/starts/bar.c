@@ -7,4 +7,3 @@
     playerw[0].wp_last = ITEM_IRON_PIPE;
     playerw[0].life = 100.0f;
     EVENT_FLAG_ON(1506);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

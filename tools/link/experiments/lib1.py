@@ -31,4 +31,3 @@ lib('abc.lib',['la.obj','lb.obj','lc.obj']); lib('cba.lib',['lc.obj','lb.obj','l
 link('objs',['mm.obj','la.obj','lb.obj','lc.obj'])
 link('libabc',['mm.obj','abc.lib'])
 link('libcba',['mm.obj','cba.lib'])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

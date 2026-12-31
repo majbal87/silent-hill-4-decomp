@@ -68,4 +68,3 @@ else:
   run(base)
   with open(R/'work/call-names.tsv','w') as f: f.write('pc_address\tname\tvotes\tagainst\n'); [f.write(f'{t:08x}\t{n}\t{k}\t{o}\n') for t,(n,k,o) in sorted(found.items())]
   print('new names',len(found))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

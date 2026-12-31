@@ -113,4 +113,3 @@ void sgTextureLoadImageVif1(sgTexture *tex, int x0, int y0, int w, int h, void *
 
 // XBOX 0x00032770 PC 0x0042b8d0
 void sgTextureLoadImageVif1Wait(void) { sgDmaWait(SG_DMA_VIF1); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

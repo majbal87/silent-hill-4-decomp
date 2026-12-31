@@ -27,4 +27,3 @@ for i in range(0,len(c),4):
   elif w>>26 in(4,5,6,7,20,21,22,23,1,17) and re.match(r'b',t): 
     d=(w&0xffff)-(0x10000 if w&0x8000 else 0); t=re.sub(r'-?\d+$','+%x'%(i+4+d*4),t)
   print('%4x %s'%(i,t.replace('\t',' ')))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

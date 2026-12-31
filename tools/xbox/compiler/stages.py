@@ -23,4 +23,3 @@ if __name__ == '__main__':
         if '-o' in a: (d / f'{n:02}-{tag:02x}.txt').write_text('\n'.join(L) + '\n'); continue
         if L != prev or '-a' in a: print(f'--- step {tag:#x}'); print('\n'.join('   ' + x for x in L))
         prev = L
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

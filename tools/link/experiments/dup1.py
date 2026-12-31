@@ -15,4 +15,3 @@ for order in (['blob.obj','mm.obj'],['mm.obj','blob.obj']):
     p=subprocess.run([W,B+'/LINK.EXE','/nologo','/NODEFAULTLIB','/ENTRY:entry','/SUBSYSTEM:WINDOWS','/BASE:0x400000','/FIXED','/OPT:REF','/OPT:NOICF','/MAP:dup.map','/OUT:dup.exe',*order,'stub.obj'],capture_output=True,text=True)
     print(order,p.stdout.strip()[:300])
     print([l.split()[1:4] for l in open('dup.map').read().splitlines() if re.search('real@|_C@',l)])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -10,4 +10,3 @@
     s->stay_stage = GAME_STAGE_HOSPITAL; s->stay_scene = 3;
     s->position[2] = 150.0f;
     s->cursed_ratio = 1.0f;
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

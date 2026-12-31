@@ -206,4 +206,3 @@ if want('accepted'):
     r = run('--accept', *HERE, '--accepted', 'tools/link/accepted.tsv', names=True); say(r.returncode == 2 and 'takes src/ and libs/ as they are' in r.stderr, '--accept writes the real list from libs/pc only', r.stderr.strip()[-200:]); f.unlink()
 if want('without') or want('holes') or want('accepted'): shutil.rmtree(COPY, ignore_errors=True); shutil.rmtree(AWAY, ignore_errors=True)
 print('all found' if not bad else f'{bad} FAULTS'); sys.exit(bool(bad))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -318,4 +318,3 @@ if __name__ == '__main__':
     for n, s, p, w in S: print(f'{s:8} {w}' + (f'   ({p.relative_to(R)})' if p else ''))
     print('\n' + ('All the original libraries are here: the link tools use them.' if all_ else 'Not all libraries are here: the link tools take the libraries\' bytes from the game\'s program. docs/setting-up.md says where they come from.'))
     sys.exit(0 if all_ else 1)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

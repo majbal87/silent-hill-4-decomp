@@ -12,4 +12,3 @@ for w in sys.argv[1:]:
             v=u(a+4*j); 
             if 0x401000<=v<0x5b7000: out.append('%d:%s'%(u(a+4*j-4)&0xffff,nm(v)))
         print(w,nm(int(w,16)),'%x'%a,out); k+=1; i=exe.find(b,i+1)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

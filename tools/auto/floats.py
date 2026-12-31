@@ -59,4 +59,3 @@ def fixtypes(body,d,params,extra,ret,fret):
     if fret in UT and b in FT or fret in FT and b in UT and re.fullmatch(LV,m[1]): return m[0] if fret in UT else f'return {asfloat(m[1])};'
     return m[0]
   return re.sub(r'\breturn ([^;\n]*);',rt,body),T
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

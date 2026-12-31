@@ -20,4 +20,3 @@ for m in re.finditer(r'// Start address: 0x(\w+)\n([^\n]*)\n\{\n(.*?)// Func End
   loc=[x.strip() for x in m[3].split('\n') if x.strip() and not x.strip().startswith('//')]
   print(f"\n{m[2]}  size {int(m[4],16)}   {' '.join(loc)}")
   print('   '+'; '.join(x+(' '+', '.join(refs[x]) if x in refs else '') for x in lines))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

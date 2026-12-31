@@ -41,7 +41,3 @@ of which the game kept another, identical copy, so it holds each of these (524) 
 means that the check found nothing wrong: `match.py` gives it when every function matches (it names the four ties, which count as open all the same), `final.py` when every byte is equal
 and every file of `src/` is linked, and both only when every name is defined, and defined once (the line `names: nobody defines 0, defined twice 0`, which is part of the proof).
 `match.py` also fails when tools/matched.txt, the list of the functions that matched before, is not there or not whole; only `match.py --accept` writes it. `setup.py --check` gives 0 when these two do. `konami.py` gives 1 today, and its text says why: its figure is a measure and not the proof.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

@@ -402,4 +402,3 @@ int EventFlagCheckMayBegin(int event_no);       /* 1: the tables let it begin; a
 void EventFlagSetFinish(int event_no);          /* sets and clears the flags of an event that is over */
 int EventFlagCheckFinish(int event_no);         /* 1: its flags are as its end leaves them, 0: not, -1: not in the stage's table */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

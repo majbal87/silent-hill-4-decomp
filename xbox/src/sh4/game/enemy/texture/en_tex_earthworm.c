@@ -666,4 +666,3 @@ static void draw_tex(void)
     D3DDevice_SetIndices(skin_ib, 0);
     D3DDevice_DrawIndexedVertices(D3DPT_TRIANGLESTRIP, skin_indices, D3D__IndexData);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -23,4 +23,3 @@ SCENE(100)
     OBJ(PLAYER) PLAYER_FUNCS POS(-1200.0f, 0.0f, 0.0f) ROT(1.57f)
     OBJ(ENEMY) ENEMY(SAMPLE) POS(0.0f, 0.0f, -500.0f) ROT(1.5708f) INI(0) DIF(0x1f)
 LIST_END
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

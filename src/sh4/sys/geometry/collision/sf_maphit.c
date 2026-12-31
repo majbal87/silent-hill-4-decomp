@@ -300,4 +300,3 @@ int sfMaphitHybTestLineBackHitPlane(sgLine *line, sgPlane *plane)
 }
 /* Probably the counterpart of sfMaphitHybTestLineFrontHit for back hits stood here (the prototype has none). Nothing calls it, so only its sphere is left. */
 static __declspec(align(16)) sgSphere ball_back = { { 0.0f, 0.0f, 0.0f, 1.0f }, 1.0f };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

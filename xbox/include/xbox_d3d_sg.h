@@ -111,4 +111,3 @@ void __stdcall XGSetIndexBufferHeader(UINT length, DWORD usage, D3DFORMAT format
 void __stdcall XGSetVertexBufferHeader(UINT length, DWORD usage, DWORD fvf, D3DPOOL pool, IDirect3DVertexBuffer8 *buffer, UINT data);        /* 0x1aed4a */
 
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

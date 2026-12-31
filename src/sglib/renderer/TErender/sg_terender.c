@@ -126,4 +126,3 @@ sgMat4 *sgTERenderWorldViewMatrix(void) { return &render_state.world_view; }
 sgMat4 *sgTERenderViewScreenMatrix(void) { return &render_state.view_screen; }
 // PC 0x0042a0c0
 float *sgTERenderCameraPosition(void) { return render_state.view_world[3]; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

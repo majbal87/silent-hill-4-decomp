@@ -387,4 +387,3 @@ SCENE(34)   /* hs34 */
         EVENT(ev_hospital0_hs34_1201)
     OBJ(SEARCH) FUNC(PlayerViewPointObj) POS(202.655f, 2340.0f, 6151.412f)
 LIST_END
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

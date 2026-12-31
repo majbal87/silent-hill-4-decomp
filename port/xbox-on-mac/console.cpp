@@ -42,4 +42,3 @@ DWORD XGetAudioFlags(void) { return 0; }
 size_t standin_wcslen(const WCHAR *s) { size_t n = 0; while (s[n]) n++; return n; }
 WCHAR *standin_wcscpy(WCHAR *to, const WCHAR *from) { WCHAR *t = to; while ((*t++ = *from++)) {} return to; }
 int standin_wcscmp(const WCHAR *a, const WCHAR *b) { while (*a && *a == *b) a++, b++; return *a - *b; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -6,4 +6,3 @@
    twelfth file stood here, which is what this file says; or sf_filter_grayclut.c's numbers stand behind its two tables (then this file is
    not needed and that one would say PC_FLOATS_LATER). Which is true is not known, and where among the twelve this set stands is not either. */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

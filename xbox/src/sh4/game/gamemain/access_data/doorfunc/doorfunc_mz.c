@@ -86,4 +86,3 @@ int DoorCheckAtMz34(int scene_no, int next_scene_no)
 _EventDriver ev_water0_password_dark = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgWater0_281_01 } };
 _EventDriver ev_water0_password_ok = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgWater0_281_02 } };
 _EventDriver ev_water0_password_ng = { 0, 0, ev_cmn_init_mcd_val0, ev_cmn_exec_mcd, 0, 0, 0, { (int)MsgWater0_281_03 } };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

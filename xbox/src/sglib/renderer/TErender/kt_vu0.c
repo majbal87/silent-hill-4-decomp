@@ -36,4 +36,3 @@ void ktVu0ApplyMatrixXYZ0(float *dst, float m[4][4], float *v)
     t[3] = m[0][3] * v[0] + m[1][3] * v[1] + m[2][3] * v[2];
     sceVu0CopyVector(dst, t);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

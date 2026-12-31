@@ -580,7 +580,3 @@ page for an instruction or a function too.
 - **A function that is far off can hide a wrong line.** miscMapExec had 255 differing bytes for the layout alone, and among them one jump
   the wrong way round (`if (goto_memo_flag)` for `if (!goto_memo_flag)`): when a stubborn function comes close at last, read what still
   differs against the prototype before calling the rest "the same".
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

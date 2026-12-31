@@ -139,4 +139,3 @@ sfObj *sfObjSearchFunc(void *func)
 /* For objects that are to do nothing by themselves: a place without a function counts as free. */
 // PC 0x00401000
 void sfObjFuncDummy(sfObj *obj) {}
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

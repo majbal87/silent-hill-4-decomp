@@ -7,4 +7,3 @@
     GameItemGet(ITEM_REVOLVER); GameItemGet(ITEM_LARGE_BULLET); GameItemGet(ITEM_NAVEL_STRING);
     playerw[0].wp_last = ITEM_REVOLVER;
     EVENT_FLAG_ON(1506);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

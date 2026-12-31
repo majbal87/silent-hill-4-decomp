@@ -45,4 +45,3 @@ void *Model3HitEntryNthBody(void *entry_, int n)
     Model3HitEntry *entry = entry_;
     return (u32)n < entry->n_data ? (char *)entry + entry->data[n].offset : 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

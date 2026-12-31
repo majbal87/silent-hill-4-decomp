@@ -18,4 +18,3 @@ for r in csv.DictReader(open(R / 'work/ps2/functions.tsv'), delimiter='\t', quot
         w = u('I', o + i)[0]
         if w >> 26 == 0x0f and (w & 0xffff) in want: hits.append(f'{w & 0xffff:04x}@{i:x}')
     if hits: print(r['file'].split('\\')[-1], r['name'], r['size'], ' '.join(hits))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

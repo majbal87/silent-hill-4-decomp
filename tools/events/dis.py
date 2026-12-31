@@ -25,4 +25,3 @@ for x,y in zip(A[::2],A[1::2]):
         elif 0x13d80a0<=v<0x13d81e0: n+=' event_flag %d + bit'%((v-0x13d80a0)*8)
         elif 0xfd5a60<=v<0xfd5c00: n+=' gamew+%x'%(v-0xfd5a60)
     n=n; t=re.sub(r" <\.text\+0x[0-9a-f]*>","",t); print(m[1][-6:]+'  '+t+('   ;'+n if n else '')); last=t
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

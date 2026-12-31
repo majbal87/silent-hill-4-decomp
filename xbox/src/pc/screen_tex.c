@@ -244,4 +244,3 @@ void screenSetTarget(int no)
    XBOX: the place is EnemyTexMadeFinish's (en_tex_made.c), with which the linker made it one; see the head of the file. */
 // XBOX 0x000c8820 PC 0x00403780
 void screenSetTargetScreen(void) { IDirect3DDevice8_SetRenderTarget(d3d_device, d3d_screen_target, d3d_depth); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

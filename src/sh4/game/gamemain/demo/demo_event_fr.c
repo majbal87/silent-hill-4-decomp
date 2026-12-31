@@ -90,4 +90,3 @@ static void DemoEventEndFR018(sfObj *obj) {}
 
 /* STAND-IN: 120 bytes that nothing uses, perhaps a sf2dQuad; whose they are is not known (docs/stand-ins.md) */
 static char unused_1084a80[120] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

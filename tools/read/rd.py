@@ -21,4 +21,3 @@ if __name__=='__main__':
     elif k=='c': s=repr(r)
     else: s=' '.join(('%.9g'%x if k in 'fd' else str(x)) for x in struct.unpack('<%d%s'%(m,k),r))
     print('%x: %s'%(a+i,s))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

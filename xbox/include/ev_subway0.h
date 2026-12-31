@@ -122,4 +122,3 @@ extern unsigned int MsgSubway0_083[], MsgSubway0_083_2[], MsgSubway0_after_083[]
                    MsgSubway0_sb08_vending_machine[], MsgSubway0_sb14_vending_machine[], MsgSubway0_sb17_geeky_things[],
                    MsgSubway0_use_sb24_key[];
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

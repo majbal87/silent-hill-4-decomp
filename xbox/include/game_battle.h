@@ -93,4 +93,3 @@ int BattleAttackIsShoot(BattleAttackKind kind);
 int BattleAttackIsContinuiously(BattleAttackKind kind);             /* it goes on as long as it touches; the spelling is the developers' */
 int BattleAttackIsFinish(BattleAttackKind kind);
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

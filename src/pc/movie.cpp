@@ -192,4 +192,3 @@ int moviePlay(int no)
 /* ecb1b8: 24 bytes that nothing in the program uses, between this file's variables and those of frame_time.c, with movie_graph.cpp between the
    two. Whose they are and what stood there is not known; the name is a placeholder of ours. */
 int unused_ecb1b8[6] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

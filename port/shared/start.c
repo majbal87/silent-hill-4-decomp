@@ -90,4 +90,3 @@ void trial_end(void)
     printf("%d functions were asked for that do nothing here:", n_asked); for (i = 0; i < n_asked; i++) printf(" %s", asked[i]);
     printf("\n"); exit(0);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

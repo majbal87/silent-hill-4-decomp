@@ -28,4 +28,3 @@ with open(sys.argv[3],'w') as w:
       elif op in(9,13) and rs==0: out.append(f'n:{sg&0xffffffff:x}')
     w.write(f'{a:08x}\t'+'\t'.join(out)+f'\tI:{s//4}\n'); n+=1
 print('functions read',n,'skipped (level code or empty)',bad)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

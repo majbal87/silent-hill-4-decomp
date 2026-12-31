@@ -156,4 +156,3 @@ float sgMathNoise1f(float *p_base, float *p_add, float normal, float limit, floa
     *p_add = (*p_add + sgMathNoise1fSub(-limit, rate) - (*p_base - normal) * t_rate) * a_rate;
     return *p_base += *p_add;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

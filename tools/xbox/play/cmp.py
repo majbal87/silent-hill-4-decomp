@@ -45,4 +45,3 @@ elif ha.exists():
     for f in sorted(fa ^ fb): print(f'  {f} MISSING in {ha if f not in fa else hb}')
     print(f'saved games: {len(fa & fb)} files compared, {len(d)} differ; {len(fa ^ fb)} missing in one of the two'); faults += len(d) + len(fa ^ fb)
 print('THE SAME in everything that was compared' if not faults else f'{faults} FAULTS'); sys.exit(bool(faults))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -219,4 +219,3 @@ class Case:
         """the function's score inside the whole file, nothing left out"""
         r = self.build([self.text[:self.start] + func + self.text[self.end:]])[0]
         return self.score(r) if r[0] is not None else None
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

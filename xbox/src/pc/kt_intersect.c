@@ -156,4 +156,3 @@ int ktOBBIntersect(float mat_a[4][4], float *half_w_a, float mat_b[4][4], float 
     }
     return 1;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

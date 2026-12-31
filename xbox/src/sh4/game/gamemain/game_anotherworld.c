@@ -485,4 +485,3 @@ void GameAnotherWorldMain(void)
 /* STAND-IN: 80 bytes that nothing uses (0xbeca90; on the PC 88 at the place in the name), the room up to game_common.c's variables; whose they are is
    not known (docs/stand-ins.md) */
 static char unused_fd6b28[80] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

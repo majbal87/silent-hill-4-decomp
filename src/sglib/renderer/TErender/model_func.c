@@ -10,4 +10,3 @@ typedef int (*ModelFuncPtr)(void *a, void *b, int c, void *d);          /* the n
 static ModelFuncPtr func_table[64] = { 0 };     /* f8d0a0. Not static in the prototype */
 
 ModelFuncPtr ModelFunc(int id) { return func_table[id]; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

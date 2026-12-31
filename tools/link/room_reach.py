@@ -574,4 +574,3 @@ if __name__ == '__main__':
         if len(new) != 1: stop(f'{len(new)} open variables with that name' + (': give the address' if new else ''))
         old = FACTS.read_text().splitlines(); FACTS.write_text('\n'.join([l for l in old if not l.startswith(new[0].split('\t')[0] + '\t')] + new) + '\n'); print(new[0])
     else: sys.exit(0 if report(W) else 1)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

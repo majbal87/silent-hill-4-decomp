@@ -52,4 +52,3 @@ if __name__ == '__main__':
     with cf.ThreadPoolExecutor(2) as ex:
         for name, ok, say in ex.map(run, tests): bad += not ok; print(('ok    ' if ok else 'FAIL  ') + name + ': ' + say)
     print(f'{len(tests) - bad} of {len(tests)} tests pass'); sys.exit(bool(bad))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

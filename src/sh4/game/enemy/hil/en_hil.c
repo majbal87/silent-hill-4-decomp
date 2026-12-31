@@ -1359,4 +1359,3 @@ static void EnemyHilCrushDraw(sfObj *obj)
         EnemyEffectDrawStuckPolygonWithRot(pos, ew->wall_normal, 20.0f, ew->drip_range * 0.5f, 0.0f, &tex, 0x80808080, 0);
     }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -789,4 +789,3 @@ SCENE(28)   /* bd28 */
     OBJ(TEXTEVENT) POS(-433.202f, -270.0f, -1707.685f) HIT(CUBE) CUBE(1000.0f, 100.0f, 300.0f) HIT_ROT(0.89f) HIT_ATTR(FRONT | BUTTON)
         EVENT(ev_building0_msg_1016_08)
 LIST_END
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

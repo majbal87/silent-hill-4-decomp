@@ -171,4 +171,3 @@ void MD5::byteOrder(u8 *data, int n_words)
         data += 4;
     } while (--n_words);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

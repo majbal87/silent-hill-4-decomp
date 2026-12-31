@@ -44,4 +44,3 @@ if __name__ == '__main__':
     fn = rl.parse('\n'.join(l for l in L if not l.startswith('@N')))
     print('names:', ' '.join(f'v{k}={v}' for k, v in N.items()))
     if fn: rl.show(fn[0], blocks='-b' in a, only=int(a[a.index('-r') + 1]) if '-r' in a else None)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

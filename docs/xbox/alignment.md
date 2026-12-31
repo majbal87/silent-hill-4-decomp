@@ -133,7 +133,3 @@ All run from the project's folder with `python3 -I`; each says more in its first
 - `tools/xbox/align_each.py`: every structure alone, on the files that use it.
 - `tools/xbox/align_fields.py`: our offsets into a global structure against the Xbox program's.
 - `tools/xbox/apply_alignment.py [--tree <tree>] [--dry]`: puts the result into a tree. Run twice it changes nothing.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

@@ -381,4 +381,3 @@ static void draw_blood_drop_on_floor(void **ppPk, HBDrop *pDrop, sgTexData *pTex
     pcPrimDraw(ALPHA_MIX_80, PRIM_STRIP_TEX, flags, 1, pTex, 1.0f, 1.0f, 0, PC_Z_OF_POINTS, 1, PC_SPACE_PS2_W);
     pcPrimNoZWrite = 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

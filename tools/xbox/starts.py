@@ -51,4 +51,3 @@ if __name__ == '__main__':
     (out / 'starts.tsv').write_text('address\tbytes\tseen_by\n' + ''.join(f'{a:#x}\t{size(a)}\t{" ".join(sorted(c["how"][a]))}\n' for a in L))
     import collections; k = collections.Counter(' '.join(sorted(v)) for v in c['how'].values())
     print(f'{len(L)} beginnings in .text ({c["x"].text[0]:#x} to {c["x"].text[0] + len(c["x"].text[1]):#x}); not on a 16-byte line: {sum(a % 16 != 0 for a in L)}'); [print(f'  {n:6} {w}') for w, n in k.most_common()]; print(f'  {c["cut"]:6} places taken out: they lie inside a proven function')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

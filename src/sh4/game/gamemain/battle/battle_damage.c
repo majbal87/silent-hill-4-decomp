@@ -17,4 +17,3 @@ float BattleGetShock(BattleAttackKind kind)
     if (kind >= BAK_PLAYER_TABLE_START && kind < BAK_MAX_NUMBER) shock = battle_weapon_table[kind].shock;
     return shock;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

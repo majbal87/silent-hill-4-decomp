@@ -35,4 +35,3 @@ if __name__=='__main__':
     run('c5',{'x':'int zeta; int alpha; extern int mid, beta;'+use(n1),'y':'int mid; int beta;'},order=['y','x'],show='alpha|beta|mid|zeta')
     # 6: sizes
     run('c6',{'x':'char s1; short s2; int s4; int s8[2]; int s12[3]; int s16[4]; int s20[5]; int s32[8]; int s36[9]; int s64[16]; int s100[25]; int s400[100];char t1;'+use(['s1','s2','s4','s8','s12','s16','s20','s32','s36','s64','s100','s400','t1'])},show=r'_[st]\d')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -46,4 +46,3 @@ s=int(a,16); o=subprocess.run(['xcrun','llvm-objdump','-d','--no-show-raw-insn',
 print('--- the game\'s instructions'); 
 for l in o:
   m=re.search(r'\b(call|jmp)\s+0x([0-9a-f]+)',l); n=by.get(m[2].zfill(8)) if m else None; print(re.sub(r'\s*<.*?>','',l).replace('\t',' ')+(f"   ; {n['name']}" if n else ''))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

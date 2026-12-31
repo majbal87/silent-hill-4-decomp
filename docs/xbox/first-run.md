@@ -190,7 +190,3 @@ zsh tools/xbox/play/run.sh try build/play/original-walk 900 XERMU_BREAK=1318d0 X
 grep 'mem 0x00CB5020' build/play/try.log | head
 ```
 These are the original's addresses. A program of `free.py` has everything elsewhere, and the list beside it (`free.tsv`) says where: `python3 -I tools/xbox/play/pairs/state.py --points work/xbox/link/free.tsv 1318d0,cb5020:c` prints the two for that program. A new variable or function of yours stands in the list with its name.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

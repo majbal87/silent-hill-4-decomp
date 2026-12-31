@@ -26,4 +26,3 @@ if __name__ == '__main__':
         if m: print(f'label {m[2]} at {m[1]}: jumps, the newest first: ' + ', '.join(where(x) for x in m[3].split()))
         if l.startswith('@X two'): x, y, z = re.findall(r'\b[0-9a-f]{4,6}\b', l); print(f'joined: the jumps {where(x)} and {where(y)} to the label at {z}')
         elif l.startswith('@X'): print(pretty(l[3:]))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

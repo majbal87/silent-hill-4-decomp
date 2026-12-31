@@ -46,4 +46,3 @@ int test(void)
     CHECK(7, allCome(2) && allCome(4) && allCome(5) && allCome(7) && allCome(8) && allCome(10) && allCome(16));
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

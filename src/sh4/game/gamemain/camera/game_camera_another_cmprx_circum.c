@@ -149,4 +149,3 @@ void GameCameraCmprxCircum_Main(CamDriveArea *pArea)
     GameCameraCmprxCircum_ChangeTypeInit(pArea, 0);
     GameCameraMatrixSet(CameraEngine_CalcCameraMatrix(0));
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

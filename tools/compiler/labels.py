@@ -19,4 +19,3 @@ if __name__ == '__main__':
         order = [[p > q for p, q in zip(v, v[1:])] for v in ([int(n) for n in re.findall(r'\d+', x.split('<-')[1])] for x in labels(lines))]
         if (now, order) != last or '-a' in sys.argv: print(f'stage {tag:#04x}, {len(lines)} instructions:', '  '.join(labels(lines)))
         last = (now, order)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

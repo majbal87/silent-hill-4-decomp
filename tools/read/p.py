@@ -42,4 +42,3 @@ for w in [x for x in sys.argv[1:] if x!='-s']:
   for ln,xs in out:
     xs=[re.sub(r'^[0-9a-f]+: ','',x) for x in xs] if '-s' in sys.argv else xs
     if xs: print(' %s | %s'%(ln if ln!=prev else '   ','; '.join(xs))); prev=ln
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -191,4 +191,3 @@ void sfCldBufferInit(void);
 sfCldPart *sfCldBufferPartAllocate(void);                    /* 0: none left; its content is not cleared */
 void sfCldBufferPartFree(sfCldPart *cld_part);
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

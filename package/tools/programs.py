@@ -29,4 +29,3 @@ PROGRAMS = {
         sources=['ChildView.cpp', 'DlgOP.cpp', 'Input.cpp', 'MainFrm.cpp', 'PageButton1.cpp', 'PageButton2.cpp', 'PageButton3.cpp', 'SH4Config.cpp', 'stdafx.cpp'], flags=EXE, link=[], libs=[], pch=True, resources='SH4Config.rc'),
     'drc': dict(file='drc.dll', out=r'd:\Work\sh4_win32\plugins\drc\Release\drc.dll', cl='7.1', sources=['drc.cpp', 'stdafx.cpp'], flags=DLL, link=['/DLL'], libs=WINDOWS, pch=True, resources='drc.rc'),
 }
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

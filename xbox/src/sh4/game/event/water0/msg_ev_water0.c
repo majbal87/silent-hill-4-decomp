@@ -107,4 +107,3 @@ unsigned int MsgWater0_805_after[] = MSG_TEXT(MES_PACK_MEMO, 200);
 unsigned int MsgWater0_use_mz_generator_rooms_key[] = MSG_TEXT(MES_PACK_ITEM, 401);
 unsigned int MsgWater0_use_mz_upper_key[] = MSG_TEXT(MES_PACK_ITEM, 412);
 unsigned int MsgWater0_get_mz_upper_key[] = MSG_GET_ITEM(MES_PACK_ITEM, 410, 411, ITEM_MZ_UPPER_KEY);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

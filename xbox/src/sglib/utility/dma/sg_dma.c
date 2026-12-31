@@ -60,4 +60,3 @@ void sgDmaSendNToSPR(void *to_saddr, void *from_addr, int size) {}
 void sgDmaSendNFromSPR(void *to_addr, void *from_saddr, int size) {}
 // XBOX 0x00172250 PC 0x00401000
 void sgDmaSetChannel(sgDmaChanNo chan_no, int dir, int tte, int tie) {}
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

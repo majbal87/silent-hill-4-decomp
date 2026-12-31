@@ -32,4 +32,3 @@ def show(tag,inputs,opts=('/OPT:REF','/OPT:ICF')):
 show('o123',['mm.obj','o1.obj','o2.obj','o3.obj']); show('o321',['mm.obj','o3.obj','o2.obj','o1.obj']); show('o213',['mm.obj','o2.obj','o1.obj','o3.obj'])
 show('icf2',['mm.obj','o1.obj','o2.obj','o3.obj'],opts=('/OPT:REF','/OPT:ICF=2'))
 show('icf1',['mm.obj','o1.obj','o2.obj','o3.obj'],opts=('/OPT:REF','/OPT:ICF=1'))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

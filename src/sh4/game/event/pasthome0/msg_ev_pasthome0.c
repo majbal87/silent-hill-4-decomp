@@ -71,4 +71,3 @@ unsigned int MsgPasthome0_msg_1117_16[] = MSG_TEXT(MES_PACK_PAST_HOME, 224);
 unsigned int MsgPasthome0_msg_1117_17[] = MSG_TEXT(MES_PACK_PAST_HOME, 225);
 unsigned int MsgPasthome0_msg_1117_19[] = MSG_TEXT(MES_PACK_PAST_HOME, 227);
 unsigned int MsgPasthome0_msg_1117_20[] = MSG_TEXT(MES_PACK_PAST_HOME, 228);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

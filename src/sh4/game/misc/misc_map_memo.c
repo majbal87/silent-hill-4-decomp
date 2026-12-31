@@ -191,4 +191,3 @@ static void miscMapMemoMorphConstruct(void)
 /* Draws the screen as it is so far through the net, one frame further each time. */
 // PC 0x0051eae0
 int miscMapMemoMorphDraw(void) { return sfMorphFilter(&morph); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

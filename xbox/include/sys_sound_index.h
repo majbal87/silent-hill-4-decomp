@@ -268,4 +268,3 @@ PackedFile packed_file[12] = {
     { "fr.sh4", fr_index }, { "gt.sh4", gt_index }, { "hs.sh4", hs_index }, { "ie.sh4", ie_index },
     { "ls.sh4", ls_index }, { "mz.sh4", mz_index }, { "rl.sh4", rl_index }, { "sb.sh4", sb_index },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

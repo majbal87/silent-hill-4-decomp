@@ -317,4 +317,3 @@ def sites(s,imm,kinds=None):
       if not z or (k in('swap','invert') and n>=1): break
       q=(z[1],z[2]); n+=1
     if n>1: yield k+'*',dict(s,body=text(*q))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -135,4 +135,3 @@ if __name__ == '__main__':
             why = '' if a[0] == b[0] else 'the bytes are right, but the functions or constants come in another order' if A != B else 'the bytes are right, but the object lacks ' + ', '.join(less[:4]) if less else f'the bytes are right, but {len(moved)} variables change their places' if moved else 'the bytes are right, but the object is another'
         shutil.copy(R / p, F / p); count[not why] += 1; print(f'{"NEEDED    " if why else "NOT NEEDED"}  {n}' + (f': {why}' if why else ''), flush=True)
     print(f'{count[0]} needed, {count[1]} not')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

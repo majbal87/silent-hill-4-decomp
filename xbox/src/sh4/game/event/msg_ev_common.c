@@ -136,4 +136,3 @@ unsigned int MsgHome0_ie19_bottle[] = MSG_TEXT(MES_PACK_HOME, 207);
 unsigned int MsgHome0_ie19_bottle_on_the_floor[] = MSG_TEXT(MES_PACK_HOME, 208);
 unsigned int MsgHome0_ie19_bottle_in_the_box[] = MSG_TEXT(MES_PACK_HOME, 209);
 unsigned int MsgHome0_ie15_plate[] = MSG_TEXT(MES_PACK_HOME, 227);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

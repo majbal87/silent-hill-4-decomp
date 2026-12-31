@@ -709,4 +709,3 @@ void MessageCtrlDtDispFuncSetLadderSound_sel3(void)
 
 // PC 0x0050acb0
 void MessageCtrlDtDispFuncSetTrainDoorSound(void) { if (!MessageCtrlDtDispTimer()) MessageChangeDecisionSound(0, SE_TRAIN_DOOR); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

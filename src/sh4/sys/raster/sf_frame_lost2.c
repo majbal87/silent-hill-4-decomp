@@ -2,4 +2,3 @@
    its functions were not needed and the linker left them out, or it never had any. That a file stood here is known from its numbers in the
    program (twelve times from 0x69a0b8 to 0x69a13c, for nine files we know and three we do not), between those of sf_filter_focus.c and sound/adx_file.c. The prototype has no file in this place, so what it was is not known. */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

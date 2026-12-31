@@ -17,4 +17,3 @@ static struct {
     { 0 },
     { 0x80000008, 0x800000f8 },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

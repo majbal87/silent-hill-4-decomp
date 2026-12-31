@@ -303,4 +303,3 @@ HRESULT D3DDevice_CreatePixelShader(const D3DPIXELSHADERDEF *def, DWORD *handle)
 void D3DDevice_SetPixelShader(DWORD handle) {}
 float *D3DXMatrixTranspose(float *out, const float *m) { float t[16]; for (int i = 0; i < 16; i++) t[i] = m[i % 4 * 4 + i / 4]; memcpy(out, t, sizeof(t)); return out; }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

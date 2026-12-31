@@ -25,4 +25,3 @@ for ad,_,_ in it:
 with open(R/'work/auto/proven.tsv','w') as f: f.write('address\tname\tsize\tlinks\tresult\tnote\n'); [f.write('\t'.join(map(str,x))+'\n') for x in out]
 P=[x for x in out if x[4]=='proven']; print(dict(C),'; proven bytes',sum(x[2] for x in P),'; with at least one link',sum(x[3]>0 for x in P)); sz=sorted(x[2] for x in P); print('sizes: middle',sz[len(sz)//2],', largest',sz[-5:])
 if A.selftest: print('self-test:',caught,'wrong links noticed,',missed,'not noticed',ln[:20])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

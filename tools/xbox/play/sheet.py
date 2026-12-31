@@ -37,4 +37,3 @@ for k,(w,h,d) in enumerate(T):
     X,Y=k%cols*W,k//cols*H
     for y in range(min(h,H)): q=((Y+y)*W*cols+X)*3; S[q:q+min(w,W)*3]=d[y*w*3:y*w*3+min(w,W)*3]
 wr(out,W*cols,H*rows,bytes(S))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

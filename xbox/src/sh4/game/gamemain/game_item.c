@@ -943,4 +943,3 @@ int GameItemFlagGet(GameItem kind)
 /* STAND-IN: 264 bytes that nothing uses (0xc8fd18; the number in the name is the PC's place); whose they are is not known (docs/final-link.md, "The
    rooms"). */
 static char unused_107a090[264] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

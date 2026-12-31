@@ -1377,4 +1377,3 @@ static void EnemyKabeDrawWall(sfObj *obj)
     if (left_gap + right_gap > 0.0f) EnemyEffectDrawParallelogramThinEdge(pos, rot, wx, wy, left_gap, right_gap, wm, &tex, color);
     else EnemyEffectDrawBoardThinEdge2(pos, rot, wx, wy, wm, &tex, color, color2);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

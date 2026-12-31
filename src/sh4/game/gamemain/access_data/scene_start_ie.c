@@ -75,4 +75,3 @@ SceneStartPos *scene_start_ie[] = {
     0, ie01, ie02, ie03, ie04, ie05, ie06, ie07, ie08, ie09, ie10, ie11, ie12, ie13, ie14, ie15, ie16, ie17, ie18, ie19,
     ie20, ie21, ie22, ie23
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

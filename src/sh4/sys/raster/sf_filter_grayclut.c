@@ -8,4 +8,3 @@ u32 sf_filter_sepiaclut[1] = { 0 };
 /* 137fa28: 8 bytes that nothing in the program uses, between this file's variables and those of sf_filter_noise.c, with three more files between the two. Whose they are and what stood there is not known;
    the name is a placeholder of ours. */
 static int unused_137fa28[2] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

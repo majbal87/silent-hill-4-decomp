@@ -15,4 +15,3 @@ void ST00ControlSet(sfObj *obj);                /* puts the bodies that float in
 /* msg_ev_spiral0.c */
 extern unsigned int MsgSpiral0_1400[], MsgSpiral0_st07_OpenKey[], MsgSpiral0_st07_SealDoor[];
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

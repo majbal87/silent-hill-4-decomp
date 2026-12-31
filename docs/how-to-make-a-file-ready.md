@@ -101,7 +101,3 @@ run tools/match.py on the file: no function that matched may be lost, and `0 var
 - A name changed for the order: the prototype's name if there is one; otherwise a plain, fitting name of ours ([docs/our-names.tsv](our-names.tsv)) that gives the order. Never a
   meaningless name. When no sensible name is found, leave it and write it down.
 - Change names everywhere they are used (src, include, names/*.tsv).
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

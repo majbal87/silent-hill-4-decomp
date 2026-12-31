@@ -121,4 +121,3 @@ if __name__=='__main__':
       for a,b,T,p,h,x,new in wrong: print(f'WRONG    {f.relative_to(R)} {T}.{p}: the comment says {h:#x}, the compiler {x:#x}')
   for b in B: print('NOT READ',b)
   print(f'{tot} offsets and sizes asked, {w} wrong'+(' and put right' if FIX and w else '')+f'; {len(B)} structures not read'); sys.exit(2 if not tot else w>0)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

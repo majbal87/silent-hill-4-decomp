@@ -17,4 +17,3 @@ static int _07[3] = { FILE_ST07, FILE_ENEMY_KABE_BOSS, FILE_LIST_END };
 int *scene_files_st[9] = {
     stage_file, _01, _02, _03, _04, _05, _06, _07, 0,
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

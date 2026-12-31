@@ -90,4 +90,3 @@ int sfMemoryStackSaveFree(void *ptr)
     work->buffer_top = ptr;
     return move_interval;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

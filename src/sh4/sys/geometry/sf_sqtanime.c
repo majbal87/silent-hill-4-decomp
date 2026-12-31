@@ -443,4 +443,3 @@ static void ShortLinearInterp(void *out, void *key0_, void *key1_, float u) { *(
 static void FloatLinearInterp(void *out, void *key0_, void *key1_, float u) { sgInterpFloatLinear(out, key0_, key1_, u); }
 // PC 0x00560750
 static void FloatVectorStepInterp(void *out, void *key0_, void *key1_, float u) { sgInterpVectorStep(out, key0_, key1_, u); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

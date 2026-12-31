@@ -19,4 +19,3 @@ static float stage_picture_adjust[14][6] = {
     { 1.02f, 0.0f, 0.1f, 0.02f, 0.0f, 0.0f },
     { 1.2f, 0.0f, 0.1f, 0.02f, 0.0f, 0.0f },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

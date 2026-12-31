@@ -50,4 +50,3 @@ if __name__ == '__main__':
     L = forms(c, f, a[2:], int(opt.get('-n', 3000))); O = variants.rank(c, L); print(f'{len(L)} built, {len(O)} different codes; the Xbox has {len(c.game)} bytes')
     for b, r, n, d, _ in O[:12]: print(f'{b:5} bytes, far {r:4}, length {n}: {d or "as it stands"}')
     if O: (trial.R / opt.get('-o', 'build/search/blocks.c')).write_text(O[0][4] + '\n')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -29,4 +29,3 @@ def trial(nobj,contents,tag='t'):
 C=[struct.pack('<I',v) for v in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0x3f800000,0x40000000,0x47800000,0x37800000,0xffffffff,0x80000000)]
 for n in (2,3,4,5,6): print(n,'objects: survivor index per content:',trial(n,C))
 print('fewer contents, 3 objects:',trial(3,C[:5]),trial(3,C[:11]),trial(3,C[16:]))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

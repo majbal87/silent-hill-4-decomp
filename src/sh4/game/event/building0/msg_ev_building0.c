@@ -110,4 +110,3 @@ unsigned int Msg3ldk0_QustionGetScoop[] = MSG_GET_ITEM(MES_PACK_ITEM, 153, 154, 
 unsigned int MsgHospital0_GetRustyHatchet[] = MSG_GET_ITEM(MES_PACK_ITEM, 157, 158, ITEM_RUSTY_HATCHET);
 unsigned int MsgBuilding0_msg_456_05[] = MSG_TEXT(MES_PACK_ITEM, 245);
 unsigned int MsgBuilding0_msg_475_03[] = MSG_TEXT(MES_PACK_ITEM, 336);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

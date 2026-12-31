@@ -59,4 +59,3 @@ for t, i1, i2, j1, j2 in sm.get_opcodes():
         else: [print(f'    {s:50} {s}') for s in A[i1:i2]]
     else:
         for k in range(max(i2 - i1, j2 - j1)): print(f'  ! {A[i1 + k] if i1 + k < i2 else "":50} {B[j1 + k] if j1 + k < j2 else ""}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

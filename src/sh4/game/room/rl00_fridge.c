@@ -277,4 +277,3 @@ void FanRL01Construct(sfObj *obj)
     sgAnimeSetPlayData(anm, sfFileArcGetAddress(ARC(FILE_EVENT_RL01_CMN, 2)));
     GameObjEntryCharacter(obj, &wk->chr);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

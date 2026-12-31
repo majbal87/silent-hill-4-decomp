@@ -5,4 +5,3 @@
    the variable is taken out. Of the other two sets one is model3_cluster.c's and one this file's; that this file's is the first, in front of
    model3.c, is a guess (tools/xbox/make_blocks.py lays it there): model3_cluster.c's code stands behind model3.c's. */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

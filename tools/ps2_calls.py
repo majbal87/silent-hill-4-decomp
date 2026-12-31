@@ -11,4 +11,3 @@ for fn in sys.argv[1:]:
     for l in open(R / 'work/ps2/refs.tsv'):
         p = l.rstrip('\n').split('\t')
         if int(p[0], 16) == A.get(fn): print(fn + ':', ' '.join(N.get(int(x[2:], 16), x) for x in p[1:] if x.startswith('c:')))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

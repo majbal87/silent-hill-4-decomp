@@ -1303,4 +1303,3 @@ static VertexShader vs_skin4[4 * 5] = {       /* 5ff0a0 */
     { -1, decl_skin, vs_skin4_43, 0x40 },
     { -1, decl_skin, vs_skin4_44, 0x40 },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

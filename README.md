@@ -2,10 +2,6 @@
 
 <p align="center"><img src="docs/banner.png" width="900" alt="Silent Hill 4: The Room, the chained door of room 302"></p>
 
-**PC and Xbox decompilation project created and led by [Majbal87](https://github.com/majbal87).**
-
-[How to credit this project](COPYRIGHT.md#required-attribution)
-
 This is a decompilation of Silent Hill 4: The Room (Konami, 2004). The game's own code is written in C and C++, with a little inline assembly. With your copy of the game, the compilers of that time and our own tools around Microsoft's linker, you can rebuild either program byte for byte.
 
 | Version and source | Game's own functions | Microsoft's library functions | What else is in the file |
@@ -142,10 +138,8 @@ original libraries, which `--fetch` brings: [docs/changing-the-game.md](docs/cha
 In that program nothing stands at a fixed address any more, so its pieces may move; the few places that still lean on an order or an address
 are listed there under ["What can break"](docs/changing-the-game.md#what-can-break). The Xbox version has such a tool too, `tools/xbox/link/free.py`: [xbox/README.md](xbox/README.md#can-it-be-changed).
 
-## Rights and attribution
-
-**Silent Hill 4 PC and Xbox decompilation by [Majbal87](https://github.com/majbal87).**
-
-If you distribute Majbal87's original contributions, including in a fork, port or mod, keep the [required attribution](COPYRIGHT.md#required-attribution). These contributions are licensed under [GNU GPL version 3](LICENSE) with the additional terms in [COPYRIGHT.md](COPYRIGHT.md).
-
-The game belongs to Konami. The code in `src/`, `include/`, `xbox/`, `names/` and `package/konami/` was reconstructed from Konami's programs and the debug data of its PS2 prototype. Some material comes from Sony, CRI, Microsoft and Colin Plumb. This project grants no rights to anyone else's work, including third-party material in the [second repository](https://github.com/majbal87/silent-hill-4-needed). A rebuilt program contains Konami's and Microsoft's work. Please do not redistribute it.
+## Rights
+The code in `src/`, `include/`, `xbox/`, `names/` and `package/konami/` was worked out from Konami's programs and from the debug data of Konami's PS2 prototype, and follows them closely. There is no permission from
+Konami, and nobody here can give you rights to it; parts go back to Sony, CRI, Microsoft and Colin Plumb. What is Majbal87's own (tools, pages, comments, own names) is under the GNU General Public License,
+version 3. A program built from this holds Konami's and Microsoft's work: do not pass it on. What lies in the second repository is Microsoft's, GOG's and that of the makers of three public libraries, or, in `libs/`, was worked out from Microsoft's library code; nobody here can give you rights to it either.
+Who holds what, file by file, and what is asked of a fork: [COPYRIGHT.md](COPYRIGHT.md).

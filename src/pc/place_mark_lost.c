@@ -8,4 +8,3 @@
    is the room up to d3d_device.c's first variable, 0x40000 bytes; no code points at anything in it beyond the first 0x4000, so the last 0x3c000
    could be something else that nobody uses. That it is this file's is likely: place_mark.c or d3d_device.c could have it too. */
 __declspec(align(16)) char pc_scratchpad2[0x40000] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

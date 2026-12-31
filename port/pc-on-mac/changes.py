@@ -53,4 +53,3 @@ def make(tree, out):
 
 if __name__ == '__main__':
     T = R / 'work/port/pc-on-mac/tree'; make(R, T).report(); print(f'the copy: {T.relative_to(R)}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

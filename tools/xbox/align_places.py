@@ -57,4 +57,3 @@ for rel,i,kind,fn,var,txt in out:
     c[(kind,re.sub(r' at 0x[0-9a-f]+','',note).split(' (')[0])]+=1; rows.append((rel,i,kind,fn,var,note,txt))
 for k,v in sorted(c.items()): print(v,k)
 open('work/xbox/align/places.tsv','w').write('file\tline\tkind\tfunction\tname\txbox\tpc_line\n'+''.join('\t'.join(map(str,r))+'\n' for r in rows))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

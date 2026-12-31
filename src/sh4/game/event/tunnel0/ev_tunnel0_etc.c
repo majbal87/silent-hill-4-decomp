@@ -40,4 +40,3 @@ _EventDriver ev_tunnel0_gt01_first_exit = {
     3017, ev_tunnel0_gt01_first_exit_trgchk, ev_tunnel0_gt01_first_exit_init, ev_tunnel0_gt01_first_exit_exec, 0,
     ev_tunnel0_gt01_first_exit_end
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

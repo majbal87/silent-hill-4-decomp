@@ -86,7 +86,3 @@ Search for the name in `src` **and** `include`: who else reads the value, who el
 - **An enemy or an event is described in several places**: its own file, the scene's list, `event_flag.h`, what `en_manage.c` remembers when the player leaves, and the saved game.
 - **One number is often used for two things**, and the enemies' tables have five rows for the difficulty, of which only 1, 2 and 3 (easy, normal, hard) are used.
 - **What looks like a mistake may be one.** Look into [docs/faults.md](faults.md) before you "repair" it, or wonder why it does not work.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

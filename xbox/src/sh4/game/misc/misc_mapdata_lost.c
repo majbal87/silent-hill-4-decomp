@@ -3,4 +3,3 @@
    program (0x2e4fd0), between those of misc_mapdata.c (0x2e4f90) and misc_memo.c (0x2e4fdc). The prototype has no file in this place, so what it was
    is not known. */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

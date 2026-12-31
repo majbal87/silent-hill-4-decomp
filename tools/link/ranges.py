@@ -600,4 +600,3 @@ class Fn:
             res[k] = ((lo, hi), (max(-INF, dn), min(INF, up)), (iE[0], abs(c1)) if c1 == c2 != 0 and iE[0] == iE[1] else s.steps_in(h, k, iE) if iE[0] == iE[1] else None)
         s.trips = getattr(s, 'trips', {}); s.trips[at] = T
         return res
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

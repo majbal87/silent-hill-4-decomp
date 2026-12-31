@@ -37,4 +37,3 @@ for a,sz,n,ty in mine:
       L=[x[1] for x in inf[2] if x[0]<=o-a]; l=str(L[-1]) if L else '?'
     out.append(f"  {l:>5} +{o-a:x} {K.get(k,k)} {s}")
 p=R/f'work/ps2/rel-{lev}.txt'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text('\n'.join(out)); print(len(mine),len(rel),p)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

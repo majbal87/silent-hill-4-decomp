@@ -66,4 +66,3 @@ static DWORD ps_code6[] = {      /* 5d55e8 */
     MOV, D(R(0), w), S(T(0), w),
     END
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

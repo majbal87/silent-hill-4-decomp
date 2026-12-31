@@ -1181,7 +1181,3 @@ A mistake of the developers' is marked `BUG (original):` in the source.
 - sg_terender.h: the linker puts a global of this size (Model3Env) on a line of 32, and vu1_alpha, the first one that is used, stands 16 bytes behind such a line (0x13dc350).
 - sg_math.h, the program's one copy of these inline functions: sgVectorNormalize 0x44f2a0, sgVector3NormalizeLen 0x445960, sgVector3Mul 0x420920; en_anime.c 0x44dbb0, 0x44dbd0, en_battle.c 0x44f340, 0x44f360,
   en_collision.c 0x451090, 0x4510e0. sgVector4Sub is called at 0x401ec0 (sceVu0SubVector_c, the same code).
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

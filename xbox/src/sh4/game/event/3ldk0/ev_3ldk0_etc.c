@@ -1932,4 +1932,3 @@ static int ev_3ldk0_phone_trgchk(sfObj *obj)
 _EventDriver ev_3ldk0_phone = {
     2213, ev_3ldk0_phone_trgchk, ev_3ldk0_phone_init, ev_3ldk0_phone_exec, ev_3ldk0_phone_draw, ev_3ldk0_phone_end
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

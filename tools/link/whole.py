@@ -160,4 +160,3 @@ def rebuild(M, D):
     take(RSDS[0] + 4, RSDS[0] + 20, 'the identifier in the debug record (the stand-in RPCRT4.dll handed the game\'s own to the linker)')
     take(RSDS[0] + 24, RSDS[1], 'the .pdb\'s path in the debug record')
     return bytes(out), bytes(how), notes
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

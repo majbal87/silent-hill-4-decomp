@@ -317,4 +317,3 @@ static sfObj *GameObjSetCreate1(GameObjSetData *data, int scene, unsigned int se
 /* Makes an object that is in no list: its table id is 0. */
 // XBOX 0x0012c480 PC 0x0052c9e0
 sfObj *GameObjAdd(GameObjSetData *data, int scene) { return GameObjSetCreate1(data, scene, 0); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

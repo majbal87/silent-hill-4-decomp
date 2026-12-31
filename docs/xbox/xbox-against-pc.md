@@ -344,7 +344,3 @@ With the PC source as the start these are there already, and must not get lost.
 | Smooth menu pictures | `sf_2d.c` `sf2dBaseInit` | easy | Every menu: are the edges better? |
 
 **Do not take from the Xbox:** its brightness and contrast values, the softening filter, the thicker black bars alone, the two broken enemy rules, the title's START.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

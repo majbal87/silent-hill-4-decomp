@@ -170,4 +170,3 @@ int adxGetNumDataSjtmp(int adx_track, int ch)
     if (ap_work.adxt[adx_track]) return ADXPS2_GetNumDataSjtmp(ap_work.adxt[adx_track], ch);
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

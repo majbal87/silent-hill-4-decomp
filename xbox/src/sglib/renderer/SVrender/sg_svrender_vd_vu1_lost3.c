@@ -7,4 +7,3 @@
 /* XBOX: in the Xbox program this file has variables: behind its three numbers (0x2a3158) stand 176 bytes (0x2a3168) that nothing points at and
    that the PC program lacks. The first and the third of the three unknown files have them, the second (0x2a3148) has only the numbers. */
 #include "sv_lost_tables.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

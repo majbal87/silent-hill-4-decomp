@@ -136,4 +136,3 @@ void PlWeaponAdjustHitEileenArms(sfCldObject *cld_object, EileenArmsTypeNo weapo
     sgVector3Add(obb->mat[3], obb->mat[3], eil_weapon_hit_offsets[wep_index]);
     sgVector3Mul(obb->half_w, obb->half_w, eil_weapon_hit_scales[wep_index]);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

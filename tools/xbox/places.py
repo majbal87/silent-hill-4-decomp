@@ -50,4 +50,3 @@ if __name__ == '__main__':
     if '-s' in A:
         print('our place -> the Xbox\'s, how often')
         for (v, w), z in sorted(T.items(), key=lambda x: int(re.match(r'\[S([+-]0x[0-9a-f]+)', x[0][0])[1], 16)): print(f'  {v:16} -> {w:16} {z}{"" if v == w else "   *"}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -30,7 +30,3 @@ Among the right ones, not proven like the rest:
 Nothing but the 4 ties above, which count as open.
 
 What is known about the open functions: docs/open-functions.md.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

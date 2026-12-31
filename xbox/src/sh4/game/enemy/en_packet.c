@@ -539,4 +539,3 @@ int EnemyPacketSpkMakeDataOnlyByST(EnemyPacketPoint *out, float *vertex, u32 col
 
 // XBOX 0x0006cf00 PC 0x00468cb0
 int EnemyPacketClipCheck(void) { return enemy_draw_env->clip_flag != 0; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

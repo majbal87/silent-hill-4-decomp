@@ -62,4 +62,3 @@ def drv(n,a,static=''):
     return s if len(s)<=140 else s.replace(' = { ',' = {\n    ',1)[:-3]+'\n};'
 def tsv(path,why):
     pass
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

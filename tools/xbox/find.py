@@ -94,4 +94,3 @@ for f, log in broken[:10]: print(f'BUILD FAILED {f}: ' + next((l.strip() for l i
 tot = sum(C.values()); long_ = tot - C['SHORT']; lb = sum(bytes_.values()) - bytes_['SHORT']
 print(f'{TAG}: {tot} functions with a PC address in {len(files) - len(broken)} files ({len(broken)} files do not compile); {C["SHORT"]} shorter than {A.min} bytes, not looked for')
 if long_: print(f'  of the other {long_} ({lb} bytes): one place {C["FOUND"]} ({bytes_["FOUND"]} bytes, {100 * bytes_["FOUND"] / lb:.1f}%), several places {C["MANY"]} ({bytes_["MANY"]} bytes), no place {C["NONE"]} ({bytes_["NONE"]} bytes)')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

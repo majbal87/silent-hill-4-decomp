@@ -57,7 +57,3 @@ python3 -I tools/xbox/unwritten.py -v       # every byte of the game's code
 python3 -I tools/xbox/reached.py            # what is not reached; with a name: who refers to it
 ```
 When variables change: `final.py`, `make_blocks.py`, the judge, `final.py` once more. `make_blocks.py` also places variables without a value at which nothing points, by the room between their neighbours.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

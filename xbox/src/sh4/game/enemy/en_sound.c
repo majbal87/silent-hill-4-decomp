@@ -526,4 +526,3 @@ void EnemySoundHandle(void)
     control_handle();
     en_sound_work.finish_timer = sgMathMaxF(en_sound_work.finish_timer - EnemySecondPerFrame(), 0.0f);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -73,4 +73,3 @@ for n, b in new.items(): p = OUT / n; p.parent.mkdir(parents=True, exist_ok=True
 for n, b in lists.items(): (OUT / n).write_bytes(b)
 (OUT / 'README.md').write_text(page, encoding='utf-8'); PLACE.write_text(place)
 print('written: libs/, the two lists and the numbers in README.md there; the two sums in tools/needed.txt here')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

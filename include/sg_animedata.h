@@ -75,4 +75,3 @@ u16 sgAnmKeysTime(sgAnmKeys *keys, int n);
 void *sgAnmKeysSeries(sgAnmKeys *keys);
 int sgAnmKeysFindKeyNo(sgAnmKeys *data, int time);                     /* the last key at or before `time` (in frames); 0 if all are later */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

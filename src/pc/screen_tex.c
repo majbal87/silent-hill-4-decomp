@@ -247,4 +247,3 @@ float screenScaleY(void) { return screen_scale_y; }
 float screenUnused2(void) { return screen_unused2; }
 // PC 0x00403860
 float screenUnused3(void) { return screen_unused3; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

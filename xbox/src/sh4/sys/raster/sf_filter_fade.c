@@ -18,4 +18,3 @@ void sfFilterFadeColor(u64 alpha, u64 rgbaq)
     }
     pcPrimDraw(alpha, PRIM_RECT_TEX_GOURAUD, TEST_NONE, 0, NULL, 1.0f, 1.0f, NULL, 0.0f, 1, PC_SPACE_PS2);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

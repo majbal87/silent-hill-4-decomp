@@ -840,4 +840,3 @@ int miscMemoMain(void)
 /* miscMapCanGo (PC 0x00521100), with which the PC's game_pause.c asks CanGoToMap, is not in the Xbox program: miscMemoMain (0x122780, 130 bytes) is
    the last function of this file there, MovieSetVol of misc_movie.c follows at 0x122810, and CanGoToMap (0x121c10) is called only by memo_Select,
    memo_DispNothingHandle and memo_BgDraw. */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

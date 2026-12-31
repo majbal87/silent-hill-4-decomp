@@ -14,4 +14,3 @@ char *sfFilePathSoundData(void) { return "d:\\movie\\"; }         /* XBOX: the s
    too. Whether Konami's Xbox source had two functions with the same text, which the linker made one, or only one, cannot be told. */
 // XBOX 0x0016eee0 PC 0x00572bd0
 char *sfFilePathMovie(void) { return "d:\\movie\\"; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -859,4 +859,3 @@ int EnemyActionLevelNowShift(void)
 int EnemyActionLevelIsOverNormal(void) { return EnemyActionLevelNow() > ACTION_LEVEL_NORMAL; }
 // PC 0x0046c430
 int EnemyIsGameOver(void) { return gamew.gameover != 0; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

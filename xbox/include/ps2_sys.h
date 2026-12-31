@@ -98,4 +98,3 @@ extern char pc_scratchpad[0x4000];                              /* the enemies' 
 extern char pc_scratchpad2[0x4000];       /* everybody else's (pc/place_mark_lost.c). XBOX: 0x4000 bytes, not the PC's 0x40000: at 0xfb52c0,
                                              and d3d_param follows at 0xfb92c0 */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

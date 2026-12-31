@@ -545,4 +545,3 @@ static int ev_water0_mz40_2706_trgchk()
 _EventDriver ev_water0_mz40_2706 = {
     2706, ev_water0_mz40_2706_trgchk, ev_movie_init, ev_movie_exec, ev_movie_draw, ev_movie_end, 0, { MOVIE_ENFAT }
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

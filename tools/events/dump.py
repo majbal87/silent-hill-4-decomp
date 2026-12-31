@@ -13,4 +13,3 @@ if __name__=='__main__':
         elif isdrv(a) and not (u(a)==0 and isdrv(a+4) and u(a+4)): print('%x DRV %d | %s | %s'%(a,u(a),' '.join(n1(u(a+4*i)) for i in range(1,7)),' '.join(n1(u(a+4*i)) for i in range(7,11)))); a+=44
         else:
             v=u(a); f=struct.unpack('<f',rd(a,4))[0]; print('%x   %08x %s %s'%(a,v,'%.9g'%f if 1e-4<abs(f)<1e7 else '',name(v) or '' if v else '')); a+=4
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

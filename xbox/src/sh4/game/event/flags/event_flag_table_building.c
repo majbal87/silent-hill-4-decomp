@@ -62,4 +62,3 @@ EventFinishTable event_finish_building[] = {
     EVENT(251), FLAG_ON(916), EVENT(2253), FLAG_ON(EVENT_PLATE_OF_CHAOS_TAKEN), EVENT(2703), FLAG_ON(EVENT_BD03_FILM_OVER),
     EVENT(2564), FLAG_ON(958) | TABLE_END
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

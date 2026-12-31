@@ -58,4 +58,3 @@ EventFinishTable event_finish_pasthome[] = {
     EVENT(3168), FLAG_ON(1208), EVENT(3169), FLAG_ON(1209), EVENT(3201), FLAG_ON(1213), EVENT(2704), FLAG_ON(1214),
     EVENT(2565), FLAG_ON(1216), EVENT(3205), FLAG_ON(1217) | TABLE_END
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

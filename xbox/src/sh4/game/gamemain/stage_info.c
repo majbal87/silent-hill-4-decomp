@@ -23,4 +23,3 @@ int StageInfoGetStageGroup(void) { return 0; }
 int StageInfoIsLatterHalf(void) { return EVENT_FLAG_CHECK(EVENT_LATTER_HALF) != 0; }
 // XBOX 0x000fec40 PC 0x004fc840
 int StageInfoIsAfterPrologue(void) { return EVENT_FLAG_CHECK(EVENT_AFTER_PROLOGUE) != 0; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

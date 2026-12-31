@@ -181,4 +181,3 @@ void ktSetWorldViewMatrix(float wvm[4][4])
     scene->is_change = 1;
     memcpy(scene->wv, wvm, sizeof(scene->wv));
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -238,4 +238,3 @@ if __name__ == '__main__':
     if sys.argv[0] == '-c': code = sys.argv.pop(1); exec(compile(code, '<string>', 'exec'), {'__name__': '__main__'}); sys.exit(0)
     if not posixpath.isfile(sys.argv[0]): print(f'{sys.argv[0]}: there is no such tool', file=sys.stderr); sys.exit(2)
     runpy.run_path(posixpath.abspath(sys.argv[0]), run_name='__main__')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

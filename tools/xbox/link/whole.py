@@ -73,4 +73,3 @@ for rel in sorted(turned):
 for rel in sorted(known.keys() - turned.keys()): bad.append(f'{rel} is on the list tools/xbox/order.tsv, but its functions come out in the program\'s order (now)')
 for x in bad: print('WRONG  ' + x)
 print('no fault' if not bad else f'{len(bad)} faults'); sys.exit(bool(bad))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

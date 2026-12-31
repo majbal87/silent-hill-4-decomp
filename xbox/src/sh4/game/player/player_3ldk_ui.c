@@ -49,4 +49,3 @@ _player3ldkUiWork *Player3ldkGetUIWork(void)
 _player3ldkUiWork *Player3ldkGetWork(int player_no) { return &p3ldk_ui_work; }
 
 /* The PC has 16 unused bytes here; the Xbox program has no room for them (player_another_ui.c's variables begin right behind p3ldk_ui_work). */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

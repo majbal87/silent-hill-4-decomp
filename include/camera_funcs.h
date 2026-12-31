@@ -8,4 +8,3 @@
 static void (*camInitFuncs[2])(void) = { Camera3ldkInit, CameraAnotherStageInit };
 static void (*camera_main_funcs[3])(sfObj *) = { Camera3ldkMain, CameraAnotherMain };      /* the third stays 0, in the prototype too */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

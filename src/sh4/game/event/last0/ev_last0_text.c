@@ -20,4 +20,3 @@ static int ev_last0_ls01_goto_ls02_exec(sfObj *obj)
     }
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

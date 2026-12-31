@@ -111,4 +111,3 @@ def walk(o,path=()):
     elif x[0] in('do','while','for','switch'): yield from walk(x[2])
     elif x[0]=='{': yield from walk(x[1])
 def labels(o): return any(x[0]=='l' for l in walk(o) for x in l)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

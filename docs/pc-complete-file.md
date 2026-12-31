@@ -133,7 +133,3 @@ The list was made once by a script: which functions are taken, and under which n
 
 ## What stays Microsoft's
 The pieces in `complete-not-ours.tsv` are all in the eight members made by Intel's compilers: 14,900 bytes of the file, and 32 bytes of memory without a value. No compiler here gives their bytes, so they stay Microsoft's in this program ([pc-library-part.md](pc-library-part.md)); with `--without` they are the holes.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

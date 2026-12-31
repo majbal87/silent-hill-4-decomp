@@ -44,4 +44,3 @@ def dis(i,pc,nm):
     return f'mmi {fn}/{sa} {G[rd]}, {G[rs]}, {G[rt]}'
   if op==18: return f'cop2 {i:#010x}'
   return f'?? {i:#010x}'
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

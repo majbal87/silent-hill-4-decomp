@@ -490,4 +490,3 @@ void miscCursorDraw(void)
 /* pcCursorDispOff (PC 0x0050d7a0), which the PC's WinMain calls when the player leaves the game for the title, is not in the Xbox program:
    miscCursorDraw (0x10ec90, 52 bytes) is followed at once by draw_game_over_str of misc_gameover.c (0x10ecd0), and miscCursorDispOff is called
    only by GameGuiDispOff, GamePauseSet and miscItemmenuDraw. Its empty brackets stay as the PC source has them. */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -28,4 +28,3 @@ HRESULT d3dBufferLock(IDirect3DVertexBuffer8 *vb, UINT offset, UINT size, BYTE *
 /* Returns 1 if the pointer is not NULL. */
 // PC 0x00415f10
 int d3dExists(void *resource) { return resource != NULL; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

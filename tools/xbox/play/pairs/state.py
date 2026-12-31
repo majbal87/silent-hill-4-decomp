@@ -62,4 +62,3 @@ if d: print('  the first that differs:'); print('    A', show(A[d[0]])); print('
 ha, hb = ([round(real(s[1][2]), 4) for s in L if s[0] in HURT] for L in (A, B)); print(f'  damage to enemies, {len(ha)} and {len(hb)} times' + (', the same' if ha == hb else ', NOT THE SAME') + (f': {", ".join(map(str, ha[:8]))}{" ..." if len(ha) > 8 else ""}' if ha else '') + (f' against {", ".join(map(str, hb[:8]))}{" ..." if len(hb) > 8 else ""}' if ha != hb else ''))
 for a, name in THREE.items(): print(f'  calls of {name}: {sum(s[0] == a for s in A)} and {sum(s[0] == a for s in B)}')
 print('state: THE SAME' if not d and len(A) == len(B) and A else 'state: NOT THE SAME' if A or B else 'state: nothing was written, so nothing was compared'); sys.exit(bool(d) or len(A) != len(B) or not A)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

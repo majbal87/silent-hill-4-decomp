@@ -40,4 +40,3 @@ EventFinishTable event_finish_water[] = {
     EVENT(804), FLAG_ON(737),
     EVENT(803), FLAG_ON(738), EVENT(805), FLAG_ON(EVENT_MZ32_PLATE_READ), EVENT(2706), FLAG_ON(EVENT_FAT_FILM) | TABLE_END
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

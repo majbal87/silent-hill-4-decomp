@@ -24,4 +24,3 @@ for i in 1 2 3 4 5 6; do
   nice python3 -I "$P/tools/past_end.py" | cut -c1-300 | grep -E '^(signatures|to untype|no variable)'
   [ "$(sum "$T/untype.tsv")" = "$n" ] && [ "$(sum "$T/leave.txt")" = "$m" ] && break
 done
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

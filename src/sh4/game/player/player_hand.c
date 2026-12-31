@@ -95,4 +95,3 @@ void PlayerHandSetPos(void)
     sgVectorCopy(lwork.target_r, sg_vector_zero);
     sgVectorCopy(lwork.target_l, sg_vector_zero);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

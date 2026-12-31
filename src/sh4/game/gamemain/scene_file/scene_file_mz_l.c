@@ -56,4 +56,3 @@ int *scene_files_mz_l[45] = {
     _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31,
     _32, _33, _34, _35, _36, _37, _38, _39, _40, _41, _42, _43, 0,
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

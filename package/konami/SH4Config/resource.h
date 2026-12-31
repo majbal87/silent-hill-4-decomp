@@ -30,4 +30,3 @@
 #define IDC_FIELD18 1022
 #define IDC_FIELD19 1023
 #define IDC_FIELD20 1024
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

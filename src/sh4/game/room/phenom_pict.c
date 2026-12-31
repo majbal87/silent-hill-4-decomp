@@ -91,4 +91,3 @@ void PhenomPictInit(int n)
     GameObjSetRenderFunc(optr, PhenomPictDraw);
     PhenomMdlTexSet(optr, &ppptr->chara, PHENOM_FILE2(2), PHENOM_FILE2(0), ppptr->pos0);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

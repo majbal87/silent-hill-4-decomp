@@ -130,4 +130,3 @@ BattleHitResult BattleHitGetResult(BattleHit *b_hit) { return b_hit->result; }
 
 // PC 0x004fe310
 void BattleHitClearResult(BattleHit *b_hit) { b_hit->result = GB_HIT_RES_NONE; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

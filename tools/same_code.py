@@ -17,4 +17,3 @@ for f in av[2:]:
     z=u(b,'8s6I2HI',20+40*(s-1)); end=min([x[1] for x in L if x[0]==s and x[1]>v]+[z[3]]); c=b[z[4]+v:z[4]+end].rstrip(b'\x90'); rel=[a-v for a in (u(b,'IIH',z[5]+10*j)[0] for j in range(z[7])) if v<=a<end]
     p=b''.join(b'.' if any(r<=k<r+4 for r in rel) else re.escape(c[k:k+1]) for k in range(len(c)))
     print(f,len(c),[hex(0x401001+m.start()) for m in re.finditer(b'(?s)(?=\x90'+p+b'|\xcc'+p+b'|\xc3'+p+b')',exe[0x200:0x200+0x1b5294])])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

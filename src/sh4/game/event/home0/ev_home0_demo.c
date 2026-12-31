@@ -394,4 +394,3 @@ static int ev_home0_ie24_2281_end(sfObj *obj)
 _EventDriver ev_home0_ie24_2281 = {
     0, ev_home0_ie24_2281_trg, ev_home0_ie24_2281_init, ev_home0_ie24_2281_exec, 0, ev_home0_ie24_2281_end, 0, { IE24_DEMO }
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

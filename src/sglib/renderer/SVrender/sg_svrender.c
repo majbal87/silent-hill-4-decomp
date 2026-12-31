@@ -161,4 +161,3 @@ void sgSVRenderDraw(sgSVModel *model)
     if (!sgSVRenderUpdateMatrices(model)) return;
     sgSVRenderDrawVolumeVU1(data_top);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

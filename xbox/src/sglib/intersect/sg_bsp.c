@@ -169,4 +169,3 @@ sgBSPNode *sgBSPTestLineFirstBackHit(sgBSPNode *node, sgLine *line)
     if (flag == 0) hit_node = 0;
     return hit_node;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

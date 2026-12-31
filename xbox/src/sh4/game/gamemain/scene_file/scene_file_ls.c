@@ -14,4 +14,3 @@ static int _02[3] = { FILE_LS02, FILE_ENEMY_KILLER_LAST, FILE_LIST_END };
 int *scene_files_ls[4] = {
     stage_file, _01, _02, 0,
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

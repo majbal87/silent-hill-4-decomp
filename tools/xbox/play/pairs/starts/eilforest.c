@@ -10,4 +10,3 @@
     s->stay_stage = GAME_STAGE_FOREST; s->stay_scene = 8;
     s->position[0] = -200.0f; s->position[2] = 330.0f;
     s->cursed_ratio = 0.5f;
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

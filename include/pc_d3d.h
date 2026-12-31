@@ -152,4 +152,3 @@ void pcTextureDelete(void *from, void *to);                     /* 0x4176c0  thi
 void pcTextureFlush(void *from);                                /* 0x417700  the same, from `from` to the end */
 void pcTextureMove(void *from, void *to, int move_offset);      /* 0x417730  this memory moved by move_offset */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

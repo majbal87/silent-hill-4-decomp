@@ -14,4 +14,3 @@ write_obj('fill.obj',[dict(name='.text',data=b'\xcc'*0x1340,flags=TEXT,align=16)
 p=subprocess.run([W,B+'/LINK.EXE','/nologo','/NODEFAULTLIB','/ENTRY:entry','/SUBSYSTEM:WINDOWS','/BASE:0x400000','/FIXED','/OPT:REF','/OPT:NOICF','/MAP:abs.map','/OUT:abs.exe','fill.obj','mm.obj','abs.obj','stub.obj'],capture_output=True,text=True)
 print(p.stdout)
 print([l for l in open('abs.map').read().splitlines() if re.search('entry|far|near',l)])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -63,4 +63,3 @@ for a, n in BAD:
     print(f'UNWRITTEN {a:#010x} {n:5} bytes  behind {ours[k][2] if k >= 0 else "nothing"} ({ours[k][3] if k >= 0 else ""}), before {ours[k + 1][2] if k + 1 < len(ours) else "the libraries"}; '
           + (f'Ghidra: {g["name"]}, {g["callers"]} callers' if g else 'Ghidra has no function here') + f'; starts.py: {" ".join(sorted(st[a])) if a in st else "no beginning"}')
 sys.exit(1 if BAD else 0)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

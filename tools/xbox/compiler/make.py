@@ -104,4 +104,3 @@ def need(name):
     if not e.exists() or e.stat().st_mtime < max((HERE / src).stat().st_mtime, pathlib.Path(__file__).stat().st_mtime): make({'order': ORDER, 'weights': REGISTERS, 'joins': JOINS, 'exprs': EXPRS}[name], src, d)
     return str((d / 'cl.exe').relative_to(R))
 if __name__ == '__main__': make(); print(f'made {OUT.relative_to(R)}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

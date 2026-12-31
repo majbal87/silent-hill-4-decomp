@@ -45,4 +45,3 @@ if '--test' in sys.argv:
         print(f'{how}: ' + ('as wanted' if not gone and not faults and not p.returncode else f'WRONG. missing: {gone}; {faults}; exit status {p.returncode}'))
         if gone: print(txt)
     shutil.rmtree(T); sys.exit(1 if bad else 0)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

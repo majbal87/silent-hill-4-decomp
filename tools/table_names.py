@@ -72,4 +72,3 @@ for p,c in votes.items():
 with open(R/'work/table-names.tsv','w') as f: f.write('pc_address\tname\tvotes\tname_before\tbefore_was\n'); [f.write(f'{p:08x}\t{n}\t{k}\t{b}\t{w}\n') for p,n,k,b,w in sorted(out)]
 print('prototype table entries',len(T2),'PC table entries',len(T1),'tables laid side by side',used,'entries agreeing',agree,'disagreeing',dis); print('names confirmed',same,'new',new,'different',ch,'unclear',conf)
 print('against names settled by finished work:',[x for x in out if x[4]][:12])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

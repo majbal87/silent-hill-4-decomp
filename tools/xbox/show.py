@@ -96,4 +96,3 @@ print(f"\n--- the Xbox program's instructions, {a:#x} to {a + len(b):#x} ({len(b
 for at, s in dis(b, a):
     n = [names[v] for v in (int(q, 16) for q in re.findall(r'0x([0-9a-f]{5,8})\b', s)) if v in names and v != a]
     print(f'{at:08x}  {s}' + (f'   ; {", ".join(n)}' if n else ''))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

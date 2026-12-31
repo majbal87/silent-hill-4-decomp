@@ -17,4 +17,3 @@ def vary(file,pc,V,top=12,show=None):
   for r,k,a,b,_ in out[:top]: print(f'{r:.3f} {k} ours {a} game {b}')
   if show:
     O,A,B,G,sm=out[0][4]; cmp.show(O,A,B,G,int(pc,16),sm,False,show=='d')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

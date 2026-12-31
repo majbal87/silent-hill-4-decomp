@@ -99,4 +99,3 @@ if __name__=='__main__':
       if r and r[0]==n: ok+=1
       else: ex.append(f'{a:#x} {s}')
     print(nm,'instructions',len(L),'the same length',ok,'another',len(ex),ex[:4])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

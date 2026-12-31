@@ -52,4 +52,3 @@ void SpecularMappingInit(void) { SpecularMappingMakeTexture(); }
 /* the PS2 gives the texture's place in video memory here */
 // PC 0x0042aa50
 u64 SpecularMappingTEX0(void) { return 0; }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

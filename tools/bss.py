@@ -11,4 +11,3 @@ while i<ns:
 for s,v,nm,cl in sorted(Y):
   if s==0 and v and cl==2: print('COMMON size',hex(v),nm)
   if s>0 and S[s-1][0][:4] in(b'.dat',b'.bss') and not nm.startswith('.'): print(S[s-1][0].rstrip(b'\0').decode(),hex(v),nm)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

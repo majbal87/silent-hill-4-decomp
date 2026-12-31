@@ -1478,4 +1478,3 @@ int ev_building0_bd16_plate_of_chaos_exec(sfObj *obj)
     ev_cmn_bg_char_DispSwitch(obj, !EVENT_FLAG_CHECK(EVENT_PLATE_OF_CHAOS_TAKEN));
     return ev_cmn_bg_char_exec(obj);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

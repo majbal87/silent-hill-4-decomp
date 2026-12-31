@@ -8,4 +8,3 @@
 static _cam3Work cam3_work;
 static __inline int cam3IsForceRotate(void) { return cam3_work.forceRotate; }   /* something in the header used the variable */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

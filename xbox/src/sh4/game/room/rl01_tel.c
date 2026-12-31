@@ -50,4 +50,3 @@ void RL01aTelephoneStandModelConstruct(void)
 
 // XBOX 0x001499a0 PC 0x0054b900
 void RL01aTelephoneStandModelDraw(void) { sgEMRenderDraw(&telstand); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

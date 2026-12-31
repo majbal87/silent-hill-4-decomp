@@ -47,4 +47,3 @@ class Places:
             s.at[r.address][(r.file, r.name)] = r; s.fn[(r.file, r.name)] = r
             if r.kind in ('function', 'inline'): s.pub.setdefault(r.name, r.address)
             if r.how not in ('line', 'compiler') and r.kind != 'gone': k = f'{r.file} {r.name}' if r.kind == 'static' else r.name; s.syms.setdefault(k, r.address); s.seen.setdefault(k, r.how)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -8,4 +8,3 @@
    between the two (this one, game_access.c, game_another_lost.c), or to game_anotherworld.c; which, and what stood there, is not known. The name
    is a placeholder of ours. */
 static char unused_fd5c80[3600] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

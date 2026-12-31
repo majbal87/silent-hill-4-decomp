@@ -95,4 +95,3 @@ extern unsigned int MsgHospital0_161e[], MsgHospital0_161e2[], MsgHospital0_442_
                     MsgHospital0_1207_17[], MsgHospital0_1207_18[], MsgHospital0_1207_19[], MsgHospital0_1207_20[],
                     MsgHospital0_1207_21[], MsgHospital0_1207_22[], MsgHospital0_1207_23[], MsgHospital0_2291[];
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

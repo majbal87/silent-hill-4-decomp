@@ -57,7 +57,3 @@ or missing. It knows them by size and SHA-256. Nothing of them is ever run.
 | `tools/link/final.py`: from our sources / from Microsoft / taken from the game | 86.4% / 0 / 13.5% | 87.2% / 11.7% / 0.9% |
 | what is taken | libraries, import tables, pictures, resources, changes by hand, the header's odd fields | pictures, resources, changes by hand, the header's odd fields |
 | `tools/link/konami.py` | a stand-in takes the libraries' place; which copy of merged functions the linker keeps means nothing | the linker works with the same libraries as Konami's |
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

@@ -57,4 +57,3 @@ public class ApplyTypes extends GhidraScript {
     println("TYPES " + made.size() + " wrong size " + bad + " signatures " + n + " no such function " + miss + " taken back " + back);
   }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

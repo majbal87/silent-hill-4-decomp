@@ -81,7 +81,3 @@ game's bytes: 3,339 of them. `typed_text.sh` (with `check_types.py`, `check_agai
 prototype's types: `work/typed2/c` and `pc_types.h`. For `work/typed2`: copy `work/ghidra` to `work/ghidra-typed2`, then with
 `TYPED=work/typed2 PROJECT=work/ghidra-typed2` in front run `tools/typed_text.sh prepare`, `tools/typed_text.sh names work/names2.tsv` and `NAMES=work/names2.tsv tools/typed_text.sh`.
 `ghidra/` holds the scripts they run inside Ghidra.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

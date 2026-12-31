@@ -93,7 +93,3 @@ What a test itself answers instead of running it is said in `tools/xbox/behave/c
 5. **Addresses come from our own sources and the judge's list.** One is read from the original function itself: `crop_vertices` in `DrawPartNoLight` (0xb78610). That test therefore does not prove that place.
 6. **An answered function is not tested.** What it would have changed in memory is only what the test writes.
 7. **The kernel's names and numbers** play no part: no test reached the kernel.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

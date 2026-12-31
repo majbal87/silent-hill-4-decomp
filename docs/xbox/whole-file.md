@@ -84,7 +84,3 @@ python3 -I tools/xbox/link/final.py --only gamemain/game.c --spoil GameWorkInitW
 SH4_XBOX_TREE=work/xbox/<copy> python3 -I tools/xbox/link/final.py                     # a copy of the tree
 ```
 Lists: `work/xbox/link/pieces.tsv` (every piece of ours with its links by kind), `work/xbox/link/not-taken.tsv`, the linker's map in `work/xbox/link/link<n>/out.map`.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

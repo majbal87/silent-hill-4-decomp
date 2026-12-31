@@ -164,4 +164,3 @@ _EventDriver ev_sb07_rubble = EV_TEXT(0, MsgSubway0_sb07_rubble);
 _EventDriver ev_sb08_vending_machine = EV_TEXT(0, MsgSubway0_sb08_vending_machine);
 _EventDriver ev_sb14_vending_machine = EV_TEXT(0, MsgSubway0_sb14_vending_machine);
 _EventDriver ev_sb17_geeky_things = EV_TEXT(0, MsgSubway0_sb17_geeky_things);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

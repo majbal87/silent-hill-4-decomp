@@ -16,7 +16,3 @@
    of their own, are tested by behaviour, and are counted apart. What is Microsoft's own published source and only compiled here is named too.
 6. **Repeatable.** One command for each version runs the game's checks again on a clean copy. Tools and notes are enough for a stranger to continue.
 7. **No game data in git**, but for the picture at the top of the README. Each person brings their own copy of the game.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

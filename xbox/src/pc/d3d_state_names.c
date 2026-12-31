@@ -22,4 +22,3 @@ static int ktWaitSyncV_hid[4] = { -1, -1, -1, -1 };     /* 32e7c0 */
 static u32 dch[10] = {                                  /* 32e7d0  the name is likely; VIF0, VIF1, GIF, IPU from and to, SIF0, SIF1, SIF2, SPR from and to */
     0x10008000, 0x10009000, 0x1000a000, 0x1000b000, 0x1000b400, 0x1000c000, 0x1000c400, 0x1000c800, 0x1000d000, 0x1000d400
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

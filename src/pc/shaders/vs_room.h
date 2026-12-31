@@ -5850,4 +5850,3 @@ static VertexShader vs_room[1 + 4 * 5 * 6] = {       /* 5eafd0 */
     { -1, decl_room, vs_room_3_4_4, 0 },
     { -1, decl_room, vs_room_3_4_5, 0 },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

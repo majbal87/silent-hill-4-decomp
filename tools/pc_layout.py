@@ -91,4 +91,3 @@ def target(t):
   q=strip(t)
   while q and q[0]=='a': q=q[2]
   return q[1] if q and q[0]=='t' else None
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

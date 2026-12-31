@@ -12,4 +12,3 @@ def table(case, func):
 if __name__ == '__main__':
     a = sys.argv[1:]; c = trial.Case(a[0], a[1]); f = pathlib.Path(a[a.index('--text') + 1]).read_text().rstrip('\n') if '--text' in a else c.func
     for n, op, ty, w in table(c, f): print(f'{n:4x} {OPS.get(op, f"op{op:x}"):15} {ty:5} {w}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

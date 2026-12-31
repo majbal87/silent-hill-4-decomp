@@ -126,7 +126,3 @@ No function is hidden in assembly or in bytes. 14 are a few instructions each an
 - **Not searched by script:** locals and starting values that could go, small functions that could be macros. By one count 106 locals are never read. 88 of them stand under the same name in the prototype's debug data for the same file, so the developers had them too. Of the other 18, eight have a note here, six are constants that lie in the program's data, one more is needed (`sfSdSetAngle` works out a sine and drops it, as the program does), one is a call that the program makes (`xboxLanguageGet`), and two are arrays that the bytes do not ask for (their comments say so).
 - **That every function matches says nothing about the wording.** Where several forms give the bytes, which one the developers had is not known. [open-functions.md](open-functions.md) names the functions whose form was hardest to find.
 - **Eight functions also depend on the number of names in front of them** ("Ties", [open-functions.md](open-functions.md)). Today all eight match by their own text. That number of names is one of several that fit.
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../../COPYRIGHT.md#required-attribution).

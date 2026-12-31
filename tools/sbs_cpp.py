@@ -61,4 +61,3 @@ for tag,i1,i2,j1,j2 in sm.get_opcodes():
     if not ALL and len(rows)>5: rows=rows[:2]+[(' ','...','')]+rows[-2:]
   else: rows=[('*',a[i1+k] if i1+k<i2 else '',b[j1+k] if j1+k<j2 else '') for k in range(max(i2-i1,j2-j1))]
   for m,x,y in rows: print(f'{m} {x:46}| {"" if m==" " and x==y else y}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

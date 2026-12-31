@@ -23,4 +23,3 @@ void frameSetLimit(int frames);         /* 0x413bb0 has no effect */
 int gamePrevStage(void);                /* 0x413c10 */
 int gamePrevScene(void);                /* 0x413c20 */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

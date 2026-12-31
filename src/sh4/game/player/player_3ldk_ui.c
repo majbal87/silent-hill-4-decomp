@@ -80,4 +80,3 @@ _player3ldkUiWork *Player3ldkGetWork(int player_no) { return &p3ldk_ui_work; }
 
 /* 16 unused bytes in memory; not known what they were (docs/evidence.md) */
 static int unused_10a18f0[4] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

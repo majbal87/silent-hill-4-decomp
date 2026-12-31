@@ -50,4 +50,3 @@ void ie14_tel_end(sfObj *obj)
     chara = (sfCharacter *)obj->work_pt0;
     if (chara) sfCharacterDestruct(chara);
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -42,4 +42,3 @@ static int ev_hs10_bullet_check(sfObj *obj)
     if (EVENT_FLAG_CHECK(EVENT_LIBERATION_KEY_TAKEN)) return 1;
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

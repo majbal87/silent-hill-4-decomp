@@ -7,4 +7,3 @@ typedef struct { WORD wFormatTag, nChannels; DWORD nSamplesPerSec, nAvgBytesPerS
 #pragma pack(pop)
 #define WAVE_FORMAT_PCM 1
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

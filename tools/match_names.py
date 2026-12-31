@@ -136,4 +136,3 @@ else:
     for p in sorted(M): q=M[p]; f.write(f"{p:08x}\t{info[q]['name']}\t{info[q]['file']}\t{why[p]}\t{score(p,q)[0]:.1f}\t{q:08x}\n")
   print('PC functions',len(P),'library/thunk',len(lib),'text-proven',len(seeds),'named',len(M),'bytes of code named',sum(P[p]['n'] for p in M)/sum(P[p]['n'] for p in game))
   print(collections.Counter(why.values()).most_common(12))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

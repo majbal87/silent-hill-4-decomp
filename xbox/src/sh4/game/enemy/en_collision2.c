@@ -528,4 +528,3 @@ void EnemyLocalHitTestPost(void)
 /* XBOX: the PC program has its real copy of sgVectorAbs (sg_math.h) with this file's functions (PC 0x45a410). The Xbox program has none:
    the only function of the game's code that begins with its instructions is sgVector3Abs of sg_vector.c at 0x28520, which copies the
    fourth number (searched by bytes). */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

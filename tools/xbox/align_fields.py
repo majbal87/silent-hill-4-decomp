@@ -32,4 +32,3 @@ for f in sys.argv[5:]:
                     off=struct.unpack_from('<i',code,r[0]-v)[0]; xo=struct.unpack_from('<I',g,r[0]-v)[0]-base
                     if 0<=xo<size+0x100: pairs[(off,xo)]+=1; who[(off,xo)].add(fn)
 for (off,xo),n in sorted(pairs.items()): print(f'ours +{off:#05x}  xbox +{xo:#05x}  diff {xo-off:+d}  x{n}  {" ".join(sorted(who[(off,xo)]))[:90]}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

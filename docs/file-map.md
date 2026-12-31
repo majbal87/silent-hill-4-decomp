@@ -524,7 +524,3 @@ Functions of a file that stand outside its stretch (the kept copy of a merged or
 
 - 0041b530 sglib/animation/sg_interp.c
 - 0041b560 pc/libvu0.c
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

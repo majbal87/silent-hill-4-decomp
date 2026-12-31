@@ -297,4 +297,3 @@ void sdClearSpuSeMan(void)
 /* empty on the PS2 too; sound.c calls it when a stage begins */
 // PC 0x00401000
 void sdAutoPlayByProgram(void) {}
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

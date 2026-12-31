@@ -25,4 +25,3 @@ for a,(v,f,t) in sorted(out.items()):
   if t and t[0]==v and to[v]>1: continue   # an ordinary call to a library function that others use too
   if f is None or real(a,f): n+=1; print(f'{a:#x} in '+(f'{f[2]} at {f[0]:#x}' if f else 'no known function')+f' -> {v:#x}',f'inside {t[2]} ({t[0]:#x})' if t else 'between functions: '+code[v-T0:v-T0+16].hex())
 print(n,'places')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -894,4 +894,3 @@ SCENE(25)   /* sb25 */
         CAM_POS(414.0f, -670.0f, 2451.0f)
         CAM_TYPE(EVCAM_TYPE_ANG) CAM_ANG(-31.8f, -115.8f)
 LIST_END
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

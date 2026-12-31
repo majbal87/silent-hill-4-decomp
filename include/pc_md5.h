@@ -18,4 +18,3 @@ public:
     void final(u8 *digest);                     /* 0x415d30 the 16 bytes of the sum; ready for new data afterwards */
 };                                              /* 0x58 bytes */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -59,4 +59,3 @@ EventFinishTable event_finish_subway[] = {
     EVENT(3149), FLAG_ON(337),
     EVENT(2227), FLAG_ON(EVENT_PLATE_OF_TEMPTATION_TAKEN), EVENT(2700), FLAG_ON(342), EVENT(2701), FLAG_ON(EVENT_SB23_FILM_OVER) | TABLE_END
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

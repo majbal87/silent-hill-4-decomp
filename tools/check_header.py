@@ -24,4 +24,3 @@ for p in sorted((R/'original/ps2-e3-prototype/dwarf2cpp').rglob('*')):
     n+=1; ok=any([q[1] for q in x.get('members',[])]==F for x in v) or not F
     if not ok: bad.append((m[1],[q[1] for q in v[0]['members']][:6],F[:6]))
 print('text form:',n,'structures compared,',len(bad),'differ,',miss,'not found',bad[:4])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

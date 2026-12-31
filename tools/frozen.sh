@@ -9,4 +9,3 @@ python3 -I $F/tools/match.py > $F/before.txt || true; python3 "$1" $F; python3 -
 tail -1 $F/before.txt; tail -1 $F/after.txt
 echo "-- lost:"; diff <(grep -oE "^MATCH +0x[0-9a-f]+ \S+" $F/before.txt | sort) <(grep -oE "^MATCH +0x[0-9a-f]+ \S+" $F/after.txt | sort) | grep "^<" | head -20 || true
 echo "-- errors:"; grep -E "error C|^BUILD" $F/after.txt | sort | uniq -c | sort -rn | cut -c1-200 | head -20 || true
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

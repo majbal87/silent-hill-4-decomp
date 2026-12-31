@@ -27,4 +27,3 @@ def run(name,src,fn='f',a=None,b=None,flags=()):
         i=next((k for k,x in enumerate(L) if a in x),0); j=next((k for k,x in enumerate(L) if k>i and b in x),len(L)-1); L=L[i:j+1]
     print(f'{name}: '+'; '.join(L))
     return L
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -522,4 +522,3 @@ _EventDriver ev_water0_deserted_feel = {
     0, ev_water0_deserted_feel_trgchk, ev_water0_deserted_feel_init, ev_water0_deserted_feel_exec, ev_water0_deserted_feel_draw,
     ev_water0_deserted_feel_end
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

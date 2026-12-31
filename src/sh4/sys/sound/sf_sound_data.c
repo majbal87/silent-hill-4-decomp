@@ -261,4 +261,3 @@ int sfSoundDataSetEndCheck(void)
 
 /* ORDER, STAND-IN: nothing uses it, and what stood here is not known. */
 static int unused_13cdc2c[5] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

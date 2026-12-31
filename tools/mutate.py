@@ -96,4 +96,3 @@ if rnd:   # random sets of harmless changes: they shift the compiler's count of 
     S.append(x)
   out=sorted(run(S,'r'),key=lambda z:(z[0],len(z[1]))); print(len(C),'harmless changes; random sets:')
   for d,s in out[:14]: print(d,[z[3] for z in s])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

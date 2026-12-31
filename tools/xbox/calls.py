@@ -59,4 +59,3 @@ for nm in ('DSOUND', 'XMV', 'D3D'):
         if sec == nm and a < LIBS: c[g] += 1; d[g].add(to); nmz[g] = n
     print(f'game functions with the most calls into {nm}  ({len(c)} functions call it):')
     for g, k in c.most_common(A.top): print(f'  {lab(g, nmz[g]):45} {k:4} calls, {len(d[g])} different targets')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

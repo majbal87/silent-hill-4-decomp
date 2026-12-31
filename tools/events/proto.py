@@ -16,4 +16,3 @@ for m in re.finditer(r'// Start address: (0x[0-9a-f]+)\n(.*?)\n\{\n(.*?)\n\}',t[
     a,sig,b=m.groups(); loc=[l.strip() for l in b.split('\n') if l.strip() and not l.strip().startswith('//')]
     ln=re.findall(r'Line (\d+), Address: 0x[0-9a-f]+(?:, Func Offset: (0x[0-9a-f]+|0))?',b); end=re.search(r'Func End, Address: \S+ Func Offset: (\S+)',b)
     print(sig,'|',' '.join(loc)); print('    ',' '.join(f'{x}:{y.replace("0x","")}' for x,y in ln),'end',end and end[1])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

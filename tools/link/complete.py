@@ -447,4 +447,3 @@ if __name__ == '__main__':
     except BaseException as e:
         if type(e).__name__ == 'Failed': print(f'NO FILE WAS MADE: {e}'); sys.exit(2)          # without.py's
         import traceback; traceback.print_exc(); print(f'NO FILE WAS MADE: {type(e).__name__} {e}'); sys.exit(2)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

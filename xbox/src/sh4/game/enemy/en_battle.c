@@ -1134,4 +1134,3 @@ float EnemyBattleGetFinishSoundDelay(sfObj *obj)
    0x44f340, 0x44f360). On the Xbox sgVectorNormalize is a function of sg_vector.c and has its place there. The other two have no real copy
    in the Xbox program: none of its 177 minss instructions stands in a small function of its own, and no function of the game's code
    begins with the instructions of sgMathIsZeroF (searched by bytes). */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

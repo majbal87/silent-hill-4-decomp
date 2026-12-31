@@ -22,4 +22,3 @@ void XAudioCreatePcmFormat(WORD channels, DWORD per_second, WORD bits, WAVEFORMA
     format->nAvgBytesPerSec = per_second * format->nBlockAlign; format->cbSize = 0;
 }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

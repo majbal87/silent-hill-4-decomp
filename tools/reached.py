@@ -274,4 +274,3 @@ if __name__ == '__main__':
         for n, a, m, o in P.never: print(f'NEVER RUN {a:#x} {m} {o}  in {h(n)}')
     dv = [n for n in P.nodes if n.kind == 'v' and n.dead and not n.lib and n.file != 'a global']
     print(f'{len(dv)} variables or constants of the game are not reached either')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

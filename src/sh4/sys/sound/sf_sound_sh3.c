@@ -34,4 +34,3 @@ char sh3_bank_names[21][8] = {
     "c_ap2", "c_one", "c_one", "c_one", "c_lie", "c_smb", "c_apb", "c_one", "c_hpb", "c_shb",
     "c_bhr",
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -85,4 +85,3 @@ void Sleep(DWORD milliseconds) { usleep(milliseconds * 1000); }
 BOOL QueryPerformanceFrequency(LARGE_INTEGER *per_second) { mach_timebase_info_data_t t; mach_timebase_info(&t); per_second->QuadPart = 1000000000ll * t.denom / t.numer; return 1; }
 BOOL QueryPerformanceCounter(LARGE_INTEGER *now) { now->QuadPart = (LONGLONG)mach_absolute_time(); return 1; }
 DWORD timeGetTime(void) { return (DWORD)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1000000); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

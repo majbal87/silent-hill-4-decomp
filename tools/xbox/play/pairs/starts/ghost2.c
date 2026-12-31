@@ -5,4 +5,3 @@
     EVENT_FLAG_ON(EVENT_AFTER_PROLOGUE); EVENT_FLAG_ON(301); EVENT_FLAG_ON(302); EVENT_FLAG_ON(304); EVENT_FLAG_ON(1506);
     GameItemGet(ITEM_IRON_PIPE); GameItemGet(ITEM_HEALTH_DRINK);
     playerw[0].wp_last = ITEM_IRON_PIPE;
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

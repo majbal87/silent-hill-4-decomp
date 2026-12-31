@@ -163,4 +163,3 @@ _EventDriver ev_tunnel0_gt10_camera_demo = {
 _EventDriver ev_tunnel0_gt11_camera_demo = {
     0, ev_tunnel0_trgchk_common, ev_tunnel0_init_common, ev_tunnel0_exec_common, ev_tunnel0_draw_common, ev_tunnel0_end_common, blank_loadfiles
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

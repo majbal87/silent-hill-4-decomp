@@ -11,4 +11,3 @@
    screen_copy_tex and d3d_param, so its place does not show which file it is in. That it is this file's is carried over from the PC source,
    where that is called likely. */
 char pc_scratchpad2[0x4000];
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

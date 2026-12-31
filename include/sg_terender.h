@@ -247,4 +247,3 @@ sgMat4 *sgTERenderWorldViewMatrix(void);
 sgMat4 *sgTERenderViewScreenMatrix(void);
 float *sgTERenderCameraPosition(void);                        /* always 0, 0, 0, 0 on the PC */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

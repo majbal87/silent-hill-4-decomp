@@ -940,4 +940,3 @@ static int ev_water0_password_end()
 _EventDriver ev_water0_password = {
     225, 0, ev_water0_password_init, ev_water0_password_exec, ev_water0_password_draw, ev_water0_password_end, 0, { (int)MsgWater0_281_01 }
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

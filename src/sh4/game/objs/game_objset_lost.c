@@ -3,4 +3,3 @@
    program (0x65540c), between those of game_objset.c and player.c. It is no part of scene_obj_data.c, which comes behind it:
    that begins on a 16-byte line, this does not. The prototype has no file in this place, so what it was is not known. */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

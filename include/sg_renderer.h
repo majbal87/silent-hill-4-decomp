@@ -284,4 +284,3 @@ void sgTEModelHitPartGetOBB(sgTEModelHit *hit, int hit_part_no, sgOBB *obb);
 void sgTEModelHitPartGetSpehere(sgTEModelHit *hit, int hit_part_no, sgSphere *sphere);
 void sgTEModelHitPartGetAABBWithOffset(sgTEModelHit *hit, int hit_part_no, sgAABB *aabb, float *offset);
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

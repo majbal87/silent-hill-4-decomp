@@ -24,4 +24,3 @@ out = struct.pack('<HHIIIHH', 0x14c, 2, 0, at + len(tree) + len(links) + len(dat
 out += section(b'.rsrc$01', tree, at, at + len(tree), len(leaves)) + section(b'.rsrc$02', data, at + len(tree) + len(links), 0, 0) + tree + links + data
 out += struct.pack('<8sIhHBB', b'_resourc', 0, 2, 0, 2, 0) + struct.pack('<I', 4)
 open(sys.argv[2], 'wb').write(out); print(f'resources of your copy of the game: {len(leaves)} pieces, {len(d):,} bytes')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

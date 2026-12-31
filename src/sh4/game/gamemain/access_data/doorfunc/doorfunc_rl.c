@@ -53,4 +53,3 @@ int DoorCheckAtRL00Door04(void)
     if (EVENT_FLAG_CHECK(EVENT_PICK_OF_HOPE_USED)) rtv = 1;
     return rtv;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

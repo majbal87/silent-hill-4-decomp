@@ -137,4 +137,3 @@ float ktClampFloat(float x, float min, float max)
 {
     return x < min ? min : x > max ? max : x;                   /* XBOX: one expression; the PC source has two ifs */
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

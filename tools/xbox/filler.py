@@ -20,4 +20,3 @@ if __name__ == '__main__':
             print(f'{fn}, 0 to 63 {how} in front: ' + ('always the same, ' + '%d bytes, far %d' % next(iter(res)) if len(res) == 1 else ''))
             if len(res) > 1:
                 for k, v in sorted(res.items()): print(f'    {k[0]} bytes differ (far {k[1]}): with ' + ' '.join(map(str, v)))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

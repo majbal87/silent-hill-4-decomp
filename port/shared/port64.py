@@ -151,4 +151,3 @@ def sizes(c):
         t, k = re.subn(old, new, t); n += k
         if not k: raise Gone(f'STOPPED: the source has changed. In {f}, behind "32 nodes to a block", this text is gone:\n   {old}\nSee sizes in port/shared/port64.py')
     c.write(f, first + t, K, n)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

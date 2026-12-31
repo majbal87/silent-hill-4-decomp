@@ -301,7 +301,3 @@ Apply these where the instructions show it, not blindly. Each was measured with 
 | `docs/xbox/library-names.md` | where the names of Microsoft's library functions come from |
 | `docs/xbox/library-code.md` | how the list of the library functions was made and how sure it is, and how the settings of the libraries were found |
 | `docs/xbox/native-port.md` | what a program for today's computers would have to replace; a trial of one: `port/README.md` |
-
----
-
-Silent Hill 4 PC and Xbox decompilation by Majbal87. [Attribution for Majbal87's contributions under GPLv3 section 7(b)](../COPYRIGHT.md#required-attribution).

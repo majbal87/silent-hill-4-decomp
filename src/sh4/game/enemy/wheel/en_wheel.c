@@ -1036,4 +1036,3 @@ static void EnemyEDWheelAdditionalDamage(void *obj, int result)
     sgVector3Add(ew->shock, ew->shock, vec);
     ew->timer = ew->timer * 0.5f + bd.shock * 0.05f;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

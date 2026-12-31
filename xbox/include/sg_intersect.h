@@ -212,4 +212,3 @@ void sgQTSetTestCallback(int (*func)(sgQTObject *object, sgQTObject *other));
 void sgQTTestObject(sgQTObject *object);                                     /* calls that function for every object that may touch it */
 int ktAABBIntersect(float *min_a, float *max_a, float *min_b, float *max_b);      /* pc/kt_intersect.c */
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -7,4 +7,3 @@
     GameItemGet(ITEM_HANDGUN);
     for (i = 0; i < 4; i++) GameItemGet(ITEM_SMALL_BULLET);
     playerw[0].wp_last = ITEM_HANDGUN;
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

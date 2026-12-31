@@ -314,4 +314,3 @@ static int calc_poly_longate_param_by_move(float *pLongateRate, float *pLongateA
     *pLongateRate = 1.0f + 2.5f * sgMathSqrtF(MvVX * MvVX + MvVY * MvVY) * ViewPos[2] / PolyWidth;
     return 1;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -44,4 +44,3 @@ print(f'Japanese texts: Xbox {sum(t[:2] == "j:" for t in sx)}, PC {sum(t[:2] == 
 for who, L, other in (('Xbox', X, sp), ('PC', P, sx)):
     c = collections.Counter(nm for _, nm, t in L); o = collections.Counter(nm for _, nm, t in L if t not in other)
     print(f'  {who} by section (all / only here): ' + ', '.join(f'{k} {v}/{o[k]}' for k, v in c.most_common()))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

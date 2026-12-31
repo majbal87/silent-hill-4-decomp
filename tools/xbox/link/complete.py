@@ -710,4 +710,3 @@ if good: print(f'YES: {NOW:,} of the {total:,} bytes come from source, each part
                + ('and the names were NOT looked at (--no-names)' if A.no_names else 'and every name is defined once'))
 else: print('NO: ' + ('' if same else 'the file is not equal; ') + f'{len(WRONG)} thing{"s" * (len(WRONG) != 1)} above (BUT) that must not be; {NOW:,} bytes come from source')
 sys.exit(0 if good else 1)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

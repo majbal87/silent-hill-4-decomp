@@ -5,4 +5,3 @@
 #define NO_PC_FLOATS                    /* XBOX: see game_building_lost1.c: the Xbox program has one set of the three numbers at this place, not
                                            two; that this is the file without is a guess */
 #include "sh4.h"
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

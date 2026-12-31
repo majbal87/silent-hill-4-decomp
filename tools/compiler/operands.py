@@ -32,4 +32,3 @@ def show(lines, all=False):
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('-')]
     show(run(a[0], a[1], [tuple(x.split('=', 1)) for x in a[2:]]), '-a' in sys.argv)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

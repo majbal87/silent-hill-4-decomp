@@ -23,4 +23,3 @@ void logger(int tag, int *r)
     else { out("@S op%x n%05x  after:", node[1], (int)node & 0xfffff, 0, 0, 0, 0); keys((int *)r[7]); out("\n", 0, 0, 0, 0, 0, 0); }
     flush();
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

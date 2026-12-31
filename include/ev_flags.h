@@ -50,4 +50,3 @@ extern EventBeginTable event_begin_3ldk[], event_begin_building[], event_begin_f
 extern EventFinishTable event_finish_3ldk[], event_finish_building[], event_finish_forest[], event_finish_home[], event_finish_hospital[],
                         event_finish_last[], event_finish_other[], event_finish_pasthome[], event_finish_subway[], event_finish_water[];
 #endif
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -1093,4 +1093,3 @@ SCENE(23)   /* fr23 */
 SCENE(24)   /* there is no map fr24 */
     OBJ(PLAYER) PLAYER_FUNCS POS(0.0f, 0.0f, 0.0f) ROT(1.57f)
 LIST_END
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -10,4 +10,3 @@ import sys, pathlib
 HERE = pathlib.Path(__file__).resolve().parent; R = HERE.parents[1]; sys.path += [str(HERE), str(R / 'port/shared')]; import changes, trial
 FLAGS = ['-include', str(R / 'port/shared/include/windows.h'), '-Dmain=sh4_main']
 if __name__ == '__main__': trial.main(__doc__, HERE, R / 'xbox', changes.make, [], ['console.cpp', 'nothing.c', 'picture.cpp', 'sound.cpp'], FLAGS)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -12,4 +12,3 @@ _EventDriver ev_cmn_get_loads_prayer = EV_ITEM(0, MsgCommon_QustionGetLoadsPraye
 _EventDriver ev_cmn_get_medallion = EV_ITEM(0, MsgCommon_QustionGetMedallion);
 _EventDriver ev_cmn_get_health_drink = EV_ITEM(0, MsgCommon_QustionGetHealthDrink);
 _EventDriver ev_cmn_get_first_aid = EV_ITEM(0, MsgCommon_QustionGetFirstAid);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -606,4 +606,3 @@ sgAnimeMixer *sfAnimeControlGetMixer(sfAnimeControl *anm_ctrl, int slot)
     if (proc && proc->status & ANIME_PROC_MIXER) return &proc->mixer;
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

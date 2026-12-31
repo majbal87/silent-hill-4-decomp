@@ -262,4 +262,3 @@ void sgCameraGetDirZ(sgCamera *cam, float *v) { UpdateView(cam); sgVectorCopy(v,
 /* a copy of an inline function of sg_math.h, made here because this file is the first to need it */
 // PC 0x0041c7a0
 float sgMathClampF(float f, float min, float max);
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

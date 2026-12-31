@@ -54,4 +54,3 @@ if __name__ == '__main__':
     print(f'loaded at {x.base:#x}, {x.image:#x} bytes; starts at {x.entry:#x}; kernel table at {x.thunk:#x}')
     for nm, va, vs, ra, rs, fl in x.sec: print(f'  {nm:10} {va:08x}  {vs:8x} in memory  {rs:8x} in the file  flags {fl:x}')
     print('libraries: ' + ', '.join(f'{n} {a}.{b}.{c}' for n, a, b, c, f in x.libs)); sys.exit(0 if x.right else 1)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -55,4 +55,3 @@ out = ('# What of the Xbox program is Microsoft\'s, and where that part leads in
 print(', '.join(f'{n} {k}' for k, n in collections.Counter(r[0] for r in rows).items()) + f'; Microsoft\'s part of the file: {sum(r[2] for r in rows if r[0] == "stay"):,} bytes')
 if WRITE: LIST.write_text(out); print(f'written: {LIST.relative_to(R)}'); sys.exit(0)
 same = LIST.exists() and LIST.read_text() == out; print('tools/xbox/link/library-part.tsv is ' + ('what the sources give' if same else 'NOT what the sources give: --write makes it anew')); sys.exit(not same)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

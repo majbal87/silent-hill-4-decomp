@@ -15,4 +15,3 @@ else:
     d = Xbe().rd(a, n)
 for i in range(0, len(d), 16):
     r = d[i:i + 16]; print(f'{a + i:08x}  {r.hex(" "):47}  {"".join(chr(c) if 32 <= c < 127 else "." for c in r)}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

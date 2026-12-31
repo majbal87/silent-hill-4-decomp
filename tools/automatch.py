@@ -131,4 +131,3 @@ if __name__=='__main__':
       w,h=search(src,todo[k:k+250],A.rounds,flags=flags); n+=len(w); H+=h; tried|=set(todo[k:k+250]); TRIED.write_text(json.dumps(sorted(tried))); k+=250; print(f'{min(k,len(todo))} tried, {n} proven, {(time.time()-t0)/60:.0f} minutes, up to {SIZE[todo[min(k,len(todo))-1]]} bytes',flush=True)
     print(n,'more functions proven, saved in',FOUND); print('last step of each success:',H.most_common(50))
   else: run(src,src0,flags)
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

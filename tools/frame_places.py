@@ -24,4 +24,3 @@ for t,i,j,k,l in m.get_opcodes():
     for z in range(max(j-i,l-k)): print('  %-46s| %s'%(A[i+z] if i+z<j else '',B[k+z] if k+z<l else ''))
 if len(sys.argv)>3:
     for (u,v),c in sorted(T.items(),key=lambda q:q[0][1]): print(u,'->',v,c) if u!=v else 0
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

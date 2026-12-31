@@ -69,4 +69,3 @@ class Dwarf:
     if a[:1]==b'\4': return ('off',struct.unpack_from('<i',a,1)[0])
     if a[:1]==b'\2': return ('breg',struct.unpack_from('<I',a,1)[0]&0x7fffffff,struct.unpack_from('<i',a,6)[0] if len(a)>=10 and a[5]==4 else 0)
     return None
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -1239,4 +1239,3 @@ static int ev_hospital0_hs04_elv_pass_end(sfObj *obj)
 /* The table asks for event flag 2081 before it starts this again, but it sets 2131, for which nothing asks: so it runs again and again while Henry
    is there, without harm. */
 _EventDriver ev_hospital0_hs04_elv_pass = { 0, 0, 0, ev_cmn_flagset_val0, 0, ev_hospital0_hs04_elv_pass_end, 0, { 2131 } };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

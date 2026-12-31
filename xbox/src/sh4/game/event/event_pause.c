@@ -20,4 +20,3 @@ void EventPauseFuncSet(void (*func)(void)) { GamePauseSetExecuteFunc(func); }
 int EventPauseFuncEnd(void) { return GamePauseExit(); }
 // XBOX 0x000d40c0 PC 0x004d0ca0
 void EventPauseReset(void) { GamePauseEnable(); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

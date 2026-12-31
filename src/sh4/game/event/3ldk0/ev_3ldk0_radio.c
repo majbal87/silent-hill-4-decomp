@@ -471,4 +471,3 @@ void ev_radio_end_reserved(void)
         if (is_active_radio_noise()) EVENT_FLAG_OFF(EVENT_RADIO_LEFT_ON);
     }
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

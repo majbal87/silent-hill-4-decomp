@@ -532,4 +532,3 @@ void miscGaugeDraw(void)
 /* PC only, main.c calls it before the game goes back to the title */
 // PC 0x0050ee20
 void pcGaugeDispOff(void) { miscGaugeDispOff(); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

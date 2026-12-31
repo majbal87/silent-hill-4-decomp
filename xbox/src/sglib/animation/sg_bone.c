@@ -476,4 +476,3 @@ void sgBoneCopy(sgBone *dst, sgBone *src)
 
 /* The PC program has copies of the inline functions sgVector3Sub and sgVector3Lerp behind this file's functions. The Xbox program has none here:
    they are functions of sg_vector.c (0x28710, 0x28c40). */
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

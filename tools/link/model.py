@@ -753,4 +753,3 @@ if __name__ == '__main__':      # --libs: with the members of the original libra
         Q = [p for p in P if p.kind == k]; c = collections.Counter(p.role for p in Q)
         print(f'{k:7} {len(Q):6} pieces {sum(p.size for p in Q):10,} bytes | ' + ', '.join(f'{r} {c[r]} ({sum(p.size for p in Q if p.role == r):,} bytes)' for r in ('held', 'dup', 'away', 'gone')))
     print('names outside our objects:', len(M.ext), ' names with two addresses:', len(M.clash))
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

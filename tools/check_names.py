@@ -26,4 +26,3 @@ with open(NF.replace('.tsv','-check.tsv'),'w') as h:
   h.write('pc_address\tname\twhy\tscore\trank\tfit\tbest_neighbour\n'); [h.write('\t'.join(map(str,x))+'\n') for x in out]
 tot=sum(T.values(),collections.Counter()); print('ALL',dict(tot)); [print(k,dict(v)) for k,v in sorted(T.items(),key=lambda t:-sum(t[1].values()))[:14]]
 print('doubtful',[x for x in out if x[4]>2][:12])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

@@ -42,4 +42,3 @@ if __name__ == '__main__':
     if O and '-w' in sys.argv: (trial.R / 'build/search/variant.c').write_text(O[0][4] + '\n', errors='surrogateescape')
     for x in O:
         if x[0] == 0: print('MATCH in the whole file:' if W or (c.whole(x[4]) or (1, 1))[1] == 0 else 'equal only in the shortened file:', x[3]); break
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

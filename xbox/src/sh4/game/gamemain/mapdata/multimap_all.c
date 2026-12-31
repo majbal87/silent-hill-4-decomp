@@ -31,4 +31,3 @@ MULTIMAP_TABLE game_multimap_tbl[11] = {
         { ARC(FILE_RL00E, 8), FILE_RLGB, 0, 0, ARC(FILE_RL00E, 1), 1, FILE_RL00E } },
     { 0, 0, 0, MULTIMAP_END, 0, { 0, 0, 0, 0, 0, 0, 0 } },
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

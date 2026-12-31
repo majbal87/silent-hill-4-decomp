@@ -1158,4 +1158,3 @@ static int ev_3ldk0_rl04_Msg_Walter_init(sfObj *obj)
     return 1;
 }
 _EventDriver ev_3ldk0_rl04_Msg_Walter = { 0, ev_3ldk0_rl04_Msg_Walter_trgchk, ev_3ldk0_rl04_Msg_Walter_init, ev_cmn_exec_mcd };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

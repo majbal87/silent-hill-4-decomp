@@ -432,4 +432,3 @@ float sgPolygonNearestPointAndType(sgPolygon *poly, float *p, float *near_p, int
 /* ORDER: 16 bytes that nothing uses; what stood here is not known. The name is their address on the PC. The Xbox program has room for them too
    (0xb1521c): 20 bytes lie between vu0_status_flag (0xb15218) and hit_work of sg_polypool.c (0xb15230). */
 static int unused_ed7508[4] = { 0 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

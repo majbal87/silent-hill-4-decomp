@@ -116,4 +116,3 @@ BattleDamageData battle_weapon_table[BAK_MAX_NUMBER] = {
     { 5.0f, 100.0f },   /* 6c BAK_KILLER_BLOWOFF */
     { 5.0f, 100.0f },   /* 6d BAK_GHOSTSTAIN_FLICK */
 };
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

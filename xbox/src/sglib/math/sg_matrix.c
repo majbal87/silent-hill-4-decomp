@@ -93,4 +93,3 @@ void sgMatrixRotX(float dst[4][4], float src[4][4], float rx) { sceVu0RotMatrixX
 void sgMatrixRotY(float dst[4][4], float src[4][4], float ry) { sceVu0RotMatrixY(dst, src, sgMathAngleRegulateF(ry)); }
 // XBOX 0x00027e70 PC 0x004219a0
 void sgMatrixRotZ(float dst[4][4], float src[4][4], float rz) { sceVu0RotMatrixZ(dst, src, sgMathAngleRegulateF(rz)); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

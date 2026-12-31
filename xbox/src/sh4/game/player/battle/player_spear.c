@@ -472,4 +472,3 @@ int PlayerSpearMain(void)
 
 // XBOX 0x00172250 PC 0x00401000
 void PlayerSpearSceneEnd(void) {}
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

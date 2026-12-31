@@ -65,4 +65,3 @@ for n,f in enumerate(fl):
   res.append((seen[c],n,len(c)))
 res.sort(); print(len(combos),'variants,',len(seen),'different; game',len(G),'instructions')
 for d,n,l in res[:10]: print(f'v{n} {d} instructions differ, len={l} {dict(zip([str(k[1]) for k in ks],combos[n]))}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

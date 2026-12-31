@@ -17,4 +17,3 @@ for k,m in enumerate(marks):
   for g in fl:
     c,rel=func(g.with_suffix('.obj'),fn); mk={z for r in rel for z in range(r,r+4)}; q=rd(A,len(c)); o.append(sum(1 for z in range(len(c)) if z not in mk and c[z]!=q[z]))
   print(repr(m[:50]),*[f'{n}:{d}' if d<=min(o)+1 else d for n,d in enumerate(o)])
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).

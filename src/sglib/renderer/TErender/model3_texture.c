@@ -106,4 +106,3 @@ void sgModel3UpdateTextures(Model *model, ModelWork *work)
 
 // PC 0x00428430
 void Model3UpdateTextures(Model *model, ModelWork *work) { sgModel3UpdateTextures(model, work); }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

@@ -500,4 +500,3 @@ int result_check_complete(void)
         && miscResult_calc_continue() >= CONTINUE_POINT_MAX && miscResult_calc_killed_enemy() >= POINT_MAX && miscResult_calc_memo_item() >= POINT_MAX) return 1;
     return 0;
 }
-/* Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)). */

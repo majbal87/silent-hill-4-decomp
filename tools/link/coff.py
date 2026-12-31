@@ -176,4 +176,3 @@ if __name__ == '__main__':
     if '-s' in sys.argv:
         for y in o.symbols:
             if y: print(f'{y.idx:4} sec {y.sec:3} +{y.value:#7x} type {y.type:#x} cls {y.cls} {y.name}')
-# Silent Hill 4 PC and Xbox decompilation by Majbal87. For Majbal87's contributions only, see COPYRIGHT.md (GPLv3, section 7(b)).
